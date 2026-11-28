@@ -6,7 +6,7 @@
 name: tracearr
 description: Playback tracking for Jellyfin and Plex
 min_dotbox: 0.0.7
-image: ghcr.io/connorgallopo/tracearr:3.2.1
+image: ghcr.io/connorgallopo/tracearr:3.3.0
 port: 3000
 access: two_factor
 # l'image a son propre healthcheck (/health)
