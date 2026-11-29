@@ -186,13 +186,13 @@ def doc(slug, urls, target, title):
                 if section in FOLD_SECTIONS:
                     nav.append("      </details>")
             section = d["section"]
-            title = '<h2>' + section.replace("&", "&amp;") + '</h2>'
+            heading = '<h2>' + section.replace("&", "&amp;") + '</h2>'
             if section in FOLD_SECTIONS:
                 # une section repliable: son titre ouvre et ferme la liste (D174)
                 is_open = " open" if page_def["section"] == section else ""
-                nav.append('      <details class="sec-fold"' + is_open + '><summary>' + title + '</summary>')
+                nav.append('      <details class="sec-fold"' + is_open + '><summary>' + heading + '</summary>')
             else:
-                nav.append('      ' + title)
+                nav.append('      ' + heading)
             nav.append('      <ul class="nav">')
         if d.get("group") and d.get("group") != group:
             # un groupe repliable: ouvert seulement quand la page en cours en fait partie
