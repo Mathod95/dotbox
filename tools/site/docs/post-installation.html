@@ -173,28 +173,33 @@
   <h2 id="en-ssh">Secure SSH</h2>
   <div class="prop-new" data-prop="218">
   <p>A password can be guessed, a key cannot. Your key stays on your computer, the server only keeps its public half. A passphrase protects the key itself: someone who steals your computer still cannot use it. Steps 1 to 5 take about 10 minutes, then step 6 turns on the hardening.</p>
-  <p>You need your computer (Windows 10 or 11, macOS or Linux, SSH is already installed on all three), the address of your server (<code>203.0.113.10</code> below) and your user (<code>admin</code> below), the one you chose during <code>init</code>, and its password, one last time. Steps 1 to 5 happen on your computer, not on the server. On Windows, open <b>PowerShell</b>. On macOS and Linux, open <b>Terminal</b>.</p>
+  <p>You need your computer (Windows, macOS or Linux, SSH is already installed on all three), the address of your server (<code>203.0.113.10</code> below) and your user (<code>admin</code> below), the one you chose during <code>init</code>, and its password, one last time. Steps 1 to 5 happen on your computer, not on the server. On Windows, open <b>PowerShell</b>. On macOS and Linux, open <b>Terminal</b>.</p>
 
   <h3 id="en-ssh-create">1. Create your key</h3>
-  <pre><span class="p">$</span> ssh-keygen -t ed25519 -C "my laptop"</pre>
+  <p>On macOS and Linux:</p>
+  <pre><span class="p">$</span> mkdir -p ~/.ssh
+<span class="p">$</span> ssh-keygen -t ed25519 -f ~/.ssh/dotbox -C "my laptop"</pre>
+  <p>On Windows:</p>
+  <pre><span class="p">&gt;</span> mkdir -Force $HOME\.ssh
+<span class="p">&gt;</span> ssh-keygen -t ed25519 -f $HOME\.ssh\dotbox -C "my laptop"</pre>
   <ul>
-    <li>It asks where to save the key: press Enter to keep the usual place.</li>
-    <li>It asks for a passphrase, twice: a sentence you will remember, like <code>blue kettle on the third shelf</code>. Nothing shows while you type, that is normal. The server cannot see whether a key has a passphrase, that part is up to you.</li>
-    <li>It writes two files in the <code>.ssh</code> folder of your home: <code>id_ed25519</code>, the private key, never given to anyone, and <code>id_ed25519.pub</code>, the public key, the one the server gets.</li>
+    <li>The key is called <code>dotbox</code>, so it never replaces a key you already have. If it asks to overwrite, answer <code>n</code>: a <code>dotbox</code> key is already there.</li>
+    <li>It asks for a passphrase, twice. A password works, a sentence you will remember works too, like <code>blue kettle on the third shelf</code>: the longer, the harder to guess. Nothing shows while you type, that is normal. The server cannot see whether a key has a passphrase, that part is up to you.</li>
+    <li>It writes two files in the <code>.ssh</code> folder of your home: <code>dotbox</code>, the private key, never given to anyone, and <code>dotbox.pub</code>, the public key, the one the server gets.</li>
   </ul>
   <p>The comment after <code>-C</code> is only a label, to know later which computer a key belongs to.</p>
 
   <h3 id="en-ssh-send">2. Put it on the server</h3>
   <p>On macOS and Linux:</p>
-  <pre><span class="p">$</span> ssh-copy-id admin@203.0.113.10</pre>
+  <pre><span class="p">$</span> ssh-copy-id -i ~/.ssh/dotbox.pub admin@203.0.113.10</pre>
   <p>On Windows, where <code>ssh-copy-id</code> does not exist:</p>
-  <pre><span class="p">&gt;</span> type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh admin@203.0.113.10 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"</pre>
+  <pre><span class="p">&gt;</span> type $HOME\.ssh\dotbox.pub | ssh admin@203.0.113.10 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"</pre>
   <p>Both ask for your user's password: the last time you type it to log in.</p>
 
   <h3 id="en-ssh-try">3. Try it</h3>
-  <pre><span class="p">$</span> ssh admin@203.0.113.10
-Enter passphrase for key '/home/you/.ssh/id_ed25519':</pre>
-  <p>It asks for the <b>passphrase</b>, not the password: the key works. If it still asks for <code>admin@203.0.113.10's password</code>, the key is not in place: do step 2 again.</p>
+  <pre><span class="p">$</span> ssh -i ~/.ssh/dotbox admin@203.0.113.10
+Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
+  <p>On Windows, <code>$HOME\.ssh\dotbox</code> instead of <code>~/.ssh/dotbox</code>. It asks for the <b>passphrase</b>, not the password: the key works. If it still asks for <code>admin@203.0.113.10's password</code>, the key is not in place: do step 2 again.</p>
 
   <h3 id="en-ssh-agent">4. Type the passphrase once per session</h3>
   <p>An agent keeps the unlocked key in memory until you log out of your computer, so you type the passphrase once, not at each connection.</p>
@@ -203,22 +208,23 @@ Enter passphrase for key '/home/you/.ssh/id_ed25519':</pre>
   </ul>
   <pre><span class="p">&gt;</span> Get-Service ssh-agent | Set-Service -StartupType Automatic
 <span class="p">&gt;</span> Start-Service ssh-agent
-<span class="p">&gt;</span> ssh-add</pre>
+<span class="p">&gt;</span> ssh-add $HOME\.ssh\dotbox</pre>
   <ul>
     <li><b>macOS</b>: the passphrase goes into the keychain, asked again only after a restart of the Mac.</li>
   </ul>
-  <pre><span class="p">$</span> ssh-add --apple-use-keychain ~/.ssh/id_ed25519</pre>
+  <pre><span class="p">$</span> ssh-add --apple-use-keychain ~/.ssh/dotbox</pre>
   <ul>
     <li><b>Linux</b>: most desktops already run an agent.</li>
   </ul>
-  <pre><span class="p">$</span> ssh-add</pre>
+  <pre><span class="p">$</span> ssh-add ~/.ssh/dotbox</pre>
 
   <h3 id="en-ssh-name">5. A short name for your server</h3>
-  <p>In the <code>config</code> file of your <code>.ssh</code> folder (create it if it is missing):</p>
-  <pre>Host myserver
-    HostName 203.0.113.10
-    User admin</pre>
-  <p>Then <code>ssh myserver</code> is enough.</p>
+  <p>One command writes the <code>dotbox</code> entry at the end of the <code>config</code> file of your <code>.ssh</code> folder, only if it is not there yet, and leaves the rest of the file alone. Put your address and your user in it first.</p>
+  <p>On macOS and Linux:</p>
+  <pre><span class="p">$</span> grep -qx 'Host dotbox' ~/.ssh/config 2&gt;/dev/null || printf '\nHost dotbox\n    HostName 203.0.113.10\n    User admin\n    IdentityFile ~/.ssh/dotbox\n    IdentitiesOnly yes\n' &gt;&gt; ~/.ssh/config</pre>
+  <p>On Windows:</p>
+  <pre><span class="p">&gt;</span> if (-not (Select-String -Quiet -Pattern '^Host dotbox$' $HOME\.ssh\config -ErrorAction SilentlyContinue)) { Add-Content $HOME\.ssh\config "`nHost dotbox`n    HostName 203.0.113.10`n    User admin`n    IdentityFile ~/.ssh/dotbox`n    IdentitiesOnly yes" }</pre>
+  <p>Then <code>ssh dotbox</code> is enough. <code>IdentitiesOnly</code> makes SSH offer only this key: the hardening allows 3 tries per connection, and a computer with several keys could use them up.</p>
 
   <h3 id="en-ssh-harden">6. Turn on the hardening</h3>
   </div>
