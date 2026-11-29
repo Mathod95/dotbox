@@ -3948,6 +3948,63 @@ le log d'accès de Traefik: ClientHost de ce chemin, comparé à l'adresse de wg
       does: "Q105: un pair du VPN qui ouvre une app passe par le container wg-easy, qui le masque (NAT) derrière sa propre adresse. Une requête lancée depuis ce container suit le même chemin.",
       effect: "Aucun (une requête vers la page de connexion d'Authelia depuis le container).",
       result: "wg-easy sur le réseau dotbox, une règle MASQUERADE, wg0 en /24. Traefik voit la passerelle du réseau dotbox (le proxy de Docker pour l'adresse publique), ni l'adresse du pair ni celle du container. Cette adresse est la même pour tous les pairs et pour tout container qui passe par l'adresse publique: ne jamais la déclarer de confiance.",
+      undo: "Rien à annuler." },
+    { id: "J356", time: "07:43", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "20.7: l'état du serveur avant le test de trust (29 novembre)",
+      cmd: `sudo: dotbox --version ; ls -l /usr/local/bin/dotbox* ; grep -c trusted_networks /opt/dotbox/dotbox.yml ; docker ps (authelia, authelia-redis, traefik)`,
+      does: "D187: Mathod95 donne son accord pour le test de sudo dotbox trust sur le serveur de test.",
+      effect: "Aucun.",
+      result: "dotbox 0.0.7 (le binaire du PC du 28 novembre), aucun trusted_networks, Authelia, son Redis et Traefik healthy.",
+      undo: "Rien à annuler." },
+    { id: "J357", time: "07:44", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "20.7: le binaire avec trust copié sur le serveur",
+      cmd: `scp target/x86_64-unknown-linux-musl/release/dotbox dotbox-test:dotbox-trust
+sudo: cp -p /usr/local/bin/dotbox /usr/local/bin/dotbox-0.0.7-avant-trust.bak ; install -m 755 <home>/dotbox-trust /usr/local/bin/dotbox ; systemctl restart dotbox`,
+      does: "Le binaire du commit 8319257 (SHA-256 d46080f61691f7c1...), l'ancien gardé à côté.",
+      effect: "Serveur: /usr/local/bin/dotbox, dotbox.service redémarré.",
+      result: "dotbox 0.0.8, même empreinte que sur le PC, dotbox.service active. Un premier install a échoué (~ vaut /root sous sudo), refait avec le dossier de <user>.",
+      undo: "sudo install -m 755 /usr/local/bin/dotbox-0.0.7-avant-trust.bak /usr/local/bin/dotbox ; sudo systemctl restart dotbox" },
+    { id: "J358", time: "07:44", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "20.7: dotbox diff et trust list avant le test, puis l'état de départ vu du PC",
+      cmd: `sudo: dotbox diff ; dotbox trust list
+PC: curl https://uptime-kuma.<domaine>/ et https://dotbox.<domaine>/, sans session`,
+      does: "Vérifier que le nouveau binaire ne change rien au core, et que trust lit l'adresse de la session SSH à travers sudo.",
+      effect: "Aucun.",
+      result: "diff: seulement trois mises à jour d'apps en attente (autobrr, maintainerr, qbittorrent), rien dans le core. trust list: « no trusted network », et « you <IP>, not trusted »: l'adresse SSH est bien lue chez les processus parents. Depuis le PC: les deux adresses renvoient vers Authelia (302).",
+      undo: "Rien à annuler." },
+    { id: "J359", time: "07:44", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "20.7: la maison en one_factor, puis une connexion par le mot de passe seul",
+      cmd: `sudo: dotbox trust add home --policy one_factor ; dotbox trust list ; la règle dans /opt/authelia/config/configuration.yml
+PC: POST https://auth.<domaine>/api/firstfactor (le mot de passe lu par sudo dotbox authelia password, jamais affiché), puis uptime-kuma, traefik et dotbox avec cette session
+Serveur (une adresse qui n'est pas de confiance): wget de uptime-kuma avec la même session`,
+      does: "Depuis la maison, Authelia doit se contenter du mot de passe. Depuis ailleurs, la même session doit encore demander le second facteur.",
+      effect: "Serveur: trusted_networks dans dotbox.yml, la configuration d'Authelia, Authelia redémarré.",
+      result: "« trusted home (<IP>, one_factor), Authelia restarted, 8.8 s », healthy. La règle de la maison en tête des règles, avec subject group:admins. trust list: « last seen 06:44 UTC » et « you, in home ». Le mot de passe seul suffit depuis le PC: uptime-kuma 302 vers sa page /setup-database, traefik vers /dashboard/, dotbox 200. Depuis le serveur, la même session est renvoyée vers Authelia (302): le second facteur reste demandé hors de la maison. Le mot de passe rangé sur le PC (~/.config/dotbox-test/authelia-pass) n'était plus le bon depuis la réinstallation: un premier essai refusé, puis celui de dotbox authelia password.",
+      undo: "sudo dotbox trust remove home" },
+    { id: "J360", time: "07:46", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "20.7: la maison en bypass, sans session",
+      cmd: `sudo: dotbox trust remove home && dotbox trust add home --policy bypass ; dotbox trust list ; la règle d'Authelia ; le routeur dotbox-trusted
+PC: curl de uptime-kuma, prowlarr, homarr, qbittorrent et dotbox, sans session (le nom de <user> cherché dans la page de dotbox)
+Serveur: wget de https://dotbox.<domaine>/ sans session`,
+      does: "Depuis la maison, aucune connexion, et l'interface web doit reconnaître l'admin (Remote-User posé par Traefik, D113). Depuis ailleurs, rien ne change.",
+      effect: "Serveur: dotbox.yml, la configuration d'Authelia (deux redémarrages), /opt/traefik/config/dynamic/dotbox.yml (le routeur dotbox-trusted).",
+      result: "« trusted home (<IP>, bypass), Authelia restarted, 9.1 s ». La règle sans subject, policy bypass. Depuis le PC sans session: dotbox 200 avec le nom de <user> dans la page, prowlarr et qbittorrent 200, homarr et uptime-kuma vers leurs pages d'accueil. Depuis le serveur: dotbox renvoyé vers Authelia (302). Le premier essai de uptime-kuma a répondu 404, juste après le redémarrage d'Authelia: voir J361 et N35. La règle '*.<domaine>' couvre aussi traefik et auth: depuis la maison en bypass, le tableau de bord de Traefik s'ouvre sans connexion.",
+      undo: "sudo dotbox trust remove home" },
+    { id: "J361", time: "07:46", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "20.7: d'où vient le 404",
+      cmd: `sudo: les lignes en 404 du log d'accès de Traefik (RouterName, chemin) ; docker logs --since 5m traefik`,
+      does: "Comprendre le 404 de uptime-kuma en J360.",
+      effect: "Aucun.",
+      result: "La requête n'a trouvé aucun routeur (RouterName vide). À 06:46:19 UTC, Traefik écrit pour chaque app « middleware authelia@docker does not exist »: le middleware est déclaré par les labels du container authelia, qui disparaissent pendant son redémarrage. Traefik retire alors toutes les routes qui l'utilisent, le temps du redémarrage (8 à 9 s). Cela vient de chaque redémarrage d'Authelia, pas de trust: fermé (404), rien n'est ouvert sans contrôle.",
+      undo: "Rien à annuler." },
+    { id: "J362", time: "07:47", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "20.7: le retour en arrière",
+      cmd: `PC: POST https://auth.<domaine>/api/logout (la session du test), le fichier de cookies et le mot de passe effacés du PC
+sudo: dotbox trust remove home ; dotbox trust list ; grep des règles et du routeur ; dotbox diff
+PC: curl de uptime-kuma et dotbox, sans session`,
+      does: "Remettre le serveur comme avant le test (J356), sauf le binaire, qui reste celui avec trust.",
+      effect: "Serveur: dotbox.yml, la configuration d'Authelia (redémarré), le fichier de Traefik.",
+      result: "« removed home: Authelia asks the usual way again ». Plus de réseau de confiance, plus de règle ni de routeur dotbox-trusted, diff comme en J358 (trois mises à jour d'apps). Depuis le PC, les deux adresses renvoient de nouveau vers Authelia (302).",
       undo: "Rien à annuler." }
   ];
 
@@ -5324,7 +5381,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           does: "Avec le durcissement SSH (D142): un bloc Match Address à la fin de 00-dotbox.conf, PasswordAuthentication yes pour les réseaux qui ont ssh_password. Vérifié par sshd -T -C addr=<une adresse du réseau> et addr=<une adresse hors du réseau>, sous le même filet de 5 minutes. Depuis le VPN, demande 20.3 (sinon sshd voit l'adresse du container).",
           effect: "PC: src/." },
         { id: "20.7", kind: "ecriture", where: "PC → Serveur", title: "Les tests",
-          does: "Depuis la maison: one_factor puis bypass sur une app, l'interface web reconnaît l'admin en bypass. Depuis ailleurs (un téléphone sans Wi-Fi): rien ne change. Depuis le VPN, après 20.3. Le retour en arrière: trust remove.",
+          does: "Depuis la maison: one_factor puis bypass sur une app, l'interface web reconnaît l'admin en bypass. Depuis ailleurs (un téléphone sans Wi-Fi): rien ne change. Depuis le VPN, après 20.3. Le retour en arrière: trust remove. Fait le 29 novembre 2026 (J356 à J362, D187), sauf le VPN: one_factor et bypass marchent depuis la maison, le serveur lui-même (une adresse qui n'est pas de confiance) reste renvoyé vers Authelia, trust remove remet tout. Reste: le VPN, après 20.3.",
           effect: "Serveur: dotbox.yml, la configuration d'Authelia." },
         { id: "20.8", kind: "ecriture", where: "PC", title: "La doc, la Roadmap, Releases",
           does: "Les propositions validées appliquées, la feature cochée, une ligne dans next." },
@@ -5987,6 +6044,10 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       p: "Mathod95, le 29 novembre 2026, sur la clé et sa passphrase: « Ça doit être documenté dans un guide! Pour permettre aux non-initiés de réussir à se protéger! ». Puis: « J'ai WireGuard sur mon mobile. Créer les certificats, il faut que Dot Box le fasse, pas l'utilisateur! Il faut que les certificats soient récupérables par la suite depuis la web UI de Dot Box. Pour l'instant, je peux les récupérer sur wg-easy! On se le note et on code, et tu me dis quand je dois faire des trucs! ».",
       reco: "Choix de Mathod95, fait par Claude le même jour. (1) Le guide: une page SSH keys dans Getting Started, après Post-installation, en proposition #218 (toute la page dans un encadré vert): créer la clé et sa passphrase, la mettre sur le serveur (ssh-copy-id, et la commande pour Windows, qui n'a pas ssh-copy-id), essayer, l'agent (Windows, macOS, Linux), un nom court dans ~/.ssh/config, le durcissement, garder la clé (une copie, une clé par ordinateur, un ordinateur perdu, la console de l'hébergeur). #216 y renvoie. (2) Le VPN: Dot Box crée les appareils (20.9 à 20.11), récupérables plus tard dans l'interface web. Vérifié dans wg-easy 15.5.0: l'installation sans assistant par les variables INIT_*, l'API en Basic Auth, une configuration par appareil, des Allowed IPs par appareil, un cli dans le container (clients:list, clients:qr). (3) Codé (20.5): sudo dotbox trust, les règles d'Authelia, le routeur de Traefik pour bypass. Pas encore testé sur le serveur: il faut l'accord de Mathod95.",
       refs: "D184, D185, 20.5, 20.9-20.11, #216, #218" },
+    { t: "Le guide des clés SSH dans Post-installation, et le test de trust sur le serveur",
+      p: "Mathod95, le 29 novembre 2026, après Q106: « Go, refais #218 dans Post-installation ». Puis, sur le test de trust: « Go également ». Puis: « Il faut update 175 aussi? ».",
+      reco: "Choix de Mathod95, fait par Claude le même jour. (1) #218 refaite sous son numéro (D95) dans Post-installation, à l'intérieur de Secure SSH: un encadré vert avant #175 (l'intro, ce qu'il faut, les étapes 1. Create your key à 5. A short name for your server, puis le titre 6. Turn on the hardening), #175 dessous, puis un second encadré vert #218 (Keep your key safe). La page SSH keys et son entrée dans DOCS retirées, #216 retirée (elle répétait le guide). (2) Le test de trust (J356 à J362): one_factor et bypass marchent, le retour en arrière aussi. (3) Avis de Claude sur #175, pas encore appliqué: oui, à refaire sous son numéro, son bloc ssh-copy-id (« if your key is not on the server yet ») répète l'étape 2, et sa première phrase peut renvoyer aux étapes 1 à 3. (4) Le 404 vu pendant le redémarrage d'Authelia: N35.",
+      refs: "Q106, #175, #216, #218, 20.7, J356-J362, N35" },
   ];
 
   var QUESTIONS = [
@@ -6635,7 +6696,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "Par où: une question façon cliclack, à la fin de dotbox init, désactivée par défaut (« Trust a network? », l'adresse SSH proposée, modifiable, le nom home, la politique one_factor ou bypass), puis une commande à part pour la suite (par exemple sudo dotbox trust add home 198.51.100.7 --policy one_factor, trust list, trust remove), ou dotbox config set et sync. Le nom de la clé reste à trouver (D111), proposé: trusted_networks. Chaque changement réécrit les règles d'Authelia, qui redémarre quelques secondes, les sessions restent (Redis, D178)."],
       reco: "Avis de Claude: les quatre points ensemble. Avant de coder, deux tests sur le serveur: l'adresse que Traefik voit depuis la maison (IPv4 et IPv6) et depuis le VPN. La spec ira dans Accessing Apps (une section Trusted networks), dotbox.yml et CLI, en blue/green. Pas encore tranchée.",
       refs: "D111, D113, Q71, Q72, D178" },
-    { n: 106, t: "Le guide des clés SSH: une page à part ou dans Post-installation, avec Secure SSH?",
+    { n: 106, done: "D187", t: "Le guide des clés SSH: une page à part ou dans Post-installation, avec Secure SSH?",
       p: "Mathod95, le 29 novembre 2026, sur #218: « La page SSH Keys ne devrait-elle pas être dans le post-install, avec la partie Secure SSH? ».",
       l: ["Dans Post-installation: la clé et le durcissement se font l'un après l'autre, au même moment, la page a déjà des étapes numérotées (Log in to Authelia, 1 à 4). Secure SSH deviendrait: 1. Create your key (la passphrase), 2. Put it on the server, 3. Try it, 4. The passphrase once per session, 5. A short name, 6. Turn on the hardening (le contenu de #175), puis Keep your key safe. #216 disparaît: elle répète le guide. Une page de moins dans la barre de gauche.",
           "Une page à part: Post-installation reste une liste courte de choses à faire, le guide sert aussi à qui ajoute un deuxième ordinateur plus tard, sans relire toute la page. Mais il y a deux endroits qui parlent de la même clé (#216 et #218)."],
@@ -6832,7 +6893,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Le durcissement SSH: ce qui se passe exactement",
       p: "Mathod95, le 29 novembre 2026: « Pour le durcissement SSH, je veux bien un bref topo de ce que ça fait, à part les règles genre pas de root, pas de login avec mot de passe, etc.! Est-ce que ça crée une clé SSH à fournir au client, un truc dans la config? Que se passe-t-il exactement? ».",
       reco: "Le topo de Claude, d'après la spec en attente (#175, D142). (1) Pas de clé créée par Dot Box: la clé se crée sur le PC (ssh-keygen -t ed25519), seule sa partie publique va sur le serveur (ssh-copy-id). La clé privée ne quitte jamais le PC: une clé créée sur le serveur devrait y être copiée, puis transportée. Idée, non spécifiée: que Dot Box accepte une clé publique collée et l'écrive dans authorized_keys. (2) Les vérifications, avant d'écrire quoi que ce soit: une clé dans ~/.ssh/authorized_keys de l'utilisateur, l'utilisateur dans le groupe sudo. Sinon sync refuse. (3) Un seul fichier, /etc/ssh/sshd_config.d/00-dotbox.conf. Pourquoi 00: sshd garde la première valeur lue, et les VPS ont souvent un 50-cloud-init.conf qui remet PasswordAuthentication yes. Vérifié par sshd -t, puis SSH relu (reload, pas restart): la session ouverte reste ouverte. (4) Le filet: un minuteur de 5 minutes. Depuis une nouvelle connexion, sudo dotbox ssh confirm l'arrête. Sans elle, Dot Box retire le fichier et relit SSH, tout redevient comme avant. (5) Le contenu: PasswordAuthentication no, KbdInteractiveAuthentication no, PermitRootLogin no, MaxAuthTries 3, LoginGraceTime 30, ClientAliveInterval 300 et ClientAliveCountMax 2 (une session oubliée fermée après 10 minutes), X11Forwarding no, AllowAgentForwarding no, LogLevel VERBOSE (la clé utilisée dans les logs), et AllowTcpForwarding no si ssh.forwarding: false. (6) Ce qu'il ne fait pas: changer le port, toucher au pare-feu (CrowdSec bloque déjà), créer des comptes. (7) Le revers: depuis un nouvel appareil, il faut une clé. En dernier recours, la console de l'hébergeur (son KVM ou son mode rescue) marche toujours, elle ne passe pas par SSH.",
-      refs: "D12, D142, Q9, V2, #175" }
+      refs: "D12, D142, Q9, V2, #175" },
+    { t: "Pendant un redémarrage d'Authelia, toutes les apps protégées répondent 404",
+      p: "Vu le 29 novembre 2026 pendant le test de trust (J360, J361): juste après le redémarrage d'Authelia, uptime-kuma a répondu 404, puis normalement quelques secondes plus tard.",
+      reco: "(1) La cause: le middleware authelia (forwardAuth) est déclaré par les labels du container authelia. Pendant son redémarrage, le container n'existe plus pour Traefik, le middleware non plus, et Traefik retire toutes les routes qui l'utilisent (« middleware authelia@docker does not exist »), 8 à 9 s. Ça arrive à chaque redémarrage d'Authelia: trust, une app passée en one_factor (D178), une mise à jour d'Authelia. (2) C'est fermé, pas ouvert: un 404, aucune app servie sans contrôle. Les sessions restent (Redis, D178). (3) Avis de Claude: déclarer le middleware dans un fichier de Traefik (le fournisseur file, /opt/traefik/config/dynamic/), plus dans les labels d'Authelia. Il existe alors en permanence: pendant le redémarrage, Traefik ne joint pas Authelia et répond une erreur 5xx au lieu d'un 404 (toujours fermé), sans retirer les routes, et le retour est immédiat. Pas encore tranché, à faire avec l'accord de Mathod95, puis tester un redémarrage d'Authelia.",
+      refs: "J360, J361, D178, 20.7" }
   ];
 
   var LABELS = { fait: "fait", echec: "échec", propose: "proposé", valide: "validé", refuse: "refusé", remplace: "remplacé", backlog: "backlog" };
@@ -6892,7 +6957,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "14": [213, 214, 215, 216, 217, 218, 298, 303],
     "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328],
     "18": [326, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342],
-    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355],
+    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362],
     "1": [6, 7, 8, 9, 10, 11, 12, 14, 15],
     "2": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 67, 69, 70],
     "3": [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43],
@@ -6907,13 +6972,13 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94], "16": [82, 83, 97, 99, 138, 157, 160, 162], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183], "20": [184, 185, 186], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94], "16": [82, 83, 97, 99, 138, 157, 160, 162], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183], "20": [184, 185, 186, 187], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
     "6": [22, 23, 27], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "15": [45, 56, 59, 60, 61], "16": [46, 47, 63, 64, 65, 97, 101, 104], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "20": [105, 106], "18": [96, 98]
   };
-  var NHOME = { "sans": [34], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27], "17": [20] };
+  var NHOME = { "sans": [34], "20": [35], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27], "17": [20] };
   var placed = {};
   function jOf(key) {
     var nums = HOME[key] || [];

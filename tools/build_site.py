@@ -53,7 +53,6 @@ DOCS = [
     {"slug": "prerequisites", "name": "Prerequisites", "dots": "PREREQUISITES", "section": "Getting Started"},
     {"slug": "installation", "name": "Installation", "dots": "INSTALL", "section": "Getting Started"},
     {"slug": "post-installation", "name": "Post-installation", "dots": "POST-INSTALL", "section": "Getting Started"},
-    {"slug": "ssh-keys", "name": "SSH keys", "dots": "SSH-KEYS", "section": "Getting Started"},
     {"slug": "accessing-apps", "name": "Accessing Apps", "dots": "ACCESS", "section": "Getting Started"},
     {"slug": "update", "name": "Update", "dots": "UPDATE", "section": "Getting Started"},
     {"slug": "backup", "name": "Backup", "dots": "BACKUP", "section": "Backup / Restore"},

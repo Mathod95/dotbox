@@ -171,6 +171,57 @@
   <p>After a reboot, Docker starts every app again.</p>
 
   <h2 id="en-ssh">Secure SSH</h2>
+  <div class="prop-new" data-prop="218">
+  <p>A password can be guessed, a key cannot. Your key stays on your computer, the server only keeps its public half. A passphrase protects the key itself: someone who steals your computer still cannot use it. Steps 1 to 5 take about 10 minutes, then step 6 turns on the hardening.</p>
+  <p>You need your computer (Windows 10 or 11, macOS or Linux, SSH is already installed on all three), the address of your server (<code>203.0.113.10</code> below) and your user (<code>admin</code> below), the one you chose during <code>init</code>, and its password, one last time. Steps 1 to 5 happen on your computer, not on the server. On Windows, open <b>PowerShell</b>. On macOS and Linux, open <b>Terminal</b>.</p>
+
+  <h3 id="en-ssh-create">1. Create your key</h3>
+  <pre><span class="p">$</span> ssh-keygen -t ed25519 -C "my laptop"</pre>
+  <ul>
+    <li>It asks where to save the key: press Enter to keep the usual place.</li>
+    <li>It asks for a passphrase, twice: a sentence you will remember, like <code>blue kettle on the third shelf</code>. Nothing shows while you type, that is normal. The server cannot see whether a key has a passphrase, that part is up to you.</li>
+    <li>It writes two files in the <code>.ssh</code> folder of your home: <code>id_ed25519</code>, the private key, never given to anyone, and <code>id_ed25519.pub</code>, the public key, the one the server gets.</li>
+  </ul>
+  <p>The comment after <code>-C</code> is only a label, to know later which computer a key belongs to.</p>
+
+  <h3 id="en-ssh-send">2. Put it on the server</h3>
+  <p>On macOS and Linux:</p>
+  <pre><span class="p">$</span> ssh-copy-id admin@203.0.113.10</pre>
+  <p>On Windows, where <code>ssh-copy-id</code> does not exist:</p>
+  <pre><span class="p">&gt;</span> type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh admin@203.0.113.10 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"</pre>
+  <p>Both ask for your user's password: the last time you type it to log in.</p>
+
+  <h3 id="en-ssh-try">3. Try it</h3>
+  <pre><span class="p">$</span> ssh admin@203.0.113.10
+Enter passphrase for key '/home/you/.ssh/id_ed25519':</pre>
+  <p>It asks for the <b>passphrase</b>, not the password: the key works. If it still asks for <code>admin@203.0.113.10's password</code>, the key is not in place: do step 2 again.</p>
+
+  <h3 id="en-ssh-agent">4. Type the passphrase once per session</h3>
+  <p>An agent keeps the unlocked key in memory until you log out of your computer, so you type the passphrase once, not at each connection.</p>
+  <ul>
+    <li><b>Windows</b>: in PowerShell opened as administrator, start the agent and keep it on, then add the key in a normal PowerShell.</li>
+  </ul>
+  <pre><span class="p">&gt;</span> Get-Service ssh-agent | Set-Service -StartupType Automatic
+<span class="p">&gt;</span> Start-Service ssh-agent
+<span class="p">&gt;</span> ssh-add</pre>
+  <ul>
+    <li><b>macOS</b>: the passphrase goes into the keychain, asked again only after a restart of the Mac.</li>
+  </ul>
+  <pre><span class="p">$</span> ssh-add --apple-use-keychain ~/.ssh/id_ed25519</pre>
+  <ul>
+    <li><b>Linux</b>: most desktops already run an agent.</li>
+  </ul>
+  <pre><span class="p">$</span> ssh-add</pre>
+
+  <h3 id="en-ssh-name">5. A short name for your server</h3>
+  <p>In the <code>config</code> file of your <code>.ssh</code> folder (create it if it is missing):</p>
+  <pre>Host myserver
+    HostName 203.0.113.10
+    User admin</pre>
+  <p>Then <code>ssh myserver</code> is enough.</p>
+
+  <h3 id="en-ssh-harden">6. Turn on the hardening</h3>
+  </div>
   <div class="prop-old" data-prop="175">
   <p>Dot Box never changes the SSH configuration on its own: a mistake could lock you out of the server. <code>doctor</code> reports what is missing. A Dot Box option will be able to apply it for you, only when you run it (coming later). Until then, it goes in <code>/etc/ssh/sshd_config</code>:</p>
   <ul>
@@ -196,10 +247,14 @@
   </ul>
   <p>The setting lives in <code>dotbox.yml</code> (see <a href="__DOC_DOTBOX_YML__"__DOC_DOTBOX_YML_TARGET__>dotbox.yml</a>): a restore on a new server puts it back. <code>dotbox diff</code> and <code>dotbox doctor</code> show when the file was removed or undone, and <code>dotbox sync</code> puts it back. It changes with <code>sudo</code> only, never from the <a href="__DOC_WEB_UI__"__DOC_WEB_UI_TARGET__>web interface</a>: it is the door of the server.</p>
   </div>
-  <div class="prop-new" data-prop="216">
-  <p>Give your key a passphrase when you create it, on your computer: SSH asks for it at each login, or once per session with <code>ssh-agent</code>. A stolen key is useless without it. The server cannot see whether a key has a passphrase, that part is up to you. Step by step, for Windows, macOS and Linux: <a href="__DOC_SSH_KEYS__"__DOC_SSH_KEYS_TARGET__>SSH keys</a>.</p>
-  <pre><span class="c"># on your computer</span>
-<span class="p">$</span> ssh-keygen -t ed25519</pre>
+  <div class="prop-new" data-prop="218">
+  <h3 id="en-ssh-safe">Keep your key safe</h3>
+  <ul>
+    <li><b>A copy</b>: save the two files of the key somewhere safe, an encrypted USB stick or a password manager. With the passphrase, the copy is useless to anyone else.</li>
+    <li><b>One key per computer</b>: each computer creates its own and sends it with step 2. The server keeps one line per key in <code>~/.ssh/authorized_keys</code>.</li>
+    <li><b>A lost or stolen computer</b>: from another computer, remove its line from <code>~/.ssh/authorized_keys</code> on the server. The label written after <code>-C</code> tells you which one.</li>
+    <li><b>Locked out</b>: the console of your hosting provider (in its control panel) does not go through SSH and still lets you in.</li>
+  </ul>
   </div>
   <p>CrowdSec, installed with the core, already blocks addresses that keep trying to log in over SSH, without touching this configuration.</p>
 
