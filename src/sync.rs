@@ -139,7 +139,7 @@ pub fn core_parts(
     dir: &Path,
     domain: &str,
     ca: &str,
-    one_factor: &[String],
+    rules: &authelia::Rules,
     list: &[Container],
 ) -> Result<Vec<CorePart>, String> {
     let image = |container: &str, core: &str, key: &str| -> Result<String, String> {
@@ -180,10 +180,7 @@ pub fn core_parts(
                         &image("authelia-redis", "authelia", "redis")?,
                     ),
                 ),
-                (
-                    authelia::CONFIG,
-                    authelia::configuration(domain, one_factor),
-                ),
+                (authelia::CONFIG, authelia::configuration(domain, rules)),
             ],
             containers: vec!["authelia", "authelia-redis"],
         },
@@ -258,8 +255,8 @@ pub fn plan() -> Result<Vec<Gap>, String> {
         .get("ca")
         .unwrap_or_else(|| config::DEFAULT_CA.to_string());
     let list = status::containers()?;
-    let one_factor = authelia::one_factor_hosts(&cfg, &domain);
-    let mut gaps = core_gaps(&core_parts(&dir, &domain, &ca, &one_factor, &list)?, &list);
+    let rules = authelia::rules(&cfg, &domain)?;
+    let mut gaps = core_gaps(&core_parts(&dir, &domain, &ca, &rules, &list)?, &list);
     for app in cfg.app_names() {
         gaps.extend(app_gaps(&dir, &cfg, &app, &domain, &user, &list));
     }
@@ -624,8 +621,8 @@ fn apply(targets: &[String]) -> Result<(), String> {
         traefik::write_web_route(&domain)?;
     }
     // le core d'abord: les apps passent par Traefik et Authelia
-    let one_factor = authelia::one_factor_hosts(&cfg, &domain);
-    for part in core_parts(&dir, &domain, &ca, &one_factor, &list)? {
+    let rules = authelia::rules(&cfg, &domain)?;
+    for part in core_parts(&dir, &domain, &ca, &rules, &list)? {
         if targets.iter().any(|t| t == part.name) {
             apply_core(&part)?;
         }

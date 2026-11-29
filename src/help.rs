@@ -128,6 +128,11 @@ pub const GROUPS: &[(&str, &[Entry])] = &[
                 "",
                 "The last code Authelia sent (sudo)",
             ),
+            (
+                "trust",
+                "add|list|remove [<name>]",
+                "Trusted networks: home, VPN (sudo)",
+            ),
         ],
     ),
     (

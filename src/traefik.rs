@@ -193,7 +193,8 @@ certificatesResolvers:
 pub const DYNAMIC_DIR: &str = "/opt/traefik/config/dynamic";
 pub const WEB_ROUTE: &str = "/opt/traefik/config/dynamic/dotbox.yml";
 
-pub fn web_route(domain: &str, gateway: &str, secret: &str) -> String {
+pub fn web_route(domain: &str, gateway: &str, secret: &str, trusted: &Trusted) -> String {
+    let (routers, middlewares) = trusted_router(domain, trusted);
     format!(
         r#"# Écrit par dotbox (init, sync): la porte web de Dot Box (Journal, 11.13, D106).
 # Ne pas modifier: il est réécrit, et il porte un secret (root seulement).
@@ -209,12 +210,12 @@ http:
         - dotbox-gate
       tls:
         certResolver: letsencrypt
-  middlewares:
+{routers}  middlewares:
     dotbox-gate:
       headers:
         customRequestHeaders:
           {header}: "{secret}"
-  services:
+{middlewares}  services:
     dotbox:
       loadBalancer:
         servers:
@@ -225,12 +226,72 @@ http:
     )
 }
 
+/// Les réseaux de confiance en bypass (D113, D184): l'utilisateur de dotbox.yml et leurs adresses.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Trusted {
+    pub user: String,
+    pub addresses: Vec<String>,
+}
+
+/// Pour les adresses en bypass, Authelia ne dit pas qui est là: un routeur à part, prioritaire,
+/// sans Authelia, où Traefik pose lui-même l'admin (Remote-User, Remote-Groups). Ces en-têtes
+/// remplacent ceux que la requête pourrait porter. ClientIP lit l'adresse de la connexion, pas
+/// X-Forwarded-For.
+fn trusted_router(domain: &str, trusted: &Trusted) -> (String, String) {
+    if trusted.addresses.is_empty() || trusted.user.is_empty() {
+        return (String::new(), String::new());
+    }
+    let ips = trusted
+        .addresses
+        .iter()
+        .map(|a| format!("ClientIP(`{a}`)"))
+        .collect::<Vec<_>>()
+        .join(" || ");
+    (
+        format!(
+            r#"    # Les réseaux de confiance en bypass (D184): l'admin sans Authelia, seulement depuis eux
+    dotbox-trusted:
+      rule: "Host(`dotbox.{domain}`) && ({ips})"
+      priority: 1000
+      entryPoints:
+        - websecure
+      service: dotbox
+      middlewares:
+        - dotbox-trusted-admin
+        - dotbox-gate
+      tls:
+        certResolver: letsencrypt
+"#
+        ),
+        format!(
+            r#"    dotbox-trusted-admin:
+      headers:
+        customRequestHeaders:
+          Remote-User: "{user}"
+          Remote-Groups: "{group}"
+"#,
+            user = trusted.user,
+            group = crate::serve::WEB_GROUP
+        ),
+    )
+}
+
 /// Le fichier de la porte web voulu: le secret (créé s'il manque) et la passerelle du réseau.
 pub fn web_route_wanted(domain: &str) -> Result<String, String> {
     crate::secrets::ensure(crate::serve::GATE_SECRET)?;
     let secret = crate::secrets::read(crate::serve::GATE_SECRET)
         .ok_or("cannot read the secret of the web gate")?;
-    Ok(web_route(domain, &crate::serve::gateway()?, secret.trim()))
+    let cfg = crate::config::Config::load()?;
+    let trusted = Trusted {
+        user: cfg.get("user").unwrap_or_default(),
+        addresses: crate::trust::bypass_addresses(&crate::trust::list(&cfg)?),
+    };
+    Ok(web_route(
+        domain,
+        &crate::serve::gateway()?,
+        secret.trim(),
+        &trusted,
+    ))
 }
 
 /// Écrit le fichier de la porte web, en 0600: Traefik le relit seul, sans redémarrer.
@@ -497,12 +558,29 @@ mod tests {
             static_config("letsencrypt")
                 .contains("  file:\n    directory: /etc/traefik/dynamic\n    watch: true\n")
         );
-        let r = web_route("example.com", "172.20.0.1", "s3cret");
+        let r = web_route("example.com", "172.20.0.1", "s3cret", &Trusted::default());
+        assert!(!r.contains("dotbox-trusted"));
         assert!(r.contains("rule: \"Host(`dotbox.example.com`)\""));
         assert!(r.contains("        - authelia@docker\n        - dotbox-gate\n"));
         assert!(r.contains("          X-Dotbox-Gate: \"s3cret\"\n"));
         assert!(r.contains("          - url: \"http://172.20.0.1:8800\"\n"));
         assert!(r.contains("certResolver: letsencrypt"));
+        // un réseau en bypass: un routeur à lui, sans Authelia, l'admin posé par Traefik
+        let t = Trusted {
+            user: "admin".into(),
+            addresses: vec!["198.51.100.7".into(), "10.8.0.2".into()],
+        };
+        let r = web_route("example.com", "172.20.0.1", "s3cret", &t);
+        assert!(r.contains(
+            "rule: \"Host(`dotbox.example.com`) && (ClientIP(`198.51.100.7`) || ClientIP(`10.8.0.2`))\""
+        ));
+        assert!(r.contains("        - dotbox-trusted-admin\n        - dotbox-gate\n"));
+        assert!(
+            r.contains("          Remote-User: \"admin\"\n          Remote-Groups: \"admins\"\n")
+        );
+        let router = &r[r.find("dotbox-trusted:").unwrap()..r.find("\n  middlewares:\n").unwrap()];
+        assert!(!router.contains("authelia@docker"));
+        assert_eq!(r.matches("X-Dotbox-Gate").count(), 1);
     }
 
     #[test]

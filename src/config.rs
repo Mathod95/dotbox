@@ -125,6 +125,19 @@ impl Config {
         }
     }
 
+    /// Une clé telle qu'elle est écrite, quel que soit son type (une liste: trusted_networks).
+    pub fn value(&self, key: &str) -> Option<&Value> {
+        self.map.get(key)
+    }
+
+    pub fn set_value(&mut self, key: &str, value: Value) {
+        self.map.insert(Value::String(key.into()), value);
+    }
+
+    pub fn remove(&mut self, key: &str) {
+        self.map.remove(key);
+    }
+
     /// Une section entière (backup:), telle qu'elle est écrite.
     pub fn section(&self, key: &str) -> Option<&Mapping> {
         self.map.get(key).and_then(Value::as_mapping)

@@ -263,7 +263,7 @@ fn steps(args: &Args) -> Result<(), String> {
         &name,
         chosen.as_deref(),
         &authelia_core,
-        &authelia::one_factor_hosts(&cfg, &domain),
+        &authelia::rules(&cfg, &domain)?,
     )?;
     let authelia_image = authelia_core.image("authelia")?;
     ui::done(&format!("{}, account {name}", tag(authelia_image)));

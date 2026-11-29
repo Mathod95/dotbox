@@ -100,6 +100,18 @@ pub fn password(
     Ok(answer)
 }
 
+/// Un choix dans une liste (valeur, ce qu'elle veut dire), le premier par défaut.
+pub fn select(question: &str, hint_text: &str, options: &[(&str, &str)]) -> Result<String, String> {
+    hint(hint_text);
+    let mut q = cliclack::select(question);
+    for (value, what) in options {
+        q = q.item(value.to_string(), *value, *what);
+    }
+    let answer: String = q.interact().map_err(cancelled)?;
+    crate::ui::prompted(lines_left(question));
+    Ok(answer)
+}
+
 /// Oui ou non, non par défaut. Sans terminal: non.
 pub fn confirm(question: &str, hint_text: &str) -> Result<bool, String> {
     if !is_terminal() {

@@ -2,6 +2,19 @@
   "_note": "Source de la page Releases de Dot Box. Une entrée par version, de la plus récente à la plus ancienne. « next » = ce qui est réellement livré sur main sans tag, seulement quand il y en a ; ce qui est prévu vit dans roadmap.json. Chaque ligne en français (fr) et en anglais (en), au format « Composant: description », `code` entre accents graves. « tagged »: true seulement quand le tag est poussé (affiche les liens Changements et Télécharger). Règles complètes dans CLAUDE.md.",
   "releases": [
     {
+      "version": "next",
+      "title": {
+        "fr": "Les réseaux de confiance",
+        "en": "Trusted networks"
+      },
+      "new": [
+        { "fr": "CLI: `sudo dotbox trust add|list|remove`, les réseaux de confiance (`trusted_networks` dans `dotbox.yml`): depuis la maison ou un appareil du VPN, Authelia demande seulement le mot de passe (`one_factor`) ou rien (`bypass`, l'interface web reconnaît l'admin). L'adresse de la connexion SSH est proposée, jamais celle du réseau `dotbox` ni du serveur", "en": "CLI: `sudo dotbox trust add|list|remove`, trusted networks (`trusted_networks` in `dotbox.yml`): from home or a VPN device, Authelia only asks for the password (`one_factor`) or nothing (`bypass`, the web interface knows the admin). The SSH connection's address is proposed, never the `dotbox` network's or the server's" }
+      ],
+      "changed": [],
+      "fixed": [],
+      "removed": []
+    },
+    {
       "version": "v0.0.8",
       "date": "2026-11-28",
       "tagged": true,

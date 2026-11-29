@@ -1,0 +1,73 @@
+<!-- LEDE -->
+<p class="lede">SSH keys<i>●</i>log in to your server with a key and its passphrase, step by step.</p>
+
+<!-- CONTENT -->
+<article class="prose">
+  <div class="prop-new" data-prop="218">
+  <p>A password can be guessed, a key cannot. Your key stays on your computer, the server only keeps its public half. A passphrase protects the key itself: someone who steals your computer still cannot use it. This guide takes about 10 minutes, then you can turn on the hardening of <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>.</p>
+
+  <h2 id="need">What you need</h2>
+  <ul>
+    <li>Your computer: Windows 10 or 11, macOS or Linux. SSH is already installed on all three.</li>
+    <li>The address of your server (<code>203.0.113.10</code> below) and your user (<code>admin</code> below), the one you chose during <code>init</code>.</li>
+    <li>Your user's password, one last time.</li>
+  </ul>
+  <p>Everything below happens on your computer, not on the server. On Windows, open <b>PowerShell</b>. On macOS and Linux, open <b>Terminal</b>.</p>
+
+  <h2 id="create">1. Create the key</h2>
+  <pre><span class="p">$</span> ssh-keygen -t ed25519 -C "my laptop"</pre>
+  <ul>
+    <li>It asks where to save the key: press Enter to keep the usual place.</li>
+    <li>It asks for a passphrase, twice: a sentence you will remember, like <code>blue kettle on the third shelf</code>. Nothing shows while you type, that is normal.</li>
+    <li>It writes two files in the <code>.ssh</code> folder of your home: <code>id_ed25519</code>, the private key, never given to anyone, and <code>id_ed25519.pub</code>, the public key, the one the server gets.</li>
+  </ul>
+  <p>The comment after <code>-C</code> is only a label, to know later which computer a key belongs to.</p>
+
+  <h2 id="send">2. Put the public key on the server</h2>
+  <p>On macOS and Linux:</p>
+  <pre><span class="p">$</span> ssh-copy-id admin@203.0.113.10</pre>
+  <p>On Windows, where <code>ssh-copy-id</code> does not exist:</p>
+  <pre><span class="p">&gt;</span> type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh admin@203.0.113.10 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"</pre>
+  <p>Both ask for your user's password: the last time you type it to log in.</p>
+
+  <h2 id="try">3. Try it</h2>
+  <pre><span class="p">$</span> ssh admin@203.0.113.10
+Enter passphrase for key '/home/you/.ssh/id_ed25519':</pre>
+  <p>It asks for the <b>passphrase</b>, not the password: the key works. If it still asks for <code>admin@203.0.113.10's password</code>, the key is not in place: do step 2 again.</p>
+
+  <h2 id="agent">4. Type the passphrase once per session</h2>
+  <p>An agent keeps the unlocked key in memory until you log out of your computer, so you type the passphrase once, not at each connection.</p>
+  <ul>
+    <li><b>Windows</b>: in PowerShell opened as administrator, start the agent and keep it on, then add the key in a normal PowerShell.</li>
+  </ul>
+  <pre><span class="p">&gt;</span> Get-Service ssh-agent | Set-Service -StartupType Automatic
+<span class="p">&gt;</span> Start-Service ssh-agent
+<span class="p">&gt;</span> ssh-add</pre>
+  <ul>
+    <li><b>macOS</b>: the passphrase goes into the keychain, asked again only after a restart of the Mac.</li>
+  </ul>
+  <pre><span class="p">$</span> ssh-add --apple-use-keychain ~/.ssh/id_ed25519</pre>
+  <ul>
+    <li><b>Linux</b>: most desktops already run an agent.</li>
+  </ul>
+  <pre><span class="p">$</span> ssh-add</pre>
+
+  <h2 id="name">5. A short name for your server</h2>
+  <p>In the <code>config</code> file of your <code>.ssh</code> folder (create it if it is missing):</p>
+  <pre>Host myserver
+    HostName 203.0.113.10
+    User admin</pre>
+  <p>Then <code>ssh myserver</code> is enough.</p>
+
+  <h2 id="harden">6. Turn on the hardening</h2>
+  <p>Your key works: SSH can now refuse passwords. See Secure SSH in <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>. Dot Box checks first that your key is on the server, and puts everything back on its own if you cannot log in within 5 minutes.</p>
+
+  <h2 id="safe">Keep your key safe</h2>
+  <ul>
+    <li><b>A copy</b>: save the two files of the key somewhere safe, an encrypted USB stick or a password manager. With the passphrase, the copy is useless to anyone else.</li>
+    <li><b>One key per computer</b>: each computer creates its own and sends it with step 2. The server keeps one line per key in <code>~/.ssh/authorized_keys</code>.</li>
+    <li><b>A lost or stolen computer</b>: from another computer, remove its line from <code>~/.ssh/authorized_keys</code> on the server. The label written after <code>-C</code> tells you which one.</li>
+    <li><b>Locked out</b>: the console of your hosting provider (in its control panel) does not go through SSH and still lets you in.</li>
+  </ul>
+  </div>
+</article>

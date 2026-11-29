@@ -154,6 +154,31 @@ pub fn one_factor_hosts(cfg: &Config, domain: &str) -> Vec<String> {
     hosts
 }
 
+/// Ce qui change les règles d'Authelia, d'après dotbox.yml: les apps en one_factor (D178) et
+/// les réseaux de confiance (D184).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Rules {
+    pub one_factor: Vec<String>,
+    pub trusted: Vec<crate::trust::Network>,
+}
+
+#[cfg(test)]
+impl Rules {
+    pub fn one_factor(hosts: &[&str]) -> Rules {
+        Rules {
+            one_factor: hosts.iter().map(|h| h.to_string()).collect(),
+            ..Rules::default()
+        }
+    }
+}
+
+pub fn rules(cfg: &Config, domain: &str) -> Result<Rules, String> {
+    Ok(Rules {
+        one_factor: one_factor_hosts(cfg, domain),
+        trusted: crate::trust::list(cfg)?,
+    })
+}
+
 /// Les règles des apps en one_factor, après install, remove ou un changement de dotbox.yml:
 /// Authelia ne lit sa configuration qu'au démarrage, il redémarre seulement si elle change.
 /// Ses sessions sont dans Redis: personne n'est déconnecté. Rend true s'il a redémarré.
@@ -161,11 +186,11 @@ pub fn refresh_rules(cfg: &Config, domain: &str) -> Result<bool, String> {
     if !std::path::Path::new(CONFIG).exists() {
         return Ok(false);
     }
-    let text = configuration(domain, &one_factor_hosts(cfg, domain));
+    let text = configuration(domain, &rules(cfg, domain)?);
     if !system::write_if_changed(CONFIG, &text, 0o644)? {
         return Ok(false);
     }
-    say("write", &format!("{CONFIG} (the one_factor rules)"));
+    say("write", &format!("{CONFIG} (the access rules)"));
     system::run("docker", &["restart", "authelia"])?;
     say("restart", "authelia (new rules, sessions kept in Redis)");
     wait_healthy(Duration::from_secs(90))?;
@@ -173,9 +198,10 @@ pub fn refresh_rules(cfg: &Config, domain: &str) -> Result<bool, String> {
     Ok(true)
 }
 
-pub fn configuration(domain: &str, one_factor: &[String]) -> String {
+pub fn configuration(domain: &str, wanted: &Rules) -> String {
+    let trusted = crate::trust::authelia_rules(&wanted.trusted, domain);
     let mut rules = String::new();
-    for host in one_factor {
+    for host in &wanted.one_factor {
         rules.push_str(&format!(
             "    - domain: '{host}'\n      subject: 'group:admins'\n      policy: 'one_factor'\n"
         ));
@@ -214,7 +240,7 @@ authentication_backend:
 access_control:
   default_policy: 'deny'
   rules:
-    - domain: 'traefik.{domain}'
+{trusted}    - domain: 'traefik.{domain}'
       subject: 'group:admins'
       policy: 'two_factor'
 {rules}    # Toute app derrière authelia@docker: groupe admins, deux facteurs (Journal, 7.3)
@@ -363,7 +389,7 @@ pub fn setup(
     user: &str,
     chosen: Option<&str>,
     core: &crate::catalog::Core,
-    one_factor: &[String],
+    wanted: &Rules,
 ) -> Result<Option<String>, String> {
     let image = core.image("authelia")?;
     let redis = core.image("redis")?;
@@ -413,8 +439,7 @@ pub fn setup(
     if compose_changed {
         say("write", COMPOSE);
     }
-    let config_changed =
-        system::write_if_changed(CONFIG, &configuration(domain, one_factor), 0o644)?;
+    let config_changed = system::write_if_changed(CONFIG, &configuration(domain, wanted), 0o644)?;
     if config_changed {
         say("write", CONFIG);
     }
@@ -483,7 +508,7 @@ mod tests {
                 .replace("<redis>", redis)
         );
         assert_eq!(
-            configuration("example.com", &[]),
+            configuration("example.com", &Rules::default()),
             include_str!("../tests/expected/authelia/configuration.yml")
         );
     }
@@ -496,8 +521,8 @@ mod tests {
                 "authelia/authelia:4.39.28",
                 "redis:8.12.0-alpine",
             ),
-            configuration("example.com", &[]),
-            configuration("example.com", &["films.example.com".into()]),
+            configuration("example.com", &Rules::default()),
+            configuration("example.com", &Rules::one_factor(&["films.example.com"])),
             users_database(
                 "admin",
                 "$argon2id$v=19$m=65536,t=3,p=4$abc$def",
@@ -572,10 +597,28 @@ mod tests {
     }
 
     #[test]
+    fn trusted_networks_before_every_rule() {
+        let wanted = Rules {
+            one_factor: vec!["films.example.com".into()],
+            trusted: vec![crate::trust::Network {
+                name: "home".into(),
+                address: "198.51.100.7".into(),
+                policy: "bypass".into(),
+            }],
+        };
+        let text = configuration("example.com", &wanted);
+        let home = text.find("- '198.51.100.7'").unwrap();
+        assert!(home < text.find("- domain: 'traefik.example.com'").unwrap());
+        assert!(text.contains("networks:\n        - '198.51.100.7'\n      policy: 'bypass'\n"));
+        // sans réseau de confiance: rien de plus
+        assert!(!configuration("example.com", &Rules::default()).contains("networks:"));
+    }
+
+    #[test]
     fn one_factor_rules_before_the_rule_of_all_apps() {
         let text = configuration(
             "example.com",
-            &["films.example.com".into(), "series.example.com".into()],
+            &Rules::one_factor(&["films.example.com", "series.example.com"]),
         );
         let rule = |host: &str| text.find(&format!("- domain: '{host}'")).unwrap();
         assert!(rule("traefik.example.com") < rule("films.example.com"));
@@ -585,7 +628,7 @@ mod tests {
             "- domain: 'films.example.com'\n      subject: 'group:admins'\n      policy: 'one_factor'\n"
         ));
         // sans app en one_factor: le fichier d'avant, plus Redis
-        assert!(!configuration("example.com", &[]).contains("one_factor"));
+        assert!(!configuration("example.com", &Rules::default()).contains("one_factor"));
         // dotbox.yml: le sous-domaine choisi, sinon le nom de l'app
         let cfg = Config::parse(
             "domain: example.com\napps:\n  radarr:\n    subdomain: films\n    access: one_factor\n  sonarr:\n    subdomain: ''\n    access: one_factor\n  prowlarr:\n    subdomain: prowlarr\n    access: two_factor\n",
@@ -613,7 +656,7 @@ mod tests {
         assert!(c.contains(
             "/opt/dotbox/secrets/authelia_redis_conf:/usr/local/etc/redis/redis.conf:ro"
         ));
-        assert!(configuration("example.com", &[]).contains("host: 'authelia-redis'"));
+        assert!(configuration("example.com", &Rules::default()).contains("host: 'authelia-redis'"));
     }
 
     #[test]

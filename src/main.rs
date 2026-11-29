@@ -32,6 +32,7 @@ mod status;
 mod sync;
 mod system;
 mod traefik;
+mod trust;
 mod ui;
 mod upgrade;
 
@@ -234,6 +235,12 @@ enum Command {
 
     /// The shell completion script (bash, zsh or fish), on standard output
     Completion { shell: clap_complete::Shell },
+
+    /// Trusted networks: from home or your own VPN device, Authelia asks for less (root)
+    Trust {
+        #[command(subcommand)]
+        action: trust::Action,
+    },
 
     /// Authelia, the login page: web password and verification codes
     Authelia {
@@ -457,6 +464,7 @@ fn main() -> ExitCode {
             Ok(())
         }
         Command::Authelia { action } => authelia_cmd::run(&action),
+        Command::Trust { action } => trust::run(&action, cli.yes),
         Command::Serve => serve::run(),
     };
     match result {

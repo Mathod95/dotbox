@@ -523,6 +523,18 @@
       ]
     },
     {
+      "stage": "core",
+      "domain": "access",
+      "status": "planned",
+      "fr": "Accès: Dot Box crée les appareils du VPN (wg-easy installé sans assistant), l'appareil de gestion en réseau de confiance, les autres classiques, leurs fichiers et QR codes dans l'interface web",
+      "en": "Access: Dot Box creates the VPN devices (wg-easy set up without its wizard), the management device as a trusted network, the others regular, their files and QR codes in the web interface",
+      "doc": "accessing-apps",
+      "journal": [
+        "D186",
+        "20.9-20.11"
+      ]
+    },
+    {
       "stage": "apps",
       "domain": "engine",
       "status": "planned",
