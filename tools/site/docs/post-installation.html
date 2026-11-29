@@ -241,7 +241,7 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
   <ul>
     <li><b>Checked first</b>: a key in your user's <code>~/.ssh/authorized_keys</code>, and your user in the <code>sudo</code> group, to still become root without root login. Otherwise <code>sync</code> refuses and says how to fix it.</li>
     <li><b>One file</b>: <code>/etc/ssh/sshd_config.d/00-dotbox.conf</code>, checked with <code>sshd -t</code>, then SSH reloads. Your open session stays open.</li>
-    <li><b>The safety net</b>: open a new SSH connection and type <code>sudo dotbox ssh confirm</code> in it, within 5 minutes. Without it, Dot Box removes the file and SSH goes back to how it was, so nobody stays locked out.</li>
+    <li><b>The safety net</b>: open a new SSH connection and type <code>sudo dotbox ssh confirm</code> in it, within 5 minutes. Without it, Dot Box removes the file and SSH goes back to how it was, so nobody stays locked out. Keep your current session open until then: from it you can still undo the change.</li>
     <li><b>What changes</b>: keys only, no root login, 3 attempts per connection, 30 seconds to log in, a forgotten session closed after 10 minutes, no graphical display or agent forwarding, and the key used written in the logs. The SSH port does not change.</li>
     <li><b>Tunnels</b>: <code>ssh.forwarding: false</code> also closes the tunnels (<code>ssh -L</code>), which some use to reach an app.</li>
     <li><b>Going back</b>: <code>sudo dotbox config set ssh.hardened false</code>, then <code>dotbox sync</code>.</li>
