@@ -76,22 +76,12 @@ apps:
   </table></div>
 
   <h2 id="en-why">The four access levels</h2>
-  <div class="prop-old" data-prop="190">
   <ul>
     <li><b>two_factor</b>: Authelia with a password, then a 6-digit code or a passkey, for anything that controls the server (Dot Box, Traefik, Portainer, code-server).</li>
-    <li><b>one_factor</b>: Authelia with a password, for apps without a proper login (Radarr, Sonarr, qBittorrent...).</li>
+    <li><b>one_factor</b>: Authelia with a password only, no code, for an app you share with people who find the 6-digit code a burden.</li>
     <li><b>app</b>: the app keeps its own login. That is the case for Jellyfin, Plex and Vaultwarden, because their TV and mobile apps cannot go through the Authelia portal.</li>
     <li><b>public</b>: no login, only for pages meant to be seen by anyone (status page, invites).</li>
   </ul>
-  </div>
-  <div class="prop-new" data-prop="190">
-  <ul>
-    <li><b>two_factor</b>: Authelia with a password, then a 6-digit code or a passkey, for anything that controls the server (Dot Box, Traefik, Portainer, code-server).</li>
-    <li><b>one_factor</b>: Authelia with a password only, no code. For an app you share with people who find the 6-digit code a burden. Each <code>one_factor</code> app gets its own rule in Authelia. Authelia restarts for a few seconds when an app enters or leaves this level. Signed-in people stay signed in: their sessions are kept in Authelia's Redis.</li>
-    <li><b>app</b>: the app keeps its own login. That is the case for Jellyfin, Plex and Vaultwarden, because their TV and mobile apps cannot go through the Authelia portal.</li>
-    <li><b>public</b>: no login, only for pages meant to be seen by anyone (status page, invites).</li>
-  </ul>
-  </div>
   <p>Each manifest declares its default level. You can change it per app.</p>
 
   <h2 id="en-change">Change a subdomain or an access level</h2>
@@ -111,7 +101,28 @@ apps:
   <pre><span class="p">$</span> dotbox config set apps.radarr.subdomain films
 <span class="p">$</span> dotbox config set apps.radarr.access one_factor
 <span class="p">$</span> dotbox sync</pre>
-  <p><code>sync</code> regenerates the Traefik labels and the Authelia rules. The old address stops answering.</p>
+  <p><code>sync</code> regenerates the Traefik labels and the Authelia rules. When the rules change, Authelia restarts for a few seconds. Signed-in people stay signed in. The old address stops answering.</p>
+  </div>
+
+  <div class="prop-new" data-prop="213">
+  <h2 id="en-trusted">Trusted networks</h2>
+  <p>Coming later. From a network you trust, your home or your own device on the VPN, Authelia can ask for less. Off by default, for every app behind Authelia. Apps at the <code>app</code> or <code>public</code> level do not change.</p>
+  <ul>
+    <li><b>one_factor</b>: the password, without the 6-digit code.</li>
+    <li><b>bypass</b>: no login at all. The Dot Box web interface knows you as the admin.</li>
+  </ul>
+  <pre><span class="p">$</span> sudo dotbox trust add home</pre>
+  <p><code>trust add</code> proposes the address of your SSH connection, which you can change, then the policy. <code>dotbox init</code> asks the same at its end, No by default. See <code>trust</code> in the <a href="__DOC_CLI__"__DOC_CLI_TARGET__>CLI</a> and <code>trusted_networks</code> in <a href="__DOC_DOTBOX_YML__"__DOC_DOTBOX_YML_TARGET__>dotbox.yml</a>.</p>
+  <h3 id="en-trusted-which">Which address</h3>
+  <ul>
+    <li><b>Home</b>: your fixed IPv4 address. Dot Box cannot tell a fixed address from one that changes, only your provider knows. If it changes, the network trusts whoever gets it next: <code>dotbox doctor</code> warns when a trusted address has not been seen for 30 days.</li>
+    <li><b>VPN</b>: the address of your own device, like <code>10.8.0.2</code>, never the whole range. Give your device its own peer in WireGuard: the devices you give to friends stay outside.</li>
+  </ul>
+  <h3 id="en-trusted-check">Check it</h3>
+  <p>The address that counts is the one Traefik sees for your browser. The <a href="__DOC_WEB_UI__"__DOC_WEB_UI_TARGET__>web interface</a> shows it in Settings, with the network it belongs to, or <i>not trusted</i>. <code>dotbox trust list</code> shows each network and when its address was last seen.</p>
+  <h3 id="en-trusted-bypass">Before choosing bypass</h3>
+  <p>A trusted network trusts a place, not a person. At home, every device on your Wi-Fi gets in, guests included, and with bypass each of them is admin of the web interface. one_factor keeps the password.</p>
+  <p>Each change restarts Authelia for a few seconds. Signed-in people stay signed in. Trusted networks change with <code>sudo</code> only, never from the web interface.</p>
   </div>
 
   <h2 id="en-trouble">If an address does not respond</h2>

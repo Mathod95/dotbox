@@ -82,7 +82,7 @@
     <thead><tr><th>File</th><th>What</th><th>Where it looks</th></tr></thead>
     <tbody>
       <tr><td><code>catalog/&lt;app&gt;.yml</code></td><td>The <code>image:</code> line of each app</td><td>The image's registry</td></tr>
-      <tr><td><code>catalog/core/*.yml</code></td><td>The lines under <code>images:</code>: Traefik, the socket proxy, Authelia, CrowdSec</td><td>The image's registry</td></tr>
+      <tr><td><code>catalog/core/*.yml</code></td><td><span class="prop-old" data-prop="201">The lines under <code>images:</code>: Traefik, the socket proxy, Authelia, CrowdSec</span><span class="prop-new" data-prop="201">The lines under <code>images:</code>: Traefik, the socket proxy, Authelia and its Redis, CrowdSec</span></td><td>The image's registry</td></tr>
       <tr><td><code>catalog/core/crowdsec.yml</code></td><td>The firewall bouncer's version</td><td>The GitHub releases of <code>crowdsecurity/cs-firewall-bouncer</code></td></tr>
       <tr><td><code>Cargo.toml</code></td><td>The binary's Rust crates</td><td>crates.io</td></tr>
       <tr><td><code>.github/workflows/</code></td><td>GitHub actions</td><td>GitHub</td></tr>
@@ -100,6 +100,9 @@
       <tr><td>GitHub actions</td><td>One a week, all together, major versions apart</td><td>By a maintainer, after CI</td></tr>
     </tbody>
   </table></div>
+  <div class="prop-new" data-prop="201">
+  <p>A database never gets a major version proposal: PostgreSQL, TimescaleDB, Redis (the apps' and Authelia's). Its files do not read across major versions, so a major update is done by hand, with the app.</p>
+  </div>
   <p>Renovate opens at most two pull requests per hour. Grouped pull requests arrive on Monday before 6 am, Paris time. A "Dependency Dashboard" issue in the repository lists everything pending.</p>
 
   <h2 id="en-ci">The catalog CI</h2>

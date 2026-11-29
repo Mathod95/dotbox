@@ -507,7 +507,8 @@
     {
       "stage": "core",
       "domain": "access",
-      "status": "planned",
+      "status": "progress",
+      "doc": "accessing-apps",
       "fr": "Accès: des réseaux de confiance (la maison, le VPN), en `one_factor` ou en `bypass`, désactivés par défaut, proposés par `dotbox init` (nom de la clé à trouver)",
       "en": "Access: trusted networks (home, VPN), at `one_factor` or `bypass`, off by default, offered by `dotbox init` (key name to be found)",
       "journal": [
@@ -515,7 +516,10 @@
         "D111",
         "Q72",
         "D112",
-        "D113"
+        "D113",
+        "Q105",
+        "D184",
+        "20.1-20.8"
       ]
     },
     {

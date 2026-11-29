@@ -63,6 +63,7 @@
 
 <article class="prose" data-l="en">
   <p class="app-links"><a href="https://github.com/Sonarr/Sonarr" target="_blank" rel="noopener">Source code ↗</a> <a href="https://sonarr.tv" target="_blank" rel="noopener">Website ↗</a> <a href="https://wiki.servarr.com/sonarr" target="_blank" rel="noopener">Wiki ↗</a> <a href="https://github.com/linuxserver/docker-sonarr" target="_blank" rel="noopener">linuxserver image ↗</a></p>
+  <div class="prop-old" data-prop="211">
   <div class="table-scroll"><table>
     <tbody>
       <tr><td>Address</td><td><code>https://sonarr.example.com</code></td></tr>
@@ -71,13 +72,25 @@
       <tr><td>Install</td><td><code>dotbox install sonarr</code></td></tr>
     </tbody>
   </table></div>
+  </div>
+  <div class="prop-new" data-prop="211">
+  <div class="table-scroll"><table>
+    <tbody>
+      <tr><td>Address</td><td><code>https://sonarr.example.com</code></td></tr>
+      <tr><td>Access</td><td>two_factor (Authelia: password, then 6-digit code)</td></tr>
+      <tr><td>Port</td><td><code>8989</code>, on the <code>dotbox</code> network only: Traefik forwards the address to it, nothing is published on the server. The other apps use <code>http://sonarr:8989</code>.</td></tr>
+      <tr><td>Image</td><td><code>lscr.io/linuxserver/sonarr:4.0.20.3014-ls329</code></td></tr>
+      <tr><td>Install</td><td><code>dotbox install sonarr</code></td></tr>
+    </tbody>
+  </table></div>
+  </div>
 
   <h2 id="en-what">What Sonarr does</h2>
   <ul>
     <li>You add a show, whole or from a given season, and the quality you want.</li>
     <li>Sonarr follows its airing schedule and searches each episode when it comes out, on the sites provided by <a href="__DOC_PROWLARR__"__DOC_PROWLARR_TARGET__>Prowlarr</a>.</li>
     <li>It sends the download to qBittorrent, which stores it in <code>/data/torrents</code>.</li>
-    <li>Once done, it renames the episode and files it in <code>/data/media/tv</code>, by show and season, as a hardlink: the same file in two places, with no copy and no extra space.</li>
+    <li>Once done, it files the episode in <code>/data/media/tv</code>, by show and season, as a hardlink: the same file in two places, with no copy and no extra space. It also renames it once <b>Rename Episodes</b> is on, which it is not by default (After the install, step 2).</li>
     <li>It fills in missing episodes of a show you already started, and can replace an episode with a better version.</li>
   </ul>
 
@@ -98,6 +111,7 @@
       <tr><td><code>/opt/sonarr/config/config.xml</code></td><td><code>/config/config.xml</code></td><td>Sonarr's startup settings and API key. Readable by your user only.</td></tr>
       <tr><td><code>/opt/sonarr/config/sonarr.db</code></td><td><code>/config/sonarr.db</code></td><td>The database: your shows, the settings made in the interface, the history.</td></tr>
       <tr><td><code>/opt/sonarr/config/logs/</code></td><td><code>/config/logs/</code></td><td>The logs.</td></tr>
+      <tr><td><code>/opt/sonarr/config/Backups/</code></td><td><code>/config/Backups/</code></td><td>Sonarr's own backups of its database and settings, every 7 days, kept 28 days (System, Backup).</td></tr>
       <tr><td><code>/data/media/tv</code></td><td><code>/data/media/tv</code></td><td>Your TV library.</td></tr>
       <tr><td><code>/data/torrents</code></td><td><code>/data/torrents</code></td><td>The downloads, which Sonarr picks up.</td></tr>
     </tbody>
@@ -116,7 +130,50 @@
   <p>In the compose: no published port, <code>/data</code> at the same path as on the server (for hardlinks), <code>PUID</code> and <code>PGID</code> of your user, <code>no-new-privileges</code>, and automatic restart.</p>
 
   <h2 id="en-next">After the install</h2>
-  <p>Once installed, Sonarr does not know qBittorrent, Prowlarr or its TV folder yet. In its interface: add <code>/data/media/tv</code> as the root folder (Settings, Media Management), qBittorrent as the download client (Settings, Download Clients), then Sonarr in Prowlarr (Settings, Apps).</p>
+  <p>Once installed, Sonarr does not know qBittorrent, Prowlarr or its TV folder yet. In its interface, in this order:</p>
+  <ol>
+    <li><b>The root folder.</b> Settings, Media Management, Root Folders: add <code>/data/media/tv</code>.</li>
+    <li><b>The names.</b> On the same page, turn on <b>Rename Episodes</b>. The default formats give <code>Show Name/Season 01/Show Name - S01E01 - Title</code>.</li>
+    <li><b>qBittorrent.</b> Settings, Download Clients, add qBittorrent. Host <code>qbittorrent</code>, port <code>8080</code>, no username or password: qBittorrent trusts the <code>dotbox</code> network, and Authelia guards its address. Category <code>tv</code>, which keeps Sonarr's downloads apart in qBittorrent. Test, then Save.</li>
+    <li><b>The indexers, through Prowlarr.</b> In <a href="__DOC_PROWLARR__"__DOC_PROWLARR_TARGET__>Prowlarr</a>, Settings, Apps, add Sonarr. Prowlarr Server <code>http://prowlarr:9696</code>, Sonarr Server <code>http://sonarr:8989</code>, API Key from Sonarr (Settings, General). Test, then Save: Prowlarr sends its indexers to Sonarr and keeps them in sync.</li>
+  </ol>
+  <p>The apps reach each other by their container name, on the <code>dotbox</code> network, without going through Traefik or Authelia. A Dot Box command will link them for you later.</p>
+
+  <div class="prop-new" data-prop="212">
+  <h2 id="en-add">Add a show</h2>
+  <p>Shows are requested in <a href="__DOC_SEERR__"__DOC_SEERR_TARGET__>Seerr</a>, by you or the people you share it with, and Seerr sends them to Sonarr. Seerr needs Sonarr's address, <code>http://sonarr:8989</code>, and its API key (Settings, General).</p>
+  </div>
+
+  <h2 id="en-run">Start, stop, logs</h2>
+  <pre><span class="p">$</span> dotbox status                 <span class="c"># is Sonarr running, at which address</span>
+<span class="p">$</span> dotbox restart sonarr
+<span class="p">$</span> dotbox stop sonarr            <span class="c"># stays stopped, even after a reboot</span>
+<span class="p">$</span> dotbox start sonarr
+<span class="p">$</span> dotbox logs sonarr -f</pre>
+  <p>Sonarr starts again on its own after a reboot of the server, unless you stopped it.</p>
+
+  <h2 id="en-update">Updates</h2>
+  <p>Sonarr does not update itself: the image carries its version, pinned in the catalog. When the catalog moves to a new version, <code>dotbox diff</code> shows it, then:</p>
+  <pre><span class="p">$</span> dotbox update sonarr
+<span class="p">$</span> dotbox update sonarr --rollback   <span class="c"># back to the previous image</span></pre>
+  <p><code>update</code> waits for Sonarr to run again. See <a href="__DOC_UPDATE__"__DOC_UPDATE_TARGET__>Update</a>.</p>
+
+  <h2 id="en-backup">Back up and restore</h2>
+  <p>The nightly backup takes <code>/opt/sonarr</code>: <code>config.xml</code>, the database and Sonarr's own backups. Sonarr stops for a few seconds, then starts again. The library in <code>/data</code> is not in it.</p>
+  <pre><span class="p">$</span> dotbox backup --app sonarr
+<span class="p">$</span> sudo dotbox restore latest --app sonarr</pre>
+  <p>The restore moves the current folder aside and puts it back if Sonarr does not start. See <a href="__DOC_BACKUP__"__DOC_BACKUP_TARGET__>Backup</a> and <a href="__DOC_RESTORE__"__DOC_RESTORE_TARGET__>Restore &amp; Migration</a>.</p>
+
+  <div class="prop-new" data-prop="210">
+  <h2 id="en-trouble">If something goes wrong</h2>
+  <ul>
+    <li><b>The address does not open.</b> <code>dotbox status</code>, then <code>dotbox logs sonarr</code>.</li>
+    <li><b>Nothing is downloaded.</b> Settings, Download Clients and Indexers: the Test button of each. An empty indexer list means Sonarr is missing in Prowlarr (After the install, step 4).</li>
+    <li><b>The download ends but the episode stays in <code>/data/torrents</code>.</b> Activity, Queue says why. Often the category of qBittorrent, or a show that is not monitored.</li>
+    <li><b>The episode is copied, not hardlinked.</b> <code>/data/torrents</code> and <code>/data/media</code> must be on the same disk: <code>dotbox doctor</code> checks it.</li>
+    <li><b>The database is damaged.</b> <code>sudo dotbox restore latest --app sonarr</code>, or one of Sonarr's own backups (System, Backup, Restore).</li>
+  </ul>
+  </div>
 </article>
 
 <!-- CSS -->

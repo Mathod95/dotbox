@@ -159,7 +159,7 @@ motd:
       <tr><td>System</td><td>Debian's version, uptime, load</td><td>Always</td><td>The 5-minute load is above the number of CPUs</td></tr>
       <tr><td>Memory</td><td>Used and total, and swap when it is used</td><td>Always</td><td>Above 90 %</td></tr>
       <tr><td>Disks</td><td>Each file system once (often <code>/</code> and <code>/data</code>, <code>/opt</code> being on <code>/</code>)</td><td>Always</td><td>Above 90 %, with the biggest folder (cached)</td></tr>
-      <tr><td>Core</td><td>Traefik, Authelia, CrowdSec, the Dot Box service</td><td>When one is not running</td><td>Always, with <code>dotbox logs &lt;name&gt;</code></td></tr>
+      <tr><td>Core</td><td><span class="prop-old" data-prop="200">Traefik, Authelia, CrowdSec, the Dot Box service</span><span class="prop-new" data-prop="200">Traefik, Authelia and its Redis, CrowdSec, the Dot Box service</span></td><td>When one is not running</td><td>Always, with <code>dotbox logs &lt;name&gt;</code></td></tr>
       <tr><td>Apps</td><td>Running, stopped on purpose (<code>dotbox stop</code>, in grey), others</td><td>Always</td><td>An app that should run does not, with <code>dotbox start &lt;app&gt;</code></td></tr>
       <tr><td>Doctor</td><td>The problems of its last run, and its age</td><td>Always</td><td>A problem, or a last run older than 2 days</td></tr>
       <tr><td>Updates</td><td>Apps behind, a new Dot Box, Debian packages, a reboot asked for</td><td>When there is one</td><td>Always, each with its command</td></tr>

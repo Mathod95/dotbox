@@ -112,3 +112,25 @@ motd:
     </tbody>
   </table></div>
 </article>
+<article class="prose">
+  <div class="prop-new" data-prop="214">
+  <h3 id="later-trusted">Trusted networks, coming later</h3>
+  <p>The networks where Authelia asks for less, one entry each (see <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>):</p>
+  <pre>trusted_networks:
+  - name: home
+    address: 198.51.100.7
+    policy: one_factor
+  - name: vpn
+    address: 10.8.0.2
+    policy: bypass</pre>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
+    <tbody>
+      <tr><td><code>trusted_networks</code></td><td>none</td><td>The list of trusted networks. Empty, everyone goes through Authelia the usual way.</td><td><code>sudo dotbox trust add</code> and <code>remove</code>, or by hand with <code>sudo</code>, then <code>sync</code>. Not from the web interface.</td></tr>
+      <tr><td><code>name</code></td><td></td><td>A name you choose: <code>home</code>, <code>vpn</code>. Lowercase letters, digits and <code>-</code>.</td><td>The same.</td></tr>
+      <tr><td><code>address</code></td><td>your SSH connection's</td><td>An address (<code>198.51.100.7</code>) or a range (<code>198.51.100.0/24</code>).</td><td>The same.</td></tr>
+      <tr><td><code>policy</code></td><td><code>one_factor</code></td><td><code>one_factor</code>, the password without the code, or <code>bypass</code>, no login.</td><td>The same.</td></tr>
+    </tbody>
+  </table></div>
+  </div>
+</article>
