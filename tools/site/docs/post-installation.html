@@ -226,15 +226,6 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
   <p>Then <code>ssh dotbox</code> is enough. <code>IdentitiesOnly</code> makes SSH offer only this key: the hardening allows 3 tries per connection, and a computer with several keys could use them up.</p>
 
   <h3 id="en-ssh-harden">6. Turn on the hardening</h3>
-  <div class="prop-old" data-prop="175">
-  <p>Dot Box never changes the SSH configuration on its own: a mistake could lock you out of the server. <code>doctor</code> reports what is missing. A Dot Box option will be able to apply it for you, only when you run it (coming later). Until then, it goes in <code>/etc/ssh/sshd_config</code>:</p>
-  <ul>
-    <li><b>Keys only</b>: <code>PasswordAuthentication no</code>.</li>
-    <li><b>No root</b>: <code>PermitRootLogin no</code>.</li>
-    <li><b>Keep a session open</b> while you test the new configuration in a second one.</li>
-  </ul>
-  </div>
-  <div class="prop-new" data-prop="175">
   <p>Dot Box never changes the SSH configuration on its own: a mistake could lock you out of the server. Once step 3 works, turn on the hardening Dot Box brings, on the server. Until then, the card at the end of <code>init</code> points you to this page, and <code>dotbox doctor</code> reminds you that SSH still accepts passwords.</p>
   <pre><span class="p">$</span> sudo dotbox config set ssh.hardened true
 <span class="p">$</span> dotbox sync</pre>
@@ -247,7 +238,6 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
     <li><b>Going back</b>: <code>sudo dotbox config set ssh.hardened false</code>, then <code>dotbox sync</code>.</li>
   </ul>
   <p>The setting lives in <code>dotbox.yml</code> (see <a href="__DOC_DOTBOX_YML__"__DOC_DOTBOX_YML_TARGET__>dotbox.yml</a>): a restore on a new server puts it back. <code>dotbox diff</code> and <code>dotbox doctor</code> show when the file was removed or undone, and <code>dotbox sync</code> puts it back. It changes with <code>sudo</code> only, never from the <a href="__DOC_WEB_UI__"__DOC_WEB_UI_TARGET__>web interface</a>: it is the door of the server.</p>
-  </div>
   <h3 id="en-ssh-safe">Keep your key safe</h3>
   <ul>
     <li><b>A copy</b>: save the two files of the key somewhere safe, an encrypted USB stick or a password manager. With the passphrase, the copy is useless to anyone else.</li>
