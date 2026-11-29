@@ -253,7 +253,7 @@ pub fn ssh_client(environ: &str) -> Option<String> {
         .map(String::from)
 }
 
-fn parent(pid: u32) -> Option<u32> {
+pub fn parent(pid: u32) -> Option<u32> {
     let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
     status
         .lines()

@@ -28,6 +28,7 @@ mod rootcmd;
 mod secrets;
 mod serve;
 mod shortcut;
+mod ssh;
 mod status;
 mod sync;
 mod system;
@@ -242,6 +243,12 @@ enum Command {
         action: trust::Action,
     },
 
+    /// The SSH hardening (ssh.hardened): confirm it from a new SSH connection (root)
+    Ssh {
+        #[command(subcommand)]
+        action: ssh::Action,
+    },
+
     /// Authelia, the login page: web password and verification codes
     Authelia {
         #[command(subcommand)]
@@ -258,12 +265,12 @@ enum Command {
 enum ConfigAction {
     /// Every key and its value, or one key's value
     Get {
-        /// domain, ca, backup.schedule, backup.keep, motd.enabled, motd.style, apps.<app>.subdomain, apps.<app>.access
+        /// domain, ca, backup.schedule, backup.keep, motd.enabled, motd.style, ssh.hardened, ssh.forwarding, apps.<app>.subdomain, apps.<app>.access
         key: Option<String>,
     },
     /// Check a value, then write it to dotbox.yml (applies nothing)
     Set {
-        /// domain, ca, backup.schedule, backup.keep, motd.enabled, motd.style, apps.<app>.subdomain, apps.<app>.access
+        /// domain, ca, backup.schedule, backup.keep, motd.enabled, motd.style, ssh.hardened, ssh.forwarding, apps.<app>.subdomain, apps.<app>.access
         key: String,
         value: String,
     },
@@ -429,6 +436,18 @@ fn main() -> ExitCode {
         Command::Config {
             action: ConfigAction::Get { key },
         } => client::config_get(key.as_deref(), json),
+        // le durcissement SSH: la porte du serveur, avec sudo seulement, jamais par le service
+        Command::Config {
+            action: ConfigAction::Set { key, value },
+        } if key.starts_with("ssh.") && !local => match system::effective_uid() {
+            Ok(0) => {
+                config_cmd::set(&key, &value).map(|c| json_or(json, &c, config_cmd::print_set))
+            }
+            Ok(_) => Err(format!(
+                "{key} changes with sudo only: sudo dotbox config set {key} {value}"
+            )),
+            Err(e) => Err(e),
+        },
         Command::Config {
             action: ConfigAction::Set { key, value },
         } if local => {
@@ -464,6 +483,7 @@ fn main() -> ExitCode {
             Ok(())
         }
         Command::Authelia { action } => authelia_cmd::run(&action),
+        Command::Ssh { action } => ssh::run(&action),
         Command::Trust { action } => trust::run(&action, cli.yes),
         Command::Serve => serve::run(),
     };

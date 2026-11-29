@@ -302,6 +302,8 @@ pub fn run() -> Result<(), String> {
     if system::effective_uid()? != 0 {
         return Err("dotbox serve runs as root, under systemd (dotbox.service)".into());
     }
+    // un durcissement SSH jamais confirmé avant un redémarrage: défait (étape 21)
+    crate::ssh::at_boot();
     let rt = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
@@ -473,6 +475,16 @@ struct ConfigBody {
 
 /// dotbox config set: écrit dotbox.yml, n'applique rien (D93). Pas une tâche: un fichier.
 async fn config_set(Path(key): Path<String>, Json(body): Json<ConfigBody>) -> Response {
+    // le durcissement SSH: la porte du serveur, avec sudo seulement, jamais d'ici (D142)
+    if key.starts_with("ssh.") {
+        return problem(
+            StatusCode::FORBIDDEN,
+            &format!(
+                "{key} changes with sudo only: sudo dotbox config set {key} {}",
+                body.value
+            ),
+        );
+    }
     config_answer(move || config_cmd::set(&key, &body.value)).await
 }
 

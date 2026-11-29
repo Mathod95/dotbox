@@ -227,7 +227,7 @@ pub fn run() -> Result<Report, String> {
         add("Apps", setup);
     }
     add("Updates", update_checks());
-    add("SSH", ssh_checks());
+    add("SSH", ssh_checks(&cfg));
     add("Disk", disk_checks());
     add("Backup", backup_checks(&cfg));
     add("Service", vec![service_check(), gate_check()]);
@@ -613,18 +613,35 @@ pub fn parse_sshd(text: &str) -> (bool, bool) {
     )
 }
 
-fn ssh_checks() -> Vec<Check> {
+fn ssh_checks(cfg: &Config) -> Vec<Check> {
+    let mut out = Vec::new();
+    // le durcissement voulu (ssh.hardened, étape 21): défait, retiré, ou en attente
+    match crate::ssh::Settings::of(cfg) {
+        Err(e) => out.push(error(e, format!("fix {}", crate::config::PATH))),
+        Ok(s) => {
+            for (what, _, info) in crate::ssh::gaps(&s) {
+                out.push(if info {
+                    warn(what, "sudo dotbox ssh confirm, from a new SSH connection")
+                } else {
+                    error(what, "dotbox sync")
+                });
+            }
+        }
+    }
     let text = match system::run("sshd", &["-T"]) {
         Ok(t) => t,
-        Err(_) => return Vec::new(),
+        Err(_) => return out,
     };
     let (password, root) = parse_sshd(&text);
-    let mut out = Vec::new();
+    let fix = format!(
+        "sudo dotbox config set ssh.hardened true, then dotbox sync, {}",
+        page("post-installation")
+    );
     if password {
-        out.push(warn("accepts passwords", page("post-installation")));
+        out.push(warn("accepts passwords", fix.clone()));
     }
     if root {
-        out.push(warn("allows root login", page("post-installation")));
+        out.push(warn("allows root login", fix));
     }
     if out.is_empty() {
         out.push(ok("keys only, no root login"));

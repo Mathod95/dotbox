@@ -4,11 +4,15 @@
     {
       "version": "next",
       "title": {
-        "fr": "Les réseaux de confiance",
-        "en": "Trusted networks"
+        "fr": "Les réseaux de confiance et le durcissement SSH",
+        "en": "Trusted networks and SSH hardening"
       },
       "new": [
-        { "fr": "CLI: `sudo dotbox trust add|list|remove`, les réseaux de confiance (`trusted_networks` dans `dotbox.yml`): depuis la maison ou un appareil du VPN, Authelia demande seulement le mot de passe (`one_factor`) ou rien (`bypass`, l'interface web reconnaît l'admin). L'adresse de la connexion SSH est proposée, jamais celle du réseau `dotbox` ni du serveur", "en": "CLI: `sudo dotbox trust add|list|remove`, trusted networks (`trusted_networks` in `dotbox.yml`): from home or a VPN device, Authelia only asks for the password (`one_factor`) or nothing (`bypass`, the web interface knows the admin). The SSH connection's address is proposed, never the `dotbox` network's or the server's" }
+        { "fr": "CLI: `sudo dotbox trust add|list|remove`, les réseaux de confiance (`trusted_networks` dans `dotbox.yml`): depuis la maison ou un appareil du VPN, Authelia demande seulement le mot de passe (`one_factor`) ou rien (`bypass`, l'interface web reconnaît l'admin). L'adresse de la connexion SSH est proposée, jamais celle du réseau `dotbox` ni du serveur", "en": "CLI: `sudo dotbox trust add|list|remove`, trusted networks (`trusted_networks` in `dotbox.yml`): from home or a VPN device, Authelia only asks for the password (`one_factor`) or nothing (`bypass`, the web interface knows the admin). The SSH connection's address is proposed, never the `dotbox` network's or the server's" },
+        {
+          "fr": "CLI: le durcissement SSH au choix, `sudo dotbox config set ssh.hardened true` puis `dotbox sync`: un seul fichier, `/etc/ssh/sshd_config.d/00-dotbox.conf` (les clés seulement, pas de root, et le reste), vérifié par `sshd -t` et `sshd -T` après avoir vérifié la clé de l'utilisateur et son groupe `sudo`. SSH revient seul comme avant au bout de 5 minutes sans `sudo dotbox ssh confirm` depuis une nouvelle connexion. `ssh.forwarding: false` ferme aussi les tunnels. `dotbox diff` et `dotbox doctor` le suivent",
+          "en": "CLI: optional SSH hardening, `sudo dotbox config set ssh.hardened true` then `dotbox sync`: one file, `/etc/ssh/sshd_config.d/00-dotbox.conf` (keys only, no root, and the rest), checked by `sshd -t` and `sshd -T` after checking the user's key and `sudo` group. SSH goes back on its own after 5 minutes without `sudo dotbox ssh confirm` from a new connection. `ssh.forwarding: false` also closes tunnels. `dotbox diff` and `dotbox doctor` follow it"
+        }
       ],
       "changed": [],
       "fixed": [],

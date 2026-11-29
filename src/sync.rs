@@ -17,7 +17,7 @@ use crate::config::{self, Config};
 use crate::out::say;
 use crate::status::Container;
 use crate::{
-    apps, authelia, backup, catalog, crowdsec, engine, github, motd, prompt, status, system,
+    apps, authelia, backup, catalog, crowdsec, engine, github, motd, prompt, ssh, status, system,
     traefik, ui,
 };
 
@@ -263,6 +263,7 @@ pub fn plan() -> Result<Vec<Gap>, String> {
     gaps.extend(web_gaps(&domain));
     gaps.extend(backup_gaps(&cfg));
     gaps.extend(motd_gaps(&cfg));
+    gaps.extend(ssh_gaps(&cfg));
     Ok(gaps)
 }
 
@@ -361,6 +362,33 @@ fn motd_gaps(cfg: &Config) -> Vec<Gap> {
         Ok(s) => motd::gaps(&s)
             .into_iter()
             .map(|(what, sync)| gap(what, sync))
+            .collect(),
+    }
+}
+
+/// Le durcissement SSH (étape 21, D142): le fichier suit ssh.hardened et ssh.forwarding.
+fn ssh_gaps(cfg: &Config) -> Vec<Gap> {
+    match ssh::Settings::of(cfg) {
+        Err(e) => vec![Gap {
+            app: "ssh".into(),
+            what: e,
+            hint: format!("fix {}", config::PATH),
+            sync: String::new(),
+            info: false,
+        }],
+        Ok(s) => ssh::gaps(&s)
+            .into_iter()
+            .map(|(what, sync, info)| Gap {
+                app: "ssh".into(),
+                what,
+                hint: if info {
+                    "sudo dotbox ssh confirm".into()
+                } else {
+                    "dotbox sync".into()
+                },
+                sync,
+                info,
+            })
             .collect(),
     }
 }
@@ -639,6 +667,12 @@ fn apply(targets: &[String]) -> Result<(), String> {
         let done = backup::setup_timer(&backup::Settings::of(&cfg)?)?;
         let welcome = motd::setup(&motd::Settings::of(&cfg)?)?;
         ui::done(&format!("web gate, {done}, {welcome}"));
+    }
+    // SSH en dernier: le reste est en place si la connexion doit être refaite
+    if targets.iter().any(|t| t == "ssh") {
+        ui::step("SSH", "ssh.hardened");
+        let done = ssh::apply(&ssh::Settings::of(&cfg)?, &user)?;
+        ui::done(&done);
     }
     Ok(())
 }

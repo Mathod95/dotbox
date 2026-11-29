@@ -7,10 +7,10 @@ use serde::{Deserialize, Serialize};
 use crate::catalog::{self, Access};
 use crate::clack::{self, Mark};
 use crate::config::{self, Config};
-use crate::{backup, motd, system, traefik};
+use crate::{backup, motd, ssh, system, traefik};
 
 /// Les clés que config sait changer aujourd'hui.
-const KEYS: &str = "domain, ca, backup.schedule, backup.keep, motd.enabled, motd.style, apps.<app>.subdomain, apps.<app>.access";
+const KEYS: &str = "domain, ca, backup.schedule, backup.keep, motd.enabled, motd.style, ssh.hardened, ssh.forwarding, apps.<app>.subdomain, apps.<app>.access";
 
 #[derive(Debug, PartialEq)]
 enum Key {
@@ -24,6 +24,9 @@ enum Key {
     /// le message d'accueil SSH (D86): true par défaut
     MotdEnabled,
     MotdStyle,
+    /// le durcissement SSH (D142): avec sudo seulement, jamais par le service
+    SshHardened,
+    SshForwarding,
 }
 
 fn parse_key(key: &str) -> Result<Key, String> {
@@ -34,6 +37,8 @@ fn parse_key(key: &str) -> Result<Key, String> {
         "backup.keep" => return Ok(Key::BackupKeep),
         "motd.enabled" => return Ok(Key::MotdEnabled),
         "motd.style" => return Ok(Key::MotdStyle),
+        "ssh.hardened" => return Ok(Key::SshHardened),
+        "ssh.forwarding" => return Ok(Key::SshForwarding),
         "user" => {
             return Err(
                 "user cannot be changed with dotbox config: the apps' files belong to it (D93)"
@@ -121,6 +126,16 @@ pub fn entries(cfg: &Config) -> Vec<Entry> {
         out.push(Entry {
             key: "motd.style".into(),
             value: m.style,
+        });
+    }
+    if let Ok(s) = ssh::Settings::of(cfg) {
+        out.push(Entry {
+            key: "ssh.hardened".into(),
+            value: s.hardened.to_string(),
+        });
+        out.push(Entry {
+            key: "ssh.forwarding".into(),
+            value: s.forwarding.to_string(),
         });
     }
     for app in cfg.app_names() {
@@ -238,6 +253,23 @@ fn check(
             motd::check_style(value)?;
             Ok(motd::Settings::of(cfg)?.style)
         }
+        Key::SshHardened | Key::SshForwarding => {
+            let name = if *key == Key::SshHardened {
+                "hardened"
+            } else {
+                "forwarding"
+            };
+            if !matches!(value, "true" | "false") {
+                return Err(format!("ssh.{name} {value:?}: true or false"));
+            }
+            let s = ssh::Settings::of(cfg)?;
+            Ok(if *key == Key::SshHardened {
+                s.hardened
+            } else {
+                s.forwarding
+            }
+            .to_string())
+        }
         Key::Access(app) => {
             let (_, access) = app_of(cfg, app)?;
             // one_factor: sa règle dans Authelia, posée par dotbox sync (D178)
@@ -272,6 +304,8 @@ fn apply(cfg: &mut Config, key: &Key, value: &str) -> Result<(), String> {
         }
         Key::MotdEnabled => cfg.set_in("motd", "enabled", (value == "true").into()),
         Key::MotdStyle => cfg.set_in("motd", "style", value.into()),
+        Key::SshHardened => cfg.set_in("ssh", "hardened", (value == "true").into()),
+        Key::SshForwarding => cfg.set_in("ssh", "forwarding", (value == "true").into()),
     }
     Ok(())
 }
