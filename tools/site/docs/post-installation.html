@@ -171,7 +171,6 @@
   <p>After a reboot, Docker starts every app again.</p>
 
   <h2 id="en-ssh">Secure SSH</h2>
-  <div class="prop-new" data-prop="218">
   <p>A password can be guessed, a key cannot. Your key stays on your computer, the server only keeps its public half. A passphrase protects the key itself: someone who steals your computer still cannot use it. Steps 1 to 5 take about 10 minutes, then step 6 turns on the hardening.</p>
   <p>You need your computer (Windows, macOS or Linux, SSH is already installed on all three), the address of your server (<code>203.0.113.10</code> below) and your user (<code>admin</code> below), the one you chose during <code>init</code>, and its password, one last time. Steps 1 to 5 happen on your computer, not on the server. On Windows, open <b>PowerShell</b>. On macOS and Linux, open <b>Terminal</b>.</p>
 
@@ -227,7 +226,6 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
   <p>Then <code>ssh dotbox</code> is enough. <code>IdentitiesOnly</code> makes SSH offer only this key: the hardening allows 3 tries per connection, and a computer with several keys could use them up.</p>
 
   <h3 id="en-ssh-harden">6. Turn on the hardening</h3>
-  </div>
   <div class="prop-old" data-prop="175">
   <p>Dot Box never changes the SSH configuration on its own: a mistake could lock you out of the server. <code>doctor</code> reports what is missing. A Dot Box option will be able to apply it for you, only when you run it (coming later). Until then, it goes in <code>/etc/ssh/sshd_config</code>:</p>
   <ul>
@@ -250,7 +248,6 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
   </ul>
   <p>The setting lives in <code>dotbox.yml</code> (see <a href="__DOC_DOTBOX_YML__"__DOC_DOTBOX_YML_TARGET__>dotbox.yml</a>): a restore on a new server puts it back. <code>dotbox diff</code> and <code>dotbox doctor</code> show when the file was removed or undone, and <code>dotbox sync</code> puts it back. It changes with <code>sudo</code> only, never from the <a href="__DOC_WEB_UI__"__DOC_WEB_UI_TARGET__>web interface</a>: it is the door of the server.</p>
   </div>
-  <div class="prop-new" data-prop="218">
   <h3 id="en-ssh-safe">Keep your key safe</h3>
   <ul>
     <li><b>A copy</b>: save the two files of the key somewhere safe, an encrypted USB stick or a password manager. With the passphrase, the copy is useless to anyone else.</li>
@@ -258,7 +255,6 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
     <li><b>A lost or stolen computer</b>: from another computer, remove its line from <code>~/.ssh/authorized_keys</code> on the server. The label written after <code>-C</code> tells you which one.</li>
     <li><b>Locked out</b>: the console of your hosting provider (in its control panel) does not go through SSH and still lets you in.</li>
   </ul>
-  </div>
   <p>CrowdSec, installed with the core, already blocks addresses that keep trying to log in over SSH, without touching this configuration.</p>
 
   <h2 id="en-backup">Move backups off the server</h2>
