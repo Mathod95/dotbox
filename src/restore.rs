@@ -243,6 +243,7 @@ fn restore_app(
         .map_err(|e| format!("cannot move into {dir}: {e}"))?;
     let _ = fs::remove_dir_all(&staging);
     say("write", &dir);
+    recreate_volumes(app, &dir)?;
     if stopped {
         return Ok(format!(
             "from {}, left stopped (dotbox stop)",
@@ -273,6 +274,53 @@ fn restore_app(
         }
         Err(e) => Err(e),
     }
+}
+
+/// Les dossiers montés par le compose.yml de l'app, sous /opt/<app>, qui manquent: ceux que la
+/// sauvegarde laisse de côté (backup_exclude, comme cache). Sans eux, Docker les créerait au nom
+/// de root, et une app qui tourne sous l'utilisateur ne pourrait plus y écrire (J366).
+pub fn mounted_dirs(compose: &str, app: &str) -> Vec<String> {
+    let base = format!("{OPT}/{app}/");
+    let mut out: Vec<String> = Vec::new();
+    for l in compose.lines() {
+        let Some(v) = l.trim_start().strip_prefix("- ") else {
+            continue;
+        };
+        let host = v
+            .trim()
+            .trim_matches('"')
+            .split(':')
+            .next()
+            .unwrap_or_default();
+        if host.starts_with(&base) && !out.iter().any(|o| o == host) {
+            out.push(host.to_string());
+        }
+    }
+    out
+}
+
+/// Recrée, comme dotbox install, les dossiers montés qui manquent, au nom de l'utilisateur.
+fn recreate_volumes(app: &str, dir: &str) -> Result<(), String> {
+    let compose = fs::read_to_string(format!("{dir}/compose.yml")).unwrap_or_default();
+    let missing: Vec<String> = mounted_dirs(&compose, app)
+        .into_iter()
+        .filter(|d| !Path::new(d).exists())
+        .collect();
+    if missing.is_empty() {
+        return Ok(());
+    }
+    let user = Config::load()?
+        .get("user")
+        .ok_or("no user in /opt/dotbox/dotbox.yml")?;
+    let (uid, gid) = system::user_ids(&user)?;
+    for d in missing {
+        system::owned_dir(&d, uid, gid)?;
+        say(
+            "create",
+            &format!("{d} (left out of the backup, owned by {user})"),
+        );
+    }
+    Ok(())
 }
 
 fn backup_compose(app: &str) -> String {
@@ -395,7 +443,7 @@ pub fn run(
     })();
     apps::finish(result)?;
     // les anciens dossiers, gardés de côté: leur chemin en entier, à effacer quand tout va bien
-    let kept: Vec<String> = fs::read_dir(OPT)
+    let mut kept: Vec<String> = fs::read_dir(OPT)
         .map(|rd| {
             rd.filter_map(|e| e.ok())
                 .map(|e| e.file_name().to_string_lossy().into_owned())
@@ -404,6 +452,8 @@ pub fn run(
                 .collect()
         })
         .unwrap_or_default();
+    // read_dir rend les noms dans l'ordre du disque
+    kept.sort();
     if !kept.is_empty() {
         eprintln!();
         eprintln!("  the old folders, kept: delete them once all is fine (sudo rm -rf ...)");
@@ -470,6 +520,20 @@ mod tests {
     }
 
     /// Une archive qui sort de son dossier est refusée, rien n'est écrit hors de staging.
+    #[test]
+    fn mounted_folders() {
+        let compose = "services:\n  jellyfin:\n    volumes:\n      - /opt/jellyfin/config:/config\n      - /opt/jellyfin/cache:/cache\n      - /data/media:/data/media:ro\n      - \"/opt/jellyfin/x:/x:rw\"\n    environment:\n      - TZ=Europe/Paris\n";
+        assert_eq!(
+            mounted_dirs(compose, "jellyfin"),
+            vec![
+                "/opt/jellyfin/config",
+                "/opt/jellyfin/cache",
+                "/opt/jellyfin/x"
+            ]
+        );
+        assert!(mounted_dirs(compose, "radarr").is_empty());
+    }
+
     #[test]
     fn escape_refused() {
         let tmp = std::env::temp_dir().join(format!("dotbox-escape-test-{}", std::process::id()));
