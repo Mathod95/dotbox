@@ -6117,6 +6117,10 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       p: "Mathod95, le 29 novembre 2026: « 175 OK ».",
       reco: "Appliquée par Claude le même jour: l'ancien texte de Secure SSH (l'encadré bleu) retiré, le nouveau gardé sans son encadré. Secure SSH: le guide des clés (étapes 1 à 5), 6. Turn on the hardening, Keep your key safe. Reste le test sur le serveur (21.6, par Mathod95), puis la feature cochée (21.7).",
       refs: "#175, #218, D191, 21.6, 21.7" },
+    { t: "Le serveur de test réinstallé à neuf, sans restaurer la sauvegarde",
+      p: "Mathod95, le 29 novembre 2026, après Q109: « On ne peut pas jouer le backup sur le serveur. J'aimerais réinstaller proprement et pas utiliser la backup ».",
+      reco: "Choix de Mathod95. Rien à copier avant le formatage: les archives et la clé de sauvegarde du serveur actuel sont perdues avec lui, sans conséquence. 16.7 (restaurer sur un serveur neuf) se testera plus tard, à partir d'une sauvegarde du serveur réinstallé (sa clé gardée sur le PC), ou sur un second serveur. Reste à savoir ce qu'installe install.sh: la v0.0.8, sans trust ni le durcissement SSH, sauf un tag v0.0.9 avant (push et tag avec l'accord de Mathod95).",
+      refs: "Q109, 16.7, D188" },
   ];
 
   var QUESTIONS = [
@@ -6782,7 +6786,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       l: ["Oui, deux choses. (1) L'ancien texte répète Log in to Authelia, juste au-dessus: le compte créé par init dans admins, sudo dotbox authelia password. Le nouveau y renvoie. (2) dotbox user add n'est pas codé (la page CLI le montre sans state done): l'ancien texte le présente comme s'il marchait, le nouveau dit coming later."],
       reco: "Avis de Claude: valider #57. Pas encore tranché.",
       refs: "#57" },
-    { n: 109, t: "Des tests à faire sur le serveur de test avant que Mathod95 le formate?",
+    { n: 109, done: "D193", t: "Des tests à faire sur le serveur de test avant que Mathod95 le formate?",
       p: "Mathod95, le 29 novembre 2026: « T'as des tests à faire sur le serveur Dot Box avant que je le formate? ». Ce que Claude a vérifié (J364, J365): les archives et la clé de sauvegarde ne sont que sur le serveur.",
       l: ["Seule chose qui ne se rattrape pas: garder une sauvegarde et sa clé hors du serveur, pour tester 16.7 (restaurer sur un serveur neuf). Proposé: copier sur le PC, dans ~/.config/dotbox-test/ (600, hors du repo), secrets/backup.key et les 17 archives du 29 novembre (49,5 MB), sans rien écrire sur le serveur. Pas besoin du Saltbox.",
           "Le reste se teste aussi bien après le formatage: le durcissement SSH (21.6), le VPN (20.3), N35. Mais install.sh installera v0.0.8, sans trust ni le durcissement SSH: soit un binaire copié à la main après init, soit un tag v0.0.9 avant (push et tag avec l'accord de Mathod95)."],
@@ -7058,7 +7062,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94], "16": [82, 83, 97, 99, 138, 157, 160, 162], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
