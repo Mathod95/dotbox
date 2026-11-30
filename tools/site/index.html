@@ -342,7 +342,7 @@ span.prop-old, span.prop-new { display: block; margin: 8px 0; }
       mockup: "Mockup · sample data", job: "Install job", reset: "Reset",
       run: "Running", off: "Absent", busy: "Installing", inst: "Install ", already: "Already installed",
       boxStatus: "In development",
-      boxLead: "Dotbox installs and runs self-hosted apps on a Debian server. Each app is a small YAML manifest that Dotbox turns into a readable Docker Compose file, with the same paths, network, certificates and login every time. <span class=\"prop-old\" data-prop=\"243\">An app that is not in the catalog? If its project ships a compose file, <code>dotbox add</code> turns it into one.</span><span class=\"prop-new\" data-prop=\"243\">An app that is not in the catalog? If its project ships a compose file with a single container, <code>sudo dotbox add</code> turns it into one.</span>",
+      boxLead: "Dotbox installs and runs self-hosted apps on a Debian server. Each app is a small YAML manifest that Dotbox turns into a readable Docker Compose file, with the same paths, network, certificates and login every time. <span class=\"prop-old\" data-prop=\"243\">An app that is not in the catalog? If its project ships a compose file, <code>dotbox add</code> turns it into one.</span><span class=\"prop-new\" data-prop=\"243\">An app that is not in the catalog? If its project ships a compose file with one container, <code>sudo dotbox add</code> turns it into one. Catalog apps can have their own database.</span>",
       howK: "How it works",
       p1t: "The Dotbox service", p1k: "Rust binary",
       p1: "The engine, the API and the web interface, in a single program. It writes one <code>compose.yml</code> per app in <code>/opt/&lt;app&gt;</code>, adds the Traefik and Authelia labels and writes each app's settings before its first start. <code>dotbox diff</code> compares what you want with what is running, <code>dotbox sync</code> fixes the difference.",
@@ -523,7 +523,7 @@ span.prop-old, span.prop-new { display: block; margin: 8px 0; }
     ["sshkey", "SSH hardening", "Keys only, no root login, with a safety net: confirmed from a new connection, or rolled back on its own.", false,
       { was: true, n: 243, soon: true, variants: [["243", "Keys only, no root login, with a safety net: confirmed from a new connection, or rolled back on its own."]] }],
     ["plus", "Your own apps", "`dotbox add` turns any compose file into a Dotbox app, with the same subdomain, login and backups.", false,
-      { was: true, n: 243, variants: [["243", "`sudo dotbox add` turns a compose file with a single container into a Dotbox app, with its own subdomain, login and backups."]] }]
+      { was: true, n: 243, variants: [["243", "`sudo dotbox add` turns a compose file with one container into a Dotbox app, with its own subdomain, login and backups. Catalog apps can have their own database."]] }]
   ];
   function renderIncluded() {
     var g = document.getElementById("inclGrid"); g.innerHTML = "";
