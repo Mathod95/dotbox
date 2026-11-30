@@ -100,18 +100,18 @@ apps:
   </div>
 
   <h2 id="en-why">The four access levels</h2>
-  <div class="prop-old" data-prop="268">
-  <ul>
-    <li><b>two_factor</b>: Authelia with a password, then a 6-digit code or a passkey, for anything that controls the server (Dot Box, Traefik, Portainer, code-server).</li>
-    <li><b>one_factor</b>: Authelia with a password only, no code, for an app you share with people who find the 6-digit code a burden.</li>
-    <li><b>app</b>: the app keeps its own login. That is the case for Jellyfin, Plex and Vaultwarden, because their TV and mobile apps cannot go through the Authelia portal.</li>
-    <li><b>public</b>: no login, only for pages meant to be seen by anyone (status page, invites).</li>
-  </ul>
-  </div>
-  <div class="prop-new" data-prop="268">
+  <div class="prop-old" data-prop="289">
   <ul>
     <li><b>two_factor</b>: Authelia with a password, then a 6-digit code or a passkey, for most apps, and for anything that controls the server (Dot Box, Traefik, code-server).</li>
     <li><b>one_factor</b>: Authelia with a password only, no code, for an app you share with people who find the 6-digit code a burden.</li>
+    <li><b>app</b>: the app keeps its own login. That is the case for Jellyfin, Plex and Vaultwarden, because their TV and mobile apps cannot go through the Authelia portal, and for Seerr, which you share with family and friends.</li>
+    <li><b>public</b>: no login, only for pages meant to be seen by anyone (Wizarr's invites).</li>
+  </ul>
+  </div>
+  <div class="prop-new" data-prop="289">
+  <ul>
+    <li><b>two_factor</b>: Authelia with a password, then a 6-digit code or a passkey, for most apps, and for anything that controls the server (Dot Box, Traefik, code-server).</li>
+    <li><b>one_factor</b>: Authelia with a password only, no code, if you find the 6-digit code a burden. Like <code>two_factor</code>, only for accounts of the <code>admins</code> group.</li>
     <li><b>app</b>: the app keeps its own login. That is the case for Jellyfin, Plex and Vaultwarden, because their TV and mobile apps cannot go through the Authelia portal, and for Seerr, which you share with family and friends.</li>
     <li><b>public</b>: no login, only for pages meant to be seen by anyone (Wizarr's invites).</li>
   </ul>

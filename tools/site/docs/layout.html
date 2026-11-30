@@ -179,6 +179,8 @@ html[lang="en"] .prop-new::before { content: "#" attr(data-prop) " · Added once
 .prose .prop-new pre .p { color: var(--accent); }
 span.prop-old, span.prop-new { display: inline-block; padding: 28px 12px 10px; margin: 4px 0; }
 span.prop-old::before, span.prop-new::before { top: 8px; left: 12px; font-size: 10px; }
+/* dans un bloc de code: le bleu au-dessus du vert, les longues lignes à la ligne, la suite du bloc dessous */
+pre > span.prop-old, pre > span.prop-new { display: block; margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 li > span.prop-old, li > span.prop-new, td > span.prop-old, td > span.prop-new { display: block; }
 li > span.prop-old, td > span.prop-old { margin-bottom: 8px; }
 

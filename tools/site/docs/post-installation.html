@@ -130,7 +130,6 @@
 
   <h2 id="en-doctor">Run dotbox doctor</h2>
   <p>First, <code>doctor</code> checks the server and lists what is left to do. Each point below matches one of its lines.</p>
-  <div class="prop-old" data-prop="237">
   <pre><span class="p">$</span> dotbox doctor
 <span class="c">┌</span>  dotbox doctor
 <span class="c">│</span>
@@ -150,46 +149,18 @@
 <span class="c">│    → sudo reboot, when it suits you</span>
 <span class="w">▲</span>  SSH            2 to look at
 <span class="c">│</span><span class="w">    accepts passwords</span>
-<span class="c">│    → see https://mathod95.github.io/dotbox/getting-started/post-installation/</span>
+<span class="prop-old" data-prop="237"><span class="c">│    → see https://mathod95.github.io/dotbox/getting-started/post-installation/</span>
 <span class="c">│</span><span class="w">    allows root login</span>
 <span class="c">│    → see https://mathod95.github.io/dotbox/getting-started/post-installation/</span>
-<span class="ok">◇</span>  Disk           / 11% used
+</span><span class="prop-new" data-prop="237"><span class="c">│    → sudo dotbox config set ssh.hardened true, then dotbox sync, see https://mathod95.github.io/dotbox/getting-started/post-installation/</span>
+<span class="c">│</span><span class="w">    allows root login</span>
+<span class="c">│    → sudo dotbox config set ssh.hardened true, then dotbox sync, see https://mathod95.github.io/dotbox/getting-started/post-installation/</span>
+</span><span class="ok">◇</span>  Disk           / 11% used
 <span class="w">▲</span>  Backup         only on this server: a dead disk takes the backups with it
 <span class="c">│    → add a remote destination, see https://mathod95.github.io/dotbox/getting-started/backup/</span>
 <span class="ok">◇</span>  Service        dotbox running, web gate: refuses without Traefik's secret, answers with it
 <span class="c">│</span>
 <span class="c">└</span>  <span class="w">3 sections to look at</span></pre>
-  </div>
-  <div class="prop-new" data-prop="237">
-  <pre><span class="p">$</span> dotbox doctor
-<span class="c">┌</span>  dotbox doctor
-<span class="c">│</span>
-<span class="ok">◇</span>  System         Debian GNU/Linux 13 (trixie) amd64
-<span class="ok">◇</span>  Docker         29.10.0, network dotbox, local logs, live-restore
-<span class="ok">◇</span>  DNS            *.example.com points to this server
-<span class="ok">◇</span>  Containers     18 running
-<span class="ok">◇</span>  Certificates   15 valid, the first ends in 87 days
-<span class="ok">◇</span>  CrowdSec       running, bouncer rules in INPUT and DOCKER-USER
-<span class="ok">◇</span>  Apps           none waiting for their first-run setup
-<span class="w">▲</span>  Updates        3 to look at
-<span class="c">│</span><span class="w">    3 system updates pending (1 security)</span>
-<span class="c">│    → sudo apt update &amp;&amp; sudo apt full-upgrade</span>
-<span class="c">│</span><span class="w">    automatic security updates are off</span>
-<span class="c">│    → sudo apt install unattended-upgrades &amp;&amp; sudo dpkg-reconfigure unattended-upgrades</span>
-<span class="c">│</span><span class="w">    reboot required</span>
-<span class="c">│    → sudo reboot, when it suits you</span>
-<span class="w">▲</span>  SSH            2 to look at
-<span class="c">│</span><span class="w">    accepts passwords</span>
-<span class="c">│    → sudo dotbox config set ssh.hardened true, then dotbox sync, see https://mathod95.github.io/dotbox/getting-started/post-installation/</span>
-<span class="c">│</span><span class="w">    allows root login</span>
-<span class="c">│    → sudo dotbox config set ssh.hardened true, then dotbox sync, see https://mathod95.github.io/dotbox/getting-started/post-installation/</span>
-<span class="ok">◇</span>  Disk           / 11% used
-<span class="w">▲</span>  Backup         only on this server: a dead disk takes the backups with it
-<span class="c">│    → add a remote destination, see https://mathod95.github.io/dotbox/getting-started/backup/</span>
-<span class="ok">◇</span>  Service        dotbox running, web gate: refuses without Traefik's secret, answers with it
-<span class="c">│</span>
-<span class="c">└</span>  <span class="w">3 sections to look at</span></pre>
-  </div>
 
   <h2 id="en-updates">Update the system</h2>
   <p>Dot Box does not update the system and never reboots the server: you choose when. <code>doctor</code> reports:</p>
