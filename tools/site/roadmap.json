@@ -1363,7 +1363,7 @@
     {
       "stage": "updates",
       "domain": "updates",
-      "status": "progress",
+      "status": "done",
       "fr": "Moteur: rafraîchit le catalogue à chaque `dotbox update`, chaque nuit et après une restauration, sans changer de binaire. `dotbox diff` et `dotbox sync` disent quand il a été lu",
       "en": "Engine: refreshes the catalog on every `dotbox update`, every night and after a restore, without changing the binary. `dotbox diff` and `dotbox sync` say when it was read",
       "doc": "update",
@@ -1372,7 +1372,8 @@
         "J208",
         "Q112",
         "D197",
-        "J387"
+        "J387",
+        "16.13"
       ]
     },
     {
