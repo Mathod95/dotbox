@@ -4073,6 +4073,13 @@ sudo: cp -p /usr/local/bin/dotbox /usr/local/bin/dotbox-0.0.8-trust.bak ; instal
       does: "Vérifier le correctif et l'état du serveur.",
       effect: "Aucun.",
       result: "Recréés au nom de <user>: /opt/jellyfin/cache et /opt/plex/transcode (laissés hors de la sauvegarde). cache en 1000:1000. qBittorrent garde 5.3.0-2, comme avant. diff: 2 différences (autobrr, maintainerr), plus qbittorrent: /opt/dotbox restauré remet le catalogue rangé de 04:00, où qbittorrent était encore en 5.3.0-2, c'est attendu. Seuls les deux socket proxies ne sont pas healthy (sans healthcheck).",
+      undo: "Rien à annuler." },
+    { id: "J372", time: "02:41", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "Avant le formatage: deux affirmations de Claude vérifiées (30 novembre)",
+      cmd: `sudo: l'image de qbittorrent dans catalog/ de /opt/dotbox et de ses deux copies .before-restore ; ssh-keygen -lf authorized_keys de <user> (taille et type seulement) ; le nombre de containers pas healthy ; l'empreinte du binaire ; le nombre de fichiers dans /etc/ssh/sshd_config.d`,
+      does: "Vérifier ce que J371 (le catalogue de 04:00) et J363 (les types des clés) affirmaient sans l'avoir contrôlé.",
+      effect: "Aucun.",
+      result: "Le catalogue avant la restauration avait qbittorrent 5.3.1-1, le restauré a 5.3.0-2: J371 est juste. Les 5 clés: 2 RSA, 3 ED25519: J363 est juste. 2 containers sans healthy, comme avant (J366). Le binaire est toujours 615d4a5831f29789 (sans le tri de la liste, fait après sur le PC), sshd_config.d est vide: le durcissement n'a jamais été activé, le serveur n'est pas encore formaté.",
       undo: "Rien à annuler." }
   ];
 
@@ -7044,7 +7051,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Pendant un redémarrage d'Authelia, toutes les apps protégées répondent 404",
       p: "Vu le 29 novembre 2026 pendant le test de trust (J360, J361): juste après le redémarrage d'Authelia, uptime-kuma a répondu 404, puis normalement quelques secondes plus tard.",
       reco: "(1) La cause: le middleware authelia (forwardAuth) est déclaré par les labels du container authelia. Pendant son redémarrage, le container n'existe plus pour Traefik, le middleware non plus, et Traefik retire toutes les routes qui l'utilisent (« middleware authelia@docker does not exist »), 8 à 9 s. Ça arrive à chaque redémarrage d'Authelia: trust, une app passée en one_factor (D178), une mise à jour d'Authelia. (2) C'est fermé, pas ouvert: un 404, aucune app servie sans contrôle. Les sessions restent (Redis, D178). (3) Avis de Claude: déclarer le middleware dans un fichier de Traefik (le fournisseur file, /opt/traefik/config/dynamic/), plus dans les labels d'Authelia. Il existe alors en permanence: pendant le redémarrage, Traefik ne joint pas Authelia et répond une erreur 5xx au lieu d'un 404 (toujours fermé), sans retirer les routes, et le retour est immédiat. Pas encore tranché, à faire avec l'accord de Mathod95, puis tester un redémarrage d'Authelia.",
-      refs: "J360, J361, D178, 20.7" }
+      refs: "J360, J361, D178, 20.7" },
+    { t: "Avant le formatage: ce qui est testé, ce qui ne l'est pas, et deux bugs du filet SSH",
+      p: "Mathod95, le 30 novembre 2026: « Le site n'est plus up en local! Tu as fait tous les tests dont tu avais besoin? ».",
+      reco: "La réponse de Claude: non, pas tous. (1) Testé: trust depuis la maison et depuis l'adresse du serveur (J359, J360, J362), la restauration complète (J370). (2) Pas testé: le durcissement SSH (21.6, jamais lancé sur un serveur), les questions de dotbox trust add dans un terminal (les essais donnaient le nom et la politique, l'adresse SSH était prise seule), trust depuis un téléphone hors de la maison, le VPN (20.3). Correction de J360: le tableau de bord de Traefik ouvert sans connexion en bypass est déduit de la règle d'Authelia, il n'a pas été essayé. (3) Deux bugs trouvés en relisant src/ssh.rs, pas encore corrigés, quand un second changement SSH arrive avant la confirmation du premier. Premier bug: si le second changement échoue (sshd -t, sshd -T, reload ou le minuteur), apply remet le premier, pas encore confirmé, mais efface previous.conf: le filet n'a plus rien à remettre, et le premier changement reste sans avoir été confirmé. C'est le cas qui peut bloquer l'accès. Second bug: confirm compare la connexion à la date de previous.conf, qui reste celle du premier changement: une connexion ouverte entre les deux confirme le second sans l'avoir éprouvé. (4) Avis de Claude: corriger les deux, avec des tests, avant 21.6 et avant tout tag v0.0.9. Aucun de ces tests ne demande l'installation actuelle: le formatage peut se faire avant. Pas appliqué sans l'accord de Mathod95.",
+      refs: "J360, J372, 20.3, 20.7, 21.2, 21.6, D188" }
   ];
 
   var LABELS = { fait: "fait", echec: "échec", propose: "proposé", valide: "validé", refuse: "refusé", remplace: "remplacé", backlog: "backlog" };
@@ -7104,7 +7115,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "14": [213, 214, 215, 216, 217, 218, 298, 303],
     "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371],
     "18": [326, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342],
-    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362], "21": [363],
+    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362], "21": [363, 372],
     "1": [6, 7, 8, 9, 10, 11, 12, 14, 15],
     "2": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 67, 69, 70],
     "3": [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43],
@@ -7125,7 +7136,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
     "6": [22, 23, 27], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "15": [45, 56, 59, 60, 61], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "20": [105, 106], "21": [107, 108], "18": [96, 98]
   };
-  var NHOME = { "sans": [34], "20": [35], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27], "17": [20] };
+  var NHOME = { "sans": [34], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27], "17": [20] };
   var placed = {};
   function jOf(key) {
     var nums = HOME[key] || [];
