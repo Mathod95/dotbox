@@ -6426,7 +6426,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Deux défauts corrigés, l'aide sur le VPN notée pour plus tard, et tout le site relu",
       p: "Mathod95, le 30 novembre 2026, sur N35: « Je pensais que le Redis servait à ne pas avoir d'interruption? ». Sur « the last SSH change was undone » et « │  bypass »: « Corrige! ». Sur le VPN dans l'aide: « Pas grave, on verra ça plus tard, mais on se le note! ». Puis: « Vérifie qu'on a bien tout noté partout et update tout partout! », « Tu peux refaire une passe complète sur l'entièreté du site et vérifier s'il y a des anomalies! Update les blue/green si besoin! », et « Tu me listes tous les blue/green par la suite, et je vais essayer de t'en valider un maximum ».",
       reco: "Fait par Claude le même jour (J396). Redis garde les sessions: personne n'est déconnecté quand Authelia redémarre (D178). Il n'évite pas la coupure: pendant environ 9 secondes, Traefik ne trouve plus authelia@docker, déclaré par les labels du container d'Authelia, et les apps derrière Authelia répondent 404 (N35, reportée). L'aide sur le VPN est en Q115.",
-      refs: "D178, N35, J396, Q115, #231-#253" }
+      refs: "D178, N35, J396, Q115, #231-#253" },
+    { t: "#189 refaite dans la page, le détail des accès pour plus tard, et les textes jamais proposés seulement dans le chat",
+      p: "Mathod95, le 30 novembre 2026, après le texte proposé dans le chat pour #189 (Q119): « Ne me propose pas ici, fais un blue/green, c'est fou ça! Je sais que pas tout, ça sera décrit sur leur page d'application ou dans la page des accès! On se le note pour penser à l'ajouter plus tard! ».",
+      reco: "Fait par Claude le même jour. (1) #189 refaite sous son numéro avec le texte de Q119, à valider. (2) Le détail (le défaut de chaque app, la configuration de départ, ce que bloque un changement) est dans En vrac (V3), à ajouter plus tard aux pages des apps et à Accessing Apps. (3) Quand Mathod95 corrige une proposition, Claude la refait directement dans la page, sous son numéro, sans proposer le texte dans le chat ni demander s'il faut l'écrire. La validation reste à Mathod95.",
+      refs: "Q119, V3, #189, #191, #235" }
   ];
 
   var QUESTIONS = [
@@ -7168,13 +7172,13 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "Après ce code, #231, #243 et #249, la page Your own apps, la page CLI et le message de add ne diraient plus « un seul container »."],
       reco: "Avis de Claude: le coder pour une app avec sa base ou son cache, et refuser clairement le reste. Jusque-là, #243 reste vraie pour dotbox add. Mathod95, le 30 novembre 2026: « Note tout ce qu'on vient de se dire, je passe à un autre blue/green, on verra ça par la suite! ». De côté: #231, #243 et #249 attendent ce choix et ne sont pas à valider. Si dotbox add le gère, elles sont à refaire avec les pages Your own apps et CLI et le message de add (Q117). Sinon, elles peuvent être validées telles quelles. À la reprise: d'abord un plan détaillé dans le Journal, puis son accord avant de coder. Aucun code modifié.",
       refs: "D80, D159, 18.4, Q117, #231, #243, #249" },
-    { n: 119, t: "#189 (accueil, Access per app): « for the apps that run your server » est-il vrai?",
+    { n: 119, done: "D203", t: "#189 (accueil, Access per app): « for the apps that run your server » est-il vrai?",
       p: "Mathod95, le 30 novembre 2026: « That run your server, j'imagine que tu parles des apps core et pas le reste! Dans ce cas c'est faux aussi, car par défaut on active le two_factor partout et on autorise de passer certaines apps en one_factor si on le souhaite? ».",
       l: ["Oui, la phrase est fausse, dans l'ancien texte aussi: two_factor n'est pas réservé au core. 15 des 20 apps du catalogue l'ont par défaut, comme le tableau de bord de Traefik et l'interface web.",
           "Pas partout: Jellyfin, Plex, Seerr et Vaultwarden sont en app, Wizarr en public. Les cinq sont sans Authelia par défaut. Jellyfin, Plex, Seerr et Wizarr restent derrière lui jusqu'à la fin de leur assistant de départ, et la page /admin de Vaultwarden toujours.",
           "Passer une app en one_factor: à l'installation avec --access, ou après avec dotbox config set apps.<app>.access one_factor puis dotbox sync. Le core n'a pas ce réglage, mais un réseau de confiance peut lui demander moins.",
           "Proposé pour #189: « `two_factor` by default for most apps. You can switch an app to `one_factor`, a password only. `app` for apps with their own login, like media servers and their TV apps, `public` for an invite page. »"],
-      reco: "Avis de Claude: refaire #189 ainsi. Pas encore tranché.",
+      reco: "Avis de Claude: refaire #189 ainsi. Tranché en D203.",
       refs: "D178, #189, #191, #235" }
   ];
 
@@ -7450,7 +7454,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],

@@ -506,7 +506,7 @@ span.prop-old, span.prop-new { display: block; margin: 8px 0; }
     ["lock", "One login, two factors", "Authelia in front of your apps: a password, then a 6-digit code or a passkey."],
     ["key", "Access per app", "`two_factor` for the apps that run your server, `app` for media servers and their TV apps, `public` for an invite page.", false,
       { was: true, n: 189, variants: [
-        ["189", "`two_factor` for the apps that run your server, `one_factor` for a password only, `app` for media servers and their TV apps, `public` for an invite page."]] }],
+        ["189", "`two_factor` by default for most apps. You can switch an app to `one_factor`, a password only. `app` for apps with their own login, like media servers and their TV apps, `public` for an invite page."]] }],
     ["shield", "Attacks blocked", "CrowdSec reads the SSH and web logs, bans attackers at the firewall and stops web attacks before they reach an app."],
     ["compose", "Plain Docker Compose", "One readable `compose.yml` per app, on its official image at a pinned version. Your changes go in `compose.override.yml`."],
     ["link", "Auto-connect", "Your apps wired together in one command: qBittorrent in Radarr and Sonarr, the indexers of Prowlarr, the root folders.", true],
