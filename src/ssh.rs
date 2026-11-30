@@ -4,6 +4,7 @@
 //! un minuteur systemd de 5 minutes remet SSH comme avant, sauf si `sudo dotbox ssh confirm` est
 //! tapé depuis une nouvelle connexion, qui prouve que la clé entre. Dot Box ne crée aucune clé.
 
+use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::config::Config;
@@ -18,6 +19,9 @@ const DIR: &str = "/opt/dotbox/ssh";
 /// Ce qu'il y avait avant le dernier changement, tant qu'il n'est pas confirmé (vide: pas de
 /// fichier). Sa présence veut dire: un changement attend sudo dotbox ssh confirm.
 const PREVIOUS: &str = "/opt/dotbox/ssh/previous.conf";
+/// Le moment du dernier changement appliqué, en secondes depuis le démarrage du serveur: une
+/// connexion ouverte avant lui ne prouve rien (N36).
+const CHANGED: &str = "/opt/dotbox/ssh/changed";
 /// Écrit par le filet quand il a remis SSH comme avant.
 const UNDONE: &str = "/opt/dotbox/ssh/undone";
 const UNIT: &str = "dotbox-ssh-revert";
@@ -205,125 +209,198 @@ fn preflight(user: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Remet le fichier tel qu'il était (None: pas de fichier).
-fn put_back(old: Option<&str>) -> Result<(), String> {
-    match old {
-        Some(t) => {
-            system::write_if_changed(FILE, t, 0o644)?;
+/// Les fichiers du durcissement, remplacés par un dossier à part dans les tests.
+struct Files {
+    conf: PathBuf,
+    previous: PathBuf,
+    changed: PathBuf,
+    undone: PathBuf,
+}
+
+impl Files {
+    fn real() -> Files {
+        Files {
+            conf: FILE.into(),
+            previous: PREVIOUS.into(),
+            changed: CHANGED.into(),
+            undone: UNDONE.into(),
         }
-        None => {
-            if std::path::Path::new(FILE).exists() {
-                std::fs::remove_file(FILE).map_err(|e| format!("cannot remove {FILE}: {e}"))?;
+    }
+}
+
+/// Ce que le durcissement demande au système, remplacé dans les tests pour simuler les pannes.
+trait Server {
+    /// sshd -t, puis sshd -T avec le durcissement
+    fn verify(&self, hardened: bool) -> Result<(), String>;
+    fn reload(&self) -> Result<(), String>;
+    fn start_net(&self) -> Result<(), String>;
+    fn stop_net(&self);
+    /// les secondes depuis le démarrage du serveur
+    fn uptime(&self) -> Result<f64, String>;
+}
+
+struct Real;
+
+impl Server for Real {
+    /// Le fichier est valable et gagne bien (rien d'autre ne remet le mot de passe ou root).
+    fn verify(&self, hardened: bool) -> Result<(), String> {
+        system::run("sshd", &["-t"]).map_err(|e| format!("sshd -t refused it: {e}"))?;
+        if hardened {
+            let (password, root) = crate::doctor::parse_sshd(&system::run("sshd", &["-T"])?);
+            if password || root {
+                return Err(format!(
+                    "another file of /etc/ssh/sshd_config.d or {MAIN} wins over {FILE} (sshd -T still says {})",
+                    if password {
+                        "passwordauthentication yes"
+                    } else {
+                        "permitrootlogin yes"
+                    }
+                ));
             }
         }
+        Ok(())
     }
-    Ok(())
+
+    fn reload(&self) -> Result<(), String> {
+        system::run("systemctl", &["reload", "ssh"]).map(|_| ())
+    }
+
+    /// Le filet: un minuteur systemd qui lance dotbox ssh revert.
+    fn start_net(&self) -> Result<(), String> {
+        self.stop_net();
+        let bin = std::env::current_exe()
+            .map(|p| p.display().to_string())
+            .unwrap_or_else(|_| "/usr/local/bin/dotbox".into());
+        system::run(
+            "systemd-run",
+            &[
+                &format!("--unit={UNIT}"),
+                &format!("--on-active={}", MINUTES * 60),
+                "--timer-property=AccuracySec=1s",
+                &bin,
+                "ssh",
+                "revert",
+            ],
+        )
+        .map(|_| ())
+    }
+
+    fn stop_net(&self) {
+        let _ = system::run("systemctl", &["stop", &format!("{UNIT}.timer")]);
+        let _ = system::run("systemctl", &["reset-failed", &format!("{UNIT}.service")]);
+    }
+
+    fn uptime(&self) -> Result<f64, String> {
+        read("/proc/uptime")
+            .and_then(|t| t.split_whitespace().next()?.parse().ok())
+            .ok_or_else(|| "cannot read /proc/uptime".into())
+    }
 }
 
-/// sshd -t puis sshd -T: le fichier est valable et gagne bien (rien d'autre ne remet le mot de
-/// passe ou root).
-fn verify(hardened: bool) -> Result<(), String> {
-    system::run("sshd", &["-t"]).map_err(|e| format!("sshd -t refused it: {e}"))?;
-    if hardened {
-        let (password, root) = crate::doctor::parse_sshd(&system::run("sshd", &["-T"])?);
-        if password || root {
-            return Err(format!(
-                "another file of /etc/ssh/sshd_config.d or {MAIN} wins over {FILE} (sshd -T still says {})",
-                if password {
-                    "passwordauthentication yes"
-                } else {
-                    "permitrootlogin yes"
-                }
-            ));
+fn remove(path: &std::path::Path) -> Result<(), String> {
+    match std::fs::remove_file(path) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+            Err(format!("cannot remove {}: {e}", path.display()))
         }
+        _ => Ok(()),
+    }
+}
+
+/// Écrit le fichier de SSH, ou le retire (None).
+fn put(f: &Files, text: Option<&str>) -> Result<(), String> {
+    match text {
+        Some(t) => system::write_if_changed(&f.conf.to_string_lossy(), t, 0o644).map(|_| ()),
+        None => remove(&f.conf),
+    }
+}
+
+/// Remet le dernier état confirmé. previous.conf, qui le garde, ne part qu'une fois SSH relu:
+/// en cas d'échec, le filet (ou le démarrage du service) peut encore le remettre. Rend false
+/// s'il n'y avait rien à remettre.
+fn restore(f: &Files, sys: &dyn Server) -> Result<bool, String> {
+    let Ok(old) = std::fs::read_to_string(&f.previous) else {
+        return Ok(false);
+    };
+    put(f, (!old.is_empty()).then_some(old.as_str()))?;
+    sys.verify(false)?;
+    sys.reload()?;
+    remove(&f.previous)?;
+    let _ = remove(&f.changed);
+    sys.stop_net();
+    Ok(true)
+}
+
+/// Change le fichier de SSH (None: le retire). Le filet est armé avant d'écrire. Un échec, à
+/// n'importe quelle étape, ramène au dernier état confirmé: pas à un premier changement qui
+/// attend encore sa confirmation, et qui resterait alors sans filet (N36).
+fn change(f: &Files, sys: &dyn Server, wanted: Option<&str>) -> Result<(), String> {
+    if !f.previous.exists() {
+        let now = std::fs::read_to_string(&f.conf).unwrap_or_default();
+        system::write_if_changed(&f.previous.to_string_lossy(), &now, 0o600)?;
+    }
+    let done = (|| {
+        if wanted.is_some() {
+            sys.start_net()
+                .map_err(|e| format!("the safety net did not start ({e})"))?;
+        }
+        put(f, wanted)?;
+        sys.verify(wanted.is_some())?;
+        sys.reload()?;
+        system::write_if_changed(
+            &f.changed.to_string_lossy(),
+            &format!("{}\n", sys.uptime()?),
+            0o600,
+        )
+        .map(|_| ())
+    })();
+    if let Err(e) = done {
+        return Err(match restore(f, sys) {
+            Ok(_) => format!("{e}: SSH is back to its last confirmed settings"),
+            Err(e2) => format!(
+                "{e}\nand SSH could not be put back ({e2}): keep this session open, and check sudo sshd -t"
+            ),
+        });
+    }
+    let _ = remove(&f.undone);
+    if wanted.is_none() {
+        // plus de durcissement: rien à confirmer
+        sys.stop_net();
+        remove(&f.previous)?;
+        remove(&f.changed)?;
     }
     Ok(())
 }
 
-fn reload() -> Result<(), String> {
-    system::run("systemctl", &["reload", "ssh"]).map(|_| ())
-}
-
-fn stop_net() {
-    let _ = system::run("systemctl", &["stop", &format!("{UNIT}.timer")]);
-    let _ = system::run("systemctl", &["reset-failed", &format!("{UNIT}.service")]);
-}
-
-/// Le filet: un minuteur systemd qui lance dotbox ssh revert.
-fn start_net() -> Result<(), String> {
-    stop_net();
-    let bin = std::env::current_exe()
-        .map(|p| p.display().to_string())
-        .unwrap_or_else(|_| "/usr/local/bin/dotbox".into());
-    system::run(
-        "systemd-run",
-        &[
-            &format!("--unit={UNIT}"),
-            &format!("--on-active={}", MINUTES * 60),
-            "--timer-property=AccuracySec=1s",
-            &bin,
-            "ssh",
-            "revert",
-        ],
-    )
-    .map(|_| ())
-}
-
-/// dotbox sync: écrit ou retire le fichier, vérifie, relit SSH. Un durcissement écrit arme le
-/// filet. Rend le résumé de l'étape.
+/// dotbox sync: écrit ou retire le fichier, vérifie, relit SSH, avec le filet pour un
+/// durcissement. Rend le résumé de l'étape.
 pub fn apply(s: &Settings, user: &str) -> Result<String, String> {
     let wanted = s.wanted();
-    let now = read(FILE);
-    if wanted == now {
+    if wanted == read(FILE) {
         return Ok("nothing to change".into());
     }
     if wanted.is_some() {
         preflight(user)?;
     }
-    // ce qui était là avant: gardé jusqu'à la confirmation (pas écrasé par un second changement)
-    if !waiting() {
-        system::write_if_changed(PREVIOUS, now.as_deref().unwrap_or_default(), 0o600)?;
-        let _ = std::fs::set_permissions(DIR, std::os::unix::fs::PermissionsExt::from_mode(0o700));
+    std::fs::create_dir_all(DIR).map_err(|e| format!("cannot create {DIR}: {e}"))?;
+    std::fs::set_permissions(DIR, std::os::unix::fs::PermissionsExt::from_mode(0o700))
+        .map_err(|e| format!("cannot set the permissions of {DIR}: {e}"))?;
+    change(&Files::real(), &Real, wanted.as_deref())?;
+    if wanted.is_none() {
+        say("remove", FILE);
+        say("reload", "ssh");
+        return Ok("hardening removed, SSH reloaded".into());
     }
-    put_back(wanted.as_deref())?;
-    if let Err(e) = verify(wanted.is_some()).and_then(|_| reload()) {
-        put_back(now.as_deref())?;
-        let _ = std::fs::remove_file(PREVIOUS);
-        let _ = reload();
-        return Err(format!("{e}: SSH is back as it was"));
-    }
-    let _ = std::fs::remove_file(UNDONE);
-    match wanted {
-        Some(_) => {
-            say("write", FILE);
-            say("reload", "ssh (open sessions stay open)");
-            if let Err(e) = start_net() {
-                // sans filet, on ne garde pas le changement
-                put_back(now.as_deref())?;
-                let _ = reload();
-                let _ = std::fs::remove_file(PREVIOUS);
-                return Err(format!(
-                    "the safety net did not start ({e}): SSH is back as it was"
-                ));
-            }
-            say(
-                "next",
-                &format!(
-                    "open a NEW SSH connection and run sudo dotbox ssh confirm there, within {MINUTES} minutes"
-                ),
-            );
-            Ok(format!(
-                "hardened, {MINUTES} minutes to run sudo dotbox ssh confirm from a new connection"
-            ))
-        }
-        None => {
-            stop_net();
-            let _ = std::fs::remove_file(PREVIOUS);
-            say("remove", FILE);
-            say("reload", "ssh");
-            Ok("hardening removed, SSH reloaded".into())
-        }
-    }
+    say("write", FILE);
+    say("reload", "ssh (open sessions stay open)");
+    say(
+        "next",
+        &format!(
+            "open a NEW SSH connection and run sudo dotbox ssh confirm there, within {MINUTES} minutes"
+        ),
+    );
+    Ok(format!(
+        "hardened, {MINUTES} minutes to run sudo dotbox ssh confirm from a new connection"
+    ))
 }
 
 /// /proc/<pid>/stat: le début du processus, en tops d'horloge depuis le démarrage (champ 22).
@@ -332,40 +409,24 @@ pub fn stat_start(text: &str) -> Option<u64> {
     rest.split_whitespace().nth(19)?.parse().ok()
 }
 
-fn boot_time() -> Option<u64> {
-    read("/proc/stat")?
-        .lines()
-        .find_map(|l| l.strip_prefix("btime "))
-        .and_then(|t| t.trim().parse().ok())
-}
-
 /// Le moment où la connexion SSH en cours a été ouverte: le processus sshd le plus proche
-/// parmi les parents (sshd-session sur Debian 13), en secondes depuis 1970.
-fn session_started() -> Option<u64> {
-    let ticks: u64 = system::run("getconf", &["CLK_TCK"])
+/// parmi les parents (sshd-session sur Debian 13), en secondes depuis le démarrage du serveur,
+/// comme /proc/uptime: l'heure du serveur peut changer, pas ce compte.
+fn session_started() -> Option<f64> {
+    let ticks: f64 = system::run("getconf", &["CLK_TCK"])
         .ok()
         .and_then(|t| t.parse().ok())
-        .unwrap_or(100);
+        .unwrap_or(100.0);
     let mut pid = std::process::id();
     for _ in 0..16 {
         pid = crate::trust::parent(pid).filter(|p| *p > 1)?;
         let comm = read(&format!("/proc/{pid}/comm")).unwrap_or_default();
         if comm.trim().starts_with("sshd") {
             let start = stat_start(&read(&format!("/proc/{pid}/stat"))?)?;
-            return Some(boot_time()? + start / ticks);
+            return Some(start as f64 / ticks);
         }
     }
     None
-}
-
-fn modified(path: &str) -> Option<u64> {
-    std::fs::metadata(path)
-        .ok()?
-        .modified()
-        .ok()?
-        .duration_since(UNIX_EPOCH)
-        .ok()
-        .map(|d| d.as_secs())
 }
 
 pub fn run(action: &Action) -> Result<(), String> {
@@ -378,26 +439,30 @@ pub fn run(action: &Action) -> Result<(), String> {
     }
 }
 
+/// La connexion prouve-t-elle que la clé entre avec les réglages en place? Seulement si elle a
+/// été ouverte après le dernier changement, une seconde de marge en plus: sshd relit sa
+/// configuration juste après le reload. Sans la date du changement: non.
+fn proves(started: Option<f64>, changed: Option<f64>) -> Result<(), String> {
+    let Some(started) = started else {
+        return Err("run it from an SSH connection: a new one proves your key gets in".into());
+    };
+    if changed.is_some_and(|c| started > c + 1.0) {
+        Ok(())
+    } else {
+        Err("this connection was opened before the last change: open a new SSH connection and run it there, it proves your key gets in".into())
+    }
+}
+
 fn confirm() -> Result<(), String> {
     if !waiting() {
         return Err("nothing to confirm: no SSH change is waiting".into());
     }
-    let changed = modified(PREVIOUS).unwrap_or(u64::MAX);
-    match session_started() {
-        None => {
-            return Err(
-                "run it from an SSH connection: a new one proves your key gets in".into(),
-            )
-        }
-        Some(t) if t < changed => {
-            return Err(
-                "this connection was opened before the change: open a new SSH connection and run it there, it proves your key gets in".into(),
-            )
-        }
-        Some(_) => {}
-    }
-    stop_net();
-    std::fs::remove_file(PREVIOUS).map_err(|e| format!("cannot remove {PREVIOUS}: {e}"))?;
+    let changed = read(CHANGED).and_then(|t| t.trim().parse().ok());
+    proves(session_started(), changed)?;
+    let f = Files::real();
+    remove(&f.previous)?;
+    let _ = remove(&f.changed);
+    Real.stop_net();
     say(
         "ok",
         "SSH hardening kept: this connection came in with your key",
@@ -406,22 +471,17 @@ fn confirm() -> Result<(), String> {
     Ok(())
 }
 
-/// Le filet: remet ce qu'il y avait avant le changement, et le note pour diff et doctor.
-/// Rend false s'il n'y avait rien à remettre.
+/// Le filet: remet le dernier état confirmé, et le note pour diff et doctor. Rend false s'il
+/// n'y avait rien à remettre.
 pub fn revert() -> Result<bool, String> {
-    let Some(old) = read(PREVIOUS) else {
+    if !restore(&Files::real(), &Real)? {
         return Ok(false);
-    };
-    put_back((!old.is_empty()).then_some(old.as_str()))?;
-    system::run("sshd", &["-t"])?;
-    reload()?;
+    }
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or_default();
     system::write_if_changed(UNDONE, &format!("{now}\n"), 0o600)?;
-    let _ = std::fs::remove_file(PREVIOUS);
-    stop_net();
     say(
         "undone",
         &format!("no sudo dotbox ssh confirm within {MINUTES} minutes: SSH is back as it was"),
@@ -523,5 +583,149 @@ mod tests {
         assert_eq!(stat_start(stat), Some(987654));
         let odd = "9 (a b) c) S 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 4242 x";
         assert_eq!(stat_start(odd), Some(4242));
+    }
+
+    /// Un serveur simulé: `fail` nomme l'étape en panne, `net` dit si le filet est armé.
+    #[derive(Default)]
+    struct Fake {
+        fail: std::cell::RefCell<Vec<&'static str>>,
+        net: std::cell::Cell<bool>,
+        now: std::cell::Cell<f64>,
+    }
+
+    impl Fake {
+        fn step(&self, name: &str) -> Result<(), String> {
+            let mut fail = self.fail.borrow_mut();
+            match fail.iter().position(|f| *f == name) {
+                // une panne ne sert qu'une fois: la suivante (le retour) passe
+                Some(i) => {
+                    fail.remove(i);
+                    Err(format!("{name} failed"))
+                }
+                None => Ok(()),
+            }
+        }
+    }
+
+    impl Server for Fake {
+        fn verify(&self, _: bool) -> Result<(), String> {
+            self.step("verify")
+        }
+        fn reload(&self) -> Result<(), String> {
+            self.step("reload")
+        }
+        fn start_net(&self) -> Result<(), String> {
+            // comme le vrai: l'ancien minuteur est arrêté avant de lancer le nouveau
+            self.net.set(false);
+            self.step("net")?;
+            self.net.set(true);
+            Ok(())
+        }
+        fn stop_net(&self) {
+            self.net.set(false);
+        }
+        fn uptime(&self) -> Result<f64, String> {
+            self.step("uptime").map(|_| self.now.get())
+        }
+    }
+
+    fn files(name: &str) -> Files {
+        let dir = std::env::temp_dir().join(format!("dotbox-ssh-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        Files {
+            conf: dir.join("00-dotbox.conf"),
+            previous: dir.join("previous.conf"),
+            changed: dir.join("changed"),
+            undone: dir.join("undone"),
+        }
+    }
+
+    fn text(p: &std::path::Path) -> Option<String> {
+        std::fs::read_to_string(p).ok()
+    }
+
+    #[test]
+    fn a_change_waits_then_goes_back() {
+        let (f, sys) = (files("back"), Fake::default());
+        change(&f, &sys, Some("one")).unwrap();
+        assert_eq!(text(&f.conf).as_deref(), Some("one"));
+        assert!(sys.net.get() && f.previous.exists() && f.changed.exists());
+        // un second changement garde le premier état, celui d'avant tout changement
+        change(&f, &sys, Some("two")).unwrap();
+        assert_eq!(text(&f.previous).as_deref(), Some(""));
+        assert!(restore(&f, &sys).unwrap());
+        assert!(!f.conf.exists() && !f.previous.exists() && !f.changed.exists());
+        assert!(!sys.net.get());
+        assert!(!restore(&f, &sys).unwrap());
+    }
+
+    /// N36: le second changement échoue avant la confirmation du premier. Le premier ne doit
+    /// pas rester en place sans filet: retour au dernier état confirmé.
+    #[test]
+    fn a_failed_second_change_never_keeps_the_first_unconfirmed() {
+        for step in ["net", "verify", "reload", "uptime"] {
+            for confirmed in [None, Some("confirmed")] {
+                let (f, sys) = (
+                    files(&format!("second-{step}-{confirmed:?}")),
+                    Fake::default(),
+                );
+                put(&f, confirmed).unwrap();
+                change(&f, &sys, Some("one")).unwrap();
+                sys.fail.borrow_mut().push(step);
+                let e = change(&f, &sys, Some("two")).unwrap_err();
+                assert!(e.contains("last confirmed"), "{step}: {e}");
+                assert_eq!(text(&f.conf).as_deref(), confirmed, "{step}");
+                assert!(!f.previous.exists() && !sys.net.get(), "{step}");
+            }
+        }
+    }
+
+    /// Si même le retour échoue, l'état confirmé reste gardé et le filet armé.
+    #[test]
+    fn a_failed_way_back_keeps_the_net() {
+        for step in ["verify", "reload"] {
+            let (f, sys) = (files(&format!("stuck-{step}")), Fake::default());
+            change(&f, &sys, Some("one")).unwrap();
+            sys.fail.borrow_mut().extend([step, step]);
+            let e = change(&f, &sys, Some("two")).unwrap_err();
+            assert!(e.contains("could not be put back"), "{e}");
+            assert_eq!(text(&f.previous).as_deref(), Some(""));
+            assert!(sys.net.get());
+            // le filet y arrive ensuite
+            assert!(restore(&f, &sys).unwrap());
+            assert!(!f.conf.exists());
+        }
+    }
+
+    #[test]
+    fn removing_the_hardening() {
+        let (f, sys) = (files("remove"), Fake::default());
+        put(&f, Some("confirmed")).unwrap();
+        change(&f, &sys, None).unwrap();
+        assert!(!f.conf.exists() && !f.previous.exists() && !sys.net.get());
+        // en panne: le durcissement confirmé revient
+        put(&f, Some("confirmed")).unwrap();
+        sys.fail.borrow_mut().push("reload");
+        change(&f, &sys, None).unwrap_err();
+        assert_eq!(text(&f.conf).as_deref(), Some("confirmed"));
+    }
+
+    /// N36: une connexion ouverte entre deux changements ne confirme pas le second.
+    #[test]
+    fn only_a_connection_after_the_last_change_confirms() {
+        let (f, sys) = (files("confirm"), Fake::default());
+        let changed = |f: &Files| text(&f.changed).and_then(|t| t.trim().parse().ok());
+        sys.now.set(100.0);
+        change(&f, &sys, Some("one")).unwrap();
+        assert!(proves(Some(150.0), changed(&f)).is_ok());
+        sys.now.set(200.5);
+        change(&f, &sys, Some("two")).unwrap();
+        assert!(proves(Some(150.0), changed(&f)).is_err());
+        // la seconde du reload ne compte pas
+        assert!(proves(Some(201.0), changed(&f)).is_err());
+        assert!(proves(Some(202.0), changed(&f)).is_ok());
+        assert!(proves(None, changed(&f)).is_err());
+        assert!(proves(Some(1e9), None).is_err());
     }
 }
