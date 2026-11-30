@@ -84,8 +84,8 @@
 │   ├── dotbox.yml            <span class="c"># Dot Box config</span>
 │   ├── secrets/              <span class="c"># tokens and keys, root only</span>
 │   ├── apps/                 <span class="c"># your manifests (dotbox add)</span>
-<span class="prop-old" data-prop="233">│   └── state.json            <span class="c"># desired state, read by diff and sync</span>
-</span><span class="prop-new" data-prop="233">│   ├── catalog/              <span class="c"># the catalog, read on GitHub</span>
+<span class="prop-old" data-prop="263">│   └── state.json            <span class="c"># desired state, read by diff and sync</span>
+</span><span class="prop-new" data-prop="263">│   ├── catalog/              <span class="c"># the catalog, read on GitHub</span>
 │   └── logs/                 <span class="c"># the log of each install, update, backup...</span>
 </span><span class="prop-old" data-prop="193">├── traefik/
 ├── authelia/
@@ -100,7 +100,7 @@
   <p>Keep at least 20 GB free on <code>/opt</code>: databases and media server metadata grow fast.</p>
 
   <h2 id="en-data">/data</h2>
-  <div class="prop-old" data-prop="233">
+  <div class="prop-old" data-prop="264">
   <pre>/data
 ├── torrents/
 │   ├── movies/               <span class="c"># radarr category</span>
@@ -111,7 +111,7 @@
     ├── tv/                   <span class="c"># Show Name/Season 01/</span>
     └── music/</pre>
   </div>
-  <div class="prop-new" data-prop="233">
+  <div class="prop-new" data-prop="264">
   <pre>/data
 ├── torrents/
 │   ├── movies/               <span class="c"># radarr category</span>
@@ -127,7 +127,7 @@
   <p class="note"><b>A separate disk for /data</b>: mount the whole disk on <code>/data</code>, never <code>torrents</code> and <code>media</code> on two different disks, or every import becomes a copy.</p>
 
   <h2 id="en-containers">Inside containers</h2>
-  <div class="prop-old" data-prop="233">
+  <div class="prop-old" data-prop="265">
   <div class="table-scroll"><table>
     <thead><tr><th>App</th><th>Paths</th><th>Role</th></tr></thead>
     <tbody>
@@ -139,7 +139,7 @@
     </tbody>
   </table></div>
   </div>
-  <div class="prop-new" data-prop="233">
+  <div class="prop-new" data-prop="265">
   <div class="table-scroll"><table>
     <thead><tr><th>App</th><th>Paths</th><th>Role</th></tr></thead>
     <tbody>
@@ -154,7 +154,7 @@
   </div>
 
   <h2 id="en-move">Move the data</h2>
-  <p class="prop-new" data-prop="233">Coming later: <code>dotbox config set</code> refuses <code>paths.data</code> for now.</p>
+  <p class="prop-new" data-prop="266">Coming later: <code>dotbox config set</code> refuses <code>paths.data</code> for now.</p>
   <pre><span class="p">$</span> sudo dotbox config set paths.data /mnt/disk1
 <span class="p">$</span> dotbox diff
 <span class="p">$</span> dotbox sync</pre>

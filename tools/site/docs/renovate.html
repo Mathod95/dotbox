@@ -100,7 +100,7 @@
       <tr><td>GitHub actions</td><td>One a week, all together, major versions apart</td><td>By a maintainer, after CI</td></tr>
     </tbody>
   </table></div>
-  <div class="prop-new" data-prop="201">
+  <div class="prop-new" data-prop="254">
   <p>A database never gets a major version proposal: PostgreSQL, TimescaleDB, Redis (the apps' and Authelia's). Its files do not read across major versions, so a major update is done by hand, with the app.</p>
   </div>
   <p>Renovate opens at most two pull requests per hour. Grouped pull requests arrive on Monday before 6 am, Paris time. A "Dependency Dashboard" issue in the repository lists everything pending.</p>
@@ -123,10 +123,10 @@
   </div>
 
   <h2 id="en-bouncer">The bouncer's hashes</h2>
-  <div class="prop-old" data-prop="239">
+  <div class="prop-old" data-prop="274">
   <p>The firewall bouncer has no image: <code>dotbox init</code> downloads its archive and checks two hashes, the archive's and the one of the binary inside it. Renovate only changes its version. The <code>catalog-hashes.yml</code> workflow does the rest in the pull request, with <code>tools/bouncer_hashes.sh</code>:</p>
   </div>
-  <div class="prop-new" data-prop="239">
+  <div class="prop-new" data-prop="274">
   <p>The firewall bouncer has no image: <code>dotbox init</code> downloads its archive and checks two hashes, the archive's and the one of the binary inside it. Renovate only changes its version. The <code>catalog-hashes.yml</code> workflow does the rest in the pull request, also for the CrowdSec plugin of Traefik, with <code>tools/core_hashes.sh</code>:</p>
   </div>
   <ul>

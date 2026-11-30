@@ -126,13 +126,13 @@ Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
   <div class="prop-new" data-prop="250">
   <p>It goes in the SERVER group of <code>dotbox --help</code>. The settings:</p>
   </div>
-  <div class="prop-old" data-prop="250">
+  <div class="prop-old" data-prop="283">
   <pre><span class="c"># /opt/dotbox/dotbox.yml</span>
 motd:
   enabled: true      <span class="c"># false: Debian's message comes back</span>
   style: compact     <span class="c"># compact, fastfetch, banner or ascii (#148)</span></pre>
   </div>
-  <div class="prop-new" data-prop="250">
+  <div class="prop-new" data-prop="283">
   <pre><span class="c"># /opt/dotbox/dotbox.yml</span>
 motd:
   enabled: true      <span class="c"># false: Debian's message comes back</span>
@@ -155,14 +155,14 @@ motd:
     </tbody>
   </table></div>
   <p>Everything that is not cached is read at each login, without the network. The cached lines come from jobs that run elsewhere:</p>
-  <div class="prop-old" data-prop="250">
+  <div class="prop-old" data-prop="284">
   <ul>
     <li>Every night at 05:00, after the 04:00 backup, <code>dotbox-doctor.timer</code> runs <code>dotbox motd --refresh</code>: doctor, the catalog read again from GitHub, the latest release of Dot Box, the pending Debian updates, the CrowdSec bans, and the biggest folder of a disk above 90 %. It may start up to 15 minutes late, so that servers do not all reach GitHub at the same second.</li>
     <li>The catalog is also read again by <code>dotbox update</code>, so the apps behind follow the last of the two.</li>
     <li>The Dot Box service counts the CrowdSec bans every 10 minutes.</li>
   </ul>
   </div>
-  <div class="prop-new" data-prop="250">
+  <div class="prop-new" data-prop="284">
   <ul>
     <li>Every night at 05:00, after the 04:00 backup, <code>dotbox-doctor.timer</code> runs <code>dotbox motd --refresh</code>: doctor, the catalog read again from GitHub, the latest release of Dot Box, the pending Debian updates, the CrowdSec bans, and the biggest folder of a disk above 90 %. It may start up to 15 minutes late, so that servers do not all reach GitHub at the same second.</li>
     <li>The catalog is also read again by <code>dotbox update</code>, by <code>sudo dotbox init</code> and after a restore of <code>/opt/dotbox</code>. The apps behind follow the last reading.</li>
@@ -193,11 +193,11 @@ motd:
   </table></div>
   <p>The <code>Last login</code> line printed by sshd stays as it is, under the message: Dot Box does not touch the SSH configuration on its own. The SSH hardening option may bring it into the message later.</p>
 
-  <div class="prop-old" data-prop="250">
+  <div class="prop-old" data-prop="285">
   <h2 id="never">What it never shows (open, Q55)</h2>
   <p>Every account that logs in over SSH sees it. Passwords, keys and tokens never appear. The rest is still to discuss: the versions (useful to an attacker who already has an account?), the IP addresses of logins, the names of the apps.</p>
   </div>
-  <div class="prop-new" data-prop="250">
+  <div class="prop-new" data-prop="285">
   <h2 id="never-shown">What it never shows</h2>
   <p>Every account that logs in over SSH sees it. Passwords, keys and tokens never appear. It does show the versions of Dot Box and Debian, the domain, and the names of the apps that are stopped.</p>
   </div>

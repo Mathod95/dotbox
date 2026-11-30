@@ -95,10 +95,10 @@
   <p>Each catalog app is described in Dot Box's repo on GitHub, with an exact image version, never <code>latest</code>. Renovate proposes each new version, tested before it enters the catalog, and an update never waits for a new <code>dotbox</code> release. Catalog apps can have their own database. A project that ships a compose file with one container also becomes an app with <code>sudo dotbox add</code>.</p>
   </div>
   <h3 id="en-wiring">Wiring in one command</h3>
-  <div class="prop-old" data-prop="231">
+  <div class="prop-old" data-prop="256">
   <p>Connecting the apps is a separate step, when you decide: one command adds qBittorrent to Radarr and Sonarr, Radarr and Sonarr to Prowlarr, creates the root folders, and shows what it will do before asking for your confirmation. Seerr and your media server (Jellyfin or Plex) follow the same rule.</p>
   </div>
-  <div class="prop-new" data-prop="231">
+  <div class="prop-new" data-prop="256">
   <p>Coming later. Connecting the apps is a separate step, when you decide: one command will add qBittorrent to Radarr and Sonarr, Radarr and Sonarr to Prowlarr, create the root folders, and show what it will do before asking for your confirmation. Seerr and your media server (Jellyfin or Plex) will follow the same rule. Until then, each app's page says how to connect it.</p>
   </div>
   <h3 id="en-data">One layout</h3>
@@ -106,10 +106,10 @@
   <h3 id="en-sync">Desired state, actual state</h3>
   <p><code>dotbox diff</code> shows the gap between what you want and what is running, <code>dotbox sync</code> fixes it.</p>
   <h3 id="en-backup">Backup and migration</h3>
-  <div class="prop-old" data-prop="231">
+  <div class="prop-old" data-prop="257">
   <p>Everything that matters lives in <code>/opt</code> and the manifests. <code>dotbox backup</code>, then <code>dotbox restore</code> on a new server.</p>
   </div>
-  <div class="prop-new" data-prop="231">
+  <div class="prop-new" data-prop="257">
   <p>Everything that matters lives in <code>/opt</code> and the manifests. <code>dotbox backup</code> saves it every night, <code>sudo dotbox restore</code> brings back one app or the whole server. On a new server, in one command: coming later.</p>
   </div>
 
@@ -122,7 +122,7 @@
     <li><b>Traefik + Authelia</b><span>radarr.example.com</span></li>
     <li><b>Wiring</b><span>other apps' APIs</span></li>
   </ol>
-  <div class="prop-old" data-prop="231">
+  <div class="prop-old" data-prop="258">
   <ol>
     <li><b>The manifest</b> describes the app: image, volumes, subdomain, access level and settings.</li>
     <li><b>The engine</b> writes the <code>compose.yml</code>, creates folders and configs before the first start.</li>
@@ -130,7 +130,7 @@
     <li><b>Wiring</b> comes next, when you run it: the engine connects the app to the others through their APIs.</li>
   </ol>
   </div>
-  <div class="prop-new" data-prop="231">
+  <div class="prop-new" data-prop="258">
   <ol>
     <li><b>The manifest</b> describes the app: image, volumes, subdomain, access level and settings.</li>
     <li><b>The engine</b> writes the <code>compose.yml</code>, creates folders and configs before the first start.</li>

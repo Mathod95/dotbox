@@ -307,18 +307,18 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
   <p>Groups decide which apps are reachable: <code>family</code> sees the media server and Seerr, <code>admins</code> sees everything. The account gets an invite link, valid for 48 hours, to choose its password and two-factor method.</p>
 
   <h2 id="en-disk">Watch disk space</h2>
-  <div class="prop-old" data-prop="237">
+  <div class="prop-old" data-prop="270">
   <p>Finished downloads that are not imported yet stay in <code>/data/torrents</code>, as do the ones Radarr or Sonarr could not recognize. <code>doctor</code> warns at 85% usage, and Uptime Kuma can send the alert to Discord or by email.</p>
   </div>
-  <div class="prop-new" data-prop="237">
+  <div class="prop-new" data-prop="270">
   <p>Finished downloads that are not imported yet stay in <code>/data/torrents</code>, as do the ones Radarr or Sonarr could not recognize. <code>doctor</code> warns at 85% usage.</p>
   </div>
 
   <h2 id="en-rescue">Keep emergency access</h2>
-  <div class="prop-old" data-prop="237">
+  <div class="prop-old" data-prop="271">
   <p class="note"><b>If Authelia or the interface stop responding</b>: over SSH, <code>dotbox --local</code> talks to the engine directly. Write the command down before you need it.</p>
   </div>
-  <div class="prop-new" data-prop="237">
+  <div class="prop-new" data-prop="271">
   <p class="note"><b>If Authelia or the interface stop responding</b>: over SSH, <code>sudo</code> and <code>--local</code> run a command without the Dot Box service, like <code>sudo dotbox status --local</code>. Write it down before you need it.</p>
   </div>
 </article>

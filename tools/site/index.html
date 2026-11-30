@@ -342,7 +342,7 @@ span.prop-old, span.prop-new { display: block; margin: 8px 0; }
       mockup: "Mockup · sample data", job: "Install job", reset: "Reset",
       run: "Running", off: "Absent", busy: "Installing", inst: "Install ", already: "Already installed",
       boxStatus: "In development",
-      boxLead: "Dotbox installs and runs self-hosted apps on a Debian server. Each app is a small YAML manifest that Dotbox turns into a readable Docker Compose file, with the same paths, network, certificates and login every time. <span class=\"prop-old\" data-prop=\"243\">An app that is not in the catalog? If its project ships a compose file, <code>dotbox add</code> turns it into one.</span><span class=\"prop-new\" data-prop=\"243\">An app that is not in the catalog? If its project ships a compose file with one container, <code>sudo dotbox add</code> turns it into one. Catalog apps can have their own database.</span>",
+      boxLead: "Dotbox installs and runs self-hosted apps on a Debian server. Each app is a small YAML manifest that Dotbox turns into a readable Docker Compose file, with the same paths, network, certificates and login every time. An app that is not in the catalog? If its project ships a compose file with one container, <code>sudo dotbox add</code> turns it into one. Catalog apps can have their own database.",
       howK: "How it works",
       p1t: "The Dotbox service", p1k: "Rust binary",
       p1: "The engine, the API and the web interface, in a single program. It writes one <code>compose.yml</code> per app in <code>/opt/&lt;app&gt;</code>, adds the Traefik and Authelia labels and writes each app's settings before its first start. <code>dotbox diff</code> compares what you want with what is running, <code>dotbox sync</code> fixes the difference.",
@@ -504,9 +504,7 @@ span.prop-old, span.prop-new { display: block; margin: 8px 0; }
     ["terminal", "One-command install", "One script sets up the whole server in about 4 minutes: Docker, Traefik, Authelia, CrowdSec and Dotbox."],
     ["globe", "HTTPS everywhere", "Each app on its own subdomain, with a Let's Encrypt certificate obtained and renewed on its own."],
     ["lock", "One login, two factors", "Authelia in front of your apps: a password, then a 6-digit code or a passkey."],
-    ["key", "Access per app", "`two_factor` for the apps that run your server, `app` for media servers and their TV apps, `public` for an invite page.", false,
-      { was: true, n: 189, variants: [
-        ["189", "`two_factor` by default for most apps. You can switch an app to `one_factor`, a password only. `app` for apps with their own login, like media servers and their TV apps, `public` for an invite page."]] }],
+    ["key", "Access per app", "`two_factor` by default for most apps. You can switch an app to `one_factor`, a password only. `app` for apps with their own login, like media servers and their TV apps, `public` for an invite page."],
     ["shield", "Attacks blocked", "CrowdSec reads the SSH and web logs, bans attackers at the firewall and stops web attacks before they reach an app."],
     ["compose", "Plain Docker Compose", "One readable `compose.yml` per app, on its official image at a pinned version. Your changes go in `compose.override.yml`."],
     ["link", "Auto-connect", "Your apps wired together in one command: qBittorrent in Radarr and Sonarr, the indexers of Prowlarr, the root folders.", true],
@@ -514,16 +512,13 @@ span.prop-old, span.prop-new { display: block; margin: 8px 0; }
     ["update", "Updates you control", "`dotbox update` moves one app at a time, waits for it to run, and `--rollback` goes back."],
     ["refresh", "A catalog that keeps up", "Renovate follows every new version of the apps and the core. A new version reaches your server with `dotbox update`, no new Dotbox needed."],
     ["backup", "Encrypted backups", "Every night, app by app, compressed and encrypted, kept on the server and sent over SFTP or to any rclone remote."],
-    ["sync", "Restore or move", "`sudo dotbox restore` brings back one app or the whole server, on the same machine or a new one.", false,
-      { was: true, n: 243, variants: [["243", "`sudo dotbox restore` brings back one app or the whole server, on the same machine. On a new one, in one command: coming later."]] }],
+    ["sync", "Restore or move", "`sudo dotbox restore` brings back one app or the whole server, on the same machine. On a new one, in one command: coming later."],
     ["web", "Web UI + CLI", "Manage everything from the browser or the terminal: both call the same API."],
     ["plan", "One file, one plan", "Every setting in `dotbox.yml`. `dotbox diff` shows what would change, `dotbox sync` applies it."],
     ["pulse", "A doctor every night", "`dotbox doctor` checks the whole server: the core, the apps, the disks, the backups, SSH and the system updates."],
     ["motd", "SSH welcome message", "At each SSH login, the state of your server in a few lines: what runs, what is behind, what needs you."],
-    ["sshkey", "SSH hardening", "Keys only, no root login, with a safety net: confirmed from a new connection, or rolled back on its own.", false,
-      { was: true, n: 243, soon: true, variants: [["243", "Keys only, no root login, with a safety net: confirmed from a new connection, or rolled back on its own."]] }],
-    ["plus", "Your own apps", "`dotbox add` turns any compose file into a Dotbox app, with the same subdomain, login and backups.", false,
-      { was: true, n: 243, variants: [["243", "`sudo dotbox add` turns a compose file with one container into a Dotbox app, with its own subdomain, login and backups. Catalog apps can have their own database."]] }]
+    ["sshkey", "SSH hardening", "Keys only, no root login, with a safety net: confirmed from a new connection, or rolled back on its own."],
+    ["plus", "Your own apps", "`sudo dotbox add` turns a compose file with one container into a Dotbox app, with its own subdomain, login and backups. Catalog apps can have their own database."]
   ];
   function renderIncluded() {
     var g = document.getElementById("inclGrid"); g.innerHTML = "";
