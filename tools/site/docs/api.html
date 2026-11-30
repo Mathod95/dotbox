@@ -118,6 +118,7 @@
       <tr><td><code>DELETE /api/v1/apps/{app}</code></td><td>Removes an app (<code>?purge=true</code> to delete everything). Returns a job</td><td><code>dotbox remove</code></td></tr>
       <tr><td><code>GET /api/v1/jobs/{id}/events</code></td><td>A job's steps, live (Server-Sent Events): what the CLI and the interface show during an install</td><td></td></tr>
       <tr><td><code>GET /api/v1/catalog?search=</code></td><td>The catalog, with the installed apps</td><td><code>dotbox list</code></td></tr>
+      <tr><td><span class="prop-new" data-prop="229"><code>GET /api/v1/catalog/source</code></span></td><td><span class="prop-new" data-prop="229">The stored catalog: its commit, its date, and when it was read on GitHub (<code>fetched</code>, and <code>fetched_at</code> in seconds since 1970)</span></td><td><span class="prop-new" data-prop="229"><code>dotbox diff</code>, <code>dotbox sync</code></span></td></tr>
       <tr><td><code>GET /api/v1/apps/{app}</code></td><td>What is known about an app: image, state, address, access, folders, ports</td><td><code>dotbox info</code></td></tr>
       <tr><td><code>POST /api/v1/apps/{app}/start</code>, <code>/stop</code>, <code>/restart</code></td><td>Starts, stops or restarts an app. Returns a job</td><td><code>dotbox start</code>, <code>stop</code>, <code>restart</code></td></tr>
       <tr><td><code>GET /api/v1/apps/{app}/logs?tail=&amp;follow=</code></td><td>The logs of an app or a core container, streamed</td><td><code>dotbox logs</code></td></tr>

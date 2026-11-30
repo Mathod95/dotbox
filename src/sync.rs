@@ -149,7 +149,7 @@ pub fn core_parts(
             None => Ok(catalog::load_core(dir, core)?
                 .image(key)
                 .map_err(|e| {
-                    format!("{e}: the catalog is older than this Dot Box, run dotbox diff to read it again, then dotbox sync")
+                    format!("{e}: the catalog is older than this Dot Box, run dotbox update to read it again, then dotbox sync")
                 })?
                 .to_string()),
         }
@@ -571,10 +571,25 @@ fn width(plan: &[Gap]) -> usize {
     plan.iter().map(|g| g.app.len()).max().unwrap_or(0).max(4) + 3
 }
 
+/// Sous le titre de diff et de sync: de quand date le catalogue comparé (Q112). Un vieux
+/// catalogue peut cacher une nouvelle version.
+fn print_catalog(catalog: Option<&github::Stored>) {
+    let Some(text) = catalog.map(|c| c.describe(github::epoch())) else {
+        return;
+    };
+    if clack::fancy() {
+        clack::field("Catalog", &text);
+        clack::bar();
+    } else {
+        clack::put(&format!("catalog {text}"));
+    }
+}
+
 /// dotbox diff: les écarts et la commande qui corrige chacun.
-pub fn print_diff(plan: &[Gap]) {
+pub fn print_diff(plan: &[Gap], catalog: Option<&github::Stored>) {
     let n = differences(plan);
     if !clack::fancy() {
+        print_catalog(catalog);
         for g in plan {
             clack::put(&format!("~ {:<16}{}  → {}", g.app, g.what, g.hint));
         }
@@ -585,6 +600,7 @@ pub fn print_diff(plan: &[Gap]) {
         return;
     }
     clack::open("dotbox diff");
+    print_catalog(catalog);
     if plan.is_empty() {
         clack::close_tight(&Mark::Ok.paint("in sync: what runs is what is wanted"));
         return;
@@ -608,7 +624,7 @@ pub fn print_diff(plan: &[Gap]) {
 }
 
 /// dotbox sync: ce qu'il va faire, puis, sous un trait, ce qu'il laisse (D196).
-pub fn print_plan(plan: &[Gap], only: &[String]) {
+pub fn print_plan(plan: &[Gap], only: &[String], catalog: Option<&github::Stored>) {
     let (apply, leave): (Vec<&Gap>, Vec<&Gap>) = plan.iter().partition(|g| g.applies());
     let todo = apply.len();
     let nothing = if only.is_empty() {
@@ -624,6 +640,7 @@ pub fn print_plan(plan: &[Gap], only: &[String]) {
         }
     };
     if !clack::fancy() {
+        print_catalog(catalog);
         for g in apply.iter().chain(&leave) {
             let sign = if g.applies() { "~" } else { "=" };
             clack::put(&format!("{sign} {:<16}{}: {}", g.app, g.what, left(g)));
@@ -636,6 +653,7 @@ pub fn print_plan(plan: &[Gap], only: &[String]) {
         return;
     }
     clack::open("dotbox sync");
+    print_catalog(catalog);
     if plan.is_empty() {
         clack::close_tight(&Mark::Ok.paint(&nothing));
         return;
@@ -686,7 +704,7 @@ pub fn run(only: &[String], yes: bool, verbose: bool) -> Result<(), String> {
     check_targets(only)?;
     let plan = plan_for(only)?;
     if !ui::events() {
-        print_plan(&plan, only);
+        print_plan(&plan, only, github::stored().as_ref());
     }
     let targets = targets(&plan);
     if targets.is_empty() {

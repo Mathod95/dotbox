@@ -28,6 +28,10 @@
           "en": "CLI: `dotbox sync` draws a line between what it will apply and what it leaves as it is"
         },
         {
+          "fr": "CLI: `dotbox diff` et `dotbox sync` montrent la date du catalogue rangé sur le serveur et quand il a été lu sur GitHub",
+          "en": "CLI: `dotbox diff` and `dotbox sync` show the date of the catalog stored on the server and when it was read on GitHub"
+        },
+        {
           "fr": "Moteur: `ssh` est un nom réservé, ni une app ni un sous-domaine ne peut le prendre",
           "en": "Engine: `ssh` is a reserved name, neither an app nor a subdomain can take it"
         }
@@ -36,6 +40,18 @@
         {
           "fr": "CLI: `sudo dotbox restore` recrée les dossiers que la sauvegarde laisse de côté (le cache de Jellyfin, les transcodages de Plex), au nom de l'utilisateur, comme `dotbox install`. Docker les créait au nom de root, et l'app ne repartait pas",
           "en": "CLI: `sudo dotbox restore` recreates the folders the backup leaves out (Jellyfin's cache, Plex's transcodes), owned by the user, like `dotbox install`. Docker created them as root, and the app did not start again"
+        },
+        {
+          "fr": "CLI: `sudo dotbox restore` relit le catalogue sur GitHub après avoir remis `/opt/dotbox`: `install` ne prend plus une ancienne version. Si GitHub ne répond pas, la restauration va au bout, avec un avertissement",
+          "en": "CLI: `sudo dotbox restore` reads the catalog on GitHub again after putting `/opt/dotbox` back: `install` no longer picks an old version. If GitHub does not answer, the restore still completes, with a warning"
+        },
+        {
+          "fr": "CLI: quand le catalogue est plus vieux que Dot Box, le message donne la bonne commande, `dotbox update` au lieu de `dotbox diff`",
+          "en": "CLI: when the catalog is older than Dot Box, the message gives the right command, `dotbox update` instead of `dotbox diff`"
+        },
+        {
+          "fr": "Moteur: la lecture du catalogue s'arrête plus vite si GitHub ne répond pas: 15 secondes par essai, deux essais par fichier",
+          "en": "Engine: reading the catalog gives up sooner when GitHub does not answer: 15 seconds per try, two tries per file"
         }
       ],
       "removed": []

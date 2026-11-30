@@ -276,6 +276,14 @@ pub fn info(app: &str, json_out: bool) -> Result<(), String> {
     Ok(())
 }
 
+/// Le catalogue rangé, lisible par root seul: le service le décrit. Sans réponse (un service
+/// plus vieux que la CLI), diff et sync se passent de cette ligne.
+fn stored() -> Option<crate::github::Stored> {
+    get("/api/v1/catalog/source")
+        .ok()
+        .and_then(|v| serde_json::from_value(v).ok())
+}
+
 pub fn diff(json_out: bool) -> Result<(), String> {
     let v = get("/api/v1/diff")?;
     if json_out {
@@ -283,7 +291,7 @@ pub fn diff(json_out: bool) -> Result<(), String> {
     }
     let g: Vec<crate::sync::Gap> = serde_json::from_value(v).map_err(|e| e.to_string())?;
     if !json_out {
-        crate::sync::print_diff(&g);
+        crate::sync::print_diff(&g, stored().as_ref());
     }
     if crate::sync::differences(&g) == 0 {
         Ok(())
@@ -298,7 +306,7 @@ pub fn sync(only: &[String], yes: bool, verbose: bool) -> Result<(), String> {
     let v = get(&format!("/api/v1/diff?targets={}", encode(&only.join(","))))?;
     let plan: Vec<crate::sync::Gap> =
         serde_json::from_value(v.clone()).map_err(|e| e.to_string())?;
-    crate::sync::print_plan(&plan, only);
+    crate::sync::print_plan(&plan, only, stored().as_ref());
     if crate::sync::targets(&plan).is_empty() {
         return Ok(());
     }

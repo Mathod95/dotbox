@@ -65,7 +65,13 @@
 
   <h2 id="en-all">Restore the whole server</h2>
   <pre><span class="p">$</span> sudo dotbox restore latest</pre>
+  <div class="prop-old" data-prop="227">
   <p>Restores <code>/opt/dotbox</code>, then every app, then runs <code>sync</code> so everything running matches the restored config.</p>
+  </div>
+  <div class="prop-new" data-prop="227">
+  <p>Restores <code>/opt/dotbox</code>, then every app, then runs <code>sync</code> so everything running matches the restored config.</p>
+  <p>The backup also holds the catalog of that day. Once everything is restored, also with <code>--app dotbox</code>, Dot Box reads it again on GitHub, so <code>install</code> does not pick an old version. If GitHub does not answer, the restore is still done. Run <code>dotbox update</code> later: it reads the catalog again and changes nothing else.</p>
+  </div>
 
   <h2 id="en-migrate">Migrate to a new server</h2>
   <ol>

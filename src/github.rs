@@ -8,6 +8,8 @@
 
 use std::path::Path;
 
+use serde::{Deserialize, Serialize};
+
 use crate::out::say;
 use crate::system;
 
@@ -29,11 +31,17 @@ impl Source {
     }
 }
 
+/// GitHub ne répond pas: abandonner vite (wget attend sinon 15 minutes, 20 fois).
+const TIMEOUT: &str = "--timeout=15";
+const TRIES: &str = "--tries=2";
+
 pub fn get(url: &str) -> Result<String, String> {
     system::run(
         "wget",
         &[
             "-q",
+            TIMEOUT,
+            TRIES,
             "-O",
             "-",
             "--header",
@@ -120,26 +128,78 @@ pub fn git_blob_sha(content: &[u8], tmp: &str) -> Result<String, String> {
         .to_string())
 }
 
-pub fn source_yml(s: &Source, fetched: &str) -> String {
+/// `at`: la même heure que `fetched`, en secondes depuis 1970, pour calculer l'âge.
+pub fn source_yml(s: &Source, fetched: &str, at: u64) -> String {
     format!(
-        "# Écrit par dotbox: le catalogue lu sur GitHub (Journal, 7.6).\nsource: github.com/Mathod95/dotbox\ncommit: {}\ndate: {}\nfetched: {fetched}\n",
+        "# Écrit par dotbox: le catalogue lu sur GitHub (Journal, 7.6).\nsource: github.com/Mathod95/dotbox\ncommit: {}\ndate: {}\nfetched: {fetched}\nfetched_at: {at}\n",
         s.commit, s.date
     )
+}
+
+/// Un champ de catalog.yml.
+fn field(text: &str, key: &str) -> Option<String> {
+    text.lines().find_map(|l| {
+        l.strip_prefix(&format!("{key}: "))
+            .map(|v| v.trim().to_string())
+    })
 }
 
 /// Le catalogue déjà rangé sur le serveur, s'il y en a un.
 pub fn current() -> Option<Source> {
     let text = std::fs::read_to_string(format!("{DIR}/catalog.yml")).ok()?;
-    let field = |k: &str| {
-        text.lines().find_map(|l| {
-            l.strip_prefix(&format!("{k}: "))
-                .map(|v| v.trim().to_string())
-        })
-    };
     Some(Source {
-        commit: field("commit")?,
-        date: field("date")?,
+        commit: field(&text, "commit")?,
+        date: field(&text, "date")?,
     })
+}
+
+/// Le catalogue que lisent diff et sync, qui ne vont pas sur GitHub: sa date, et quand il a été
+/// lu (Q112). L'âge est calculé à l'affichage.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct Stored {
+    pub commit: String,
+    /// la date du dernier changement du catalogue, AAAA-MM-JJ
+    pub date: String,
+    /// quand il a été lu sur GitHub, en clair
+    pub fetched: String,
+    /// la même heure, en secondes depuis 1970 (absente d'un catalogue lu avant la v0.0.9)
+    #[serde(default)]
+    pub fetched_at: Option<u64>,
+}
+
+impl Stored {
+    fn parse(text: &str) -> Option<Stored> {
+        Some(Stored {
+            commit: field(text, "commit")?,
+            date: field(text, "date")?,
+            fetched: field(text, "fetched")?,
+            fetched_at: field(text, "fetched_at").and_then(|v| v.parse().ok()),
+        })
+    }
+
+    /// « 2026-11-29, read 2 h ago », ou l'heure en clair si l'âge n'est pas connu.
+    pub fn describe(&self, now: u64) -> String {
+        match self.fetched_at {
+            Some(at) => format!(
+                "{}, read {}",
+                self.date,
+                crate::motd::ago(now as i64 - at as i64)
+            ),
+            None => format!("{}, read {}", self.date, self.fetched),
+        }
+    }
+}
+
+pub fn stored() -> Option<Stored> {
+    Stored::parse(&std::fs::read_to_string(format!("{DIR}/catalog.yml")).ok()?)
+}
+
+/// L'heure, en secondes depuis 1970.
+pub fn epoch() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or_default()
 }
 
 /// Les droits du catalogue: 755 pour les dossiers, 644 pour les fichiers, modifiables par
@@ -195,6 +255,8 @@ pub fn fetch() -> Result<Source, String> {
                 "wget",
                 &[
                     "-q",
+                    TIMEOUT,
+                    TRIES,
                     "-O",
                     &dest,
                     &format!("{RAW}/{}/catalog/{rel}", source.commit),
@@ -209,8 +271,11 @@ pub fn fetch() -> Result<Source, String> {
             }
         }
         let now = system::run("date", &["+%Y-%m-%d %H:%M:%S %Z"]).unwrap_or_default();
-        std::fs::write(format!("{new}/catalog.yml"), source_yml(&source, &now))
-            .map_err(|e| format!("cannot write {new}/catalog.yml: {e}"))?;
+        std::fs::write(
+            format!("{new}/catalog.yml"),
+            source_yml(&source, &now, epoch()),
+        )
+        .map_err(|e| format!("cannot write {new}/catalog.yml: {e}"))?;
         // des droits fixes, quel que soit l'umask de celui qui lance dotbox (J140)
         set_modes(Path::new(&new))
     })();
@@ -235,6 +300,26 @@ pub fn fetch() -> Result<Source, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_age_of_the_stored_catalog() {
+        let s = Source {
+            commit: "869faf9e4120b971c916a9b1eeff3595922a2b61".into(),
+            date: "2026-11-29".into(),
+        };
+        let at = 1_796_011_946;
+        let st = Stored::parse(&source_yml(&s, "2026-11-30 05:12:26 CET", at)).unwrap();
+        assert_eq!(st.commit, s.commit);
+        assert_eq!(st.describe(at + 7300), "2026-11-29, read 2 h ago");
+        assert_eq!(st.describe(at - 60), "2026-11-29, read just now");
+        // un catalogue lu avant la v0.0.9 n'a pas fetched_at: l'heure en clair
+        let old = "commit: 869faf9\ndate: 2026-11-29\nfetched: 2026-11-30 05:12:26 CET\n";
+        assert_eq!(
+            Stored::parse(old).unwrap().describe(at),
+            "2026-11-29, read 2026-11-30 05:12:26 CET"
+        );
+        assert_eq!(Stored::parse("date: 2026-11-29\n"), None);
+    }
 
     #[test]
     fn the_last_commit_of_the_catalog() {
@@ -309,7 +394,7 @@ mod tests {
             commit: "0123456789abcdef0123456789abcdef01234567".into(),
             date: "2026-11-17".into(),
         };
-        let text = source_yml(&s, "2026-11-17 10:00:00 CET");
+        let text = source_yml(&s, "2026-11-17 10:00:00 CET", 1_794_906_000);
         assert!(text.contains("commit: 0123456789abcdef0123456789abcdef01234567\n"));
         assert!(text.contains("date: 2026-11-17\n"));
     }

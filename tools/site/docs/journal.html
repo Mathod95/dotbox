@@ -4194,7 +4194,30 @@ sudo: docker stop syncthing ; sans sudo, dans un pty: dotbox sync ssh ; sudo: do
       does: "8.23 et l'essai (d) de 15.9, avec l'accord de Mathod95, /data/sync compris. Syncthing n'est pas encore sur GitHub: le catalogue du PC sert à l'installer.",
       effect: "Serveur: /opt/syncthing, /data/sync, l'entrée syncthing de dotbox.yml, le container, l'image, les ports 22000/tcp et 22000/udp publiés. Le catalogue rangé n'est pas modifié, le dossier temporaire est effacé.",
       result: "Installé en 14 s, healthy. Le processus tourne avec l'UID 1000. /data/sync et config/ sont à 1000:1000 (config/ en 700). L'UID 1000 peut écrire dans /data/sync. Montés: /data/sync et /opt/syncthing/config, rien d'autre: dans le container, /data ne contient que sync. Depuis le PC, sans session: un certificat valide et 302 vers Authelia, API et healthcheck compris. 22000/tcp répond, 8384 est fermé. La seule ligne WRN des logs (« Failed TLS handshake ... EOF ») vient de cet essai du port. 22000/udp est publié et Syncthing y écoute, mais pas essayé depuis un autre appareil. Par défaut, Syncthing annonce son adresse à ses serveurs publics (découverte) et peut passer par leurs relais (lu dans ses logs). Container arrêté par docker stop: dotbox sync ssh montre « exited, wanted running » avec « left as it is: dotbox sync syncthing », et Syncthing reste arrêté. dotbox start le relance, healthy. SSH n'a pas bougé. Jusqu'au push, diff dit « no app syncthing in the catalog », et un sync de Syncthing ne peut pas marcher. Pas essayés: un dossier partagé avec un appareil de Mathod95, une sauvegarde et une restauration, et un sync avec une cible qui change vraiment quelque chose.",
-      undo: "dotbox remove syncthing --purge, puis supprimer /data/sync à la main si besoin (avec l'accord de Mathod95)." }
+      undo: "dotbox remove syncthing --purge, puis supprimer /data/sync à la main si besoin (avec l'accord de Mathod95)." },
+    { id: "J386", time: "09:21", status: "fait", where: "Serveur", kind: "ecriture",
+      title: "20.7: trust en bypass, depuis la maison puis un téléphone en données mobiles (réussi)",
+      cmd: `Mathod95: sudo dotbox trust add home (09:21:41, l'adresse proposée, bypass) ; sudo dotbox trust list (09:22:23) ; sudo dotbox trust remove home (09:23:52) ; sudo dotbox trust list (09:24:11)`,
+      does: "Le test de trust en données mobiles, fait par Mathod95 avec les étapes de Claude. Heures lues dans les journaux (J388).",
+      effect: "Serveur: trusted_networks, les règles d'Authelia (redémarré deux fois) et le routeur dotbox-trusted, puis le retour à l'état d'avant.",
+      result: "trust list: home en bypass, « you, in home ». Mathod95: « Tous a réussi ». Le log d'accès de Traefik va dans le même sens: de 09:22:36 à 09:23:41, Homarr s'ouvre sans Authelia depuis l'adresse de la maison. À 09:23:14, une autre adresse demande Homarr et reçoit 302, puis charge la page d'Authelia (le log ne dit pas de quel appareil il s'agit). Après trust remove, la maison est renvoyée vers Authelia (302 à 09:24:06). trust list: « no trusted network ».",
+      undo: "Rien à annuler: trust remove est fait." },
+    { id: "J388", time: "09:25", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "Le log d'accès de Traefik pendant le test de trust, et l'attente de wget sans réponse",
+      cmd: `sudo: le début de access.log ; journalctl de sudo (dotbox trust) ; docker inspect authelia ; dotbox trust list ; grep de trusted_networks
+scp d'un script de lecture (an.py) dans le home ; sudo: python3 -I an.py (les visites de 09:21:30 à 09:24:40, les adresses remplacées par HOME, other1...) ; rm an.py
+sans sudo, 09:28: wget -q --timeout=15 --tries=2 vers 192.0.2.1 (adresse réservée aux exemples)`,
+      does: "Voir ce que Traefik a répondu pendant J386, et mesurer la limite de temps de D197.",
+      effect: "Rien n'est modifié: le script temporaire est effacé.",
+      result: "Les visites: voir J386. wget abandonne après 31 s (code 4). Le PC n'a pas wget: une première mesure sur le PC, à 0 s, ne valait rien.",
+      undo: "Rien à annuler." },
+    { id: "J387", time: "09:30", status: "fait", where: "PC", kind: "ecriture",
+      title: "D197: l'âge du catalogue dans diff et sync, le bon message, et le catalogue relu après une restauration",
+      cmd: `cargo fmt --check ; cargo clippy --all-targets -- -D warnings ; cargo test ; un test temporaire pour voir l'affichage dans un vrai terminal, retiré ensuite ; cargo build --release --target x86_64-unknown-linux-musl`,
+      does: "Les points A et B de Q112.",
+      effect: "PC: src/ (github, sync, client, serve, main, restore), la doc, Releases, la Roadmap, CLAUDE.md. Rien sur le serveur.",
+      result: "207 tests passent, dont 2 nouveaux: l'âge du catalogue (avec un ancien catalog.yml) et la ligne affichée après une restauration, réussite ou échec. L'affichage de diff et de sync a été vu dans un terminal. Pas essayés: la nouvelle route avec le service, et une vraie restauration qui relit GitHub ou n'y arrive pas. Doc: #227 (Restore), #228 (Update), #229 (API), #230 (CLI: diff), et #220 refaite (la ligne Catalog). La feature de la Roadmap et CLAUDE.md ne disent plus que diff relit le catalogue.",
+      undo: "git revert." }
   ];
 
   var PLAN = [
@@ -5579,7 +5602,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           does: "Avec le durcissement SSH (D142): un bloc Match Address à la fin de 00-dotbox.conf, PasswordAuthentication yes pour les réseaux qui ont ssh_password. Vérifié par sshd -T -C addr=<une adresse du réseau> et addr=<une adresse hors du réseau>, sous le même filet de 5 minutes. Depuis le VPN, demande 20.3 (sinon sshd voit l'adresse du container).",
           effect: "PC: src/." },
         { id: "20.7", kind: "ecriture", where: "PC → Serveur", title: "Les tests",
-          does: "Depuis la maison: one_factor puis bypass sur une app, l'interface web reconnaît l'admin en bypass. Depuis ailleurs (un téléphone sans Wi-Fi): rien ne change. Depuis le VPN, après 20.3. Le retour en arrière: trust remove. Fait le 29 novembre 2026 (J356 à J362, D187), sauf le VPN: one_factor et bypass marchent depuis la maison, le serveur lui-même (une adresse qui n'est pas de confiance) reste renvoyé vers Authelia, trust remove remet tout. Reste: le VPN, après 20.3. Puis le 30 novembre 2026 (D195): les questions de trust add dans un vrai terminal (J375) et le tableau de bord de Traefik en bypass (J376). Restent: un téléphone en données mobiles (Mathod95), et le VPN après 20.3.",
+          does: "Depuis la maison: one_factor puis bypass sur une app, l'interface web reconnaît l'admin en bypass. Depuis ailleurs (un téléphone sans Wi-Fi): rien ne change. Depuis le VPN, après 20.3. Le retour en arrière: trust remove. Fait le 29 novembre 2026 (J356 à J362, D187), sauf le VPN: one_factor et bypass marchent depuis la maison, le serveur lui-même (une adresse qui n'est pas de confiance) reste renvoyé vers Authelia, trust remove remet tout. Reste: le VPN, après 20.3. Puis le 30 novembre 2026 (D195): les questions de trust add dans un vrai terminal (J375) et le tableau de bord de Traefik en bypass (J376). Puis un téléphone en données mobiles, réussi (J386). Reste: le VPN, après 20.3.",
           effect: "Serveur: dotbox.yml, la configuration d'Authelia." },
         { id: "20.8", kind: "ecriture", where: "PC", title: "La doc, la Roadmap, Releases",
           does: "Les propositions validées appliquées, la feature cochée, une ligne dans next." },
@@ -6306,7 +6329,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "dotbox sync avec des cibles, un séparateur dans le plan, et la commande à confirmer en entier",
       p: "Mathod95, le 30 novembre 2026, sur les trois propositions de Q111. Le plan plus clair: « Non, c'est clair avec le losange vert et le texte left as it is! Je penserais plus à ajouter une sorte de séparateur pour bien montrer la différence, si possible? ». Les cibles: « Parfait, fais donc ceci! ». Le message coupé: « applique les correctifs! Note ce qu'il y a à noter! Mets à jour les pages de la doc, la Roadmap et la release une fois fait! Tu me fais un topo pour me dire si pour toi la 0.0.9 est OK! ».",
       reco: "Choix de Mathod95, codé par Claude le même jour (15.9, J382). (1) Les lignes « left as it is » restent, sous un trait. (2) dotbox sync <cible>.... (3) La commande de SSH en entier sur sa ligne. La doc en propositions #220 à #226, le topo en Q113. Les deux points de Q112 (la date du catalogue avec le message corrigé, la relecture après une restauration) n'ont pas eu de réponse: rien n'est codé.",
-      refs: "Q111, Q112, Q113, 15.9, J382, #220-#226" }
+      refs: "Q111, Q112, Q113, 15.9, J382, #220-#226" },
+    { t: "Les deux défauts du catalogue corrigés",
+      p: "Mathod95, le 30 novembre 2026, après l'explication des deux défauts de Q112: « Corrige les deux défauts! ».",
+      reco: "Fait par Claude le même jour (J387). (A) diff et sync montrent sous leur titre « Catalog 2026-11-29, read 4 h ago ». Le service le donne par GET /api/v1/catalog/source, catalog.yml garde aussi l'heure en secondes (fetched_at), et un catalogue lu avant montre l'heure en clair. --json ne change pas. Le message d'un catalogue trop vieux dit dotbox update. (B) restore relit le catalogue sur GitHub quand il a remis /opt/dotbox, aussi avec --app dotbox. C'est la dernière chose qu'il fait, après le sync d'une restauration complète: ce sync n'a pas de question, et avec le catalogue du jour il pourrait réécrire le compose.yml d'une app sans changer sa version. Si une app ou ce sync échoue avant, le catalogue n'est pas relu. Si GitHub ne répond pas, restore affiche un avertissement et la commande, sans échouer. La lecture du catalogue abandonne après environ 30 s sans réponse (15 s par essai, deux essais), pour toutes les commandes. Les deux défauts ne sont pas encore essayés sur le serveur.",
+      refs: "Q112, J387, J388, 16.12, #220, #227-#230" }
   ];
 
   var QUESTIONS = [
@@ -6993,13 +7020,13 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "Vu aussi dans sa sortie: la ligne finale de SSH est coupée, « 5 minutes to run sudo dotbox ssh confi… ». La commande à lancer n'y est pas entière. (C) Une ligne plus courte, et la commande complète sur sa propre ligne."],
       reco: "Premier avis de Claude: pas nécessaire pour la v0.0.9. Revu après l'essai de Mathod95: A, B et C avant la v0.0.9. Tranché en D196: un séparateur à la place de A, puis B et C.",
       refs: "21.6, D81, D93, D189, J377, J379" },
-    { n: 112, t: "Pourquoi dotbox diff ne montrait pas qBittorrent, alors que dotbox sync le montre?",
+    { n: 112, done: "D197", t: "Pourquoi dotbox diff ne montrait pas qBittorrent, alors que dotbox sync le montre?",
       p: "Mathod95, le 30 novembre 2026: « dotbox diff n'avait pas vu la modif de qBittorrent! ». diff montre autobrr, maintainerr et ssh. sync, juste après, montre en plus qBittorrent (5.3.0-2, le catalogue a 5.3.1-1).",
       l: ["La cause (J378): les deux commandes demandent le même plan (GET /api/v1/diff, sync::plan) et lisent le catalogue rangé sur le serveur, sans aller sur GitHub (D81, page Update). Entre les deux, la relecture de la nuit (dotbox motd --refresh, D89) a remplacé ce catalogue, à 05:12:26. La restauration complète avait remis l'ancien, où qBittorrent était en 5.3.0-2 (J372): l'app et le catalogue étaient d'accord, donc diff n'avait rien à montrer.",
           "Sans danger pour sync: il ne change aucune version, et le service refuse d'appliquer un plan qui n'est plus celui montré. Mais diff peut dire que tout est à jour avec un vieux catalogue, sans le montrer. Après une restauration, dotbox install lit aussi ce vieux catalogue et peut installer une ancienne version, jusqu'à la nuit suivante, un dotbox update ou un sudo dotbox init (lu dans src/apps.rs, pas essayé).",
           "Un message faux, trouvé en cherchant: quand une image du core manque au catalogue rangé, src/sync.rs dit « run dotbox diff to read it again », mais diff ne relit rien. Il faut dotbox update, sans app. 19.4, 19.6 et J351, et CLAUDE.md (« Catalogue dans ce repo »), disent aussi que diff relit le catalogue. La page Update est juste.",
           "Proposé: (A) diff et sync affichent la date du catalogue et quand il a été lu, par exemple « catalog of 2026-11-29, read 2 min ago », et le message faux est corrigé. (B) restore relit le catalogue à la fin quand il remet /opt/dotbox, et continue avec un avertissement si GitHub ne répond pas. (C) diff relit GitHub à chaque fois: écarté, la relecture a pris environ 15 s cette nuit, dépend du réseau, et un plan doit se lire sans rien changer sur le serveur."],
-      reco: "Avis de Claude: A et B, avant la v0.0.9. Pas encore tranché, aucun code modifié.",
+      reco: "Avis de Claude: A et B, avant la v0.0.9. Tranché en D197.",
       refs: "J372, J377, J378, D81, D89, D93, 16.12" },
     { n: 113, t: "La v0.0.9 est-elle prête?",
       p: "Mathod95, le 30 novembre 2026: « Tu me fais un topo pour me dire si pour toi la 0.0.9 est OK! ». Sa condition du même jour (D195): les essais de la liste avant de créer le tag.",
@@ -7009,7 +7036,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "À trancher: Q112. Le message faux et le vieux catalogue après une restauration sont de vrais défauts. Et garder ou non le durcissement SSH (21.6, h).",
           "À faire avant le push: les propositions #213, #214, #215, #219 à #226 et #130 (#130, config, a aussi de l'ancien texte à relire). Sans elles, la doc publiée ne dit pas ce que fait la v0.0.9. #217 (Web UI: l'adresse dans Settings) ne se valide pas encore, ce n'est pas codé. Puis fusionner 869faf9, relancer tous les tests, passer Cargo.toml à 0.0.9 et next en v0.0.9.",
           "Peut attendre: N35 (des 404 pendant le redémarrage d'Authelia, les apps restent fermées), 16.7, la question de init, l'alerte de doctor et l'adresse dans Settings (trust), 20.9 à 20.11, les commandes Windows du guide SSH à essayer."],
-      reco: "Avis de Claude: pas encore. Le durcissement SSH a réussi ses essais principaux. Il manque trust en données mobiles, sync avec une cible et Syncthing, puis Q112 et les propositions. Le VPN après la v0.0.9. Pas encore tranché. Puis, le 30 novembre 2026 à 09:00: les cibles de sync et Syncthing sont essayés (J384, J385), sauf ce que J385 dit non essayé. Mathod95 garde le durcissement SSH et demande quoi faire exactement pour trust en données mobiles. Il demande aussi si trust marche avec l'adresse publique de chez lui: oui, essayé depuis la maison (J356 à J362, J375, J376), si cette adresse IPv4 ne change pas. Tous les appareils derrière cette adresse sont concernés. Q112 (quels défauts?) et le VPN: pas tranchés.",
+      reco: "Avis de Claude: pas encore. Le durcissement SSH a réussi ses essais principaux. Il manque trust en données mobiles, sync avec une cible et Syncthing, puis Q112 et les propositions. Le VPN après la v0.0.9. Pas encore tranché. Puis, le 30 novembre 2026 à 09:00: les cibles de sync et Syncthing sont essayés (J384, J385), sauf ce que J385 dit non essayé. Mathod95 garde le durcissement SSH et demande quoi faire exactement pour trust en données mobiles. Il demande aussi si trust marche avec l'adresse publique de chez lui: oui, essayé depuis la maison (J356 à J362, J375, J376), si cette adresse IPv4 ne change pas. Tous les appareils derrière cette adresse sont concernés. Q112 (quels défauts?) et le VPN: pas tranchés. Puis, à 09:30: trust en données mobiles est réussi (J386), et Q112 est tranchée et codée, pas encore essayée sur le serveur (D197). Vu dans la sortie de Mathod95: dans trust add, la réponse « │  bypass » n'est pas alignée avec les autres. Piste: le thème de src/prompt.rs décale les questions à saisir, pas les choix d'une liste. Pas corrigé, pas demandé.",
       refs: "D195, D196, Q112, 8.23, 15.9, 20.3, 20.7, 21.6, N35, J384, J385" }
   ];
 
@@ -7268,9 +7295,9 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "12": [196, 199, 200, 203, 204],
     "13": [205, 206, 207, 208, 209, 210, 211, 212, 219, 316],
     "14": [213, 214, 215, 216, 217, 218, 298, 303],
-    "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 382, 383, 384], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371],
+    "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 382, 383, 384, 387], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371],
     "18": [326, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342],
-    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381],
+    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381],
     "1": [6, 7, 8, 9, 10, 11, 12, 14, 15],
     "2": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 67, 69, 70],
     "3": [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43],
@@ -7285,7 +7312,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],

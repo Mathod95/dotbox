@@ -11,9 +11,10 @@ use std::path::{Component, Path};
 use std::time::Duration;
 
 use crate::backup::{self, Archive, Dest, Settings};
+use crate::clack::Mark;
 use crate::config::{self, Config};
 use crate::out::say;
-use crate::{apps, catalog, manage, prompt, sync, system, ui};
+use crate::{apps, catalog, github, manage, prompt, sync, system, ui};
 
 const OPT: &str = "/opt";
 
@@ -466,7 +467,32 @@ pub fn run(
         eprintln!();
         sync::run(&[], true, verbose)?;
     }
+    // l'archive de dotbox a remis le catalogue de ce jour-là: install y prendrait une vieille
+    // version. Après sync, qui compare les apps restaurées à leur catalogue, sans question: avec
+    // celui d'aujourd'hui, il pourrait réécrire leur compose.yml (Q112).
+    if list.iter().any(|a| a.app == "dotbox") {
+        let read = crate::clack::waiting("reading the catalog on GitHub again", github::fetch);
+        let (mark, text) = catalog_line(&read);
+        eprintln!();
+        eprintln!("  {} {text}", mark.symbol());
+    }
     Ok(())
+}
+
+/// La relecture du catalogue après une restauration. Un échec n'arrête rien: tout est restauré.
+fn catalog_line(read: &Result<github::Source, String>) -> (Mark, String) {
+    match read {
+        Ok(s) => (
+            Mark::Ok,
+            format!("catalog read again on GitHub: {} of {}", s.short(), s.date),
+        ),
+        Err(e) => (
+            Mark::Warn,
+            format!(
+                "the catalog is still the backup's, it could not be read again ({e}). Try later: dotbox update"
+            ),
+        ),
+    }
 }
 
 #[cfg(test)]
@@ -475,6 +501,19 @@ mod tests {
 
     fn touch(dir: &Path, name: &str) {
         fs::write(dir.join(name), "x").unwrap();
+    }
+
+    #[test]
+    fn the_catalog_after_a_restore() {
+        let (mark, text) = catalog_line(&Ok(github::Source {
+            commit: "869faf9e4120b971c916a9b1eeff3595922a2b61".into(),
+            date: "2026-11-29".into(),
+        }));
+        assert_eq!(mark, Mark::Ok);
+        assert_eq!(text, "catalog read again on GitHub: 869faf9 of 2026-11-29");
+        let (mark, text) = catalog_line(&Err("cannot reach GitHub".into()));
+        assert_eq!(mark, Mark::Warn);
+        assert!(text.contains("cannot reach GitHub") && text.ends_with("dotbox update"));
     }
 
     #[test]

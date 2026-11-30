@@ -419,7 +419,7 @@ fn main() -> ExitCode {
         Command::Add { file, name, port } => add::run(&file, &name, port),
         Command::Diff if local => local_root("diff").and_then(|_| {
             let g = sync::plan()?;
-            json_or(json, &g, |g| sync::print_diff(g));
+            json_or(json, &g, |g| sync::print_diff(g, github::stored().as_ref()));
             if sync::differences(&g) == 0 {
                 Ok(())
             } else {

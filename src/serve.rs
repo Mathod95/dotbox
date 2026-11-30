@@ -339,6 +339,7 @@ async fn serve() -> Result<(), String> {
         .route("/api/v1/apps/{app}/logs", get(logs))
         .route("/api/v1/apps/{app}/{action}", post(lifecycle))
         .route("/api/v1/catalog", get(catalog_list))
+        .route("/api/v1/catalog/source", get(catalog_source))
         .route("/api/v1/update", post(update))
         .route("/api/v1/diff", get(get_diff))
         .route("/api/v1/sync", post(post_sync))
@@ -436,6 +437,14 @@ struct Search {
 
 async fn catalog_list(Query(q): Query<Search>) -> Response {
     blocking(move || manage::list(&q.search)).await
+}
+
+/// Le catalogue rangé: son commit, sa date, et quand il a été lu sur GitHub (Q112).
+async fn catalog_source() -> Response {
+    match crate::github::stored() {
+        Some(s) => Json(s).into_response(),
+        None => problem(StatusCode::NOT_FOUND, "no catalog: run sudo dotbox init"),
+    }
 }
 
 async fn info(Path(app): Path<String>) -> Response {
