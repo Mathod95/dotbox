@@ -55,6 +55,13 @@ pub fn bar() {
     crate::clack::put(&format!("{}", bar_char("│")));
 }
 
+/// Un trait entre deux groupes de lignes, avec une ligne vide de chaque côté.
+pub fn separator() {
+    bar();
+    put(&bar_char(&format!("├{}", "─".repeat(60))).to_string());
+    bar();
+}
+
 /// Une ligne: le symbole, le nom sur `width` colonnes, le texte.
 pub fn item(mark: Mark, name: &str, width: usize, text: &str) {
     crate::clack::put(&format!("{}  {name:<width$}{text}", mark.symbol()));

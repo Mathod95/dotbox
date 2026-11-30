@@ -16,6 +16,7 @@ pub const RESERVED: &[&str] = &[
     "crowdsec",
     "dotbox",
     "socket-proxy",
+    "ssh",
     "traefik",
 ];
 

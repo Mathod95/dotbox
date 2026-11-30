@@ -181,6 +181,9 @@ enum Command {
 
     /// Apply dotbox.yml: show the plan, ask, then apply (never changes a version)
     Sync {
+        /// Only these: ssh, dotbox, traefik, authelia, crowdsec or an installed app
+        #[arg(value_name = "TARGET")]
+        targets: Vec<String>,
         /// Show every sub-step as it happens (they are always in the log)
         #[arg(long)]
         verbose: bool,
@@ -424,8 +427,8 @@ fn main() -> ExitCode {
             }
         }),
         Command::Diff => client::diff(json),
-        Command::Sync { verbose } if local => sync::run(cli.yes, verbose),
-        Command::Sync { verbose } => client::sync(cli.yes, verbose),
+        Command::Sync { targets, verbose } if local => sync::run(&targets, cli.yes, verbose),
+        Command::Sync { targets, verbose } => client::sync(&targets, cli.yes, verbose),
         Command::Config {
             action: ConfigAction::Get { key },
         } if local => local_root("config").and_then(|_| {

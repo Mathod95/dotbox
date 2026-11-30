@@ -96,7 +96,7 @@ pub const GROUPS: &[(&str, &[Entry])] = &[
             ),
             (
                 "sync",
-                "",
+                "[<target>...]",
                 "Apply dotbox.yml: show the plan, ask, then apply",
             ),
         ],

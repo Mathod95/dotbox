@@ -292,23 +292,26 @@ pub fn diff(json_out: bool) -> Result<(), String> {
     }
 }
 
-/// dotbox sync (D93): le plan, la confirmation, puis la tâche, avec le plan montré: le service
-/// refuse s'il a changé entre-temps.
-pub fn sync(yes: bool, verbose: bool) -> Result<(), String> {
-    let v = get("/api/v1/diff")?;
+/// dotbox sync [cible...] (D93, D196): le plan, la confirmation, puis la tâche, avec le plan
+/// montré: le service refuse s'il a changé entre-temps, ou si une cible n'existe pas.
+pub fn sync(only: &[String], yes: bool, verbose: bool) -> Result<(), String> {
+    let v = get(&format!("/api/v1/diff?targets={}", encode(&only.join(","))))?;
     let plan: Vec<crate::sync::Gap> =
         serde_json::from_value(v.clone()).map_err(|e| e.to_string())?;
-    crate::sync::print_plan(&plan);
+    crate::sync::print_plan(&plan, only);
     if crate::sync::targets(&plan).is_empty() {
         return Ok(());
     }
     crate::sync::confirm(yes)?;
-    runtime()?.block_on(job(
+    let result = runtime()?.block_on(job(
         Method::POST,
         "/api/v1/sync",
-        Some(json!({ "plan": v })),
+        Some(json!({ "plan": v, "targets": only })),
         verbose,
     ))?;
+    if result.is_some_and(|r| r.get("ssh_confirm") == Some(&Value::Bool(true))) {
+        crate::ssh::print_confirm();
+    }
     Ok(())
 }
 

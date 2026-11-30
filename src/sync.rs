@@ -240,6 +240,57 @@ fn core_gaps(parts: &[CorePart], list: &[Container]) -> Vec<Gap> {
     gaps
 }
 
+/// Les morceaux qui ne sont pas des apps. Réservés (catalog::RESERVED): aucune app ne peut
+/// prendre ces noms.
+const PARTS: &[&str] = &["traefik", "authelia", "crowdsec", "dotbox", "ssh"];
+
+/// dotbox sync [cible...] (D196): une cible est un morceau du core, dotbox, ssh ou une app
+/// installée.
+pub fn check_targets(only: &[String]) -> Result<(), String> {
+    if only.is_empty() {
+        return Ok(());
+    }
+    check_names(only, &Config::load()?.app_names())
+}
+
+fn check_names(only: &[String], apps: &[String]) -> Result<(), String> {
+    match only
+        .iter()
+        .find(|t| !PARTS.contains(&t.as_str()) && !apps.contains(t))
+    {
+        None => Ok(()),
+        Some(t) => Err(format!(
+            "{t:?} is not something dotbox sync can apply: {} or an installed app (dotbox status)",
+            PARTS.join(", ")
+        )),
+    }
+}
+
+/// Le plan limité à des cibles: le reste y est toujours, laissé comme il est, avec sa commande.
+/// Rien n'est caché: l'accès d'une app, par exemple, change aussi Authelia.
+fn select(plan: Vec<Gap>, only: &[String]) -> Vec<Gap> {
+    if only.is_empty() {
+        return plan;
+    }
+    plan.into_iter()
+        .map(|g| {
+            if g.applies() && !only.contains(&g.app) {
+                Gap {
+                    hint: format!("dotbox sync {}", g.app),
+                    sync: String::new(),
+                    ..g
+                }
+            } else {
+                g
+            }
+        })
+        .collect()
+}
+
+pub fn plan_for(only: &[String]) -> Result<Vec<Gap>, String> {
+    Ok(select(plan()?, only))
+}
+
 /// Le plan de dotbox diff et dotbox sync.
 pub fn plan() -> Result<Vec<Gap>, String> {
     let dir = PathBuf::from(github::DIR);
@@ -556,9 +607,15 @@ pub fn print_diff(plan: &[Gap]) {
     }
 }
 
-/// dotbox sync: ce qu'il va faire, et ce qu'il laisse.
-pub fn print_plan(plan: &[Gap]) {
-    let todo = plan.iter().filter(|g| g.applies()).count();
+/// dotbox sync: ce qu'il va faire, puis, sous un trait, ce qu'il laisse (D196).
+pub fn print_plan(plan: &[Gap], only: &[String]) {
+    let (apply, leave): (Vec<&Gap>, Vec<&Gap>) = plan.iter().partition(|g| g.applies());
+    let todo = apply.len();
+    let nothing = if only.is_empty() {
+        "nothing to do: what runs is what is wanted".to_string()
+    } else {
+        format!("nothing to do for {}", only.join(", "))
+    };
     let left = |g: &Gap| {
         if g.sync.is_empty() {
             format!("left as it is: {}", g.hint)
@@ -567,11 +624,12 @@ pub fn print_plan(plan: &[Gap]) {
         }
     };
     if !clack::fancy() {
-        for g in plan {
+        for g in apply.iter().chain(&leave) {
             let sign = if g.applies() { "~" } else { "=" };
             clack::put(&format!("{sign} {:<16}{}: {}", g.app, g.what, left(g)));
         }
         clack::put(&match todo {
+            0 if !only.is_empty() => nothing,
             0 => "nothing to do".to_string(),
             n => format!("{n} {}", if n == 1 { "change" } else { "changes" }),
         });
@@ -579,21 +637,23 @@ pub fn print_plan(plan: &[Gap]) {
     }
     clack::open("dotbox sync");
     if plan.is_empty() {
-        clack::close_tight(&Mark::Ok.paint("nothing to do: what runs is what is wanted"));
+        clack::close_tight(&Mark::Ok.paint(&nothing));
         return;
     }
     let w = width(plan);
-    for g in plan {
-        if g.applies() {
-            clack::item(Mark::Ok, &g.app, w, &g.what);
-            clack::sub(&format!("→ {}", g.sync));
-        } else {
-            clack::item_off(&g.app, w, &g.what);
-            clack::sub(&format!("→ {}", left(g)));
-        }
+    for g in &apply {
+        clack::item(Mark::Ok, &g.app, w, &g.what);
+        clack::sub(&format!("→ {}", g.sync));
+    }
+    if !apply.is_empty() && !leave.is_empty() {
+        clack::separator();
+    }
+    for g in &leave {
+        clack::item_off(&g.app, w, &g.what);
+        clack::sub(&format!("→ {}", left(g)));
     }
     match todo {
-        0 => clack::close(&Mark::Ok.paint("nothing to do: what runs is what is wanted")),
+        0 => clack::close(&Mark::Ok.paint(&nothing)),
         n => clack::close(&format!(
             "{n} {} to apply {}",
             if n == 1 { "change" } else { "changes" },
@@ -619,21 +679,30 @@ pub fn confirm(yes: bool) -> Result<(), String> {
 }
 
 /// dotbox sync --local, ou la tâche du service (qui passe -y: la CLI a déjà demandé).
-pub fn run(yes: bool, verbose: bool) -> Result<(), String> {
+pub fn run(only: &[String], yes: bool, verbose: bool) -> Result<(), String> {
     if system::effective_uid()? != 0 {
         return Err("run dotbox sync --local as root: sudo dotbox sync --local".into());
     }
-    let plan = plan()?;
+    check_targets(only)?;
+    let plan = plan_for(only)?;
     if !ui::events() {
-        print_plan(&plan);
+        print_plan(&plan, only);
     }
     let targets = targets(&plan);
     if targets.is_empty() {
         return Ok(());
     }
     confirm(yes)?;
-    apps::begin("sync", "", targets.len(), verbose)?;
-    apps::finish(apply(&targets))
+    apps::begin("sync", &only.join(" "), targets.len(), verbose)?;
+    apps::finish(apply(&targets))?;
+    if targets.iter().any(|t| t == "ssh") && ssh::waiting() {
+        if ui::events() {
+            ui::result(serde_json::json!({ "ssh_confirm": true }));
+        } else {
+            ssh::print_confirm();
+        }
+    }
+    Ok(())
 }
 
 fn apply(targets: &[String]) -> Result<(), String> {
@@ -751,6 +820,51 @@ mod tests {
         // une version en retard compte pour diff, une app arrêtée exprès non
         assert_eq!(differences(&plan), 4);
         assert!(targets(&[g("qbittorrent", "left as it is", true)]).is_empty());
+    }
+
+    #[test]
+    fn only_the_chosen_targets() {
+        let plan = vec![
+            g("authelia", "written again, restarted", false),
+            g("radarr", "written again", false),
+            g("autobrr", "", false),
+            g("qbittorrent", "left as it is", true),
+            g("ssh", "written, then 5 minutes to confirm", false),
+        ];
+        // sans cible, le plan ne change pas
+        assert_eq!(
+            targets(&select(plan.clone(), &[])),
+            ["authelia", "radarr", "ssh"]
+        );
+        let ssh = select(plan.clone(), &["ssh".to_string()]);
+        assert_eq!(targets(&ssh), ["ssh"]);
+        // le reste est toujours montré, avec la commande qui l'applique
+        assert_eq!(ssh.len(), plan.len());
+        assert_eq!(ssh[0].hint, "dotbox sync authelia");
+        assert_eq!(ssh[1].hint, "dotbox sync radarr");
+        // une version et une app arrêtée exprès gardent leur ligne
+        assert_eq!(ssh[2], plan[2]);
+        assert_eq!(ssh[3], plan[3]);
+        let two = select(
+            plan.clone(),
+            &["radarr".to_string(), "authelia".to_string()],
+        );
+        assert_eq!(targets(&two), ["authelia", "radarr"]);
+        assert!(targets(&select(plan, &["crowdsec".to_string()])).is_empty());
+    }
+
+    #[test]
+    fn unknown_targets_are_refused() {
+        let apps = ["radarr".to_string()];
+        let names = |l: &[&str]| l.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert!(check_names(&names(&["ssh", "radarr", "dotbox"]), &apps).is_ok());
+        for bad in ["sonarr", "--local", "", "SSH"] {
+            assert!(check_names(&names(&["ssh", bad]), &apps).is_err(), "{bad}");
+        }
+        // aucune app ne peut prendre le nom d'un morceau
+        for part in PARTS {
+            assert!(catalog::RESERVED.contains(part), "{part}");
+        }
     }
 
     #[test]

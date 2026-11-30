@@ -445,8 +445,34 @@ async fn info(Path(app): Path<String>) -> Response {
     blocking(move || manage::info(&app)).await
 }
 
-async fn get_diff() -> Response {
-    blocking(sync::plan).await
+#[derive(Deserialize)]
+struct DiffQuery {
+    /// les cibles de dotbox sync, séparées par des virgules (D196) ; vide: tout le plan
+    #[serde(default)]
+    targets: String,
+}
+
+async fn get_diff(Query(q): Query<DiffQuery>) -> Response {
+    let only: Vec<String> = q
+        .targets
+        .split(',')
+        .filter(|t| !t.is_empty())
+        .map(String::from)
+        .collect();
+    if let Some(no) = bad_targets(&only).await {
+        return no;
+    }
+    blocking(move || sync::plan_for(&only)).await
+}
+
+/// Une cible inconnue: 400, avec celles qui existent.
+async fn bad_targets(only: &[String]) -> Option<Response> {
+    let only = only.to_vec();
+    match tokio::task::spawn_blocking(move || sync::check_targets(&only)).await {
+        Ok(Ok(())) => None,
+        Ok(Err(e)) => Some(problem(StatusCode::BAD_REQUEST, &e)),
+        Err(e) => Some(problem(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string())),
+    }
 }
 
 async fn config_all() -> Response {
@@ -492,12 +518,20 @@ async fn config_set(Path(key): Path<String>, Json(body): Json<ConfigBody>) -> Re
 struct SyncBody {
     /// le plan que la CLI a montré, et que l'utilisateur a accepté (D93)
     plan: Vec<sync::Gap>,
+    /// les cibles choisies, vide: tout le plan (D196)
+    #[serde(default)]
+    targets: Vec<String>,
 }
 
 /// dotbox sync: le plan est recalculé ici, et doit être celui qui a été montré. Sinon, rien
 /// n'est fait (comme un plan Terraform périmé): on n'applique jamais autre chose.
 async fn post_sync(State(jobs): State<Shared>, Json(body): Json<SyncBody>) -> Response {
-    let now = match tokio::task::spawn_blocking(sync::plan).await {
+    // vérifiées avant de devenir les arguments de la tâche
+    if let Some(no) = bad_targets(&body.targets).await {
+        return no;
+    }
+    let only = body.targets.clone();
+    let now = match tokio::task::spawn_blocking(move || sync::plan_for(&only)).await {
         Ok(Ok(p)) => p,
         Ok(Err(e)) => return problem(StatusCode::INTERNAL_SERVER_ERROR, &e),
         Err(e) => return problem(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
@@ -512,11 +546,11 @@ async fn post_sync(State(jobs): State<Shared>, Json(body): Json<SyncBody>) -> Re
         return problem(StatusCode::CONFLICT, "nothing to do");
     }
     // la CLI a déjà demandé la confirmation
-    start_job(
-        &jobs,
-        "dotbox sync".into(),
-        vec!["sync".into(), "--yes".into()],
-    )
+    let mut args = vec!["sync".to_string()];
+    args.extend(body.targets);
+    let what = format!("dotbox {}", args.join(" "));
+    args.push("--yes".into());
+    start_job(&jobs, what, args)
 }
 
 async fn lifecycle(

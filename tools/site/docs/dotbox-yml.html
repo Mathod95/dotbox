@@ -37,12 +37,23 @@ motd:
 <span class="p">$</span> dotbox config set backup.schedule "daily 02:30"
 <span class="p">$</span> dotbox diff
 <span class="p">$</span> dotbox sync</pre>
+  <div class="prop-old" data-prop="224">
   <ul>
     <li><b><code>dotbox config set</code></b> checks the key and the value, then only writes the file. Nothing changes on the server yet.</li>
     <li><b><code>dotbox diff</code></b> shows what would change, <b><code>dotbox sync</code></b> shows it again, asks for a confirmation, then applies it.</li>
     <li><b>Lists</b> (<code>backup.exclude</code>, <code>backup.destinations</code>) are written by hand in the file, with <code>sudo</code>, then applied with <code>dotbox sync</code>.</li>
     <li>The <a href="__DOC_WEB_UI__"__DOC_WEB_UI_TARGET__>web interface</a> does the same in its Settings view. See also <code>config</code>, <code>diff</code> and <code>sync</code> in the <a href="__DOC_CLI__"__DOC_CLI_TARGET__>CLI</a>.</li>
   </ul>
+  </div>
+  <div class="prop-new" data-prop="224">
+  <ul>
+    <li><b><code>dotbox config set</code></b> checks the key and the value, then only writes the file. Nothing changes on the server yet.</li>
+    <li><b><code>dotbox diff</code></b> shows what would change, <b><code>dotbox sync</code></b> shows it again, asks for a confirmation, then applies it.</li>
+    <li><b>Only a part</b>: <code>dotbox sync ssh</code> or <code>dotbox sync radarr</code> applies only that. When an app's <code>one_factor</code> rule changes, add <code>authelia</code>, which holds it: <code>dotbox sync radarr authelia</code>.</li>
+    <li><b>Lists</b> (<code>backup.exclude</code>, <code>backup.destinations</code>) are written by hand in the file, with <code>sudo</code>, then applied with <code>dotbox sync</code>.</li>
+    <li>The <a href="__DOC_WEB_UI__"__DOC_WEB_UI_TARGET__>web interface</a> does the same in its Settings view. See also <code>config</code>, <code>diff</code> and <code>sync</code> in the <a href="__DOC_CLI__"__DOC_CLI_TARGET__>CLI</a>.</li>
+  </ul>
+  </div>
 
   <h2 id="server">The server</h2>
   <div class="table-scroll"><table>
@@ -103,6 +114,7 @@ motd:
   </table></div>
 </article>
 <article class="prose">
+  <div class="prop-old" data-prop="225">
   <h3 id="later-ssh">SSH, coming later</h3>
   <div class="table-scroll"><table>
     <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
@@ -111,23 +123,34 @@ motd:
       <tr><td><code>ssh.forwarding</code></td><td><code>true</code></td><td>With <code>ssh.hardened</code>, <code>false</code> also closes the tunnels (<code>ssh -L</code>).</td><td><code>sudo dotbox config set</code>, then <code>sync</code>.</td></tr>
     </tbody>
   </table></div>
+  </div>
+  <div class="prop-new" data-prop="225">
+  <h2 id="ssh">SSH</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
+    <tbody>
+      <tr><td><code>ssh.hardened</code></td><td><code>false</code></td><td>The SSH hardening Dot Box brings: keys only, no root login, and the rest (see <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>). Refused while your user has no SSH key.</td><td><code>sudo dotbox config set</code>, then <code>dotbox sync ssh</code>, confirmed with <code>sudo dotbox ssh confirm</code> from a new SSH connection within 5 minutes. Not from the web interface.</td></tr>
+      <tr><td><code>ssh.forwarding</code></td><td><code>true</code></td><td>With <code>ssh.hardened</code>, <code>false</code> also closes the tunnels (<code>ssh -L</code>).</td><td>The same.</td></tr>
+    </tbody>
+  </table></div>
+  </div>
 </article>
 <article class="prose">
   <div class="prop-new" data-prop="214">
-  <h3 id="later-trusted">Trusted networks, coming later</h3>
+  <h2 id="trusted">Trusted networks</h2>
   <p>The networks where Authelia asks for less, one entry each (see <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>):</p>
   <pre>trusted_networks:
   - name: home
     address: 198.51.100.7
     policy: one_factor
-  - name: vpn
-    address: 10.8.0.2
+  - name: office
+    address: 192.0.2.10
     policy: bypass</pre>
   <div class="table-scroll"><table>
     <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
     <tbody>
       <tr><td><code>trusted_networks</code></td><td>none</td><td>The list of trusted networks. Empty, everyone goes through Authelia the usual way.</td><td><code>sudo dotbox trust add</code> and <code>remove</code>, or by hand with <code>sudo</code>, then <code>sync</code>. Not from the web interface.</td></tr>
-      <tr><td><code>name</code></td><td></td><td>A name you choose: <code>home</code>, <code>vpn</code>. Lowercase letters, digits and <code>-</code>.</td><td>The same.</td></tr>
+      <tr><td><code>name</code></td><td></td><td>A name you choose: <code>home</code>, <code>office</code>. Lowercase letters, digits and <code>-</code>.</td><td>The same.</td></tr>
       <tr><td><code>address</code></td><td>your SSH connection's</td><td>An address (<code>198.51.100.7</code>) or a range (<code>198.51.100.0/24</code>).</td><td>The same.</td></tr>
       <tr><td><code>policy</code></td><td><code>one_factor</code></td><td><code>one_factor</code>, the password without the code, or <code>bypass</code>, no login.</td><td>The same.</td></tr>
     </tbody>

@@ -464,7 +464,7 @@ pub fn run(
     if whole {
         // tout ce qui tourne doit correspondre à la config restaurée (spec: Restore)
         eprintln!();
-        sync::run(true, verbose)?;
+        sync::run(&[], true, verbose)?;
     }
     Ok(())
 }

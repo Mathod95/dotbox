@@ -398,9 +398,21 @@ pub fn apply(s: &Settings, user: &str) -> Result<String, String> {
             "open a NEW SSH connection and run sudo dotbox ssh confirm there, within {MINUTES} minutes"
         ),
     );
-    Ok(format!(
-        "hardened, {MINUTES} minutes to run sudo dotbox ssh confirm from a new connection"
-    ))
+    Ok(format!("hardened, {MINUTES} minutes to confirm it"))
+}
+
+/// Ce qu'il reste à faire après dotbox sync, la commande en entier sur sa ligne: celle de
+/// l'étape est coupée à 80 colonnes (D196).
+pub fn print_confirm() {
+    if crate::out::quiet() {
+        return;
+    }
+    eprintln!();
+    eprintln!(
+        "  {} Within {MINUTES} minutes, from a NEW SSH connection, or SSH goes back as it was:",
+        console::style("→").cyan()
+    );
+    eprintln!("    {}", console::style("sudo dotbox ssh confirm").bold());
 }
 
 /// /proc/<pid>/stat: le début du processus, en tops d'horloge depuis le démarrage (champ 22).
