@@ -73,11 +73,20 @@
   </table></div>
 
   <h2 id="en-what">What code-server does</h2>
+  <div class="prop-old" data-prop="247">
   <ul>
     <li>It opens VS Code in your browser: the file explorer, the editor, search, extensions.</li>
     <li>It opens on <code>/opt</code>: each app's <code>compose.override.yml</code> and <code>config/</code> folder.</li>
     <li>Its terminal runs in the container, as your user, without sudo.</li>
   </ul>
+  </div>
+  <div class="prop-new" data-prop="247">
+  <ul>
+    <li>It opens VS Code in your browser: the file explorer, the editor, search, extensions.</li>
+    <li>It opens on <code>/opt</code>: each app's compose files, to read, and its <code>config/</code> folder, to read and edit.</li>
+    <li>Its terminal runs in the container, as your user, without sudo.</li>
+  </ul>
+  </div>
 
   <h2 id="en-access">What it can see</h2>
   <p>code-server runs as your user and only sees what is mounted into it: its own folder, and <code>/opt</code> at the same path as on the server. It reads and edits the apps' files, which are yours. It does not read what stays root's:</p>
@@ -132,5 +141,10 @@
   <p>In the compose: <code>/opt</code> at the same path, no published port, your user and group, <code>no-new-privileges</code>, and an automatic restart. The image gives its user sudo without a password. <code>no-new-privileges</code> blocks it, so the terminal never becomes root and never reads <code>/opt/dotbox</code>.</p>
 
   <h2 id="en-next">After the install</h2>
+  <div class="prop-old" data-prop="247">
   <p>Open its address: Authelia asks you to log in, then VS Code opens on <code>/opt</code>. After editing a <code>compose.override.yml</code>, apply it on the server with <code>cd /opt/&lt;app&gt; &amp;&amp; docker compose up -d</code>: Docker Compose reads both files.</p>
+  </div>
+  <div class="prop-new" data-prop="247">
+  <p>Open its address: Authelia asks you to log in, then VS Code opens on <code>/opt</code>. A <code>compose.override.yml</code> belongs to root: change it on the server with <code>sudo dotbox edit &lt;app&gt;</code>, which checks it and restarts the app.</p>
+  </div>
 </article>

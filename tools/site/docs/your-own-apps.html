@@ -77,10 +77,19 @@ volumes:
   </ul>
 
   <h2 id="not-yet">Not possible yet</h2>
+  <div class="prop-old" data-prop="249">
   <ul>
     <li><b>Several containers.</b> An app with a database alongside, like Immich, needs an engine that installs several containers. It comes later.</li>
     <li><b>Tools without a web page.</b> A command-line tool run now and then (a downloader, a converter) has no web port, and <code>add</code> refuses it.</li>
     <li><b>Part of an app without Authelia.</b> The access level applies to the whole subdomain. A path left open for an API, the rest behind Authelia, is not possible.</li>
   </ul>
+  </div>
+  <div class="prop-new" data-prop="249">
+  <ul>
+    <li><b>Several containers.</b> <code>add</code> refuses a compose file with several services, like the one of Immich. Catalog apps can have a database alongside, like Jellystat. <code>add</code> will accept them later.</li>
+    <li><b>Tools without a web page.</b> A command-line tool run now and then (a downloader, a converter) has no web port, and <code>add</code> refuses it.</li>
+    <li><b>Part of an app without Authelia.</b> The access level applies to the whole subdomain. A path left open for an API, the rest behind Authelia, is not possible.</li>
+  </ul>
+  </div>
   <p>To share an app that works for you with others, submit it to the <a href="__DOC_SANDBOX__#en-contribute"__DOC_SANDBOX_TARGET__>Sandbox</a>.</p>
 </article>

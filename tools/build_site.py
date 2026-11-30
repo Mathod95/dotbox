@@ -69,6 +69,8 @@ DOCS = [
     {"slug": "jellyfin", "name": "Jellyfin", "dots": "JELLYFIN", "section": "Apps"},
     {"slug": "plex", "name": "Plex", "dots": "PLEX", "section": "Apps"},
     {"slug": "tautulli", "name": "Tautulli", "dots": "TAUTULLI", "section": "Apps"},
+    {"slug": "jellystat", "name": "Jellystat", "dots": "JELLYSTAT", "section": "Apps"},
+    {"slug": "tracearr", "name": "Tracearr", "dots": "TRACEARR", "section": "Apps"},
     {"slug": "autobrr", "name": "autobrr", "dots": "AUTOBRR", "section": "Apps"},
     {"slug": "maintainerr", "name": "Maintainerr", "dots": "MAINTAINERR", "section": "Apps"},
     {"slug": "wg-easy", "name": "wg-easy", "dots": "WG-EASY", "section": "Apps"},
@@ -138,8 +140,16 @@ def spotted_count():
 
 def home(urls, target, title, template=HOME_TEMPLATE):
     page = (template.read_text(encoding="utf-8").replace("__TITLE__", title)
-            .replace("__SPOTTED__", str(spotted_count())))
+            .replace("__VERSION__", latest_version()).replace("__SPOTTED__", str(spotted_count())))
     return links(page, urls, target)
+
+
+def latest_version():
+    """La dernière version taguée (releases.json), sans le v: l'accueil et la démo la montrent."""
+    for r in json.loads(RELEASES_DATA.read_text(encoding="utf-8"))["releases"]:
+        if r.get("tagged"):
+            return r["version"].lstrip("v")
+    return ""
 
 
 def releases(urls, target, title):
@@ -276,7 +286,7 @@ def site():
         out.write_text(document(html), encoding="utf-8")
     demo = SITE / "ui-demo"
     demo.mkdir(parents=True, exist_ok=True)
-    page = (WEB / "index.html").read_text(encoding="utf-8").replace("{version}", "0.0.6").replace("{user}", "admin")
+    page = (WEB / "index.html").read_text(encoding="utf-8").replace("{version}", latest_version()).replace("{user}", "admin")
     page = page.replace('<script src="app.js', '<script src="demo-api.js"></script>\n<script src="app.js', 1)
     page = page.replace("</head>", '<link rel="stylesheet" href="demo.css">\n</head>', 1)
     (demo / "index.html").write_text(page, encoding="utf-8")

@@ -107,14 +107,28 @@
 
   <h2 id="en-ci">The catalog CI</h2>
   <p>The <code>catalog.yml</code> workflow runs on every pull request that touches the catalog, the code or the workflows. It is what allows an automatic merge:</p>
+  <div class="prop-old" data-prop="239">
   <ul>
     <li>The code: <code>cargo fmt --check</code>, <code>clippy</code> and the tests, which also check that every manifest is valid.</li>
     <li>The images: each must exist in its registry. A typo in a tag fails the CI.</li>
     <li>The bouncer: the archive and the binary must match the hashes written in the manifest.</li>
   </ul>
+  </div>
+  <div class="prop-new" data-prop="239">
+  <ul>
+    <li>The code: <code>cargo fmt --check</code>, <code>clippy</code> and the tests, which also check that every manifest is valid.</li>
+    <li>The images: each must exist in its registry. A typo in a tag fails the CI.</li>
+    <li>The bouncer and the CrowdSec plugin of Traefik: the files must match the hashes written in their manifest.</li>
+  </ul>
+  </div>
 
   <h2 id="en-bouncer">The bouncer's hashes</h2>
+  <div class="prop-old" data-prop="239">
   <p>The firewall bouncer has no image: <code>dotbox init</code> downloads its archive and checks two hashes, the archive's and the one of the binary inside it. Renovate only changes its version. The <code>catalog-hashes.yml</code> workflow does the rest in the pull request, with <code>tools/bouncer_hashes.sh</code>:</p>
+  </div>
+  <div class="prop-new" data-prop="239">
+  <p>The firewall bouncer has no image: <code>dotbox init</code> downloads its archive and checks two hashes, the archive's and the one of the binary inside it. Renovate only changes its version. The <code>catalog-hashes.yml</code> workflow does the rest in the pull request, also for the CrowdSec plugin of Traefik, with <code>tools/core_hashes.sh</code>:</p>
+  </div>
   <ul>
     <li>It derives the archive's address and the binary's path from the version.</li>
     <li>It downloads the archive and compares it with the hash GitHub publishes for that file.</li>

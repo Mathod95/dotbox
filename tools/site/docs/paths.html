@@ -61,12 +61,22 @@
 
 <article class="prose" data-l="en">
   <h2 id="en-rules">The rules</h2>
+  <div class="prop-old" data-prop="233">
   <ul>
     <li><b>Two roots</b>: <code>/opt</code> for configs, <code>/data</code> for media and downloads.</li>
     <li><b>Same paths everywhere</b>: <code>/data</code> stays <code>/data</code> in every container. A file seen by qBittorrent has the same path for Radarr and the media server.</li>
     <li><b>Lowercase</b>: paths are case sensitive (<code>movies</code> is not <code>Movies</code>), and Dot Box creates them all in lowercase.</li>
     <li><b>One owner</b>: every container runs as the <code>dotbox</code> user (UID and GID 1000), which owns <code>/opt</code> and <code>/data</code>.</li>
   </ul>
+  </div>
+  <div class="prop-new" data-prop="233">
+  <ul>
+    <li><b>Two roots</b>: <code>/opt</code> for configs, <code>/data</code> for media and downloads.</li>
+    <li><b>Same paths everywhere</b>: <code>/data</code> stays <code>/data</code> in every container. A file seen by qBittorrent has the same path for Radarr and the media server.</li>
+    <li><b>Lowercase</b>: paths are case sensitive (<code>movies</code> is not <code>Movies</code>), and Dot Box creates them all in lowercase.</li>
+    <li><b>One owner</b>: your user, the one chosen during <code>init</code>, owns the apps' folders (<code>config/</code> for most) and <code>/data</code>, and almost every app runs as it. The <code>compose.yml</code> files and <code>/opt/dotbox</code> belong to root.</li>
+  </ul>
+  </div>
 
   <h2 id="en-opt">/opt</h2>
   <pre>/opt
@@ -74,8 +84,10 @@
 │   ├── dotbox.yml            <span class="c"># Dot Box config</span>
 │   ├── secrets/              <span class="c"># tokens and keys, root only</span>
 │   ├── apps/                 <span class="c"># your manifests (dotbox add)</span>
-│   └── state.json            <span class="c"># desired state, read by diff and sync</span>
-<span class="prop-old" data-prop="193">├── traefik/
+<span class="prop-old" data-prop="233">│   └── state.json            <span class="c"># desired state, read by diff and sync</span>
+</span><span class="prop-new" data-prop="233">│   ├── catalog/              <span class="c"># the catalog, read on GitHub</span>
+│   └── logs/                 <span class="c"># the log of each install, update, backup...</span>
+</span><span class="prop-old" data-prop="193">├── traefik/
 ├── authelia/
 └── radarr/
 </span><span class="prop-new" data-prop="193">├── traefik/
@@ -88,6 +100,7 @@
   <p>Keep at least 20 GB free on <code>/opt</code>: databases and media server metadata grow fast.</p>
 
   <h2 id="en-data">/data</h2>
+  <div class="prop-old" data-prop="233">
   <pre>/data
 ├── torrents/
 │   ├── movies/               <span class="c"># radarr category</span>
@@ -97,10 +110,24 @@
     ├── movies/               <span class="c"># Movie Name (2024)/</span>
     ├── tv/                   <span class="c"># Show Name/Season 01/</span>
     └── music/</pre>
+  </div>
+  <div class="prop-new" data-prop="233">
+  <pre>/data
+├── torrents/
+│   ├── movies/               <span class="c"># radarr category</span>
+│   ├── tv/                   <span class="c"># sonarr category</span>
+│   └── other/
+├── media/
+│   ├── movies/               <span class="c"># Movie Name (2024)/</span>
+│   ├── tv/                   <span class="c"># Show Name/Season 01/</span>
+│   └── music/
+└── sync/                     <span class="c"># Syncthing's files</span></pre>
+  </div>
   <p><code>torrents</code> and <code>media</code> are on the same filesystem: Radarr and Sonarr import with hardlinks, so the file keeps seeding without taking twice the space.</p>
   <p class="note"><b>A separate disk for /data</b>: mount the whole disk on <code>/data</code>, never <code>torrents</code> and <code>media</code> on two different disks, or every import becomes a copy.</p>
 
   <h2 id="en-containers">Inside containers</h2>
+  <div class="prop-old" data-prop="233">
   <div class="table-scroll"><table>
     <thead><tr><th>App</th><th>Paths</th><th>Role</th></tr></thead>
     <tbody>
@@ -111,8 +138,23 @@
       <tr><td>Every app</td><td><code>/opt/&lt;app&gt;/config</code> → <code>/config</code></td><td>Its configuration</td></tr>
     </tbody>
   </table></div>
+  </div>
+  <div class="prop-new" data-prop="233">
+  <div class="table-scroll"><table>
+    <thead><tr><th>App</th><th>Paths</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td>qBittorrent</td><td><code>/data/torrents</code></td><td>Downloads, one folder per category</td></tr>
+      <tr><td>Radarr</td><td><code>/data/torrents/movies</code> → <code>/data/media/movies</code></td><td>Movie imports</td></tr>
+      <tr><td>Sonarr</td><td><code>/data/torrents/tv</code> → <code>/data/media/tv</code></td><td>TV imports</td></tr>
+      <tr><td>Jellyfin, Plex</td><td><code>/data/media</code></td><td>Libraries</td></tr>
+      <tr><td>Syncthing</td><td><code>/data/sync</code></td><td>Synchronized files</td></tr>
+      <tr><td>Most apps</td><td><code>/opt/&lt;app&gt;/config</code> → <code>/config</code></td><td>Its configuration. Each app's page gives its exact folders</td></tr>
+    </tbody>
+  </table></div>
+  </div>
 
   <h2 id="en-move">Move the data</h2>
+  <p class="prop-new" data-prop="233">Coming later: <code>dotbox config set</code> refuses <code>paths.data</code> for now.</p>
   <pre><span class="p">$</span> sudo dotbox config set paths.data /mnt/disk1
 <span class="p">$</span> dotbox diff
 <span class="p">$</span> dotbox sync</pre>

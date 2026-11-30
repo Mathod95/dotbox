@@ -71,6 +71,7 @@
 
 <article class="prose" data-l="en">
   <p class="app-links"><a href="https://github.com/qbittorrent/qBittorrent" target="_blank" rel="noopener">Source code ↗</a> <a href="https://www.qbittorrent.org" target="_blank" rel="noopener">Website ↗</a> <a href="https://github.com/qbittorrent/qBittorrent/wiki" target="_blank" rel="noopener">Wiki ↗</a> <a href="https://github.com/qbittorrent/docker-qbittorrent-nox" target="_blank" rel="noopener">Official image ↗</a></p>
+  <div class="prop-old" data-prop="244">
   <div class="table-scroll"><table>
     <tbody>
       <tr><td>Address</td><td><code>https://qbittorrent.example.com</code></td></tr>
@@ -80,6 +81,18 @@
       <tr><td>Install</td><td><code>dotbox install qbittorrent</code></td></tr>
     </tbody>
   </table></div>
+  </div>
+  <div class="prop-new" data-prop="244">
+  <div class="table-scroll"><table>
+    <tbody>
+      <tr><td>Address</td><td><code>https://qbittorrent.example.com</code></td></tr>
+      <tr><td>Access</td><td>two_factor (Authelia: password, then a 6-digit code)</td></tr>
+      <tr><td>Image</td><td><code>qbittorrentofficial/qbittorrent-nox:5.3.1-1</code></td></tr>
+      <tr><td>Published port</td><td><code>56881</code> in TCP and UDP, the peer port</td></tr>
+      <tr><td>Install</td><td><code>dotbox install qbittorrent</code></td></tr>
+    </tbody>
+  </table></div>
+  </div>
 
   <h2 id="en-what">What qBittorrent does</h2>
   <ul>
@@ -88,7 +101,12 @@
     <li>Once a download is done, Radarr or Sonarr files it into <code>/data/media</code> with a hardlink: qBittorrent keeps sharing it from <code>/data/torrents</code>, with no copy.</li>
     <li>Its web interface shows the downloads in progress. <a href="__DOC_QUI__"__DOC_QUI_TARGET__>qui</a> is another one, faster.</li>
   </ul>
+  <div class="prop-old" data-prop="244">
   <p>In the image tag, <code>5.3.0</code> is the qBittorrent version and <code>2</code> the image build. The project also publishes <code>lt1</code> tags, built on libtorrent 1.2, the library that does the BitTorrent work. Dot Box uses the tags without it, on libtorrent 2.</p>
+  </div>
+  <div class="prop-new" data-prop="244">
+  <p>In the image tag, <code>5.3.1</code> is the qBittorrent version and <code>1</code> the image build. The project also publishes <code>lt1</code> tags, built on libtorrent 1.2, the library that does the BitTorrent work. Dot Box uses the tags without it, on libtorrent 2.</p>
+  </div>
 
   <h2 id="en-install">What the install does</h2>
   <ul>
@@ -131,6 +149,11 @@
   <p>In the compose: port 56881 published in TCP and UDP, no web port, <code>/data</code> at the same path as on the server (for hardlinks), your user's <code>PUID</code> and <code>PGID</code>, <code>no-new-privileges</code>, and an automatic restart. The CrowdSec bouncer also blocks banned IPs on port 56881.</p>
 
   <h2 id="en-next">After the install</h2>
+  <div class="prop-old" data-prop="245">
   <p>Open its address: Authelia asks you to log in, then qBittorrent opens with no other password. It does not know Radarr or Sonarr yet. In Radarr and Sonarr, add it as a download client (Settings, Download Clients): host <code>qbittorrent</code>, port <code>8080</code>, no username or password, one category per app (<code>radarr</code>, <code>sonarr</code>).</p>
+  </div>
+  <div class="prop-new" data-prop="245">
+  <p>Open its address: Authelia asks you to log in, then qBittorrent opens with no other password. It does not know Radarr or Sonarr yet. In Radarr and Sonarr, add it as a download client (Settings, Download Clients): host <code>qbittorrent</code>, port <code>8080</code>, no username or password, one category per app (<code>movies</code> for Radarr, <code>tv</code> for Sonarr), as in <a href="__DOC_PATHS__"__DOC_PATHS_TARGET__>Paths</a>.</p>
+  </div>
   <p>If your host has a firewall in front of the server, open port 56881 there in TCP and UDP: without it, qBittorrent still downloads, but slower.</p>
 </article>

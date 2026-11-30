@@ -66,7 +66,12 @@
   <pre><span class="p">$</span> dotbox update radarr
 <span class="p">$</span> dotbox update --all</pre>
   <p>No <code>sudo</code>: the command goes through the service. Each manifest pins an image version (<code>lscr.io/linuxserver/radarr:7.0.3.10918-ls328</code>), never <code>latest</code>, so what runs is always known. <code>update</code> first reads the catalog on GitHub again, moves each app to the catalog's version, recreates its container and waits for it to be <i><b>Running</b></i> before moving to the next app. An app that fails to restart stops the run. An app stopped with <code>dotbox stop</code> gets its new version and stays stopped. The core does not go through <code>update</code>: <code>sudo dotbox init</code> brings it to the catalog versions.</p>
+  <div class="prop-old" data-prop="228">
   <p>New versions come from the catalog, the <code>catalog/</code> folder of the <code>Mathod95/dotbox</code> repository: <a href="__DOC_RENOVATE__"__DOC_RENOVATE_TARGET__>Renovate</a> proposes each new version there and CI tests it. A patch merges into <code>main</code> on its own when CI passes, a bigger version waits for a review. Dot Box reads the catalog again on every <code>dotbox update</code> and every <code>sudo dotbox init</code>, without changing its binary. <code>dotbox diff</code> and <code>dotbox sync</code> stick to the catalog already stored on the server, without going to GitHub.</p>
+  </div>
+  <div class="prop-new" data-prop="228">
+  <p>New versions come from the catalog, the <code>catalog/</code> folder of the <code>Mathod95/dotbox</code> repository: <a href="__DOC_RENOVATE__"__DOC_RENOVATE_TARGET__>Renovate</a> proposes each new version there and CI tests it. A patch merges into <code>main</code> on its own when CI passes, a bigger version waits for a review. Dot Box reads the catalog again on every <code>dotbox update</code>, every <code>sudo dotbox init</code>, every night and after a restore of <code>/opt/dotbox</code>, without changing its binary. <code>dotbox diff</code> and <code>dotbox sync</code> stick to the catalog already stored on the server, without going to GitHub.</p>
+  </div>
 
   <h2 id="en-rollback">Roll back</h2>
   <pre><span class="p">$</span> dotbox update radarr --rollback</pre>

@@ -7,6 +7,7 @@
 
   <h2 id="file">The whole file</h2>
   <p>Every possible setting, with an example value:</p>
+  <div class="prop-old" data-prop="251">
   <pre><span class="c"># Dot Box settings, explained at https://mathod95.github.io/dotbox/getting-started/dotbox-yml/</span>
 domain: example.com
 ca: letsencrypt
@@ -31,6 +32,40 @@ backup:
 motd:
   enabled: true
   style: compact</pre>
+  </div>
+  <div class="prop-new" data-prop="251">
+  <pre><span class="c"># Dot Box settings, explained at https://mathod95.github.io/dotbox/getting-started/dotbox-yml/</span>
+domain: example.com
+ca: letsencrypt
+user: admin
+apps:
+  radarr:
+    subdomain: radarr
+    access: two_factor
+  jellyfin:
+    subdomain: jellyfin
+    access: app
+    stopped: true
+backup:
+  schedule: daily 04:00
+  keep: 7
+  exclude:
+    - "*/cache/*"
+  destinations:
+    - local: /backups
+    - sftp: dotbox-backup@nas.example.com:/backups
+    - rclone: b2:dotbox-backups
+motd:
+  enabled: true
+  style: compact
+ssh:
+  hardened: true
+  forwarding: true
+trusted_networks:
+  - name: home
+    address: 198.51.100.7
+    policy: one_factor</pre>
+  </div>
 
   <h2 id="change">Changing a setting</h2>
   <pre><span class="p">$</span> dotbox config get

@@ -515,8 +515,8 @@
       "domain": "access",
       "status": "progress",
       "doc": "accessing-apps",
-      "fr": "Accès: des réseaux de confiance (la maison, le VPN), en `one_factor` ou en `bypass`, désactivés par défaut, proposés par `dotbox init` (nom de la clé à trouver)",
-      "en": "Access: trusted networks (home, VPN), at `one_factor` or `bypass`, off by default, offered by `dotbox init` (key name to be found)",
+      "fr": "Accès: des réseaux de confiance (`dotbox trust`, `trusted_networks`), en `one_factor` ou en `bypass`, désactivés par défaut. La maison marche. Restent le VPN (et l'aide de `trust`, qui en parle déjà), la question de `dotbox init`, l'alerte de `dotbox doctor` et l'adresse dans l'interface web",
+      "en": "Access: trusted networks (`dotbox trust`, `trusted_networks`), at `one_factor` or `bypass`, off by default. Home works. Left: the VPN (and the help of `trust`, which already mentions it), the question of `dotbox init`, the `dotbox doctor` warning and the address in the web interface",
       "journal": [
         "Q71",
         "D111",
@@ -526,7 +526,8 @@
         "Q105",
         "D184",
         "20.1-20.8",
-        "Q113"
+        "Q113",
+        "Q115"
       ]
     },
     {

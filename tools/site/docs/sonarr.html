@@ -170,7 +170,7 @@
     <li><b>The address does not open.</b> <code>dotbox status</code>, then <code>dotbox logs sonarr</code>.</li>
     <li><b>Nothing is downloaded.</b> Settings, Download Clients and Indexers: the Test button of each. An empty indexer list means Sonarr is missing in Prowlarr (After the install, step 4).</li>
     <li><b>The download ends but the episode stays in <code>/data/torrents</code>.</b> Activity, Queue says why. Often the category of qBittorrent, or a show that is not monitored.</li>
-    <li><b>The episode is copied, not hardlinked.</b> <code>/data/torrents</code> and <code>/data/media</code> must be on the same disk: <code>dotbox doctor</code> checks it.</li>
+    <li><b>The episode is copied, not hardlinked.</b> <code>/data/torrents</code> and <code>/data/media</code> must be on the same disk: <code>dotbox install sonarr</code> checks it.</li>
     <li><b>The database is damaged.</b> <code>sudo dotbox restore latest --app sonarr</code>, or one of Sonarr's own backups (System, Backup, Restore).</li>
   </ul>
   </div>

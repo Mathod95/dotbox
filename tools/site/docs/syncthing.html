@@ -52,12 +52,23 @@
   <p>In the compose: <code>no-new-privileges</code> and an automatic restart. The web interface has no published port, it only goes through Traefik.</p>
 
   <h2 id="next">After the install</h2>
+  <div class="prop-old" data-prop="248">
   <ul>
     <li><b>The password warning</b>: Syncthing warns that its interface has no password. Authelia already protects its address. You can also set a password in its settings, which adds a second login.</li>
     <li><b>Add a device</b>: install Syncthing on your computer or phone, then add its identifier here (Add Remote Device) and accept the server on the other side.</li>
     <li><b>Share a folder</b>: type its whole path, like <code>/data/sync/photos</code>. Syncthing proposes no folder of its own.</li>
     <li><b>The firewall</b>: if your hosting provider has one, open port <code>22000</code> over TCP and UDP, see <a href="__DOC_PREREQUISITES__"__DOC_PREREQUISITES_TARGET__>Prerequisites</a>.</li>
   </ul>
+  </div>
+  <div class="prop-new" data-prop="248">
+  <ul>
+    <li><b>The password warning</b>: Syncthing warns that its interface has no password. Authelia already protects its address. You can also set a password in its settings, which adds a second login.</li>
+    <li><b>Add a device</b>: install Syncthing on your computer or phone, then add its identifier here (Add Remote Device) and accept the server on the other side.</li>
+    <li><b>Share a folder</b>: type its whole path, like <code>/data/sync/photos</code>. Syncthing proposes no folder of its own.</li>
+    <li><b>Public servers</b>: by default, Syncthing gives the address of your server to its public discovery servers, so your devices can find it, and can go through its public relays when they cannot connect directly. The files stay encrypted between your devices. Both can be turned off in its settings (Connections).</li>
+    <li><b>The firewall</b>: if your hosting provider has one, open port <code>22000</code> over TCP and UDP, see <a href="__DOC_PREREQUISITES__"__DOC_PREREQUISITES_TARGET__>Prerequisites</a>.</li>
+  </ul>
+  </div>
 </article>
 
 <!-- CSS -->
