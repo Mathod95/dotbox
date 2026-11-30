@@ -4,6 +4,52 @@
 
 <!-- CONTENT -->
 <article class="prose so">
+  <h2 id="sync-plan">dotbox sync: avant et après le séparateur</h2>
+  <p>Le même plan, celui de Mathod95 du 30 novembre 2026, avec les deux affichages (D196).</p>
+  <h3 id="sync-before">Avant</h3>
+  <p>Les lignes suivent l'ordre du plan: ce qui sera appliqué peut se trouver après ce qui est laissé.</p>
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i><span>ssh admin@dotbox</span></div>
+<pre><span class="g">admin@dotbox</span>:<span class="b">~</span>$ dotbox sync
+<span class="d">┌</span>  <span class="w">dotbox sync</span>
+<span class="d">│</span>
+<span class="d">○  autobrr       runs v1.91.0, the catalog has v1.91.1</span>
+<span class="d">│    → left as it is: dotbox update autobrr</span>
+<span class="d">○  maintainerr   runs 3.32.0, the catalog has 3.33.0</span>
+<span class="d">│    → left as it is: dotbox update maintainerr</span>
+<span class="d">○  qbittorrent   runs 5.3.0-2, the catalog has 5.3.1-1</span>
+<span class="d">│    → left as it is: dotbox update qbittorrent</span>
+<span class="g">◇</span>  ssh           /etc/ssh/sshd_config.d/00-dotbox.conf missing, ssh.hardened is on
+<span class="d">│    → written, then 5 minutes to confirm</span>
+<span class="d">│</span>
+<span class="d">└</span>  1 change to apply <span class="d">(◇ applied, ○ left as it is)</span></pre>
+  </div>
+  <h3 id="sync-after">Après</h3>
+  <p>Ce qui sera appliqué est en haut. Ce qui est laissé est sous le trait. Sans rien d'un côté ou de l'autre, il n'y a pas de trait.</p>
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i><span>ssh admin@dotbox</span></div>
+<pre><span class="g">admin@dotbox</span>:<span class="b">~</span>$ dotbox sync
+<span class="d">┌</span>  <span class="w">dotbox sync</span>
+<span class="d">│</span>
+<span class="g">◇</span>  ssh           /etc/ssh/sshd_config.d/00-dotbox.conf missing, ssh.hardened is on
+<span class="d">│    → written, then 5 minutes to confirm</span>
+<span class="d">│</span>
+<span class="d">├────────────────────────────────────────────────────────────</span>
+<span class="d">│</span>
+<span class="d">○  autobrr       runs v1.91.0, the catalog has v1.91.1</span>
+<span class="d">│    → left as it is: dotbox update autobrr</span>
+<span class="d">○  maintainerr   runs 3.32.0, the catalog has 3.33.0</span>
+<span class="d">│    → left as it is: dotbox update maintainerr</span>
+<span class="d">○  qbittorrent   runs 5.3.0-2, the catalog has 5.3.1-1</span>
+<span class="d">│    → left as it is: dotbox update qbittorrent</span>
+<span class="d">│</span>
+<span class="d">└</span>  1 change to apply <span class="d">(◇ applied, ○ left as it is)</span></pre>
+  </div>
+  <h3 id="sync-revert">Revenir à l'avant</h3>
+  <p>Le séparateur est seul dans son commit. Cette commande, dans le repo, remet l'affichage d'avant, sans toucher aux cibles de <code>dotbox sync</code> ni au message de SSH. Restent à retirer ensuite: la ligne de Releases, le trait dans #220 (page CLI) et dans la Roadmap.</p>
+  <pre><span class="p">$</span> git revert 7518ee1</pre>
+</article>
+<article class="prose so">
   <h2 id="mockup">Mockup final</h2>
   <p><b>Pendant une question</b>, ici le mot de passe Authelia pendant l'étape User. Les questions sont posées façon cliclack sous la ligne de l'étape en cours, puis disparaissent une fois l'étape validée. Les autres questions sont dans « Mockup avec cliclack », plus bas:</p>
   <div class="term">
