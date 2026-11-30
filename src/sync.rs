@@ -607,9 +607,10 @@ pub fn print_diff(plan: &[Gap]) {
     }
 }
 
-/// dotbox sync: ce qu'il va faire, et ce qu'il laisse.
+/// dotbox sync: ce qu'il va faire, puis, sous un trait, ce qu'il laisse (D196).
 pub fn print_plan(plan: &[Gap], only: &[String]) {
-    let todo = plan.iter().filter(|g| g.applies()).count();
+    let (apply, leave): (Vec<&Gap>, Vec<&Gap>) = plan.iter().partition(|g| g.applies());
+    let todo = apply.len();
     let nothing = if only.is_empty() {
         "nothing to do: what runs is what is wanted".to_string()
     } else {
@@ -623,7 +624,7 @@ pub fn print_plan(plan: &[Gap], only: &[String]) {
         }
     };
     if !clack::fancy() {
-        for g in plan {
+        for g in apply.iter().chain(&leave) {
             let sign = if g.applies() { "~" } else { "=" };
             clack::put(&format!("{sign} {:<16}{}: {}", g.app, g.what, left(g)));
         }
@@ -640,14 +641,16 @@ pub fn print_plan(plan: &[Gap], only: &[String]) {
         return;
     }
     let w = width(plan);
-    for g in plan {
-        if g.applies() {
-            clack::item(Mark::Ok, &g.app, w, &g.what);
-            clack::sub(&format!("→ {}", g.sync));
-        } else {
-            clack::item_off(&g.app, w, &g.what);
-            clack::sub(&format!("→ {}", left(g)));
-        }
+    for g in &apply {
+        clack::item(Mark::Ok, &g.app, w, &g.what);
+        clack::sub(&format!("→ {}", g.sync));
+    }
+    if !apply.is_empty() && !leave.is_empty() {
+        clack::separator();
+    }
+    for g in &leave {
+        clack::item_off(&g.app, w, &g.what);
+        clack::sub(&format!("→ {}", left(g)));
     }
     match todo {
         0 => clack::close(&Mark::Ok.paint(&nothing)),
