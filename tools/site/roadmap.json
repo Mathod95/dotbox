@@ -386,7 +386,7 @@
     {
       "stage": "core",
       "domain": "core",
-      "status": "progress",
+      "status": "done",
       "fr": "Core: durcissement SSH au choix, `ssh.hardened` dans `dotbox.yml`, appliqué par `dotbox sync` après avoir vérifié la clé de l'utilisateur, avec un retour en arrière seul sans `dotbox ssh confirm` depuis une nouvelle connexion",
       "en": "Core: optional SSH hardening, `ssh.hardened` in `dotbox.yml`, applied by `dotbox sync` after checking the user's key, rolled back on its own without `dotbox ssh confirm` from a new connection",
       "doc": "post-installation",
@@ -398,6 +398,7 @@
         "D188",
         "21.1-21.7",
         "J377-J381",
+        "J392",
         "Q111",
         "Q112"
       ]
@@ -596,7 +597,7 @@
         "Q111",
         "D196",
         "15.9",
-        "J382-J385"
+        "J382-J392"
       ]
     },
     {
@@ -1077,7 +1078,8 @@
         "D195",
         "8.23",
         "J373",
-        "J385"
+        "J385",
+        "J393"
       ]
     },
     {
