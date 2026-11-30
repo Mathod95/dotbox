@@ -76,6 +76,7 @@ DOCS = [
     {"slug": "wizarr", "name": "Wizarr", "dots": "WIZARR", "section": "Apps"},
     {"slug": "vaultwarden", "name": "Vaultwarden", "dots": "VAULTWARDEN", "section": "Apps"},
     {"slug": "homarr", "name": "Homarr", "dots": "HOMARR", "section": "Apps"},
+    {"slug": "syncthing", "name": "Syncthing", "dots": "SYNCTHING", "section": "Apps"},
     {"slug": "cli", "name": "CLI", "dots": "CLI", "section": "References"},
     {"slug": "api", "name": "API", "dots": "API", "section": "References"},
     {"slug": "web-ui", "name": "Web UI", "dots": "WEB-UI", "section": "References"},

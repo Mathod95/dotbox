@@ -636,6 +636,20 @@ mod tests {
         assert_eq!(compose(&m, &c), expected);
     }
 
+    /// Syncthing: ses fichiers dans /data/sync, le seul dossier de /data qu'il voit (8.23).
+    #[test]
+    fn syncthing_only_sees_its_own_data() {
+        let m = load("syncthing");
+        let mut c = ctx(Access::TwoFactor);
+        c.subdomain = "syncthing".into();
+        let out = compose(&m, &c);
+        let expected = include_str!("../tests/expected/syncthing/compose.yml")
+            .replace("<version>", m.version());
+        assert_eq!(out, expected);
+        assert!(!out.contains("/data:/data") && !out.contains("21027"));
+        assert_eq!(m.backup_exclude, ["config/index-v2"]);
+    }
+
     /// Homarr: sa clé de chiffrement montée depuis /opt/dotbox/secrets, jamais dans le compose (D151).
     #[test]
     fn homarr_reads_its_key_from_a_file() {

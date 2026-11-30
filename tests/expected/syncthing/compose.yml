@@ -1,0 +1,42 @@
+# Généré par dotbox install: ne pas modifier, il est réécrit à chaque install.
+# Vos changements vont dans compose.override.yml, à côté.
+name: syncthing
+services:
+  syncthing:
+    image: syncthing/syncthing:<version>
+    container_name: syncthing
+    restart: unless-stopped
+    networks:
+      - dotbox
+    # pas du web (D44): publiés sur le serveur, au même numéro
+    ports:
+      - "22000:22000/tcp"
+      - "22000:22000/udp"
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: 'Europe/Paris'
+      STHOMEDIR: '/var/syncthing'
+      HOME: '/data/sync'
+    volumes:
+      - /opt/syncthing/config:/var/syncthing
+      - /data/sync:/data/sync
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8384/rest/noauth/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.syncthing.rule: Host(`syncthing.example.com`)
+      traefik.http.routers.syncthing.entrypoints: websecure
+      traefik.http.services.syncthing.loadbalancer.server.port: "8384"
+      # two_factor: Authelia demande qui se connecte avant de laisser passer
+      traefik.http.routers.syncthing.middlewares: authelia@docker
+
+networks:
+  dotbox:
+    external: true

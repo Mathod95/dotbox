@@ -12,6 +12,10 @@
         {
           "fr": "CLI: le durcissement SSH au choix, `sudo dotbox config set ssh.hardened true` puis `dotbox sync`: un seul fichier, `/etc/ssh/sshd_config.d/00-dotbox.conf` (les clés seulement, pas de root, et le reste), vérifié par `sshd -t` et `sshd -T` après avoir vérifié la clé de l'utilisateur et son groupe `sudo`. SSH revient seul comme avant au bout de 5 minutes sans `sudo dotbox ssh confirm` depuis une nouvelle connexion. `ssh.forwarding: false` ferme aussi les tunnels. `dotbox diff` et `dotbox doctor` le suivent",
           "en": "CLI: optional SSH hardening, `sudo dotbox config set ssh.hardened true` then `dotbox sync`: one file, `/etc/ssh/sshd_config.d/00-dotbox.conf` (keys only, no root, and the rest), checked by `sshd -t` and `sshd -T` after checking the user's key and `sudo` group. SSH goes back on its own after 5 minutes without `sudo dotbox ssh confirm` from a new connection. `ssh.forwarding: false` also closes tunnels. `dotbox diff` and `dotbox doctor` follow it"
+        },
+        {
+          "fr": "Syncthing: les mêmes dossiers sur le serveur et les autres appareils, sur son image officielle, ses fichiers dans `/data/sync`, le port 22000 publié en TCP et UDP",
+          "en": "Syncthing: the same folders on the server and the other devices, on its official image, its files in `/data/sync`, port 22000 published over TCP and UDP"
         }
       ],
       "changed": [],

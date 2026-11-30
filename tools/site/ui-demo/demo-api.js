@@ -19,6 +19,7 @@
     ["radarr", "Movie collection manager", "7.0.3.10918-ls328", "two_factor"],
     ["seerr", "Media requests", "v3.5.2", "app"],
     ["sonarr", "TV show collection manager", "4.0.20.3014-ls329", "two_factor"],
+    ["syncthing", "File synchronization between your devices", "2.1.7", "two_factor"],
     ["tautulli", "Plex statistics and history", "v2.19.1", "two_factor"],
     ["tracearr", "Playback tracking for Jellyfin and Plex", "3.2.1", "two_factor"],
     ["uptime-kuma", "Uptime monitoring", "2.5.12-slim-rootless", "two_factor"],

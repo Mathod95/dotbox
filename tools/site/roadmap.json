@@ -1049,6 +1049,19 @@
       ]
     },
     {
+      "stage": "apps",
+      "domain": "catalog",
+      "status": "progress",
+      "fr": "Syncthing: les mêmes dossiers sur le serveur et les autres appareils, en `two_factor`, ses fichiers dans `/data/sync`",
+      "en": "Syncthing: the same folders on the server and the other devices, `two_factor`, its files in `/data/sync`",
+      "doc": "syncthing",
+      "journal": [
+        "D195",
+        "8.23",
+        "J373"
+      ]
+    },
+    {
       "stage": "web",
       "domain": "web",
       "status": "progress",

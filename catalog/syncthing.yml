@@ -1,0 +1,34 @@
+# Syncthing: garde des dossiers synchronisés entre le serveur et d'autres appareils.
+# Format: Journal, étape 7 (7.1) et 8.23. Les {{...}} sont remplis par dotbox à l'installation.
+# L'image officielle du projet (D130). Elle démarre en root, donne HOME à PUID et PGID, puis
+# lance Syncthing avec eux (su-exec, docker-entrypoint.sh).
+name: syncthing
+description: File synchronization between your devices
+min_dotbox: 0.0.4
+image: syncthing/syncthing:2.1.7
+port: 8384
+access: two_factor
+# la même adresse que le healthcheck de l'image, lu toutes les 30 s au lieu d'une minute
+health: /rest/noauth/health
+env:
+  PUID: "{{uid}}"
+  PGID: "{{gid}}"
+  TZ: "{{tz}}"
+  # sa configuration et ses clés dans config/, sans sous-dossier
+  STHOMEDIR: /var/syncthing
+  # ~ et le dossier que l'image donne à l'utilisateur: les fichiers synchronisés, hors de /opt
+  # (la sauvegarde ne prend que /opt)
+  HOME: /data/sync
+# seulement /data/sync: Syncthing ne voit ni les médias ni les téléchargements
+volumes:
+  - config:/var/syncthing
+  - /data/sync:/data/sync
+# le port des autres appareils, en TCP et en QUIC (UDP): pas du web, publié (D44). Pas 21027,
+# la découverte sur le réseau local, inutile sur un serveur chez un hébergeur.
+ports:
+  - 22000/tcp
+  - 22000/udp
+# laissé hors de la sauvegarde: l'index des fichiers, que Syncthing refait en les relisant. Un
+# index restauré, plus vieux que les fichiers, ne correspondrait plus.
+backup_exclude:
+  - "config/index-v2"
