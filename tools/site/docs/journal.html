@@ -4090,7 +4090,34 @@ cargo fmt ; cargo clippy --all-targets -- -D warnings ; cargo test`,
       does: "Les deux bugs de N36, puis Syncthing (8.23).",
       effect: "Rien sur le serveur. SSH: voir la suite de N36. Syncthing: le manifest, sa page, les tableaux d'Apps Overview (il sort de Spotted apps), l'accueil, la démo, son logo. Prerequisites: le port 22000, en proposition #219.",
       result: "203 tests, clippy sans avertissement. Cinq nouveaux tests simulent les pannes du filet, un vérifie le compose de Syncthing. Lu dans le code de Syncthing: le contrôle de l'en-tête Host ne joue que s'il écoute sur localhost (pas ici), l'interface avertit quand elle n'a pas de mot de passe, et le dossier par défaut est vide (Claude avait d'abord écrit à Mathod95 que c'était HOME): le chemin complet se tape à la main, sa page le dit. Claude a voulu lancer le binaire officiel sur le PC, sans accès au réseau, pour le vérifier: refusé par les droits de Claude Code, rien n'a été téléchargé ni lancé. Syncthing n'a donc été lancé nulle part.",
-      undo: "git revert des commits." }
+      undo: "git revert des commits." },
+    { id: "J374", time: "02:50", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "D195: le binaire avec les deux bugs du filet SSH corrigés, copié sur le serveur",
+      cmd: `scp target/x86_64-unknown-linux-musl/release/dotbox dotbox-test:dotbox-n36
+sudo: cp -p /usr/local/bin/dotbox /usr/local/bin/dotbox-0.0.8-restore-fix.bak ; install -m 755 <home>/dotbox-n36 /usr/local/bin/dotbox ; systemctl restart dotbox ; dotbox trust list ; ls /etc/ssh/sshd_config.d`,
+      does: "Que le test du durcissement SSH (21.6), fait par Mathod95, ne tourne pas avec les deux bugs de N36.",
+      effect: "Serveur: /usr/local/bin/dotbox, dotbox.service redémarré. La configuration de SSH n'est pas touchée.",
+      result: "Empreinte 9071090c3df1ad69, la même que sur le PC, dotbox.service active. Aucun réseau de confiance, sshd_config.d vide.",
+      undo: "sudo install -m 755 /usr/local/bin/dotbox-0.0.8-restore-fix.bak /usr/local/bin/dotbox ; sudo systemctl restart dotbox" },
+    { id: "J375", time: "02:50", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "20.7: les questions de sudo dotbox trust add dans un vrai terminal",
+      cmd: `ssh -tt dotbox-test 'sudo -k; sudo dotbox trust add' (un pty ouvert par un script Python du PC, le mot de passe de sudo et les IP masqués)
+les réponses: Entrée (home), Entrée (l'adresse proposée), flèche du bas puis Entrée (bypass)
+sudo: dotbox trust list`,
+      does: "Les essais J359 et J360 donnaient le nom et la politique dans la commande: les questions n'avaient jamais été posées (D195).",
+      effect: "Serveur: trusted_networks dans dotbox.yml, la règle d'Authelia (redémarré), le routeur dotbox-trusted.",
+      result: "Les trois questions s'affichent: le nom (home par défaut), l'adresse de la connexion SSH par défaut avec « seen by Traefik at 2026-11-29 06:47 UTC », la politique (one_factor d'abord, bypass ensuite, chacune avec son explication). « trusted home (<IP>, bypass), Authelia restarted, 8.5 s », trust list: « you, in home ».",
+      undo: "sudo dotbox trust remove home" },
+    { id: "J376", time: "02:51", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "20.7: le tableau de bord de Traefik en bypass, puis le retour en arrière",
+      cmd: `PC, sans session: curl de traefik.<domaine>/dashboard/, traefik.<domaine>/api/rawdata et dotbox.<domaine>
+Serveur, sans session: wget de traefik.<domaine>/dashboard/
+sudo: dotbox trust remove home ; dotbox trust list ; grep des règles, du routeur et de trusted_networks ; dotbox diff
+PC, sans session: les trois mêmes adresses`,
+      does: "J360 l'affirmait sans l'avoir essayé (N36).",
+      effect: "Serveur: trust remove (dotbox.yml, Authelia redémarré, le fichier de Traefik).",
+      result: "Confirmé: en bypass, depuis la maison, le tableau de bord de Traefik et son API (api/rawdata, toute sa configuration) répondent 200 sans connexion, dotbox aussi. Depuis le serveur, qui n'est pas de confiance: 302 vers Authelia. Après trust remove: aucune règle, aucun routeur, plus de trusted_networks, diff comme en J371 (autobrr, maintainerr), et les trois adresses renvoient vers Authelia (302).",
+      undo: "Rien à annuler." }
   ];
 
   var PLAN = [
@@ -5472,7 +5499,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           does: "Avec le durcissement SSH (D142): un bloc Match Address à la fin de 00-dotbox.conf, PasswordAuthentication yes pour les réseaux qui ont ssh_password. Vérifié par sshd -T -C addr=<une adresse du réseau> et addr=<une adresse hors du réseau>, sous le même filet de 5 minutes. Depuis le VPN, demande 20.3 (sinon sshd voit l'adresse du container).",
           effect: "PC: src/." },
         { id: "20.7", kind: "ecriture", where: "PC → Serveur", title: "Les tests",
-          does: "Depuis la maison: one_factor puis bypass sur une app, l'interface web reconnaît l'admin en bypass. Depuis ailleurs (un téléphone sans Wi-Fi): rien ne change. Depuis le VPN, après 20.3. Le retour en arrière: trust remove. Fait le 29 novembre 2026 (J356 à J362, D187), sauf le VPN: one_factor et bypass marchent depuis la maison, le serveur lui-même (une adresse qui n'est pas de confiance) reste renvoyé vers Authelia, trust remove remet tout. Reste: le VPN, après 20.3.",
+          does: "Depuis la maison: one_factor puis bypass sur une app, l'interface web reconnaît l'admin en bypass. Depuis ailleurs (un téléphone sans Wi-Fi): rien ne change. Depuis le VPN, après 20.3. Le retour en arrière: trust remove. Fait le 29 novembre 2026 (J356 à J362, D187), sauf le VPN: one_factor et bypass marchent depuis la maison, le serveur lui-même (une adresse qui n'est pas de confiance) reste renvoyé vers Authelia, trust remove remet tout. Reste: le VPN, après 20.3. Puis le 30 novembre 2026 (D195): les questions de trust add dans un vrai terminal (J375) et le tableau de bord de Traefik en bypass (J376). Restent: un téléphone en données mobiles (Mathod95), et le VPN après 20.3.",
           effect: "Serveur: dotbox.yml, la configuration d'Authelia." },
         { id: "20.8", kind: "ecriture", where: "PC", title: "La doc, la Roadmap, Releases",
           does: "Les propositions validées appliquées, la feature cochée, une ligne dans next." },
@@ -7071,7 +7098,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       refs: "J360, J361, D178, 20.7" },
     { t: "Avant le formatage: ce qui est testé, ce qui ne l'est pas, et deux bugs du filet SSH",
       p: "Mathod95, le 30 novembre 2026: « Le site n'est plus up en local! Tu as fait tous les tests dont tu avais besoin? ».",
-      reco: "La réponse de Claude: non, pas tous. (1) Testé: trust depuis la maison et depuis l'adresse du serveur (J359, J360, J362), la restauration complète (J370). (2) Pas testé: le durcissement SSH (21.6, jamais lancé sur un serveur), les questions de dotbox trust add dans un terminal (les essais donnaient le nom et la politique, l'adresse SSH était prise seule), trust depuis un téléphone hors de la maison, le VPN (20.3). Correction de J360: le tableau de bord de Traefik ouvert sans connexion en bypass est déduit de la règle d'Authelia, il n'a pas été essayé. (3) Deux bugs trouvés en relisant src/ssh.rs, pas encore corrigés, quand un second changement SSH arrive avant la confirmation du premier. Premier bug: si le second changement échoue (sshd -t, sshd -T, reload ou le minuteur), apply remet le premier, pas encore confirmé, mais efface previous.conf: le filet n'a plus rien à remettre, et le premier changement reste sans avoir été confirmé. C'est le cas qui peut bloquer l'accès. Second bug: confirm compare la connexion à la date de previous.conf, qui reste celle du premier changement: une connexion ouverte entre les deux confirme le second sans l'avoir éprouvé. (4) Avis de Claude: corriger les deux, avec des tests, avant 21.6 et avant tout tag v0.0.9. Aucun de ces tests ne demande l'installation actuelle: le formatage peut se faire avant. Pas appliqué sans l'accord de Mathod95. Puis Mathod95, le même jour: « Go, corrige les deux bugs » (D195, J373). Corrigé: tout échec ramène SSH au dernier état confirmé, previous.conf ne part qu'une fois SSH relu, et le filet est armé avant d'écrire. Si le retour échoue aussi, previous.conf reste: le filet encore armé, ou le démarrage du service, réessaie. confirm compare la connexion au dernier changement appliqué (/opt/dotbox/ssh/changed), avec une seconde de marge, en secondes depuis le démarrage du serveur: l'heure peut changer, pas ce compte. Testé sur le PC seulement, avec un serveur simulé.",
+      reco: "La réponse de Claude: non, pas tous. (1) Testé: trust depuis la maison et depuis l'adresse du serveur (J359, J360, J362), la restauration complète (J370). (2) Pas testé: le durcissement SSH (21.6, jamais lancé sur un serveur), les questions de dotbox trust add dans un terminal (les essais donnaient le nom et la politique, l'adresse SSH était prise seule), trust depuis un téléphone hors de la maison, le VPN (20.3). Correction de J360: le tableau de bord de Traefik ouvert sans connexion en bypass est déduit de la règle d'Authelia, il n'a pas été essayé. (3) Deux bugs trouvés en relisant src/ssh.rs, pas encore corrigés, quand un second changement SSH arrive avant la confirmation du premier. Premier bug: si le second changement échoue (sshd -t, sshd -T, reload ou le minuteur), apply remet le premier, pas encore confirmé, mais efface previous.conf: le filet n'a plus rien à remettre, et le premier changement reste sans avoir été confirmé. C'est le cas qui peut bloquer l'accès. Second bug: confirm compare la connexion à la date de previous.conf, qui reste celle du premier changement: une connexion ouverte entre les deux confirme le second sans l'avoir éprouvé. (4) Avis de Claude: corriger les deux, avec des tests, avant 21.6 et avant tout tag v0.0.9. Aucun de ces tests ne demande l'installation actuelle: le formatage peut se faire avant. Pas appliqué sans l'accord de Mathod95. Puis Mathod95, le même jour: « Go, corrige les deux bugs » (D195, J373). Corrigé: tout échec ramène SSH au dernier état confirmé, previous.conf ne part qu'une fois SSH relu, et le filet est armé avant d'écrire. Si le retour échoue aussi, previous.conf reste: le filet encore armé, ou le démarrage du service, réessaie. confirm compare la connexion au dernier changement appliqué (/opt/dotbox/ssh/changed), avec une seconde de marge, en secondes depuis le démarrage du serveur: l'heure peut changer, pas ce compte. Testé sur le PC seulement, avec un serveur simulé. Le tableau de bord de Traefik en bypass, déduit en J360, est confirmé en J376, et les questions de trust add sont essayées en J375.",
       refs: "J360, J372, 20.3, 20.7, 21.2, 21.6, D188" }
   ];
 
@@ -7132,7 +7159,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "14": [213, 214, 215, 216, 217, 218, 298, 303],
     "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371],
     "18": [326, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342],
-    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362], "21": [363, 372, 373],
+    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376], "21": [363, 372, 373, 374],
     "1": [6, 7, 8, 9, 10, 11, 12, 14, 15],
     "2": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 67, 69, 70],
     "3": [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43],
