@@ -7150,7 +7150,16 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "(B) Les pages montrent l'image sans version, avec un lien vers son manifest.",
           "(C) Comme aujourd'hui, corrigées à la main."],
       reco: "Avis de Claude: A. Pas encore tranché.",
-      refs: "J396, #244" }
+      refs: "J396, #244" },
+    { n: 117, t: "#243 dit-elle vrai sur les apps à plusieurs containers?",
+      p: "Mathod95, le 30 novembre 2026: « 243, c'est pas totalement vrai, si? On utilise bien des containers avec des bases de données en plus ».",
+      l: ["Pour les apps du catalogue, Mathod95 a raison: un manifest peut avoir une base ou un cache à côté (services:, D159). Jellystat et Tracearr en ont.",
+          "#243 ne parle que de dotbox add, qui lit le compose d'un projet: il refuse plusieurs services (src/add.rs, un test le vérifie). Le texte est juste pour add, mais peut faire croire que Dot Box ne sait pas le faire. #231 (Basics) a le même défaut, #249 fait déjà la différence.",
+          "Un manifest écrit à la main dans /opt/dotbox/apps/ est lu comme ceux du catalogue, donc services: devrait marcher. Lu dans le code, pas essayé.",
+          "Le message de add est faux: « Dot Box installs apps of one container for now, an app with a database alongside comes later ». C'est add qui ne prend qu'un container, plus Dot Box.",
+          "Proposé, dans la carte: « Your own apps: sudo dotbox add turns a compose file with one container into a Dotbox app, with its own subdomain, login and backups. Catalog apps can have their own database. » Même précision dans le texte de présentation de l'accueil et dans #231, et le message de add corrigé."],
+      reco: "Avis de Claude: refaire #243 et #231 ainsi, et corriger le message. Pas encore tranché, rien n'est modifié.",
+      refs: "D159, J396, #231, #243, #249" }
   ];
 
 
@@ -7429,7 +7438,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "15": [45, 56, 59, 60, 61], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "20": [105, 106, 115], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
+    "6": [22, 23, 27], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "15": [45, 56, 59, 60, 61], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "20": [105, 106, 115], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
   };
   var NHOME = { "sans": [34], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27], "17": [20] };
   var placed = {};
