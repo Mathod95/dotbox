@@ -5,7 +5,6 @@
 //! tapé depuis une nouvelle connexion, qui prouve que la clé entre. Dot Box ne crée aucune clé.
 
 use std::path::PathBuf;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::config::Config;
 use crate::out::say;
@@ -22,7 +21,8 @@ const PREVIOUS: &str = "/opt/dotbox/ssh/previous.conf";
 /// Le moment du dernier changement appliqué, en secondes depuis le démarrage du serveur: une
 /// connexion ouverte avant lui ne prouve rien (N36).
 const CHANGED: &str = "/opt/dotbox/ssh/changed";
-/// Écrit par le filet quand il a remis SSH comme avant.
+/// Le fichier que le filet a défait: diff et doctor ne parlent de ce retour que si c'est encore
+/// lui qui est voulu, pas pour un nouveau changement (J392).
 const UNDONE: &str = "/opt/dotbox/ssh/undone";
 const UNIT: &str = "dotbox-ssh-revert";
 pub const MINUTES: u64 = 5;
@@ -142,17 +142,19 @@ pub fn waiting() -> bool {
     std::path::Path::new(PREVIOUS).exists()
 }
 
-pub fn undone() -> bool {
-    std::path::Path::new(UNDONE).exists()
+/// Le fichier voulu est-il celui que le filet a défait?
+fn was_undone(wanted: Option<&str>, undone: Option<&str>) -> bool {
+    wanted.is_some() && wanted == undone
 }
 
 /// Le plan de diff et sync pour SSH.
 pub fn gaps(s: &Settings) -> Vec<(String, String, bool)> {
+    let wanted = s.wanted();
     plan(
-        s.wanted().as_deref(),
+        wanted.as_deref(),
         read(FILE).as_deref(),
         waiting(),
-        undone(),
+        was_undone(wanted.as_deref(), read(UNDONE).as_deref()),
     )
 }
 
@@ -486,19 +488,27 @@ fn confirm() -> Result<(), String> {
 /// Le filet: remet le dernier état confirmé, et le note pour diff et doctor. Rend false s'il
 /// n'y avait rien à remettre.
 pub fn revert() -> Result<bool, String> {
-    if !restore(&Files::real(), &Real)? {
+    if !undo(&Files::real(), &Real)? {
         return Ok(false);
     }
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or_default();
-    system::write_if_changed(UNDONE, &format!("{now}\n"), 0o600)?;
     say(
         "undone",
         &format!("no sudo dotbox ssh confirm within {MINUTES} minutes: SSH is back as it was"),
     );
     Ok(true)
+}
+
+/// Le dernier état confirmé revient, et ce qui a été défait est gardé. Noté avant le retour: si
+/// SSH n'est pas relu, un second essai ne trouve plus que l'ancien fichier, et ne l'écrase pas.
+fn undo(f: &Files, sys: &dyn Server) -> Result<bool, String> {
+    let Ok(confirmed) = std::fs::read_to_string(&f.previous) else {
+        return Ok(false);
+    };
+    let tried = std::fs::read_to_string(&f.conf).unwrap_or_default();
+    if tried != confirmed {
+        system::write_if_changed(&f.undone.to_string_lossy(), &tried, 0o600)?;
+    }
+    restore(f, sys)
 }
 
 /// Au démarrage du service: un changement jamais confirmé (le serveur a redémarré pendant les 5
@@ -670,6 +680,33 @@ mod tests {
         assert!(!f.conf.exists() && !f.previous.exists() && !f.changed.exists());
         assert!(!sys.net.get());
         assert!(!restore(&f, &sys).unwrap());
+    }
+
+    /// J392: le retour du filet n'est dit que pour le réglage défait, pas pour un nouveau.
+    #[test]
+    fn only_the_same_change_is_said_undone() {
+        let (f, sys) = (files("undone"), Fake::default());
+        let (open, closed) = (conf(true), conf(false));
+        put(&f, Some(&open)).unwrap();
+        assert!(!undo(&f, &sys).unwrap());
+        assert!(!f.undone.exists());
+        // ssh.forwarding false, jamais confirmé. SSH n'est pas relu au premier retour: un second.
+        change(&f, &sys, Some(&closed)).unwrap();
+        sys.fail.borrow_mut().push("reload");
+        assert!(undo(&f, &sys).is_err());
+        assert!(undo(&f, &sys).unwrap());
+        assert_eq!(text(&f.conf), Some(open.clone()));
+        let marker = text(&f.undone);
+        assert_eq!(marker.as_deref(), Some(closed.as_str()));
+        assert!(was_undone(Some(&closed), marker.as_deref()));
+        // un autre réglage, plus de durcissement, ou l'ancien marqueur (une date): rien à en dire
+        assert!(!was_undone(Some(&open), marker.as_deref()));
+        assert!(!was_undone(None, marker.as_deref()));
+        assert!(!was_undone(None, None));
+        assert!(!was_undone(Some(&closed), Some("1796012620\n")));
+        // le même réglage appliqué de nouveau: plus de marqueur
+        change(&f, &sys, Some(&closed)).unwrap();
+        assert!(!f.undone.exists());
     }
 
     /// N36: le second changement échoue avant la confirmation du premier. Le premier ne doit

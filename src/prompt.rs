@@ -33,6 +33,15 @@ impl Theme for Dot {
     fn format_confirm(&self, state: &ThemeState, confirm: bool) -> String {
         indent(Base.format_confirm(state, confirm))
     }
+    fn format_select_item(
+        &self,
+        state: &ThemeState,
+        selected: bool,
+        label: &str,
+        hint: &str,
+    ) -> String {
+        indent(Base.format_select_item(state, selected, label, hint))
+    }
     fn format_footer_with_message(&self, state: &ThemeState, message: &str) -> String {
         let message = match (state, message) {
             (ThemeState::Active, "") => self.hint.as_str(),
@@ -156,5 +165,17 @@ mod tests {
             "  └  too short\n"
         );
         assert_eq!(t.format_footer(&ThemeState::Submit), "  │\n");
+        // les choix d'une liste, pendant la question et une fois répondue (J386)
+        for selected in [true, false] {
+            let item = t.format_select_item(&ThemeState::Active, selected, "bypass", "no login");
+            assert!(
+                item.starts_with("  │  ") && item.ends_with('\n'),
+                "{item:?}"
+            );
+        }
+        let chosen = t.format_select_item(&ThemeState::Submit, true, "bypass", "no login");
+        assert_eq!(chosen.trim_end(), "  │  bypass");
+        let other = t.format_select_item(&ThemeState::Submit, false, "one_factor", "");
+        assert_eq!(other, "");
     }
 }
