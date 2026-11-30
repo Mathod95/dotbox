@@ -4269,7 +4269,17 @@ Cargo.toml et Cargo.lock en 0.0.9 ; cargo fmt --check ; cargo clippy --all-targe
       does: "Demandé par Mathod95 (D200).",
       effect: "PC: catalog/core/traefik.yml (socket-proxy 3.4.9-r0-ls108), Cargo.toml, Cargo.lock. Rien sur le serveur ni sur GitHub.",
       result: "Fusion sans conflit, main n'est plus en retard sur GitHub. 207 tests passent après la fusion, puis en 0.0.9 avec --locked, comme dans la CI de release. dotbox 0.0.9, empreinte 731e33fd7dd22dac, pas copié sur le serveur, qui tourne avec 110efdb11ba57740. socket-proxy 3.4.9 n'est pas essayé sur le serveur. Pas lancés sur le PC, seulement dans la CI du catalogue: l'existence des images (il n'y a pas Docker) et tools/core_hashes.sh --check. Releases garde next jusqu'au tag: sa date est celle du tag, et la page montrerait sinon la v0.0.9 comme dernière version. Elle y parle encore du séparateur, qui n'est plus dans le code (Q114).",
-      undo: "git revert du commit de version, puis git revert -m 1 du commit de fusion." }
+      undo: "git revert du commit de version, puis git revert -m 1 du commit de fusion." },
+    { id: "J395", time: "10:00", status: "fait", where: "PC → GitHub", kind: "ecriture",
+      title: "La v0.0.9: main, puis le tag",
+      cmd: `les 41 commits en attente relus par un script (git log -p origin/main..HEAD: domaine, IP, e-mails, mots de passe, clés)
+cargo fmt --check ; cargo clippy ; cargo test --locked (207) ; cargo build --release --locked --target x86_64-unknown-linux-musl ; build_site.py (1729 liens, aucun cassé)
+git push origin main ; gh run watch (Site) ; gh pr checks 18 ; git tag -a v0.0.9 ; git push origin v0.0.9 ; gh run watch (Release)
+curl releases/latest/download/dotbox-linux-amd64, .sha256 et install.sh ; sha256sum -c ; dotbox --version ; le catalogue sur main ; le site publié`,
+      does: "D201, demandé par Mathod95. Heure arrondie.",
+      effect: "GitHub: main et le tag v0.0.9 à cf550f9 (42 commits, avec celui de la release), la release v0.0.9 (dotbox-linux-amd64, son .sha256, install.sh), le site publié. Rien sur le serveur.",
+      result: "Rien de personnel dans les commits. Site et Release: success. La dernière release téléchargée: « dotbox-linux-amd64: OK », dotbox 0.0.9, empreinte e7bf04a12c6d3bce (compilée par GitHub, différente de celle du PC), install.sh comme dans le repo. Le code du tag n'a pas le séparateur, Releases non plus. Sur main: syncthing/syncthing:2.1.7 et socket-proxy 3.4.9-r0-ls108. Le Journal et CLI Output répondent 404 sur le site public. La CI du catalogue ne tourne que sur les pull requests, pas sur un push: les trois contrôles de la pull request de Renovate (#18) ont réussi, et l'image de Syncthing a été téléchargée en J385. Vu après la publication: dotbox trust --help (« from home or your own VPN device ») et la ligne de trust dans dotbox --help (« home, VPN ») parlent du VPN, qui ne marche pas encore (D199). Pas corrigé.",
+      undo: "Un tag poussé ne se retire pas sans casser les téléchargements: une v0.0.10 corrige." }
   ];
 
   var PLAN = [
@@ -7375,7 +7385,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "14": [213, 214, 215, 216, 217, 218, 298, 303],
     "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 382, 383, 384, 387, 389, 392], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371, 390, 391],
     "18": [326, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342],
-    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394],
+    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395],
     "1": [6, 7, 8, 9, 10, 11, 12, 14, 15],
     "2": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 67, 69, 70],
     "3": [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43],
