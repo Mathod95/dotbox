@@ -4217,7 +4217,14 @@ sans sudo, 09:28: wget -q --timeout=15 --tries=2 vers 192.0.2.1 (adresse réserv
       does: "Les points A et B de Q112.",
       effect: "PC: src/ (github, sync, client, serve, main, restore), la doc, Releases, la Roadmap, CLAUDE.md. Rien sur le serveur.",
       result: "207 tests passent, dont 2 nouveaux: l'âge du catalogue (avec un ancien catalog.yml) et la ligne affichée après une restauration, réussite ou échec. L'affichage de diff et de sync a été vu dans un terminal. Pas essayés: la nouvelle route avec le service, et une vraie restauration qui relit GitHub ou n'y arrive pas. Doc: #227 (Restore), #228 (Update), #229 (API), #230 (CLI: diff), et #220 refaite (la ligne Catalog). La feature de la Roadmap et CLAUDE.md ne disent plus que diff relit le catalogue.",
-      undo: "git revert." }
+      undo: "git revert." },
+    { id: "J389", time: "09:40", status: "fait", where: "PC", kind: "ecriture",
+      title: "D198: le séparateur retiré du code, l'affichage d'avant revient",
+      cmd: `git revert --no-commit 7518ee1 (un conflit dans src/sync.rs avec la ligne Catalog de D197, réglé à la main) ; cargo fmt --check ; cargo clippy --all-targets -- -D warnings ; cargo test ; git commit (382f36b)`,
+      does: "Demandé par Mathod95 (D198).",
+      effect: "PC: src/sync.rs et src/clack.rs seulement. La doc ne change pas. Rien sur le serveur.",
+      result: "207 tests passent. Les cibles de sync, la ligne Catalog et la commande ssh confirm en entier restent. Le binaire du serveur (3f8d3505cbddb8f8, J384) a encore le séparateur. Le binaire construit en J387 aussi: il est à reconstruire avant de l'installer.",
+      undo: "git revert 382f36b remet le séparateur." }
   ];
 
   var PLAN = [
@@ -6333,7 +6340,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Les deux défauts du catalogue corrigés",
       p: "Mathod95, le 30 novembre 2026, après l'explication des deux défauts de Q112: « Corrige les deux défauts! ».",
       reco: "Fait par Claude le même jour (J387). (A) diff et sync montrent sous leur titre « Catalog 2026-11-29, read 4 h ago ». Le service le donne par GET /api/v1/catalog/source, catalog.yml garde aussi l'heure en secondes (fetched_at), et un catalogue lu avant montre l'heure en clair. --json ne change pas. Le message d'un catalogue trop vieux dit dotbox update. (B) restore relit le catalogue sur GitHub quand il a remis /opt/dotbox, aussi avec --app dotbox. C'est la dernière chose qu'il fait, après le sync d'une restauration complète: ce sync n'a pas de question, et avec le catalogue du jour il pourrait réécrire le compose.yml d'une app sans changer sa version. Si une app ou ce sync échoue avant, le catalogue n'est pas relu. Si GitHub ne répond pas, restore affiche un avertissement et la commande, sans échouer. La lecture du catalogue abandonne après environ 30 s sans réponse (15 s par essai, deux essais), pour toutes les commandes. Les deux défauts ne sont pas encore essayés sur le serveur.",
-      refs: "Q112, J387, J388, 16.12, #220, #227-#230" }
+      refs: "Q112, J387, J388, 16.12, #220, #227-#230" },
+    { t: "Le séparateur de dotbox sync retiré du code, en attendant de trancher",
+      p: "Mathod95, le 30 novembre 2026, après avoir vu l'avant et l'après: « Remets comme avant, laisse la doc comme elle est, je ne suis pas encore à 100 % décidé de ce que l'on doit faire là-dessus concernant le séparateur! Tout le reste reste OK, le fait de pouvoir faire un dotbox sync radarr, etc.! ».",
+      reco: "Fait par Claude le même jour (J389): seul le séparateur est annulé (382f36b, qui annule 7518ee1 de D196). Les cibles de sync et le reste de D196 et D197 ne changent pas. Le choix reste ouvert en Q114.",
+      refs: "D196, D197, Q114, J383, J389" }
   ];
 
   var QUESTIONS = [
@@ -7037,7 +7048,14 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "À faire avant le push: les propositions #213, #214, #215, #219 à #226 et #130 (#130, config, a aussi de l'ancien texte à relire). Sans elles, la doc publiée ne dit pas ce que fait la v0.0.9. #217 (Web UI: l'adresse dans Settings) ne se valide pas encore, ce n'est pas codé. Puis fusionner 869faf9, relancer tous les tests, passer Cargo.toml à 0.0.9 et next en v0.0.9.",
           "Peut attendre: N35 (des 404 pendant le redémarrage d'Authelia, les apps restent fermées), 16.7, la question de init, l'alerte de doctor et l'adresse dans Settings (trust), 20.9 à 20.11, les commandes Windows du guide SSH à essayer."],
       reco: "Avis de Claude: pas encore. Le durcissement SSH a réussi ses essais principaux. Il manque trust en données mobiles, sync avec une cible et Syncthing, puis Q112 et les propositions. Le VPN après la v0.0.9. Pas encore tranché. Puis, le 30 novembre 2026 à 09:00: les cibles de sync et Syncthing sont essayés (J384, J385), sauf ce que J385 dit non essayé. Mathod95 garde le durcissement SSH et demande quoi faire exactement pour trust en données mobiles. Il demande aussi si trust marche avec l'adresse publique de chez lui: oui, essayé depuis la maison (J356 à J362, J375, J376), si cette adresse IPv4 ne change pas. Tous les appareils derrière cette adresse sont concernés. Q112 (quels défauts?) et le VPN: pas tranchés. Puis, à 09:30: trust en données mobiles est réussi (J386), et Q112 est tranchée et codée, pas encore essayée sur le serveur (D197). Vu dans la sortie de Mathod95: dans trust add, la réponse « │  bypass » n'est pas alignée avec les autres. Piste: le thème de src/prompt.rs décale les questions à saisir, pas les choix d'une liste. Pas corrigé, pas demandé.",
-      refs: "D195, D196, Q112, 8.23, 15.9, 20.3, 20.7, 21.6, N35, J384, J385" }
+      refs: "D195, D196, Q112, 8.23, 15.9, 20.3, 20.7, 21.6, N35, J384, J385" },
+    { n: 114, t: "dotbox sync: garder l'affichage d'avant ou mettre le séparateur?",
+      p: "Mathod95, le 30 novembre 2026: pas encore décidé (D198). L'avant et l'après sont dans CLI Output.",
+      l: ["Aujourd'hui, le code a l'affichage d'avant, sans séparateur.",
+          "Pour mettre le séparateur: git revert 382f36b. Les consignes d'avant (git revert 7518ee1: CLI Output, 15.9 et J383) ne servent plus, le séparateur est déjà retiré.",
+          "La doc n'a pas changé, à sa demande. Elle parle encore du séparateur dans CLI Output, #220 (page CLI), Releases (next), la Roadmap et CLAUDE.md. À accorder avec son choix avant de valider #220 et avant la v0.0.9: Releases ne doit annoncer que ce qui est livré."],
+      reco: "Pas encore tranché, c'est le choix de Mathod95.",
+      refs: "D196, D198, J383, J389, #220" }
   ];
 
 
@@ -7295,7 +7313,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "12": [196, 199, 200, 203, 204],
     "13": [205, 206, 207, 208, 209, 210, 211, 212, 219, 316],
     "14": [213, 214, 215, 216, 217, 218, 298, 303],
-    "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 382, 383, 384, 387], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371],
+    "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 382, 383, 384, 387, 389], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371],
     "18": [326, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342],
     "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381],
     "1": [6, 7, 8, 9, 10, 11, 12, 14, 15],
@@ -7312,11 +7330,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "15": [45, 56, 59, 60, 61], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "20": [105, 106], "21": [107, 108, 111, 112, 113], "18": [96, 98]
+    "6": [22, 23, 27], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "15": [45, 56, 59, 60, 61], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "20": [105, 106], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
   };
   var NHOME = { "sans": [34], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27], "17": [20] };
   var placed = {};
