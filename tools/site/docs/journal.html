@@ -6400,7 +6400,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "SSH par mot de passe refusé, les derniers essais, puis la préparation de la v0.0.9",
       p: "Mathod95, le 30 novembre 2026, après sa commande SSH par mot de passe: « Permission denied (publickey) ». Sur le séparateur: « Je sais pas, et je te le dirai quand je le saurai!!! ». Sur un vrai sync de SSH: « Test si tu veux ». Sur la sauvegarde et la restauration de Syncthing: « Oui, go! ». Puis: « Tester une cible de sync qui change vraiment quelque chose, et le message SSH complet », et « Fusionner le commit de Renovate, relancer les tests et passer en 0.0.9 ».",
       reco: "21.6 (e) est réussi. Les essais: 15.9 (e) et (f), et 8.23. Ensuite, en local: la fusion du commit de Renovate, les tests, la version 0.0.9. Ni push ni tag sans un nouvel accord. Q114 reste ouverte, Claude ne la repose pas.",
-      refs: "Q113, Q114, 8.23, 15.9, 21.6" }
+      refs: "Q113, Q114, 8.23, 15.9, 21.6" },
+    { t: "La v0.0.9 publiée, sans le séparateur, pour les essais de Mathod95",
+      p: "Mathod95, le 30 novembre 2026, sur le séparateur: « Je t'ai dit que je le ferais quand je le voudrais! Je ne t'ai jamais demandé de l'inclure à la release, que je sache! ». Sur les propositions et #130: « Je verrai plus tard! », pareil pour le partage de Syncthing. Puis: « Pousse-moi cette version 0.0.9, que je fasse les vrais tests moi-même et que je valide que tout ce que tu as fait pour le moment est correct! ».",
+      reco: "Accord donné au moment même pour pousser main et le tag v0.0.9, sans lequel install.sh n'installe pas cette version. Avant le push, les 41 commits en attente vérifiés, historique compris: ni domaine, ni IP, ni mot de passe, ni clé. La ligne du séparateur est retirée de Releases, les autres pages ne changent pas. Q114, les propositions, #130 et le partage de Syncthing attendent que Mathod95 en reparle: Claude ne les repose pas. Les essais de Mathod95 disent si la version est correcte.",
+      refs: "D196, D198, D200, Q113, Q114" }
   ];
 
   var QUESTIONS = [
@@ -7095,7 +7099,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "Proposé: (A) diff et sync affichent la date du catalogue et quand il a été lu, par exemple « catalog of 2026-11-29, read 2 min ago », et le message faux est corrigé. (B) restore relit le catalogue à la fin quand il remet /opt/dotbox, et continue avec un avertissement si GitHub ne répond pas. (C) diff relit GitHub à chaque fois: écarté, la relecture a pris environ 15 s cette nuit, dépend du réseau, et un plan doit se lire sans rien changer sur le serveur."],
       reco: "Avis de Claude: A et B, avant la v0.0.9. Tranché en D197.",
       refs: "J372, J377, J378, D81, D89, D93, 16.12" },
-    { n: 113, t: "La v0.0.9 est-elle prête?",
+    { n: 113, done: "D201", t: "La v0.0.9 est-elle prête?",
       p: "Mathod95, le 30 novembre 2026: « Tu me fais un topo pour me dire si pour toi la 0.0.9 est OK! ». Sa condition du même jour (D195): les essais de la liste avant de créer le tag.",
       l: ["Essayé sur le serveur: le durcissement SSH (activation, première confirmation refusée, confirmation par une nouvelle connexion, retour automatique au dernier état confirmé: J377, J379, J380), trust depuis la maison avec ses questions (J359 à J362, J375), le tableau de bord de Traefik en bypass (J376), la restauration complète (J370).",
           "Pas essayé, dans la liste de Mathod95: trust en données mobiles et le VPN (20.3). Le VPN n'est pas dans la v0.0.9: Traefik n'y voit pas l'adresse de chaque appareil (J355), et Releases l'annonçait à tort, corrigé (J382). Il peut attendre la suite, si Mathod95 le retire de sa condition.",
@@ -7109,7 +7113,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       p: "Mathod95, le 30 novembre 2026: pas encore décidé (D198). L'avant et l'après sont dans CLI Output.",
       l: ["Aujourd'hui, le code a l'affichage d'avant, sans séparateur.",
           "Pour mettre le séparateur: git revert 382f36b. Les consignes d'avant (git revert 7518ee1: CLI Output, 15.9 et J383) ne servent plus, le séparateur est déjà retiré.",
-          "La doc n'a pas changé, à sa demande. Elle parle encore du séparateur dans CLI Output, #220 (page CLI), Releases (next), la Roadmap et CLAUDE.md. À accorder avec son choix avant de valider #220 et avant la v0.0.9: Releases ne doit annoncer que ce qui est livré."],
+          "La doc n'a pas changé, à sa demande. Elle parle encore du séparateur dans CLI Output, #220 (page CLI), Releases (next), la Roadmap et CLAUDE.md. À accorder avec son choix avant de valider #220. La ligne de Releases est retirée (D201): la v0.0.9 n'a pas le séparateur."],
       reco: "Pas encore tranché, c'est le choix de Mathod95.",
       refs: "D196, D198, J383, J389, #220" }
   ];
@@ -7386,7 +7390,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],

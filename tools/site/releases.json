@@ -2,7 +2,9 @@
   "_note": "Source de la page Releases de Dot Box. Une entrée par version, de la plus récente à la plus ancienne. « next » = ce qui est réellement livré sur main sans tag, seulement quand il y en a ; ce qui est prévu vit dans roadmap.json. Chaque ligne en français (fr) et en anglais (en), au format « Composant: description », `code` entre accents graves. « tagged »: true seulement quand le tag est poussé (affiche les liens Changements et Télécharger). Règles complètes dans CLAUDE.md.",
   "releases": [
     {
-      "version": "next",
+      "version": "v0.0.9",
+      "date": "2026-11-30",
+      "tagged": true,
       "title": {
         "fr": "Les réseaux de confiance et le durcissement SSH",
         "en": "Trusted networks and SSH hardening"
@@ -23,10 +25,6 @@
         }
       ],
       "changed": [
-        {
-          "fr": "CLI: `dotbox sync` sépare d'un trait ce qu'il va appliquer de ce qu'il laisse comme il est",
-          "en": "CLI: `dotbox sync` draws a line between what it will apply and what it leaves as it is"
-        },
         {
           "fr": "CLI: `dotbox diff` et `dotbox sync` montrent la date du catalogue rangé sur le serveur et quand il a été lu sur GitHub",
           "en": "CLI: `dotbox diff` and `dotbox sync` show the date of the catalog stored on the server and when it was read on GitHub"
