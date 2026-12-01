@@ -84,7 +84,7 @@ impl Dest {
     }
 }
 
-/// La section backup: de dotbox.yml, ou ses valeurs par défaut (D97: non écrites dans le fichier).
+/// La section backup: de dotbox.yml, ou ses valeurs par défaut (écrites dans le fichier, D207).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Settings {
     pub schedule: String,

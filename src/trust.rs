@@ -571,7 +571,8 @@ mod tests {
         let again = cfg(&c.render().unwrap());
         assert_eq!(list(&again).unwrap(), nets);
         set_list(&mut c, &[]);
-        assert!(!c.render().unwrap().contains(KEY));
+        // plus aucun réseau: la liste reste dans le fichier, vide (D207)
+        assert!(c.render().unwrap().contains("trusted_networks: []\n"));
     }
 
     #[test]

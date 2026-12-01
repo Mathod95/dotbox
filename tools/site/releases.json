@@ -8,7 +8,12 @@
         "en": "Fixes"
       },
       "new": [],
-      "changed": [],
+      "changed": [
+        {
+          "fr": "Moteur: `dotbox.yml` contient tous les réglages, même ceux par défaut. Un fichier d'avant est complété la prochaine fois que Dot Box l'écrit, par `sudo dotbox init` par exemple, sans changer les réglages déjà écrits",
+          "en": "Engine: `dotbox.yml` holds every setting, even those still at their default. An older file is completed the next time Dot Box writes it, with `sudo dotbox init` for example, without changing the settings already in it"
+        }
+      ],
       "fixed": [
         {
           "fr": "CLI: après un changement de SSH annulé, `dotbox diff`, `dotbox sync` et `dotbox doctor` n'en parlent plus que pour ce réglage, pas pour un nouveau changement",

@@ -1,7 +1,9 @@
-//! /opt/dotbox/dotbox.yml, le fichier unique de configuration (spec: Basics). Pour l'instant:
-//! le domaine, l'autorité de certification et l'utilisateur. Les clés inconnues sont gardées.
+//! /opt/dotbox/dotbox.yml, le fichier unique de configuration (spec: la page dotbox.yml). Tous les
+//! réglages y sont, même ceux par défaut (D207). Les clés inconnues sont gardées.
 
 use serde_yaml_ng::{Mapping, Value};
+
+use crate::{backup, motd, ssh, trust};
 
 pub const PATH: &str = "/opt/dotbox/dotbox.yml";
 
@@ -164,8 +166,63 @@ impl Config {
         }
     }
 
+    /// Les réglages absents, avec leur valeur par défaut (D207). Ce qui est déjà écrit ne change
+    /// jamais, même une valeur fausse: c'est à sa lecture qu'elle est refusée.
+    fn with_defaults(&self) -> Mapping {
+        fn section(values: Vec<(&str, Value)>) -> Value {
+            Value::Mapping(values.into_iter().map(|(k, v)| (k.into(), v)).collect())
+        }
+        let local = section(vec![("local", backup::DEFAULT_LOCAL.into())]);
+        let defaults = [
+            ("apps", section(Vec::new())),
+            (
+                "backup",
+                section(vec![
+                    ("schedule", backup::DEFAULT_SCHEDULE.into()),
+                    ("keep", (backup::DEFAULT_KEEP as u64).into()),
+                    ("exclude", Value::Sequence(Vec::new())),
+                    ("destinations", Value::Sequence(vec![local])),
+                ]),
+            ),
+            (
+                "motd",
+                section(vec![
+                    ("enabled", motd::DEFAULT_ENABLED.into()),
+                    ("style", motd::DEFAULT_STYLE.into()),
+                ]),
+            ),
+            (
+                "ssh",
+                section(vec![
+                    ("hardened", ssh::DEFAULT_HARDENED.into()),
+                    ("forwarding", ssh::DEFAULT_FORWARDING.into()),
+                ]),
+            ),
+            (trust::KEY, Value::Sequence(Vec::new())),
+        ];
+        let mut map = self.map.clone();
+        for (key, default) in defaults {
+            match (map.get_mut(key), default) {
+                // absente, ou une clé sans rien derrière
+                (None | Some(Value::Null), d) => {
+                    map.insert(key.into(), d);
+                }
+                (Some(Value::Mapping(now)), Value::Mapping(d)) => {
+                    for (k, v) in d {
+                        if !now.contains_key(&k) {
+                            now.insert(k, v);
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        map
+    }
+
+    /// Le fichier tel qu'il est écrit: tous les réglages, même ceux par défaut (D207).
     pub fn render(&self) -> Result<String, String> {
-        let body = serde_yaml_ng::to_string(&self.map).map_err(|e| e.to_string())?;
+        let body = serde_yaml_ng::to_string(&self.with_defaults()).map_err(|e| e.to_string())?;
         Ok(format!(
             "# Dot Box settings, explained at {}dotbox-yml/\n{body}",
             crate::card::DOCS
@@ -212,6 +269,58 @@ mod tests {
     }
 
     use super::*;
+
+    /// D207: tout est dans le fichier, avec exactement ce que le code utilise sans lui.
+    #[test]
+    fn every_setting_is_written() {
+        let empty = Config::parse("domain: example.com\nca: letsencrypt\nuser: admin\n").unwrap();
+        let text = empty.render().unwrap();
+        assert_eq!(
+            text.split_once('\n').unwrap().1,
+            "domain: example.com\nca: letsencrypt\nuser: admin\napps: {}\nbackup:\n  schedule: daily 04:00\n  keep: 7\n  exclude: []\n  destinations:\n  - local: /backups\nmotd:\n  enabled: true\n  style: compact\nssh:\n  hardened: false\n  forwarding: true\ntrusted_networks: []\n"
+        );
+        let full = Config::parse(&text).unwrap();
+        assert_eq!(
+            backup::Settings::of(&empty).unwrap(),
+            backup::Settings::of(&full).unwrap()
+        );
+        let (a, b) = (
+            motd::Settings::of(&empty).unwrap(),
+            motd::Settings::of(&full).unwrap(),
+        );
+        assert_eq!((a.enabled, a.style), (b.enabled, b.style));
+        let (a, b) = (
+            ssh::Settings::of(&empty).unwrap(),
+            ssh::Settings::of(&full).unwrap(),
+        );
+        assert_eq!((a.hardened, a.forwarding), (b.hardened, b.forwarding));
+        assert!(trust::list(&full).unwrap().is_empty());
+        assert!(full.app_names().is_empty());
+        // réécrit sans rien changer: le même fichier
+        assert_eq!(full.render().unwrap(), text);
+    }
+
+    #[test]
+    fn what_is_written_never_changes() {
+        let text = "domain: example.com\nbackup:\n  schedule: 'off'\n  destinations:\n  - local: /srv/backups\nmotd:\n  enabled: false\nssh:\n  hardened: true\ntrusted_networks:\n- name: home\n  address: 198.51.100.7\n  policy: bypass\nfuture: [1]\n";
+        let c = Config::parse(text).unwrap();
+        let again = Config::parse(&c.render().unwrap()).unwrap();
+        let b = backup::Settings::of(&again).unwrap();
+        assert_eq!((b.schedule.as_str(), b.keep), ("off", backup::DEFAULT_KEEP));
+        assert_eq!(b, backup::Settings::of(&c).unwrap());
+        assert!(!motd::Settings::of(&again).unwrap().enabled);
+        let s = ssh::Settings::of(&again).unwrap();
+        assert!(s.hardened && s.forwarding);
+        assert_eq!(trust::list(&again).unwrap().len(), 1);
+        assert_eq!(again.value("future"), c.value("future"));
+        // une section mal écrite reste telle quelle, et son erreur aussi
+        let c = Config::parse("backup: never\nmotd:\n  enabled: maybe\nssh:\n").unwrap();
+        let again = Config::parse(&c.render().unwrap()).unwrap();
+        assert_eq!(again.value("backup"), c.value("backup"));
+        assert!(motd::Settings::of(&again).is_err());
+        // une section vide est remplie
+        assert!(again.section("ssh").is_some_and(|m| m.len() == 2));
+    }
 
     #[test]
     fn stopped_on_purpose() {

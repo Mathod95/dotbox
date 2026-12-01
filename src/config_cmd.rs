@@ -107,7 +107,7 @@ pub fn entries(cfg: &Config) -> Vec<Entry> {
             value: cfg.get("user").unwrap_or_default(),
         },
     ];
-    // sans section backup: les valeurs par défaut, qui ne sont pas écrites (D97)
+    // sans section backup (un fichier pas encore réécrit, D207): les valeurs par défaut
     if let Ok(b) = backup::Settings::of(cfg) {
         out.push(Entry {
             key: "backup.schedule".into(),

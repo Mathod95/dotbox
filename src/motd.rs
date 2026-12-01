@@ -27,6 +27,7 @@ pub const CACHE: &str = "/opt/dotbox/motd.json";
 pub const TIMER: &str = "/etc/systemd/system/dotbox-doctor.timer";
 pub const SERVICE: &str = "/etc/systemd/system/dotbox-doctor.service";
 pub const STYLES: &[&str] = &["compact", "fastfetch", "banner", "ascii"];
+pub const DEFAULT_ENABLED: bool = true;
 pub const DEFAULT_STYLE: &str = "compact";
 const WARN_PCT: u64 = 90;
 const CERT_WARN_DAYS: i64 = 14;
@@ -50,7 +51,7 @@ pub struct Settings {
 impl Settings {
     pub fn of(cfg: &Config) -> Result<Settings, String> {
         let mut s = Settings {
-            enabled: true,
+            enabled: DEFAULT_ENABLED,
             style: DEFAULT_STYLE.into(),
         };
         let Some(m) = cfg.section("motd") else {

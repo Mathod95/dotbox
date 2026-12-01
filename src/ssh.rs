@@ -26,6 +26,8 @@ const CHANGED: &str = "/opt/dotbox/ssh/changed";
 const UNDONE: &str = "/opt/dotbox/ssh/undone";
 const UNIT: &str = "dotbox-ssh-revert";
 pub const MINUTES: u64 = 5;
+pub const DEFAULT_HARDENED: bool = false;
+pub const DEFAULT_FORWARDING: bool = true;
 
 #[derive(clap::Subcommand)]
 pub enum Action {
@@ -46,8 +48,8 @@ pub struct Settings {
 impl Settings {
     pub fn of(cfg: &Config) -> Result<Settings, String> {
         let mut s = Settings {
-            hardened: false,
-            forwarding: true,
+            hardened: DEFAULT_HARDENED,
+            forwarding: DEFAULT_FORWARDING,
         };
         let Some(m) = cfg.section("ssh") else {
             return Ok(s);
