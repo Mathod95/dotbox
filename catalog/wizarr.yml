@@ -3,7 +3,7 @@
 name: wizarr
 description: Media server invitations
 min_dotbox: 0.0.4
-image: ghcr.io/wizarrrr/wizarr:v2026.10.1
+image: ghcr.io/wizarrrr/wizarr:v2026.12.0
 port: 5690
 # la page d'invitation s'ouvre sans compte; AppSec devant (10.7)
 access: public
