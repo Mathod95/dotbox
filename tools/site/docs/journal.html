@@ -6472,7 +6472,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Tous les réglages sont dans dotbox.yml, même ceux par défaut",
       p: "Mathod95, le 1er décembre 2026, sur #269: « Du coup, tu as fait la modification pour que le MOTD et la backup apparaissent dans dotbox.yml? Tout ce qu'on configure, que ce soit par défaut ou non, doit apparaître dans le dotbox.yml! ».",
       reco: "Remplace la partie de D97 qui n'écrivait pas les valeurs par défaut. Sont écrits: domain, ca, user, apps, backup (schedule, keep, exclude, destinations), motd (enabled, style), ssh (hardened, forwarding) et trusted_networks, une liste vide sans réseau. Pas update ni paths, pas encore codés. stopped n'est pas un réglage: c'est la marque de dotbox stop, toujours absente quand l'app n'est pas arrêtée. Le code: 15.10.",
-      refs: "D97, 15.10, #269" }
+      refs: "D97, 15.10, #269" },
+    { t: "Mises à jour automatiques: éteintes, dimanche 06:00 une fois activées, le jour et l'heure au choix",
+      p: "Mathod95, le 1er décembre 2026, sur « schedule: sunday 06:00 # par défaut: off » (Q120): « Par défaut cette valeur-là, oui! Si on décide d'activer les auto update, bien sûr! Cependant, le jour et l'heure doivent pouvoir être paramétrables! ». Sur une app qui ne redémarre pas: « On se le note et on y réfléchira! ». Puis: « Le reste, on note! ».",
+      reco: "(1) Les mises à jour automatiques restent éteintes par défaut. Une fois activées: dimanche à 06:00, sauf si l'utilisateur choisit un autre jour ou une autre heure. Pas encore codé. Les pages disaient sunday 05:00: #293 (Update) et #294 (dotbox.yml). (2) Le reste de Q120 est à réfléchir plus tard, Claude ne le repose pas: une app qui ne redémarre pas, les sauvegardes, le choix de paths.data, update.apps vide, et comment activer. Deux façons pour ce dernier point: update.schedule: 'off' ou sunday 06:00, ou update.enabled: false à côté de schedule: sunday 06:00, comme le MOTD. L'avis de Claude: la seconde, car l'heure par défaut est visible dans le fichier avant d'activer (D207).",
+      refs: "D207, Q120, #293, #294" }
   ];
 
   var QUESTIONS = [
@@ -7230,7 +7234,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "Pour paths.data: vérifier que torrents et media restent sur le même disque, que le dossier n'est pas un dossier du système, et changer aussi /data/sync, les dossiers refusés comme destination de sauvegarde et les contrôles d'install.",
           "Pour update: update.apps vide avec une heure choisie, rien ou une erreur? Une heure différente de la sauvegarde (04:00) et de doctor (05:00, jusqu'à 05:15): l'exemple de la page Update, sunday 05:00, tombe pendant doctor. Une app qui ne repart pas: arrêter la série, revenir seule à l'ancienne version, prévenir comment? La sauvegarde d'avant compte dans keep, donc efface la plus vieille archive de l'app.",
           "Quand ils seront codés, leurs valeurs par défaut seront dans le fichier (D207): paths.data: /data, update.schedule: 'off' et update.apps: []. L'exemple complet est celui de #251, avec ces deux sections en plus."],
-      reco: "Pas encore tranché. Rien n'est codé. paths.data n'était pas dans la Roadmap: ajoutée le même jour.",
+      reco: "L'heure est tranchée en D208: éteint par défaut, dimanche 06:00 une fois activé, le jour et l'heure au choix. Le reste est noté et à réfléchir plus tard: Claude ne le repose pas. Rien n'est codé. paths.data n'était pas dans la Roadmap: ajoutée le même jour.",
       refs: "D93, D207, #224, #251, #266" }
   ];
 
@@ -7506,7 +7510,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],

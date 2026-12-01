@@ -1332,11 +1332,12 @@
       "stage": "updates",
       "domain": "updates",
       "status": "planned",
-      "fr": "Moteur: mises à jour programmées avec `update.schedule`, sauvegarde juste avant",
-      "en": "Engine: scheduled updates with `update.schedule`, backup just before",
+      "fr": "Moteur: mises à jour automatiques avec `update.schedule`, éteintes par défaut, dimanche 06:00 une fois activées, le jour et l'heure au choix, sauvegarde juste avant",
+      "en": "Engine: automatic updates with `update.schedule`, off by default, Sunday 06:00 once turned on, on the day and time you choose, backup just before",
       "doc": "update",
       "journal": [
-        "Q120"
+        "Q120",
+        "D208"
       ]
     },
     {

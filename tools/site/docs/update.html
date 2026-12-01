@@ -94,9 +94,17 @@
   </div>
 
   <h2 id="en-auto">Automatic updates</h2>
+  <div class="prop-old" data-prop="293">
   <p>Coming later. Off by default: an update happens when you run it. To schedule them, one section in <code>dotbox.yml</code>, no Watchtower needed:</p>
   <pre>update:
   schedule: sunday 05:00
   apps: [radarr, sonarr, prowlarr]   <span class="c"># or all</span></pre>
+  </div>
+  <div class="prop-new" data-prop="293">
+  <p>Coming later. Off by default: an update happens when you run it. Once turned on, updates run on Sunday at 06:00, or on the day and time you choose, in one section of <code>dotbox.yml</code>, no Watchtower needed:</p>
+  <pre>update:
+  schedule: sunday 06:00
+  apps: [radarr, sonarr, prowlarr]   <span class="c"># or all</span></pre>
+  </div>
   <p>Each app concerned is backed up just before.</p>
 </article>
