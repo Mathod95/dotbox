@@ -6487,7 +6487,15 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Mises à jour automatiques des apps: activées par défaut le dimanche à 06:00 (corrige D208)",
       p: "Mathod95, le 3 décembre 2026: « Je n'ai pas dit qu'il fallait les désactiver par défaut, les mises à jour des apps! Par défaut, on laisse l'update le dimanche à 6:00. Mais on laisse la possibilité de pouvoir modifier ou désactiver cette option via le dotbox.yml ».",
       reco: "Remplace le point (1) de D208, mal compris par Claude. (1) Par défaut, les apps se mettent à jour seules chaque dimanche à 06:00: update.schedule: sunday 06:00 dans dotbox.yml (D207). (2) Le jour et l'heure se changent, et off désactive, dans dotbox.yml. Un réglage enabled n'est plus utile. (3) Déduit par Claude, à confirmer: update.apps: all par défaut, sinon rien ne serait mis à jour. Pas encore codé. Doc: #293 et #296 (Update), #294 et #295 (dotbox.yml). Le reste de Q120 attend toujours. Dans une case étroite, l'encadré n'affiche que son numéro (classe mini, layout.html): sinon l'étiquette cachait la valeur, vu sur une capture.",
-      refs: "D207, D208, Q120, #293, #294, #295, #296" }
+      refs: "D207, D208, Q120, #293, #294, #295, #296" },
+    { t: "La sauvegarde: /data jamais, le core oui, les certificats à réfléchir",
+      p: "Mathod95, le 3 décembre 2026, sur N37: « Normal, on ne veut pas backup ce qu'on télécharge! » (/data). Sur le core: « Tout ceci, par contre, aurait du sens d'être backupé! Sauf éventuellement les certificats? Vu qu'on déplace d'un serveur à l'autre et que le nom de domaine change, ça demande à être réfléchi, je pense! ».",
+      reco: "(1) /data (médias et téléchargements) n'est jamais sauvegardé, comme le dit déjà la spec (D97). (2) Le core (Traefik, Authelia, CrowdSec) entrera dans la sauvegarde: tranche le principe de Q64, dont l'ordre et les arrêts restent ouverts. (3) Les certificats de Traefik (acme.json): à réfléchir, Q121. Pas encore codé, feature ajoutée dans la Roadmap.",
+      refs: "D97, Q64, Q121, N37" },
+    { t: "Un second serveur de test plus tard, et la réinstallation pas à pas dans une page à elle",
+      p: "Mathod95, le 3 décembre 2026: « Je vais acheter un autre serveur, je pense que ce sera le mieux pour bien tout configurer et tout tester à l'avenir! Je ne vais pas le faire maintenant par contre!! Je vais formater dotbox!! Et on va faire ensemble pas à pas l'installation: en gros, moi je fais et toi tu me dis quoi faire! On notera tout ça dans un guide complet en dehors de la doc, comme pour le Journal et CLI Output!! Histoire de bien voir chaque étape!! Ça nous permettra de remonter également ce qu'il manque, ce qui ne va pas, etc.! ».",
+      reco: "(1) Un second serveur de test, acheté plus tard par Mathod95. (2) Maintenant: Mathod95 formate le serveur de test et refait l'installation lui-même, Claude lui dit quoi faire, étape par étape. (3) Tout est noté dans une page de travail, « Pas à pas » (section Travail, en français, pas publiée, comme le Journal, CLI Output et En vrac, D125): chaque étape, ce qu'il fait, ce qu'il doit voir, ce qu'il a vu, et ce qui manque ou ne va pas, relié au Journal. (4) Les commandes que Claude lance lui-même sur le serveur restent notées dans le Journal.",
+      refs: "D125, N37" }
   ];
 
   var QUESTIONS = [
@@ -6868,7 +6876,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       t: "Sauvegarder aussi le core (Traefik, Authelia, CrowdSec), et dans quel ordre?",
       p: "Les choix (1) et (2) de Q63, que Mathod95 tranchera plus tard (« 1. On prend la décision plus tard. 2. Pareil, faut faire 1 pour valider 2 », 22 novembre 2026). La spec ne sauvegarde que /opt/dotbox et les apps. Sans /opt/traefik, un serveur restauré redemande tous ses certificats (les limites de Let's Encrypt). Sans /opt/authelia, chaque compte réenregistre sa double authentification. Sans /opt/crowdsec, ses réglages et ses bannissements repartent de zéro. Le revers: chaque container du core arrêté quelques secondes, Traefik arrêté rendant toutes les apps injoignables le temps de son archive (à 04:00 par défaut).",
       l: ["Sauvegarder le core, chaque container arrêté le temps de son archive. Ordre: /opt/dotbox, les apps, puis CrowdSec, Authelia et Traefik.", "Sauvegarder le core sans arrêter Traefik (ses fichiers changent rarement: acme.json au renouvellement d'un certificat), Authelia et CrowdSec arrêtés quelques secondes.", "Ne pas sauvegarder le core: init le refait, les certificats sont redemandés, chacun réenregistre sa double authentification."],
-      reco: "Proposé par Claude: la première, ou la deuxième si l'arrêt de Traefik gêne. Pas encore tranchée.",
+      reco: "Proposé par Claude: la première, ou la deuxième si l'arrêt de Traefik gêne. Pas encore tranchée. Le 3 décembre 2026, D210 tranche le principe (le core sera sauvegardé), restent l'ordre et les arrêts, les certificats à part (Q121).",
       refs: "Q63, D97, étape 16" },
     { n: 65, done: "D99",
       t: "16.5: les choix avant de coder rclone et sftp, avec le Saltbox",
@@ -7246,7 +7254,19 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "Pour update: update.apps vide avec une heure choisie, rien ou une erreur? Une heure différente de la sauvegarde (04:00) et de doctor (05:00, jusqu'à 05:15): l'exemple de la page Update, sunday 05:00, tombe pendant doctor. Une app qui ne repart pas: arrêter la série, revenir seule à l'ancienne version, prévenir comment? La sauvegarde d'avant compte dans keep, donc efface la plus vieille archive de l'app.",
           "Quand ils seront codés, leurs valeurs par défaut seront dans le fichier (D207): paths.data: /data, update.schedule: 'off' et update.apps: []. L'exemple complet est celui de #251, avec ces deux sections en plus."],
       reco: "L'heure est tranchée en D208: éteint par défaut, dimanche 06:00 une fois activé, le jour et l'heure au choix. Le reste est noté et à réfléchir plus tard: Claude ne le repose pas. Rien n'est codé. paths.data n'était pas dans la Roadmap: ajoutée le même jour.",
-      refs: "D93, D207, #224, #251, #266" }
+      refs: "D93, D207, #224, #251, #266" },
+    { n: 121, t: "Les certificats de Traefik dans la sauvegarde?",
+      p: "Mathod95, le 3 décembre 2026 (D210): « Sauf éventuellement les certificats? Vu qu'on déplace d'un serveur à l'autre et que le nom de domaine change, ça demande à être réfléchi, je pense! ».",
+      l: ["Les sauvegarder (acme.json): un serveur restauré au même domaine n'a rien à redemander, utile avec les limites de Let's Encrypt. Inutiles après un changement de domaine.",
+          "Ne pas les sauvegarder: Traefik les redemande au premier démarrage, un par sous-domaine."],
+      reco: "Pas encore tranchée. Claude ne propose rien tant que Mathod95 n'en reparle pas.",
+      refs: "D210, Q64, N37" },
+    { n: 122, t: "Migrer vers un serveur neuf: d'abord l'installer, puis importer depuis l'ancien?",
+      p: "Mathod95, le 3 décembre 2026, sur N37 (le même nom d'utilisateur des deux côtés, le durcissement SSH réappliqué par le sync de fin): « Pareil, à voir le mécanisme. Ça se trouve, il vaut mieux installer un serveur fresh et faire une migration depuis ce serveur vers le serveur de base?? Comme ça, il importe déjà les informations qu'il doit importer, comme la clé SSH et le user, avant de faire la migration? ».",
+      l: ["Ce qui appartient au nouveau serveur (son utilisateur, sa clé SSH, peut-être son domaine) et ce qui vient de l'ancien (les apps, leurs réglages, le reste de dotbox.yml): à définir.",
+          "Le sens et la forme: le nouveau serveur, une fois installé, va chercher la sauvegarde ou le serveur de l'ancien, ou l'ancien envoie vers le nouveau."],
+      reco: "Pas encore tranchée. Aujourd'hui (16.7 pas fait), restore demande déjà un serveur passé par dotbox init, mais remplace /opt/dotbox en entier, user et ssh compris.",
+      refs: "16.7, N37, D210" }
   ];
 
 
@@ -7523,13 +7543,13 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   };
   // Où ranger chaque décision, question et note (D51). « sans » : pas encore d'étape.
   var DHOME = {
-    "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
+    "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "19": [119], "20": [105, 106, 115], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
+    "6": [22, 23, 27], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "19": [119], "20": [105, 106, 115], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
   };
   var NHOME = { "sans": [34], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20] };
   var placed = {};

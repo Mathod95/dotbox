@@ -91,6 +91,7 @@ DOCS = [
     {"slug": "journal", "name": "Journal", "dots": "JOURNAL", "section": "Travail"},
     {"slug": "cli-output", "name": "CLI Output", "dots": "CLI-OUTPUT", "section": "Travail"},
     {"slug": "en-vrac", "name": "En vrac", "dots": "EN-VRAC", "section": "Travail"},
+    {"slug": "pas-a-pas", "name": "Pas à pas", "dots": "PAS-A-PAS", "section": "Travail"},
 ]
 
 # artefacts claude.ai : les pages se répondent par leurs boutons
@@ -115,7 +116,7 @@ ARTIFACT_DOCS = {
 BLANK = ' target="_blank" rel="noopener"'
 # Les pages de travail, en français (D123, D125): dans le repo, mais seulement dans le site local
 # (--private). Sur GitHub Pages, ni ces pages, ni les liens qui y mènent.
-PRIVATE = {"journal", "cli-output", "en-vrac"}
+PRIVATE = {"journal", "cli-output", "en-vrac", "pas-a-pas"}
 REMOVED = set()
 
 

@@ -1170,6 +1170,19 @@
     {
       "stage": "backup",
       "domain": "backup",
+      "status": "planned",
+      "fr": "Moteur: sauvegarde du core (Traefik, Authelia, CrowdSec), les certificats à part, encore à réfléchir",
+      "en": "Engine: backup of the core (Traefik, Authelia, CrowdSec), certificates still to be thought through",
+      "doc": "backup",
+      "journal": [
+        "D210",
+        "Q64",
+        "Q121"
+      ]
+    },
+    {
+      "stage": "backup",
+      "domain": "backup",
       "status": "done",
       "fr": "Moteur: archives compressées (zstd) puis chiffrées (age), clé dans `secrets/backup.key`",
       "en": "Engine: archives compressed (zstd) then encrypted (age), key in `secrets/backup.key`",
@@ -1240,7 +1253,12 @@
       "status": "planned",
       "fr": "Moteur: migration vers un serveur neuf en une commande, une fois `*.example.com` changé pour la nouvelle IP",
       "en": "Engine: migration to a new server in one command, once `*.example.com` points to the new IP",
-      "doc": "restore"
+      "doc": "restore",
+      "journal": [
+        "16.7",
+        "Q122",
+        "N37"
+      ]
     },
     {
       "stage": "backup",
