@@ -6495,7 +6495,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Un second serveur de test plus tard, et la réinstallation pas à pas dans une page à elle",
       p: "Mathod95, le 3 décembre 2026: « Je vais acheter un autre serveur, je pense que ce sera le mieux pour bien tout configurer et tout tester à l'avenir! Je ne vais pas le faire maintenant par contre!! Je vais formater dotbox!! Et on va faire ensemble pas à pas l'installation: en gros, moi je fais et toi tu me dis quoi faire! On notera tout ça dans un guide complet en dehors de la doc, comme pour le Journal et CLI Output!! Histoire de bien voir chaque étape!! Ça nous permettra de remonter également ce qu'il manque, ce qui ne va pas, etc.! ».",
       reco: "(1) Un second serveur de test, acheté plus tard par Mathod95. (2) Maintenant: Mathod95 formate le serveur de test et refait l'installation lui-même, Claude lui dit quoi faire, étape par étape. (3) Tout est noté dans une page de travail, « Pas à pas » (section Travail, en français, pas publiée, comme le Journal, CLI Output et En vrac, D125): chaque étape, ce qu'il fait, ce qu'il doit voir, ce qu'il a vu, et ce qui manque ou ne va pas, relié au Journal. (4) Les commandes que Claude lance lui-même sur le serveur restent notées dans le Journal.",
-      refs: "D125, N37" }
+      refs: "D125, N37" },
+    { t: "La v0.0.10 publiée avant la réinstallation pas à pas",
+      p: "Mathod95, le 3 décembre 2026, à la question de Claude (installer la v0.0.9 telle quelle, ou publier d'abord les corrections): « Publie d'abord les corrections en 0.0.10 ».",
+      reco: "Accord donné au moment même pour pousser main et le tag v0.0.10. Dedans: le texte du filet SSH après une annulation et l'alignement des listes (D202), tous les réglages dans dotbox.yml (D207). Avant le push: cargo fmt, clippy et les 210 tests passés, le binaire statique construit, les 20 commits en attente vérifiés (ni domaine, ni IP, ni mot de passe, ni clé). La réinstallation pas à pas (D211) installera cette version.",
+      refs: "D202, D207, D211" }
   ];
 
   var QUESTIONS = [
@@ -7543,7 +7547,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   };
   // Où ranger chaque décision, question et note (D51). « sans » : pas encore d'étape.
   var DHOME = {
-    "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
+    "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39],
     "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
