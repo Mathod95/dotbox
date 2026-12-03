@@ -1,80 +1,19 @@
 <!-- LEDE -->
-<p class="lede">Pas à pas<i>●</i>la réinstallation du serveur de test, étape par étape, faite par Mathod95.</p>
+<p class="lede">Pas à pas<i>●</i>installer Dot Box sur un serveur neuf, de zéro.</p>
 
 <!-- CONTENT -->
-<article class="prose pap-page">
-  <p class="note"><b>Page de travail.</b> Ce n'est pas la spécification. Mathod95 fait chaque étape lui-même, Claude lui dit quoi faire (<a href="__DOC_JOURNAL__#d211"__DOC_JOURNAL_TARGET__>Journal, D211</a>). Chaque étape a un numéro fixe (P0, P1...) et dit ce qu'il faut faire, ce qu'on doit voir, ce qu'on a vu, puis ce qui manque ou ne va pas. Les commandes que Claude lance lui-même sur le serveur restent notées dans le <a href="__DOC_JOURNAL__"__DOC_JOURNAL_TARGET__>Journal</a>. Le bord gauche d'une étape: vert pour celle en cours, gris pour une étape faite, sans couleur pour une étape à venir.</p>
+<article class="prose">
+  <p class="note"><b>Page de travail.</b> Le point de départ: un serveur propre, sans rien dessus. Mathod95 fait chaque étape lui-même, Claude lui dit quoi faire (<a href="__DOC_JOURNAL__#d211"__DOC_JOURNAL_TARGET__>Journal, D211</a>). La page servira plus tard de guide, dans une section à elle (<a href="__DOC_JOURNAL__#d213"__DOC_JOURNAL_TARGET__>D213</a>).</p>
+
+  <h2 id="installer">Installer Dot Box</h2>
+  <p>En root, la commande de la page <a href="__DOC_INSTALLATION__"__DOC_INSTALLATION_TARGET__>Installation</a>, puis répondre aux questions de <code>dotbox init</code>.</p>
+<pre><span class="p">#</span> wget -qO- https://github.com/Mathod95/dotbox/releases/latest/download/install.sh | bash</pre>
 
   <h2 id="remontees">Ce qu'on a remonté</h2>
-  <p>Ce qui manque ou ne va pas, vu en chemin. Chaque remontée garde son numéro (R1, R2...) et renvoie vers son étape et vers le Journal quand elle y devient une décision, une question ou une feature.</p>
-  <p class="pap-empty">Rien pour l'instant.</p>
-
-  <section class="pap pap-done" id="p0">
-    <div class="pap-head"><span class="pap-n">P0</span><h2 id="p0-avant">Avant de formater</h2></div>
-    <h4>Ce que tu fais</h4>
-    <ul>
-      <li>Choisir la version que tu installes: <code>install.sh</code> prend toujours la dernière release, aujourd'hui <code>v0.0.9</code>. Les corrections faites depuis (le texte du filet SSH, l'alignement des listes, tous les réglages dans <code>dotbox.yml</code>) sont commitées en local, pas publiées.</li>
-      <li>Rien à garder sur le serveur de test: il ne contient que des essais.</li>
-      <li>Rien à changer sur le PC pour l'instant: les fichiers de <code>~/.config/dotbox-test/</code> seront mis à jour après l'installation.</li>
-    </ul>
-    <h4>Ce qu'on a vu</h4>
-    <p>Mathod95 a choisi de publier d'abord les corrections: <code>v0.0.10</code>, publiée le 3 décembre 2026 (<a href="__DOC_JOURNAL__#d212"__DOC_JOURNAL_TARGET__>Journal, D212</a>). C'est elle qu'<code>install.sh</code> installe.</p>
-  </section>
-
-  <section class="pap pap-now" id="p1">
-    <div class="pap-head"><span class="pap-n">P1</span><h2 id="p1-formater">Formater le serveur</h2></div>
-    <h4>Ce que tu fais</h4>
-    <ul>
-      <li>Dans le panneau de l'hébergeur, réinstaller le serveur avec Debian 13 (amd64).</li>
-      <li>Noter ce que l'hébergeur demande ou crée: root seul, un utilisateur, une clé SSH.</li>
-      <li>Noter si l'adresse IP a changé.</li>
-    </ul>
-    <h4>Ce que tu dois voir</h4>
-    <p>Le serveur redémarre et répond en SSH.</p>
-    <h4>Ce qu'on a vu</h4>
-    <p class="pap-empty">À remplir.</p>
-  </section>
-
-  <section class="pap" id="p2">
-    <div class="pap-head"><span class="pap-n">P2</span><h2 id="p2-connexion">Première connexion</h2></div>
-    <h4>Ce que tu fais</h4>
-    <ul>
-      <li>Sur le PC, oublier l'ancienne empreinte du serveur, qui n'est plus la bonne.</li>
-      <li>Si l'adresse IP a changé, faire pointer <code>dotbox</code> et <code>*.dotbox</code> vers la nouvelle.</li>
-      <li>Se connecter comme l'hébergeur l'a prévu, puis passer root.</li>
-    </ul>
-<pre><span class="p">$</span> ssh-keygen -R &lt;adresse du serveur&gt;
-<span class="p">$</span> ssh &lt;user&gt;@&lt;adresse du serveur&gt;
-<span class="p">$</span> su -</pre>
-    <h4>Ce qu'on a vu</h4>
-    <p class="pap-empty">À remplir.</p>
-  </section>
-
-  <section class="pap" id="p3">
-    <div class="pap-head"><span class="pap-n">P3</span><h2 id="p3-installer">Installer Dot Box</h2></div>
-    <h4>Ce que tu fais</h4>
-    <p>En root, la commande de la page <a href="__DOC_INSTALLATION__"__DOC_INSTALLATION_TARGET__>Installation</a>, puis répondre aux questions de <code>dotbox init</code>.</p>
-<pre><span class="p">#</span> wget -qO- https://github.com/Mathod95/dotbox/releases/latest/download/install.sh | bash</pre>
-    <h4>Ce que tu dois voir</h4>
-    <p>Une ligne par étape, puis la carte de fin.</p>
-    <h4>Ce qu'on a vu</h4>
-    <p class="pap-empty">À remplir.</p>
-  </section>
-
-  <h2 id="suite">La suite</h2>
-  <p>Elle s'écrit au fur et à mesure, une étape à la fois.</p>
+  <p>Ce qui manque ou ne va pas, vu en chemin. Chaque remontée garde son numéro (R1, R2...) et renvoie vers le Journal quand elle y devient une décision, une question ou une feature.</p>
+  <p>Rien pour l'instant.</p>
 </article>
 
 <!-- CSS -->
-.pap-page { display: grid; gap: 22px; }
-.pap { display: grid; gap: 12px; padding: 20px 22px; border: 1px solid #2a2a2a; border-left: 4px solid #2a2a2a; border-radius: 16px; background: var(--panel); min-width: 0; }
-.pap-now { border-left-color: var(--accent); }
-.pap-done { border-left-color: var(--muted); }
-.pap-head { display: flex; align-items: baseline; gap: 12px; }
-.pap-head h2 { margin: 0; }
-.pap-n { font-family: var(--mono); font-size: 13px; color: var(--accent); }
-.pap h4 { margin: 6px 0 -4px; font-size: 16px; font-weight: 700; color: var(--lit); }
-.pap-empty { color: var(--muted); font-style: italic; }
-@media (max-width: 640px) { .pap { padding: 16px; } }
 
 <!-- JS -->

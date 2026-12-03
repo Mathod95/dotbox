@@ -6499,7 +6499,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "La v0.0.10 publiée avant la réinstallation pas à pas",
       p: "Mathod95, le 3 décembre 2026, à la question de Claude (installer la v0.0.9 telle quelle, ou publier d'abord les corrections): « Publie d'abord les corrections en 0.0.10 ».",
       reco: "Accord donné au moment même pour pousser main et le tag v0.0.10. Dedans: le texte du filet SSH après une annulation et l'alignement des listes (D202), tous les réglages dans dotbox.yml (D207). Avant le push: cargo fmt, clippy et les 210 tests passés, le binaire statique construit, les 20 commits en attente vérifiés (ni domaine, ni IP, ni mot de passe, ni clé). La réinstallation pas à pas (D211) installera cette version. Incident: le push de main a été refusé (trois mises à jour du catalogue par Renovate sur GitHub), mais la commande de Claude passait la sortie dans tail, qui a caché l'échec, et le tag est parti quand même. Corrigé sans retirer le tag: les trois commits de Renovate fusionnés (merge, pas de rebase), les 210 tests relancés, main poussé, le commit tagué est bien dans main. Release vérifiée: workflow réussi, binaire et empreinte d'accord, dotbox 0.0.10, install.sh publié, page Releases à jour. À l'avenir, Claude vérifie chaque push avant le suivant.",
-      refs: "D202, D207, D211" }
+      refs: "D202, D207, D211" },
+    { t: "Pas à pas: un guide depuis un serveur neuf, sans cartes",
+      p: "Mathod95, le 3 décembre 2026: « Retire P0, P1 et P2! On part du principe que c'est un serveur propre, sans rien, et qu'on démarre de zéro! C'est vraiment une page qui servira par la suite de guide/tutoriel, dans une catégorie bien spécifique plus tard! Pas besoin de faire ça en cartes pour l'instant! ».",
+      reco: "Appliqué tel quel: la page part d'un serveur neuf, sans les étapes d'avant (version, formatage, première connexion), sans cartes ni numéros P, en titres et paragraphes. Elle deviendra un guide dans une section à elle, plus tard. La partie « Ce qu'on a remonté » reste (D211).",
+      refs: "D211" }
   ];
 
   var QUESTIONS = [
@@ -7270,7 +7274,15 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       l: ["Ce qui appartient au nouveau serveur (son utilisateur, sa clé SSH, peut-être son domaine) et ce qui vient de l'ancien (les apps, leurs réglages, le reste de dotbox.yml): à définir.",
           "Le sens et la forme: le nouveau serveur, une fois installé, va chercher la sauvegarde ou le serveur de l'ancien, ou l'ancien envoie vers le nouveau."],
       reco: "Pas encore tranchée. Aujourd'hui (16.7 pas fait), restore demande déjà un serveur passé par dotbox init, mais remplace /opt/dotbox en entier, user et ssh compris.",
-      refs: "16.7, N37, D210" }
+      refs: "16.7, N37, D210" },
+    { n: 123, t: "Enregistrer l'installation avec asciinema?",
+      p: "Mathod95, le 3 décembre 2026: « Je me demandais si on n'utiliserait pas asciinema pour faire un vrai cas complet et propre?! Que je ferais moi-même la première fois, mais que je te laisserais faire toi-même plus tard pour que ce soit plus smooth!! Qu'en penses-tu? ».",
+      l: ["L'avis de Claude: oui. asciinema enregistre le terminal en texte (un fichier .cast), léger, et un lecteur JavaScript le rejoue dans la page, sans passer par asciinema.org.",
+          "Enregistrer depuis le PC (asciinema 2.4.0 dans Debian 13, absent du PC aujourd'hui), avec ssh lancé dans l'enregistrement: rien à installer sur le serveur, qui reste propre. -i 2 raccourcit les longues attentes (téléchargement des images).",
+          "Avant toute publication: le fichier contient tout ce qui s'affiche (domaine, IP, nom d'utilisateur, peut-être le mot de passe d'Authelia sur la carte de fin). À remplacer par example.com, 203.0.113.10 et admin. Un nom plus court ou plus long peut décaler les cadres de la sortie: à vérifier au rejeu.",
+          "Plus tard, Claude enregistre lui-même: possible si dotbox init tourne entièrement avec ses options, sans question, à vérifier. Chaque installation reste une écriture sur le serveur, avec l'accord de Mathod95."],
+      reco: "Pas encore tranchée.",
+      refs: "D211, D213" }
   ];
 
 
@@ -7551,12 +7563,12 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   };
   // Où ranger chaque décision, question et note (D51). « sans » : pas encore d'étape.
   var DHOME = {
-    "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
+    "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39],
     "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
   var QHOME = {
-    "0": [2, 5, 10, 12, 21, 52, 58, 62, 82], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
+    "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
     "6": [22, 23, 27], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "19": [119], "20": [105, 106, 115], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
   };
   var NHOME = { "sans": [34], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20] };
