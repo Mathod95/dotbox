@@ -5,7 +5,7 @@
 name: homarr
 description: Dashboard for your apps
 min_dotbox: 0.0.6
-image: ghcr.io/homarr-labs/homarr:v2.14.0
+image: ghcr.io/homarr-labs/homarr:v2.15.0
 port: 7575
 access: two_factor
 # l'image a son propre healthcheck (/api/health/live)
