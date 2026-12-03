@@ -181,6 +181,9 @@ span.prop-old, span.prop-new { display: inline-block; padding: 28px 12px 10px; m
 span.prop-old::before, span.prop-new::before { top: 8px; left: 12px; font-size: 10px; }
 /* dans un bloc de code: le bleu au-dessus du vert, les longues lignes à la ligne, la suite du bloc dessous */
 pre > span.prop-old, pre > span.prop-new { display: block; margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* dans une case étroite (une valeur par défaut): seulement le numéro, pour ne pas cacher la valeur */
+span.prop-old.mini, span.prop-new.mini { padding: 22px 10px 8px; }
+span.prop-old.mini::before, span.prop-new.mini::before { content: "#" attr(data-prop); top: 6px; left: 10px; }
 li > span.prop-old, li > span.prop-new, td > span.prop-old, td > span.prop-new { display: block; }
 li > span.prop-old, td > span.prop-old { margin-bottom: 8px; }
 

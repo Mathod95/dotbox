@@ -1,6 +1,6 @@
 <!-- LEDE -->
 <p class="lede" data-l="fr">Les mises à jour<i>●</i>Dot Box et tes apps, séparément, et seulement quand tu le décides.</p>
-<p class="lede" data-l="en">Updates<i>●</i>Dot Box and your apps, separately, and only when you decide.</p>
+<p class="lede" data-l="en"><span class="prop-old" data-prop="296">Updates<i>●</i>Dot Box and your apps, separately, and only when you decide.</span><span class="prop-new" data-prop="296">Updates<i>●</i>Dot Box and your apps, separately. Your apps every Sunday, unless you change it.</span></p>
 
 <!-- CONTENT -->
 <article class="prose" data-l="fr">
@@ -101,10 +101,10 @@
   apps: [radarr, sonarr, prowlarr]   <span class="c"># or all</span></pre>
   </div>
   <div class="prop-new" data-prop="293">
-  <p>Coming later. Off by default: an update happens when you run it. Once turned on, updates run on Sunday at 06:00, or on the day and time you choose, in one section of <code>dotbox.yml</code>, no Watchtower needed:</p>
+  <p>Coming later. On by default: your apps update on their own every Sunday at 06:00, no Watchtower needed. Change the day and the time, or turn it off, in <code>dotbox.yml</code>:</p>
   <pre>update:
-  schedule: sunday 06:00
-  apps: [radarr, sonarr, prowlarr]   <span class="c"># or all</span></pre>
+  schedule: sunday 06:00   <span class="c"># another day and time, or off</span>
+  apps: all                <span class="c"># or a list: [radarr, sonarr]</span></pre>
   </div>
   <p>Each app concerned is backed up just before.</p>
 </article>
