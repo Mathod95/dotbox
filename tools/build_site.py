@@ -117,6 +117,8 @@ BLANK = ' target="_blank" rel="noopener"'
 # Les pages de travail, en français (D123, D125): dans le repo, mais seulement dans le site local
 # (--private). Sur GitHub Pages, ni ces pages, ni les liens qui y mènent.
 PRIVATE = {"journal", "cli-output", "en-vrac", "pas-a-pas"}
+# les enregistrements asciinema bruts, pour la page Pas à pas en local (dans .gitignore)
+PRIVATE_CASTS = pathlib.Path(__file__).resolve().parent / "site" / "private-casts"
 REMOVED = set()
 
 
@@ -298,6 +300,11 @@ def site():
     (SITE / "icons").mkdir(parents=True, exist_ok=True)
     for f in sorted(ICONS.glob("*.svg")):
         shutil.copyfile(f, SITE / "icons" / f.name)
+    # les enregistrements bruts (Pas à pas): seulement dans le site local, jamais dans le repo
+    # (ignorés par Git, ils contiennent le vrai domaine)
+    if "pas-a-pas" in [d["slug"] for d in DOCS] and PRIVATE_CASTS.is_dir():
+        for f in sorted(PRIVATE_CASTS.glob("*.cast")):
+            shutil.copyfile(f, SITE / "getting-started" / "pas-a-pas" / f.name)
     print(f"{len(pages)} pages -> {SITE}")
 
 

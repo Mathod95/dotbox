@@ -4352,7 +4352,28 @@ PC: src/init.rs, motd.rs, backup.rs, ssh.rs, trust.rs, authelia.rs et doctor.rs 
       does: "Vérifier qu'il ne reste rien.",
       effect: "Rien n'est modifié.",
       result: "Rien de Dot Box: /opt ne contient plus que containerd (du paquet containerd.io, Docker gardé). Aucun container, aucune image, aucun volume, seulement les réseaux bridge, host et none. Aucune unité dotbox ni crowdsec. Plus de /etc/crowdsec, ni de fichier dotbox dans /etc. 0 règle CrowdSec dans iptables et ip6tables, aucun ensemble ipset. Le groupe dotbox n'existe plus, <user> garde ses groupes (dont sudo). /etc/motd: le texte de Debian (286 octets), 10-uname exécutable. /usr/local/bin vide. Docker actif. /backups et son archive gardés. SSH répond. Restent à tester: --docker, une désinstallation avec des apps, et avec le durcissement SSH.",
-      undo: "Rien à annuler." }
+      undo: "Rien à annuler." },
+    { id: "J406", time: "07:07", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Q128: l'installation enregistrée avec asciinema, en staging (échouée)",
+      cmd: `asciinema rec -i 2 -c "ssh -t dotbox-test sudo -i" (piloté par un script du PC qui tape comme quelqu'un) ; wget -qO- .../install.sh | bash -s -- --ca letsencrypt-staging ; le domaine de test, l'utilisateur proposé, un mot de passe d'Authelia tiré au hasard tapé deux fois`,
+      does: "Mathod95: « Go, lance l'enregistrement en staging! Tu l'ajoutes sur la page en raw sans modification, et on regarde ce qu'il faut modifier par la suite! ». Le domaine lu dans l'enregistrement de Mathod95 sans être affiché. Le fichier brut dans ~/.config/dotbox-test/casts/, hors du repo.",
+      effect: "Serveur: la v0.0.11 installée par install.sh, jusqu'à l'étape CrowdSec. PC: install-raw.cast (privé), le mot de passe d'Authelia rangé dans ~/.config/dotbox-test/authelia-pass.",
+      result: "Échec à l'étape 8/9, CrowdSec, après 2 min 18 s: « the firewall bouncer did not add its rules to INPUT and DOCKER-USER ». Enregistrement arrêté à 07:16 (233 s enregistrées).",
+      undo: "sudo dotbox uninstall." },
+    { id: "J407", time: "07:16", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "La cause: CrowdSec sans aucune décision, la chaîne du bouncer vide",
+      cmd: `sudo: systemctl is-active crowdsec-firewall-bouncer ; tail /var/log/crowdsec-firewall-bouncer.log ; iptables -S INPUT, DOCKER-USER et CROWDSEC_CHAIN ; ipset list -n ; cscli bouncers list ; cscli decisions list -a ; cscli capi status ; cscli metrics show decisions`,
+      does: "Comprendre l'échec.",
+      effect: "Rien n'est modifié.",
+      result: "Le bouncer tourne, a créé CROWDSEC_CHAIN et ses deux sauts (INPUT, DOCKER-USER, en IPv4 et IPv6), il est enregistré auprès de l'agent et lit ses décisions. Mais l'agent n'en a aucune (0 décision, liste communautaire pas encore reçue, l'API centrale répond). Le bouncer n'ajoute la règle --match-set d'un ensemble qu'à la première décision de son origine: la chaîne reste vide, sans ensemble ipset. dotbox init (crowdsec::rules_ok) exigeait cette règle: un bug de Dot Box. Le matin, la liste était arrivée à temps.",
+      undo: "Rien à annuler." },
+    { id: "J408", time: "07:18", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "La correction testée: init relancé avec le binaire corrigé",
+      cmd: `cargo test (213) ; scp dotbox dotbox-test:/tmp/dotbox-new ; sudo /tmp/dotbox-new init --ca letsencrypt-staging`,
+      does: "rules_ok: une chaîne vide avec ses deux sauts compte comme en place (D218).",
+      effect: "Serveur: l'installation terminée (le service, la sauvegarde, le MOTD, le raccourci).",
+      result: "Les 8 étapes réussies en 17 s, CrowdSec healthy, la carte de fin. init reprend où il s'était arrêté.",
+      undo: "sudo dotbox uninstall." }
   ];
 
   var PLAN = [
@@ -6570,7 +6591,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "La v0.0.11 publiée: dotbox uninstall, la carte de fin, le mot de passe d'Authelia tapé deux fois",
       p: "Mathod95, le 4 décembre 2026: « Oui, publie la v0.0.11! ».",
       reco: "Accord donné au moment même pour pousser main et le tag v0.0.11. Dedans: sudo dotbox uninstall (D216, testé J404, J405), la carte de fin (#298, #299, #300A, D215), le mot de passe d'Authelia tapé deux fois (D214). Avant le push: cargo fmt, clippy et les 213 tests passés, le binaire statique construit, rien de nouveau sur GitHub, les commits en attente vérifiés (ni domaine, ni IP, ni mot de passe, ni clé). Chaque push vérifié avant le suivant (D212). Vérifié après: main poussé puis le tag, le workflow Release réussi, le binaire publié d'accord avec son empreinte, dotbox 0.0.11, uninstall dans son aide.",
-      refs: "D212, D214, D215, D216" }
+      refs: "D212, D214, D215, D216" },
+    { t: "Le bouncer de CrowdSec: une chaîne vide est en place",
+      p: "Vu le 4 décembre 2026 pendant l'enregistrement de l'installation (J406, J407): dotbox init échoue quand CrowdSec n'a encore aucune décision. Mathod95: « Pourquoi? ».",
+      reco: "Corrigé dans src/crowdsec.rs: rules_ok demande les deux sauts (INPUT, DOCKER-USER) et la chaîne CROWDSEC_CHAIN, plus la règle --match-set, qui n'arrive qu'avec la première décision. Le test couvre la chaîne vide et la chaîne absente. dotbox doctor utilise le même contrôle. Testé sur le serveur (J408). Pas encore publié: dans next.",
+      refs: "J406, J407, J408, R9" }
   ];
 
   var QUESTIONS = [
@@ -7659,7 +7684,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "14": [213, 214, 215, 216, 217, 218, 298, 303],
     "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 382, 383, 384, 387, 389, 392, 399], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371, 390, 391],
     "18": [326, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342],
-    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405],
+    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405, 406, 407, 408],
     "1": [6, 7, 8, 9, 10, 11, 12, 14, 15],
     "2": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 67, 69, 70],
     "3": [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43],
@@ -7674,7 +7699,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213, 214], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39, 215],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],

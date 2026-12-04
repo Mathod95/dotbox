@@ -289,13 +289,15 @@ fn wait_healthy(timeout: Duration) -> Result<(), String> {
     }
 }
 
-/// Les règles du bouncer sont-elles en place? INPUT et DOCKER-USER sautent vers sa chaîne, qui
-/// rejette les IP de ses ensembles (vu sur le serveur, J127).
+/// Les règles du bouncer sont-elles en place? INPUT et DOCKER-USER sautent vers sa chaîne (vu
+/// sur le serveur, J127). La chaîne reste vide tant que CrowdSec n'a aucune décision: le bouncer
+/// n'y ajoute la règle d'un ensemble d'IP (--match-set) qu'à la première décision de son origine
+/// (vu le 4 décembre 2026, après dotbox uninstall: liste communautaire pas encore reçue).
 pub fn rules_ok(input: &str, docker_user: &str, chain: &str) -> bool {
     let jump = format!("-j {CHAIN}");
     input.contains(&jump)
         && docker_user.contains(&jump)
-        && chain.contains(&format!("--match-set {SET_V4}"))
+        && chain.lines().any(|l| l.trim() == format!("-N {CHAIN}"))
 }
 
 pub fn rules_in_place() -> bool {
@@ -628,7 +630,10 @@ mod tests {
         let chain = "-N CROWDSEC_CHAIN\n-A CROWDSEC_CHAIN -m set --match-set crowdsec-blacklists-0 src -m comment --comment \"CrowdSec: crowdsec\" -j DROP";
         assert!(rules_ok(input, du, chain));
         assert!(!rules_ok(input, "-N DOCKER-USER", chain));
-        assert!(!rules_ok(input, du, "-N CROWDSEC_CHAIN"));
+        // sans décision, la chaîne est vide: c'est en place
+        assert!(rules_ok(input, du, "-N CROWDSEC_CHAIN"));
+        // la chaîne absente (iptables -S rend une erreur, donc rien)
+        assert!(!rules_ok(input, du, ""));
     }
 
     #[test]
