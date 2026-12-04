@@ -1537,25 +1537,27 @@
     {
       "stage": "core",
       "domain": "core",
-      "status": "progress",
+      "status": "done",
       "fr": "Core: le MOTD affiché à chaque shell de connexion (SSH, `su -`, `sudo -i`), une seule fois, par `/etc/profile.d/dotbox-motd.sh`: plus besoin de se reconnecter après l'installation",
       "en": "Core: the MOTD shown at each login shell (SSH, `su -`, `sudo -i`), only once, through `/etc/profile.d/dotbox-motd.sh`: no need to log in again after the install",
       "doc": "motd",
       "journal": [
         "D224",
-        "Q129"
+        "Q129",
+        "J414"
       ]
     },
     {
       "stage": "core",
       "domain": "core",
-      "status": "progress",
+      "status": "done",
       "fr": "CLI: l'autocomplétion posée par `dotbox init` pour `dotbox` et `db` (bash, et zsh, fish s'ils sont installés), active dès le Tab suivant, réécrite par `dotbox upgrade`, retirée par `dotbox uninstall`",
       "en": "CLI: Tab completion set up by `dotbox init` for `dotbox` and `db` (bash, and zsh, fish if installed), active at the next Tab, written again by `dotbox upgrade`, removed by `dotbox uninstall`",
       "doc": "cli",
       "journal": [
         "D225",
-        "Q130"
+        "Q130",
+        "J414"
       ]
     },
     {
