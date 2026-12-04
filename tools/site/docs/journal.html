@@ -6595,7 +6595,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Le bouncer de CrowdSec: une chaîne vide est en place",
       p: "Vu le 4 décembre 2026 pendant l'enregistrement de l'installation (J406, J407): dotbox init échoue quand CrowdSec n'a encore aucune décision. Mathod95: « Pourquoi? ».",
       reco: "Corrigé dans src/crowdsec.rs: rules_ok demande les deux sauts (INPUT, DOCKER-USER) et la chaîne CROWDSEC_CHAIN, plus la règle --match-set, qui n'arrive qu'avec la première décision. Le test couvre la chaîne vide et la chaîne absente. dotbox doctor utilise le même contrôle. Testé sur le serveur (J408). Pas encore publié: dans next.",
-      refs: "J406, J407, J408, R9" }
+      refs: "J406, J407, J408, R9" },
+    { t: "Pas de v0.0.12 pour un petit correctif",
+      p: "Mathod95, le 4 décembre 2026, à la question de Claude (publier la correction de D218 en v0.0.12): « On ne pousse plus rien là, on attend d'avoir plus d'options à ajouter. Pour un simple petit correctif, on ne change rien! ». Puis: « Tu peux désinstaller et relancer l'installation en utilisant le nouveau binaire, ou pas? ».",
+      reco: "(1) D218 reste en local, dans next, jusqu'à une version avec plus de choses dedans. (2) La réponse de Claude: oui, mais pas par install.sh, qui télécharge toujours la dernière release (la v0.0.11, avec le bug). Le binaire copié à la main dans /usr/local/bin, puis sudo dotbox init --ca letsencrypt-staging enregistré: la même installation, sans la ligne [1/9] du téléchargement, numérotée [1/8]. Pour le site, la ligne d'install.sh pourra être remise par retouche, ou l'enregistrement refait par install.sh à la prochaine version.",
+      refs: "D217, D218, Q128" }
   ];
 
   var QUESTIONS = [
@@ -7699,7 +7703,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213, 214], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39, 215],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
