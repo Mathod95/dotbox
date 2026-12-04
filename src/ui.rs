@@ -156,8 +156,20 @@ pub fn fit(text: &str, width: usize) -> String {
     }
 }
 
+/// [n/total], le numéro aligné sur le plus grand: [ 9/11] puis [10/11] (R13).
 fn counter(n: usize, total: usize) -> String {
-    style(format!("[{n}/{total}]")).dim().to_string()
+    let w = digits(total);
+    style(format!("[{n:>w$}/{total}]")).dim().to_string()
+}
+
+fn digits(n: usize) -> usize {
+    n.max(1).to_string().len()
+}
+
+/// La largeur du nom: ce que le compteur prend de plus qu'avec [n/9] est pris au nom, pour que
+/// le résumé et la durée restent à la même colonne (sur 80 colonnes).
+fn name_w(total: usize) -> usize {
+    NAME_W.saturating_sub(2 * (digits(total) - 1))
 }
 
 /// La ligne d'une étape: marque, compteur, nom, résumé, durée (sur 80 colonnes).
@@ -169,7 +181,8 @@ pub fn step_line(
     summary: &str,
     time: &str,
 ) -> String {
-    let left = format!("  {mark} {} {name:<NAME_W$} ", counter(n, total));
+    let w = name_w(total);
+    let left = format!("  {mark} {} {name:<w$} ", counter(n, total));
     if time.is_empty() {
         format!("{left}{}", fit(summary, SUMMARY_W + 1 + TIME_W))
     } else {
@@ -225,8 +238,9 @@ fn new_bar(tty: bool, verbose: bool, prefix: String, with_head: bool) -> Progres
 }
 
 fn head(n: usize, total: usize, name: &str, doing: &str) -> String {
+    let w = name_w(total);
     format!(
-        "{} {name:<NAME_W$} {}",
+        "{} {name:<w$} {}",
         counter(n, total),
         fit(doing, SUMMARY_W + 1 + TIME_W)
     )
@@ -639,5 +653,13 @@ mod tests {
         let long = step_line("✓", 2, 7, "System", &"x".repeat(100), "0.4 s");
         assert_eq!(long.chars().count(), WIDTH);
         assert!(long.contains('…'));
+        // dix étapes ou plus: le numéro aligné, le résumé et la durée à la même colonne (R13)
+        let nine = step_line("✓", 9, 11, "Tracearr", "3.3.0, two_factor", "7 s");
+        let ten = step_line("✓", 10, 11, "wg-easy", "15.5.0, two_factor", "47 s");
+        assert!(nine.starts_with("  ✓ [ 9/11] Tracearr    3.3.0"));
+        assert!(ten.starts_with("  ✓ [10/11] wg-easy     15.5.0"));
+        assert_eq!(nine.chars().count(), WIDTH);
+        assert_eq!(ten.chars().count(), WIDTH);
+        assert_eq!(nine.find("3.3.0"), l.find("29.9.3"));
     }
 }

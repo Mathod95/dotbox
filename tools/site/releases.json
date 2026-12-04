@@ -26,6 +26,10 @@
         {
           "fr": "CLI: `sudo dotbox init` n'échoue plus à l'étape CrowdSec quand CrowdSec n'a encore aucune décision: la chaîne vide du bouncer compte comme en place. `dotbox doctor` aussi",
           "en": "CLI: `sudo dotbox init` no longer fails at the CrowdSec step when CrowdSec has no decision yet: the bouncer's empty chain counts as in place. `dotbox doctor` too"
+        },
+        {
+          "fr": "CLI: `dotbox install` écrit qBittorrent, qui, wg-easy, code-server, autobrr et Uptime Kuma comme leurs projets, et à partir de dix apps, le numéro de l'étape est aligné (`[ 9/11]`, `[10/11]`): les colonnes ne se décalent plus",
+          "en": "CLI: `dotbox install` writes qBittorrent, qui, wg-easy, code-server, autobrr and Uptime Kuma the way their projects do, and from ten apps on, the step number is aligned (`[ 9/11]`, `[10/11]`): the columns no longer shift"
         }
       ],
       "removed": []

@@ -49,8 +49,16 @@ pub struct RemoveArgs {
     pub verbose: bool,
 }
 
-/// « prowlarr » devient « Prowlarr » sur la ligne de l'étape.
+/// « prowlarr » devient « Prowlarr » sur la ligne de l'étape. Les apps qui écrivent leur nom
+/// autrement le gardent (R12): qBittorrent, qui, wg-easy. Une table ici plutôt qu'un champ du
+/// manifest: les versions déjà installées refusent un champ qu'elles ne connaissent pas.
 pub fn title(app: &str) -> String {
+    match app {
+        "qbittorrent" => return "qBittorrent".into(),
+        "uptime-kuma" => return "Uptime Kuma".into(),
+        "qui" | "wg-easy" | "code-server" | "autobrr" => return app.into(),
+        _ => {}
+    }
     let mut t = app.to_string();
     if let Some(c) = t.get_mut(0..1) {
         c.make_ascii_uppercase();
@@ -875,5 +883,9 @@ mod tests {
     fn titles() {
         assert_eq!(title("prowlarr"), "Prowlarr");
         assert_eq!(title("radarr-4k"), "Radarr-4k");
+        assert_eq!(title("qbittorrent"), "qBittorrent");
+        assert_eq!(title("qui"), "qui");
+        assert_eq!(title("wg-easy"), "wg-easy");
+        assert_eq!(title("uptime-kuma"), "Uptime Kuma");
     }
 }
