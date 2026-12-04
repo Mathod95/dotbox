@@ -6507,7 +6507,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Le mot de passe d'Authelia tapé deux fois",
       p: "Mathod95, le 4 décembre 2026, pendant la réinstallation pas à pas (R1): « Dans la partie user, après le choix de l'user, il faut taper un mot de passe, je ne sais pas lequel, je crois que c'est Authelia! On ne le tape qu'une fois alors que la logique voudrait qu'on le tape deux fois pour confirmation!!! C'est quelque chose qu'il faut impérativement corriger ».",
       reco: "C'est bien le mot de passe d'Authelia (la page de connexion web), demandé à l'étape User quand le compte n'existe pas encore. Corrigé dans src/init.rs: une seconde saisie, « Again », comme le mot de passe Linux, la même vérification pour les deux (same_password, un test). Entrée seule tire un mot de passe au hasard et ne demande rien de plus. Vérifié: fmt, clippy, les 211 tests. Pas vérifié: la question dans un vrai terminal. Pas encore publié: dans next de Releases. Sur le serveur réinstallé avec la v0.0.10, sudo dotbox authelia password relit celui qui a été tapé. Reste à voir: la question ne dit pas à quoi sert ce mot de passe (Mathod95 ne savait pas lequel c'était).",
-      refs: "D211, D213, D34" }
+      refs: "D211, D213, D34" },
+    { t: "La carte de fin: #298, #299 et #300A validées, healthy et running gardés, l'ordre de l'installation gardé",
+      p: "Mathod95, le 4 décembre 2026, sur les propositions de Pas à pas et Q124, Q125: « À corriger oui! 298 OK. [...] À corriger oui! 299 OK. 300A ok, mais laisse 300B aussi au cas où! On garde l'ordre d'installation, c'est clair pour running et healthy!! ».",
+      reco: "(1) Codé dans src/card.rs: les traits entre les colonnes en vert (#298), une espace en début de ligne (#299), la post-installation en liste, le numéro devant le texte et le lien aligné dessous (#300A). Vérifié: fmt, clippy, les 211 tests (le test de la carte mis à jour), la carte relue avec des valeurs d'exemple, 80 colonnes. Pas encore publié: dans next de Releases. (2) #300B reste dans Pas à pas, au cas où. (3) Q124: on garde running (un service systemd qui tourne) et healthy (un container dont le test de santé passe). (4) Q125: on garde l'ordre de l'installation, avec le tiret pour Docker et CrowdSec. (5) #297 attend: Q126. (6) La maquette de la carte dans CLI Output n'est pas encore à jour.",
+      refs: "N39, Q124, Q125, #297, #298, #299, #300" }
   ];
 
   var QUESTIONS = [
@@ -7287,21 +7291,36 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "Plus tard, Claude enregistre lui-même: possible si dotbox init tourne entièrement avec ses options, sans question, à vérifier. Chaque installation reste une écriture sur le serveur, avec l'accord de Mathod95."],
       reco: "Pas encore tranchée.",
       refs: "D211, D213" },
-    { n: 124, t: "La carte de fin: healthy pour certains, running pour d'autres",
+    { n: 124, done: "D215", t: "La carte de fin: healthy pour certains, running pour d'autres",
       p: "Mathod95, le 4 décembre 2026 (N39, R4): « Pourquoi on a des containers qui sont rapportés comme healthy et d'autres en running? ».",
       l: ["La raison, lue dans src/init.rs et src/crowdsec.rs: Docker et Dot Box ne sont pas des containers mais des services systemd. Leur état vient de systemctl is-active, qui dit seulement s'ils tournent: running. Traefik, Authelia et CrowdSec sont des containers avec un healthcheck: healthy veut dire que leur test de santé passe. Pour CrowdSec, il faut aussi que le bouncer pare-feu (un service systemd) tourne.",
           "Garder les deux mots, qui disent deux choses différentes.",
           "Un seul mot pour tout, et le détail dans dotbox status."],
-      reco: "Pas encore tranchée, on en parle.",
-      refs: "N39" },
-    { n: 125, t: "La carte de fin: le trou dans la colonne Address (Docker, CrowdSec)",
+      reco: "Tranchée en D215: on garde les deux mots.",
+      refs: "N39, D215" },
+    { n: 125, done: "D215", t: "La carte de fin: le trou dans la colonne Address (Docker, CrowdSec)",
       p: "Mathod95, le 4 décembre 2026 (N39, R7): « CrowdSec n'a pas de dashboard par défaut, c'est bien ça? Pareil pour Docker, j'imagine? Parce que du coup, ça fait Docker, Traefik, Authelia, CrowdSec, vu que c'est l'ordre des installations, mais ça me dérange, le trou que ça crée au niveau des adresses! ».",
       l: ["Oui pour les deux. Docker n'a pas d'interface web. CrowdSec n'en a pas sur le serveur: il se lit avec sa commande cscli, et sa Console en ligne (app.crowdsec.net) est en option, avec un compte. Dot Box n'installe ni l'une ni l'autre.",
           "Ranger d'abord ce qui a une adresse (Traefik, Authelia, Dot Box), puis Docker et CrowdSec.",
           "Mettre autre chose qu'un tiret pour Docker et CrowdSec, par exemple une commande.",
           "Garder l'ordre de l'installation et le tiret."],
+      reco: "Tranchée en D215: on garde l'ordre de l'installation et le tiret.",
+      refs: "N39, D215" },
+    { n: 126, t: "Le mot de passe d'Authelia sur la carte de fin: le masquer, façon « cliquer pour voir »?",
+      p: "Mathod95, le 4 décembre 2026, sur R2 et #297: « J'imagine qu'on ne peut pas l'obstruer, le mot de passe, via cliclack? Comme le font parfois certaines applis, en mode spoil ou clic to show, etc.? ».",
+      l: ["L'avis de Claude: pas de clic dans un terminal, et cliclack n'a rien pour ça. Le style « caché » d'ANSI (conceal) est ignoré par une partie des terminaux, et le texte reste dans le terminal, sélectionnable et enregistré par asciinema.",
+          "Ne pas l'afficher du tout, seulement la commande qui le relit (#297).",
+          "Une question « Show the Authelia password? », non par défaut: affiché seulement sur un oui, puis effacé de l'écran à la touche suivante. Reste visible le temps de le lire, donc dans un enregistrement.",
+          "Le copier dans le presse-papiers du PC sans l'afficher (séquence OSC 52): marche dans une partie des terminaux, à travers SSH, sans garantie."],
+      reco: "Pas encore tranchée. #297 attend la réponse.",
+      refs: "N39, #297, Q123" },
+    { n: 127, t: "Une commande pour tout désinstaller?",
+      p: "Mathod95, le 4 décembre 2026: « On aurait une commande qui désinstalle tout Dot Box? Pour faire des tests, etc. Tu penses que c'est possible de tout remettre clean, comme si on n'avait jamais installé Dot Box dessus? Ou ça serait un gros chantier, avec toutes les apps, etc.? ».",
+      l: ["L'avis de Claude: possible, un chantier moyen. Tout ce que Dot Box écrit est connu (relevé dans src/ le 4 décembre 2026): /opt/dotbox, /opt/traefik, /opt/authelia, /opt/crowdsec et /opt/<app>, les unités systemd (dotbox, dotbox-backup, dotbox-doctor, le bouncer de CrowdSec) et ses règles de pare-feu, /etc/logrotate.d/dotbox-traefik, /etc/modules-load.d/dotbox-*, /etc/ssh/sshd_config.d/00-dotbox.conf, le MOTD (dont /etc/motd, que Dot Box met déjà de côté), le groupe dotbox, /usr/local/bin/dotbox. Les apps ont déjà remove --purge.",
+          "Ce qui demande un choix: /data (les médias) et /backups, à garder par défaut. Docker (paquets, dépôt, clé, daemon.json), sudo et l'utilisateur créé par init: Dot Box les a installés ou créés, mais ils servent peut-être à autre chose.",
+          "« Comme jamais installé » n'est pas garanti à 100 %: les paquets tirés avec Docker, les logs du système. Pour les tests, reformater le serveur reste le plus sûr, mais une commande de désinstallation testerait aussi ce chemin."],
       reco: "Pas encore tranchée, on en parle.",
-      refs: "N39" }
+      refs: "N39, D211" }
   ];
 
 
@@ -7587,12 +7606,12 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   // Où ranger chaque décision, question et note (D51). « sans » : pas encore d'étape.
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213, 214], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
-    "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39],
+    "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39, 215],
     "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
   var QHOME = {
-    "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27, 124, 125], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "19": [119], "20": [105, 106, 115], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
+    "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
+    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "19": [119], "20": [105, 106, 115], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
   };
   var NHOME = { "6": [39], "sans": [34], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20] };
   var placed = {};

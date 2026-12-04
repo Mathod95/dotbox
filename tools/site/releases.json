@@ -8,7 +8,12 @@
         "en": "Fixes"
       },
       "new": [],
-      "changed": [],
+      "changed": [
+        {
+          "fr": "CLI: la carte de fin de `sudo dotbox init`: les traits entre les colonnes en vert, une seule espace en début de ligne, et la post-installation en liste, le lien sous chaque étape",
+          "en": "CLI: the end card of `sudo dotbox init`: green lines between the columns, a single space at the start of each line, and the post-installation steps as a list, each link under its step"
+        }
+      ],
       "fixed": [
         {
           "fr": "CLI: `sudo dotbox init` demande le mot de passe d'Authelia deux fois, comme le mot de passe Linux. Entrée seule, pour un mot de passe tiré au hasard, ne le demande qu'une fois",

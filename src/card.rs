@@ -64,7 +64,7 @@ fn row(inner: usize, content: &str) -> String {
 }
 
 fn labeled(inner: usize, label: &str, value: &str) -> String {
-    row(inner, &format!("  {label:<19}{value}"))
+    row(inner, &format!(" {label:<19}{value}"))
 }
 
 /// Une ligne de séparation, avec des jonctions aux colonnes données (├──┬──┤).
@@ -101,7 +101,7 @@ fn cells(widths: &[usize], values: &[String]) -> String {
         out.push_str(&text);
         out.push_str(&" ".repeat(pad));
         if i < widths.len() - 1 {
-            out.push_str(&d("│"));
+            out.push_str(&g("│"));
         }
     }
     out
@@ -126,8 +126,6 @@ pub fn render(info: &Info) -> Vec<String> {
     let inner = MIN_INNER.max(fixed + addr_w);
     let widths = [COLS[0], COLS[1], COLS[2], inner - fixed];
     let comp_joints = joints(&widths);
-    let next_widths = [4, inner - 5];
-    let next_joint = joints(&next_widths)[0];
 
     let mut out = Vec::new();
     // titre
@@ -233,42 +231,23 @@ pub fn render(info: &Info) -> Vec<String> {
         ));
     }
 
-    // la post-installation: les colonnes des composants se ferment, celle du numéro s'ouvre
-    let mut j: Vec<(usize, char)> = comp_joints.iter().map(|p| (*p, '┴')).collect();
-    j.push((
-        next_joint,
-        if comp_joints.contains(&next_joint) {
-            '┼'
-        } else {
-            '┬'
-        },
-    ));
+    // la post-installation (#300A): les colonnes des composants se ferment, puis une liste, le
+    // numéro devant le texte et le lien aligné dessous
+    let j: Vec<(usize, char)> = comp_joints.iter().map(|p| (*p, '┴')).collect();
     out.push(grid(inner, '├', '┤', &j));
-    out.push(row(
-        inner,
-        &cells(&next_widths, &[header("#"), header("Post-installation")]),
-    ));
-    out.push(grid(inner, '├', '┤', &[(next_joint, '┼')]));
+    out.push(row(inner, &format!(" {}", header("Post-installation"))));
+    out.push(grid(inner, '├', '┤', &[]));
     for (i, (text, page)) in next_steps(&info.user).iter().enumerate() {
         out.push(row(
             inner,
-            &cells(
-                &next_widths,
-                &[style(i + 1).yellow().to_string(), text.clone()],
-            ),
+            &format!(" {} {text}", style(format!("{}.", i + 1)).yellow()),
         ));
         out.push(row(
             inner,
-            &cells(
-                &next_widths,
-                &[
-                    String::new(),
-                    style(format!("{DOCS}{page}/")).underlined().to_string(),
-                ],
-            ),
+            &format!("    {}", style(format!("{DOCS}{page}/")).underlined()),
         ));
     }
-    out.push(grid(inner, '╰', '╯', &[(next_joint, '┴')]));
+    out.push(grid(inner, '╰', '╯', &[]));
     out
 }
 
@@ -324,12 +303,19 @@ mod tests {
             "│ Traefik    │ v3.7.19   │ ● healthy   │ https://traefik.dotbox.example.com  │"
         ));
         assert!(text.contains("│ CrowdSec   │ -         │ ○ later     │ -"));
-        assert!(text.contains("├────┬───────┴───────────┴─────────────┴"));
-        assert!(text.contains("│ 1  │ exit, then: exec su - admin"));
+        assert!(text.contains("├────────────┴───────────┴─────────────┴"));
+        assert!(text.contains("│ User               admin  group admins"));
+        assert!(text.contains("│ 1. exit, then: exec su - admin"));
+        assert!(
+            text.contains("│    https://mathod95.github.io/dotbox/getting-started/installation/")
+        );
         assert!(
             text.contains("https://mathod95.github.io/dotbox/getting-started/post-installation/")
         );
-        assert!(lines.last().unwrap().starts_with("  ╰────┴"));
+        assert_eq!(
+            lines.last().unwrap(),
+            &format!("  ╰{}╯", "─".repeat(MIN_INNER))
+        );
     }
 
     #[test]

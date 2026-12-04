@@ -15,12 +15,13 @@
   <p>Ce qui manque ou ne va pas, vu en chemin. Chaque remontée garde son numéro (R1, R2...) et renvoie vers le Journal quand elle y devient une décision, une question ou une feature.</p>
   <ul>
     <li><b>R1.</b> À l'étape User, le mot de passe d'Authelia n'était demandé qu'une fois. Corrigé: demandé deux fois. La question ne dit pas qu'il sert à la page de connexion web, à revoir (<a href="__DOC_JOURNAL__#d214"__DOC_JOURNAL_TARGET__>Journal, D214</a>).</li>
-    <li><b>R2.</b> La carte de fin affiche le mot de passe d'Authelia en clair. Elle devrait dire où le retrouver, ou la commande qui le montre (<a href="#p297">#297</a>).</li>
-    <li><b>R3.</b> Dans la carte de fin, les traits entre les colonnes ne sont pas verts (<a href="#p298">#298</a>).</li>
-    <li><b>R4.</b> Dans la carte de fin, certains composants sont <b><i>healthy</i></b>, d'autres <b><i>running</i></b>: pourquoi (<a href="__DOC_JOURNAL__#q124"__DOC_JOURNAL_TARGET__>Journal, Q124</a>)?</li>
-    <li><b>R5.</b> La post-installation est coupée en deux colonnes. Elle devrait être une liste: le numéro et le texte, puis le lien dessous (<a href="#p300">#300</a>).</li>
-    <li><b>R6.</b> Dans les deux premiers blocs de la carte, deux espaces en début de ligne, une seule partout ailleurs (<a href="#p299">#299</a>).</li>
-    <li><b>R7.</b> Docker et CrowdSec n'ont pas d'adresse: un trou dans la colonne Address (<a href="__DOC_JOURNAL__#q125"__DOC_JOURNAL_TARGET__>Journal, Q125</a>).</li>
+    <li><b>R2.</b> La carte de fin affiche le mot de passe d'Authelia en clair. Elle devrait dire où le retrouver, ou la commande qui le montre (<a href="#p297">#297</a>). Le masquer à l'écran: <a href="__DOC_JOURNAL__#q126"__DOC_JOURNAL_TARGET__>Journal, Q126</a>.</li>
+    <li><b>R3.</b> Dans la carte de fin, les traits entre les colonnes n'étaient pas verts. Corrigé (<a href="#p298">#298</a>).</li>
+    <li><b>R4.</b> Dans la carte de fin, certains composants sont <b><i>healthy</i></b>, d'autres <b><i>running</i></b>. Expliqué, on garde les deux (<a href="__DOC_JOURNAL__#d215"__DOC_JOURNAL_TARGET__>Journal, D215</a>).</li>
+    <li><b>R5.</b> La post-installation était coupée en deux colonnes. Corrigé: une liste, le numéro et le texte, puis le lien dessous (<a href="#p300">#300A</a>, #300B gardée au cas où).</li>
+    <li><b>R6.</b> Dans les deux premiers blocs de la carte, deux espaces en début de ligne, une seule partout ailleurs. Corrigé (<a href="#p299">#299</a>).</li>
+    <li><b>R7.</b> Docker et CrowdSec n'ont pas d'adresse: un trou dans la colonne Address. On garde l'ordre de l'installation (<a href="__DOC_JOURNAL__#d215"__DOC_JOURNAL_TARGET__>Journal, D215</a>).</li>
+    <li><b>R8.</b> Une commande pour tout désinstaller, et remettre le serveur comme avant Dot Box (<a href="__DOC_JOURNAL__#q127"__DOC_JOURNAL_TARGET__>Journal, Q127</a>)?</li>
   </ul>
 
   <h2 id="propositions">Propositions pour la carte de fin</h2>
@@ -40,31 +41,13 @@
   ├────────────────────────────────────────────────────────────────────────────┤
   │  Verify             sudo dotbox authelia verification  code for a device   │</pre>
   </div>
-  <h3 id="p298">Les traits entre les colonnes (R3)</h3>
-  <div class="prop-old" data-prop="298">
-<pre>  │ Component  <span class="c">│</span> Version   <span class="c">│</span> State       <span class="c">│</span> Address                             │
-  ├────────────┼───────────┼─────────────┼─────────────────────────────────────┤
-  │ Traefik    <span class="c">│</span> v3.8.0    <span class="c">│</span> ● healthy   <span class="c">│</span> https://traefik.dotbox.example.com  │
-  │ CrowdSec   <span class="c">│</span> v1.8.2    <span class="c">│</span> ● healthy   <span class="c">│</span> -                                   │</pre>
-  </div>
-  <div class="prop-new" data-prop="298">
+  <h3 id="p298">Les traits entre les colonnes (R3), validée</h3>
   <p>Les traits entre les colonnes en vert, comme le cadre, dans les deux tableaux.</p>
 <pre>  │ Component  │ Version   │ State       │ Address                             │
   ├────────────┼───────────┼─────────────┼─────────────────────────────────────┤
   │ Traefik    │ v3.8.0    │ ● healthy   │ https://traefik.dotbox.example.com  │
   │ CrowdSec   │ v1.8.2    │ ● healthy   │ -                                   │</pre>
-  </div>
-  <h3 id="p299">L'écart en début de ligne (R6)</h3>
-  <div class="prop-old" data-prop="299">
-<pre>  │  User               admin  group admins                                    │
-  │  Authelia password  Xq7vR2mLp9sTe4KcWb8nZd3F  shown once                   │
-  ├────────────────────────────────────────────────────────────────────────────┤
-  │  Password           sudo dotbox authelia password  read it again           │
-  │  Verify             sudo dotbox authelia verification  code for a device   │
-  │  Log                /opt/dotbox/logs/init-2026-12-04-0912.log  root only   │
-  │  Backup key         sudo cat /opt/dotbox/secrets/backup.key  save a copy   │</pre>
-  </div>
-  <div class="prop-new" data-prop="299">
+  <h3 id="p299">L'écart en début de ligne (R6), validée</h3>
   <p>Une seule espace en début de ligne, comme dans les tableaux.</p>
 <pre>  │ User               admin  group admins                                     │
   │ Authelia password  Xq7vR2mLp9sTe4KcWb8nZd3F  shown once                    │
@@ -73,21 +56,7 @@
   │ Verify             sudo dotbox authelia verification  code for a device    │
   │ Log                /opt/dotbox/logs/init-2026-12-04-0912.log  root only    │
   │ Backup key         sudo cat /opt/dotbox/secrets/backup.key  save a copy    │</pre>
-  </div>
-  <h3 id="p300">La post-installation (R5)</h3>
-  <div class="prop-old" data-prop="300">
-<pre>  ├────┬───────┴───────────┴─────────────┴─────────────────────────────────────┤
-  │ #  │ Post-installation                                                     │
-  ├────┼───────────────────────────────────────────────────────────────────────┤
-  │ 1  │ exit, then: exec su - admin                                           │
-  │    │ https://mathod95.github.io/dotbox/getting-started/installation/       │
-  │ 2  │ open the Authelia address, add a 6-digit code app                     │
-  │    │ https://mathod95.github.io/dotbox/getting-started/post-installation/  │
-  │ 3  │ check the server: doctor, SSH, backups                                │
-  │    │ https://mathod95.github.io/dotbox/getting-started/post-installation/  │
-  ╰────┴───────────────────────────────────────────────────────────────────────╯</pre>
-  </div>
-  <div class="prop-new" data-prop="300A">
+  <h3 id="p300">La post-installation (R5), validée</h3>
   <p>Sans colonne #: le numéro devant le texte, le lien aligné sous le texte.</p>
 <pre>  ├────────────┴───────────┴─────────────┴─────────────────────────────────────┤
   │ Post-installation                                                          │
@@ -99,7 +68,6 @@
   │ 3. check the server: doctor, SSH, backups                                  │
   │    https://mathod95.github.io/dotbox/getting-started/post-installation/    │
   ╰────────────────────────────────────────────────────────────────────────────╯</pre>
-  </div>
   <div class="prop-new" data-prop="300B">
   <p>Sans colonne #: le numéro devant le texte, le lien au début de la ligne.</p>
 <pre>  ├────────────┴───────────┴─────────────┴─────────────────────────────────────┤
