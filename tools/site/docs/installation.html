@@ -104,12 +104,12 @@ apps:
     <li><b>Reads the catalog</b> on GitHub, at an exact commit: the versions of Traefik, Authelia, CrowdSec and the apps. Each file is verified, then stored in <code>/opt/dotbox/catalog/</code>.</li>
     <li><b>Installs <code>sudo</code></b> if it is missing <b>and prepares your user</b>: creates it if it does not exist, asking for its password, and adds it to the <code>sudo</code> and <code>dotbox</code> groups (the latter for <code>dotbox</code> commands without <code>sudo</code>). Not to the <code>docker</code> group, which amounts to root: <code>sudo docker</code> is enough. An existing user keeps its password, shell and SSH keys.</li>
     <li><b>Installs Docker</b> if it is missing, from Docker's official repository. If conflicting packages are present (<code>docker.io</code>, <code>podman-docker</code>...), it lists them and asks before removing them. Container logs are rotated over a few files, and containers keep running while Docker restarts (<code>live-restore</code>). Creates the <code>dotbox</code> network.</li>
-    <li><b>Starts Traefik, Authelia and CrowdSec</b>. Traefik gets a certificate for each subdomain. Authelia gets your account, with the same name as your user and the password you choose <span class="prop-old" data-prop="304">(12 characters or more)</span><span class="prop-new" data-prop="304">(12 characters or more, typed twice)</span>, or a random one if you press Enter. Authelia also gets its own Redis, which keeps the sessions: a restart of Authelia or of the server signs nobody out. CrowdSec watches SSH and Traefik, and blocks banned IPs at the firewall, with its bouncer, and in Traefik.</li>
+    <li><b>Starts Traefik, Authelia and CrowdSec</b>. Traefik gets a certificate for each subdomain. Authelia gets your account, with the same name as your user and the password you choose (12 characters or more, typed twice), or a random one if you press Enter. Authelia also gets its own Redis, which keeps the sessions: a restart of Authelia or of the server signs nobody out. CrowdSec watches SSH and Traefik, and blocks banned IPs at the firewall, with its bouncer, and in Traefik.</li>
     <li><b>Starts the Dot Box service</b> (<code>dotbox.service</code>). The <code>dotbox</code> command and the <a href="__DOC_WEB_UI__"__DOC_WEB_UI_TARGET__>web interface</a>, on <code>dotbox.example.com</code> behind Authelia, both go through it.</li>
     <li><b>Adds the <code>db</code> shortcut</b>, a shorter name for <code>dotbox</code>, if no <code>db</code> command exists yet (see <a href="__DOC_CLI__"__DOC_CLI_TARGET__>CLI</a>).</li>
     <li class="prop-new" data-prop="308"><b>Sets up Tab completion</b> for <code>dotbox</code> and <code>db</code> in bash, and in zsh and fish if they are installed. It works at the next Tab, in the session already open. Debian's <code>bash-completion</code> package loads it: Dotbox does not install that package, <code>dotbox doctor</code> says when it is missing.</li>
     <li><b>Schedules the backup</b>, daily at 04:00 into <code>/backups</code>, with the key that encrypts its archives (see <a href="__DOC_BACKUP__"__DOC_BACKUP_TARGET__>Backup</a>).</li>
-    <li><b>Sets up the welcome message</b> shown at each <span class="prop-old" data-prop="307">SSH login</span><span class="prop-new" data-prop="307">login: SSH, <code>su -</code> or <code>sudo -i</code></span>, and the nightly <code>dotbox doctor</code> it reads, at 05:00 (see <a href="__DOC_MOTD__"__DOC_MOTD_TARGET__>MOTD</a>).</li>
+    <li><b>Sets up the welcome message</b> shown at each login: SSH, <code>su -</code> or <code>sudo -i</code>, and the nightly <code>dotbox doctor</code> it reads, at 05:00 (see <a href="__DOC_MOTD__"__DOC_MOTD_TARGET__>MOTD</a>).</li>
   </ol>
   <p class="note"><b>Traefik does not hold the keys to Docker.</b> It is the only container exposed to the internet: it reads Docker through a socket proxy that only lets the list of containers through. If it were compromised, it could neither start nor stop a container.</p>
   <p>At the end, <code>init</code> shows a card: the state of the core, your account and its web password, shown once, then what is left to do. Root can read the password again with <code>sudo dotbox authelia password</code>. The first thing to do: log in to Authelia and register your two-factor method (see <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>).</p>
@@ -169,16 +169,14 @@ apps:
     <li><b>From the terminal</b>: <code>dotbox status</code>, <code>dotbox list</code>, <code>dotbox install &lt;app&gt;</code>, <code>dotbox doctor</code>, and <code>dotbox --help</code> for the rest (see <a href="__DOC_CLI__"__DOC_CLI_TARGET__>CLI</a>).</li>
   </ul>
 
-  <div class="prop-new" data-prop="302">
   <h2 id="en-uninstall">Uninstall</h2>
   <pre><span class="p">$</span> sudo dotbox uninstall</pre>
-  <p>Removes Dot Box from the server, in the reverse order of the installation. It first shows what goes and what stays, then asks you to type <code>uninstall</code> (<code>-y</code> skips the question).</p>
+  <p>Removes Dotbox from the server, in the reverse order of the installation. It first shows what goes and what stays, then asks you to type <code>uninstall</code> (<code>-y</code> skips the question).</p>
   <ul>
-    <li><b>Removed.</b> Your apps (their containers, images and <code>/opt/&lt;app&gt;</code>), the backup and night doctor timers, the MOTD (Debian's comes back), the SSH hardening file if you applied it, the Dot Box service, CrowdSec and its firewall rules, Authelia, Traefik, the <code>dotbox</code> network, <code>/opt/dotbox</code>, the <code>dotbox</code> group and the <code>dotbox</code> command.</li>
+    <li><b>Removed.</b> Your apps (their containers, images and <code>/opt/&lt;app&gt;</code>), the backup and night doctor timers, the MOTD (Debian's comes back), the SSH hardening file if you applied it, the Dotbox service, CrowdSec and its firewall rules, Authelia, Traefik, the <code>dotbox</code> network, <code>/opt/dotbox</code>, the <code>dotbox</code> group and the <code>dotbox</code> command.</li>
     <li><b>Kept.</b> <code>/data</code>, <code>/backups</code>, your user and its groups, <code>sudo</code>, and Docker.</li>
     <li><b>The backup key goes with <code>/opt/dotbox</code>.</b> Copy <code>/opt/dotbox/secrets/backup.key</code> off the server first if you may need the archives in <code>/backups</code> later.</li>
-    <li><b><code>--docker</code></b> also removes Docker: its packages, its repository and <code>/var/lib/docker</code>. Containers that are not Dot Box's go with it, and the plan counts them.</li>
+    <li><b><code>--docker</code></b> also removes Docker: its packages, its repository and <code>/var/lib/docker</code>. Containers that are not Dotbox's go with it, and the plan counts them.</li>
     <li><b>Run it again</b> safely: each step only acts on what is there, so it also cleans up a half-done installation. The log is in <code>/var/log/dotbox-uninstall-&lt;date&gt;.log</code>.</li>
   </ul>
-  </div>
-</article>
+  </article>
