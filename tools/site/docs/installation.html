@@ -87,8 +87,11 @@ apps:
   <div class="prop-old" data-prop="303">
   <p>It is the only time you log in as root. Afterwards, you work with your user, and the <code>dotbox</code> commands go through its service, without <code>sudo</code>: <code>init</code> puts your user in the <code>dotbox</code> group, which counts from your next login. Only the commands that could give root, or change how people get in, need <code>sudo</code>: <code>init</code>, <code>upgrade</code>, <code>restore</code>, <code>authelia</code>, <code>exec</code>, <code>edit</code>, <code>add</code>, <code>trust</code>, <code>ssh confirm</code> and <code>config set ssh.*</code> (see <a href="__DOC_CLI__"__DOC_CLI_TARGET__>CLI</a>).</p>
   </div>
-  <div class="prop-new" data-prop="303">
+  <div class="prop-new" data-prop="303A">
   <p>It is the only time you log in as root. Afterwards, you work with your user, and the <code>dotbox</code> commands go through its service, without <code>sudo</code>: <code>init</code> puts your user in the <code>dotbox</code> group, which counts from your next login. Only the commands that could give root, change how people get in, or remove Dot Box need <code>sudo</code>: <code>init</code>, <code>upgrade</code>, <code>uninstall</code>, <code>restore</code>, <code>authelia</code>, <code>exec</code>, <code>edit</code>, <code>add</code>, <code>trust</code>, <code>ssh confirm</code> and <code>config set ssh.*</code> (see <a href="__DOC_CLI__"__DOC_CLI_TARGET__>CLI</a>).</p>
+  </div>
+  <div class="prop-new" data-prop="303B">
+  <p>It is the only time you log in as root. Afterwards, you work with your user, and the <code>dotbox</code> commands go through its service, without <code>sudo</code>: <code>init</code> puts your user in the <code>dotbox</code> group, which counts from your next login. Only the commands that could give root, change how people get in, or remove Dotbox need <code>sudo</code>: <code>init</code>, <code>upgrade</code>, <code>uninstall</code>, <code>restore</code>, <code>authelia</code>, <code>exec</code>, <code>edit</code>, <code>add</code>, <code>trust</code>, <code>ssh confirm</code> and <code>config set ssh.*</code>, as well as the <code>--local</code> option, which runs a command without the service, like <code>sudo dotbox status --local</code> when the service no longer answers (see <a href="__DOC_CLI__"__DOC_CLI_TARGET__>CLI</a>).</p>
   </div>
   <pre><span class="p">$</span> su -
 <span class="p">#</span> wget -qO- https://github.com/Mathod95/dotbox/releases/latest/download/install.sh | bash</pre>
