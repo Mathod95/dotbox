@@ -662,7 +662,7 @@ dependencies = [
 
 [[package]]
 name = "dotbox"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "age",
  "argon2",
