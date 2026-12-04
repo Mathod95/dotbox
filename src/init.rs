@@ -220,12 +220,21 @@ fn steps(args: &Args) -> Result<(), String> {
     // le mot de passe Authelia, demandé seulement si le compte n'existe pas encore (D34, D39);
     // sans terminal, il est tiré au hasard
     let chosen = if !authelia::account_exists(&name) && prompt::is_terminal() {
+        // tapé deux fois, comme le mot de passe Linux; Entrée seule (tiré au hasard): une fois
         Some(ui::ask(|| {
-            prompt::password(
+            let first = prompt::password(
                 "Authelia password, 12 characters or more",
                 "Enter alone for a random one",
                 authelia::password_ok,
-            )
+            )?;
+            if first.is_empty() {
+                return Ok(first);
+            }
+            let again = first.clone();
+            prompt::password("Again", "the same password", move |p| {
+                same_password(&again, p)
+            })?;
+            Ok(first)
         })?)
     } else {
         None
@@ -405,6 +414,15 @@ fn ask_user() -> Result<String, String> {
     )
 }
 
+/// La confirmation d'un mot de passe: la seconde saisie doit être la même.
+fn same_password(first: &str, again: &str) -> Result<(), String> {
+    if again == first {
+        Ok(())
+    } else {
+        Err("not the same password".into())
+    }
+}
+
 /// Crée l'utilisateur avec le mot de passe Linux choisi (deux fois, masqué), appliqué par chpasswd.
 fn create_user(name: &str) -> Result<(), String> {
     if !prompt::is_terminal() {
@@ -423,11 +441,7 @@ fn create_user(name: &str) -> Result<(), String> {
         })?;
         let again = first.clone();
         prompt::password("Again", "the same password", move |p| {
-            if p == again {
-                Ok(())
-            } else {
-                Err("not the same password".into())
-            }
+            same_password(&again, p)
         })?;
         Ok(first)
     })?;
@@ -440,6 +454,15 @@ fn create_user(name: &str) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_password_is_typed_twice() {
+        assert!(super::same_password("correct horse battery", "correct horse battery").is_ok());
+        assert_eq!(
+            super::same_password("correct horse battery", "correct horse batery"),
+            Err("not the same password".to_string())
+        );
+    }
+
     use super::*;
 
     #[test]
