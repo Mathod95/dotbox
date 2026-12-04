@@ -4450,7 +4450,21 @@ PC: src/init.rs, motd.rs, backup.rs, ssh.rs, trust.rs, authelia.rs et doctor.rs 
       does: "Mathod95: « Tu peux le lancer avec asciinema pour la première fois? ». Puis la même retouche que l'installation: le domaine devient dotbox.io, les IP des adresses d'exemple, ssh dotbox-test devient ssh mathod@dotbox.io, la fin coupée après l'invite.",
       effect: "Serveur: /opt/dotbox/doctor.json écrit par le service. PC: doctor-raw.cast et doctor-clean.cast dans ~/.config/dotbox-test/casts/ et tools/site/private-casts/ (ignoré par Git).",
       result: "Réussi, 17 s. À la connexion, le MOTD dit « Doctor never run: dotbox doctor ». Le doctor: System, Docker, DNS, Containers (6), Certificates (2, staging), CrowdSec, Apps, Disk et Service bons. Trois sections à regarder: Updates (unattended-upgrades absent), SSH (accepte les mots de passe), Backup (aucune sauvegarde encore, et seulement sur le serveur). Chacune avec sa commande ou sa page. Dans Pas à pas, sous Lancer dotbox doctor.",
-      undo: "Rien: le serveur sera reformaté." }
+      undo: "Rien: le serveur sera reformaté." },
+    { id: "J420", time: "17:53", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Onze apps installées d'un coup, en mathod, sans sudo",
+      cmd: `ssh dotbox-test 'dotbox install radarr sonarr plex qui qbittorrent prowlarr seerr homarr tracearr wg-easy wizarr -y'`,
+      does: "Mathod95: « install radarr sonarr plex qui qbittorrent prowlarr et seerr sur le serveur ainsi que homarr tracearr et wg-easy et wizarr ». Avant le câblage (étape 9), qu'il veut traiter au plus vite.",
+      effect: "Serveur: /opt/<app> pour chacune, leurs images, leurs routes Traefik, les secrets de Homarr et Tracearr, la base et le cache de Tracearr, les ports 56881 (qBittorrent) et 51820/udp (wg-easy), /data/torrents et /data/media.",
+      result: "Réussi à 18:12, en 19 minutes, les onze en ✓. Tracearr seul prend 7 min 41 s (ses images). Plex, Seerr et Wizarr restent en two_factor jusqu'à la fin de leur assistant (« Then run dotbox install <app> again »). Deux défauts d'affichage, Pas à pas R12 et R13: les noms écrits « Qui », « Qbittorrent », « Wg-easy », et les colonnes décalées d'un caractère à partir de [10/11].",
+      undo: "dotbox remove <app>... (--purge pour effacer /opt/<app>), ou le reformatage prévu." },
+    { id: "J421", time: "18:12", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "dotbox status après les onze installations",
+      cmd: `ssh dotbox-test 'dotbox status --no-color'`,
+      does: "Vérifier que tout tourne.",
+      effect: "Aucun.",
+      result: "Le core (6 containers) et les onze apps healthy, la base et le cache de Tracearr sous Tracearr. Plex et Seerr: « app after setup », Wizarr: « public after setup ». Traefik est en v3.8.0 (catalogue relu à l'installation). Restent: aucune sauvegarde, et le doctor de 17:24 (4 problèmes).",
+      undo: "Rien." }
   ];
 
   var PLAN = [
@@ -7815,7 +7829,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "14": [213, 214, 215, 216, 217, 218, 298, 303],
     "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 382, 383, 384, 387, 389, 392, 399], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371, 390, 391],
     "18": [326, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342],
-    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419],
+    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421],
     "1": [6, 7, 8, 9, 10, 11, 12, 14, 15],
     "2": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 67, 69, 70],
     "3": [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43],
