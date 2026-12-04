@@ -205,14 +205,27 @@
     {
       "stage": "install",
       "domain": "core",
-      "status": "progress",
-      "fr": "CLI: `sudo dotbox uninstall`, retirer Dot Box du serveur (les apps, le core, le service), en gardant `/data`, `/backups` et les utilisateurs, `--docker` pour retirer aussi Docker",
-      "en": "CLI: `sudo dotbox uninstall`, remove Dot Box from the server (the apps, the core, the service), keeping `/data`, `/backups` and the users, `--docker` to remove Docker too",
-      "doc": "cli",
+      "status": "done",
+      "fr": "CLI: `sudo dotbox uninstall`, retirer Dot Box du serveur (les apps, le core, le service), en gardant `/data`, `/backups` et les utilisateurs",
+      "en": "CLI: `sudo dotbox uninstall`, remove Dot Box from the server (the apps, the core, the service), keeping `/data`, `/backups` and the users",
+      "doc": "installation",
       "journal": [
-        "22.1-22.4",
-        "D216",
-        "Q127"
+        "22.1-22.3",
+        "J404",
+        "J405",
+        "D216"
+      ]
+    },
+    {
+      "stage": "install",
+      "domain": "core",
+      "status": "progress",
+      "fr": "CLI: `sudo dotbox uninstall --docker`, retirer aussi Docker (ses paquets, son dépôt, `/var/lib/docker`), codé, pas encore testé sur le serveur",
+      "en": "CLI: `sudo dotbox uninstall --docker`, remove Docker too (its packages, its repository, `/var/lib/docker`), coded, not tested on the server yet",
+      "doc": "installation",
+      "journal": [
+        "22.3",
+        "D216"
       ]
     },
     {

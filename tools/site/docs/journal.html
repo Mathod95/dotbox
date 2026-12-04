@@ -5795,7 +5795,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           does: "Avec l'accord de Mathod95, sur une installation complète: le binaire copié, sudo dotbox uninstall, puis vérifier qu'il ne reste rien (/opt, /etc, systemd, iptables, ipset, groupe, binaire) et que SSH répond toujours. Puis réinstaller par install.sh. Le test de --docker à part. Fait le 4 décembre 2026 sans apps ni durcissement SSH (J404, J405): tout est parti. Restent à tester: --docker, avec des apps, avec le durcissement SSH.",
           effect: "Serveur: tout Dot Box retiré, puis réinstallé." },
         { id: "22.4", kind: "ecriture", where: "PC", title: "La doc, la Roadmap, Releases",
-          does: "#301 validée, la feature cochée une fois testée. La ligne dans next de Releases: ajoutée avec le code (le commit change le produit).",
+          does: "#301 validée, la feature cochée une fois testée. La ligne dans next de Releases: ajoutée avec le code (le commit change le produit). Le 4 décembre 2026, Mathod95: « Documente ce que fait la commande uninstall là où il se doit dans la doc! Oui, mets à jour la Roadmap, et ne mets pas juste fixed, on rajoute des choses comme la commande uninstall! ». Fait: la page Installation, #302 (une section Uninstall), #303 (uninstall dans la liste des commandes avec sudo), et #304 (le mot de passe d'Authelia tapé deux fois, D214). La Roadmap: uninstall fait (testé, J404, J405), --docker à part, en cours (codé, pas testé). Releases: next s'appelle « Désinstaller Dot Box » au lieu de « Corrections ».",
           effect: "PC: tools/site/." }
       ] }
   ];
