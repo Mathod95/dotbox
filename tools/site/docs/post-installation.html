@@ -133,8 +133,9 @@
   <pre><span class="p">$</span> dotbox doctor
 <span class="c">┌</span>  dotbox doctor
 <span class="c">│</span>
-<span class="ok">◇</span>  System         Debian GNU/Linux 13 (trixie) amd64
-<span class="ok">◇</span>  Docker         29.10.0, network dotbox, local logs, live-restore
+<span class="prop-old" data-prop="315"><span class="ok">◇</span>  System         Debian GNU/Linux 13 (trixie) amd64
+</span><span class="prop-new" data-prop="315"><span class="ok">◇</span>  System         Debian GNU/Linux 13 (trixie) amd64, bash-completion, Tab completes dotbox
+</span><span class="ok">◇</span>  Docker         29.10.0, network dotbox, local logs, live-restore
 <span class="ok">◇</span>  DNS            *.example.com points to this server
 <span class="ok">◇</span>  Containers     18 running
 <span class="ok">◇</span>  Certificates   15 valid, the first ends in 87 days
@@ -266,6 +267,13 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
 
   <h2 id="en-backup">Move backups off the server</h2>
   <p><code>init</code> schedules a backup every day at 04:00, into <code>/backups</code>, on the server: a failing disk takes it with it. Add a remote destination (<code>sftp</code> or <code>rclone</code>), see <a href="__DOC_BACKUP__"__DOC_BACKUP_TARGET__>Backup</a>. Until then, <code>dotbox doctor</code> reminds you.</p>
+
+  <div class="prop-new" data-prop="314">
+  <h2 id="en-trust">Trust your home network</h2>
+  <p>Optional, and off by default. From a network you trust, like your home, Authelia can ask for less: <code>one_factor</code>, the password without the 6-digit code, or <code>bypass</code>, no login at all.</p>
+<pre><span class="p">$</span> sudo dotbox trust add home</pre>
+  <p>It proposes the address of your SSH connection, which you can change, then the policy. <code>sudo dotbox trust list</code> shows your networks, and whether your SSH connection is in one. Before choosing <code>bypass</code>, read <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>: a trusted network trusts a place, not a person, and every device on it gets in.</p>
+  </div>
 
   <h2 id="en-users">Create accounts</h2>
   <div class="prop-old" data-prop="57">
