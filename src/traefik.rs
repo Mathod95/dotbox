@@ -18,7 +18,7 @@ use std::time::{Duration, Instant};
 pub const COMPOSE: &str = "/opt/traefik/compose.yml";
 pub const STATIC: &str = "/opt/traefik/config/traefik.yml";
 const LOGS: &str = "/opt/traefik/logs";
-const LOGROTATE: &str = "/etc/logrotate.d/dotbox-traefik";
+pub const LOGROTATE: &str = "/etc/logrotate.d/dotbox-traefik";
 /// Les plugins locaux, montés en lecture seule sur /plugins-local (le dossier de travail de
 /// Traefik dans son image): <PLUGINS>/src/<module>.
 const PLUGINS: &str = "/opt/traefik/plugins-local";

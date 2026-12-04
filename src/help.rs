@@ -33,6 +33,11 @@ pub const GROUPS: &[(&str, &[Entry])] = &[
                 "The SSH welcome message, as at login",
             ),
             ("upgrade", "", "Update Dot Box itself (sudo)"),
+            (
+                "uninstall",
+                "[--docker]",
+                "Remove Dot Box, keep /data and /backups (sudo)",
+            ),
             ("ssh confirm", "", "Keep the SSH hardening (sudo)"),
             ("version", "", "This command's version and the service's"),
         ],

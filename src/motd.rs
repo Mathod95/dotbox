@@ -1073,24 +1073,30 @@ pub fn setup(s: &Settings) -> Result<String, String> {
         }
         Ok(format!("MOTD {}", s.style))
     } else {
-        if Path::new(SCRIPT).exists() {
-            std::fs::remove_file(SCRIPT).map_err(|e| format!("cannot delete {SCRIPT}: {e}"))?;
-            say("delete", SCRIPT);
-        }
-        if Path::new(UNAME_MARK).exists() {
-            if Path::new(UNAME).exists() {
-                set_mode(UNAME, 0o755)?;
-                say("chmod", &format!("{UNAME} executable again"));
-            }
-            let _ = std::fs::remove_file(UNAME_MARK);
-        }
-        if let Ok(text) = std::fs::read_to_string(KEPT) {
-            std::fs::write(ETC_MOTD, text).map_err(|e| format!("cannot write {ETC_MOTD}: {e}"))?;
-            let _ = std::fs::remove_file(KEPT);
-            say("restore", ETC_MOTD);
-        }
+        restore_debian()?;
         Ok("MOTD off (Debian's)".into())
     }
+}
+
+/// Le message de Debian, comme avant Dot Box: le script retiré, 10-uname et /etc/motd remis.
+pub fn restore_debian() -> Result<(), String> {
+    if Path::new(SCRIPT).exists() {
+        std::fs::remove_file(SCRIPT).map_err(|e| format!("cannot delete {SCRIPT}: {e}"))?;
+        say("delete", SCRIPT);
+    }
+    if Path::new(UNAME_MARK).exists() {
+        if Path::new(UNAME).exists() {
+            set_mode(UNAME, 0o755)?;
+            say("chmod", &format!("{UNAME} executable again"));
+        }
+        let _ = std::fs::remove_file(UNAME_MARK);
+    }
+    if let Ok(text) = std::fs::read_to_string(KEPT) {
+        std::fs::write(ETC_MOTD, text).map_err(|e| format!("cannot write {ETC_MOTD}: {e}"))?;
+        let _ = std::fs::remove_file(KEPT);
+        say("restore", ETC_MOTD);
+    }
+    Ok(())
 }
 
 // ---------- la commande

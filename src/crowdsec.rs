@@ -25,7 +25,7 @@ use crate::{docker, secrets, system, traefik};
 /// Ce que l'agent surveille et sait détecter (le Hub de CrowdSec).
 const COLLECTIONS: &str = "crowdsecurity/linux crowdsecurity/sshd crowdsecurity/traefik crowdsecurity/whitelist-good-actors crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules";
 
-const DIR: &str = "/opt/crowdsec";
+pub const DIR: &str = "/opt/crowdsec";
 pub const COMPOSE: &str = "/opt/crowdsec/compose.yml";
 const CONFIG: &str = "/opt/crowdsec/config";
 const DATA: &str = "/opt/crowdsec/data";
@@ -34,10 +34,10 @@ const ACQUIS: &str = "/opt/crowdsec/config/acquis.d/dotbox.yaml";
 // L'image de l'agent et la release du bouncer (adresse, empreintes de l'archive et du binaire)
 // viennent du catalogue, catalog/core/crowdsec.yml (D64): une nouvelle version ne demande pas
 // de nouveau dotbox.
-const BOUNCER_BIN: &str = "/usr/local/bin/crowdsec-firewall-bouncer";
-const BOUNCER_CFG: &str = "/etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml";
-const BOUNCER_UNIT: &str = "/etc/systemd/system/crowdsec-firewall-bouncer.service";
-const BOUNCER_SERVICE: &str = "crowdsec-firewall-bouncer";
+pub const BOUNCER_BIN: &str = "/usr/local/bin/crowdsec-firewall-bouncer";
+pub const BOUNCER_CFG: &str = "/etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml";
+pub const BOUNCER_UNIT: &str = "/etc/systemd/system/crowdsec-firewall-bouncer.service";
+pub const BOUNCER_SERVICE: &str = "crowdsec-firewall-bouncer";
 /// La clé du bouncer: dans /opt/dotbox/secrets, passée à l'agent en secret Docker.
 const BOUNCER_SECRET: &str = "crowdsec_bouncer_firewall";
 /// La clé du plugin de Traefik (bouncer « traefik »), pour AppSec: créée par traefik::setup,
@@ -45,9 +45,9 @@ const BOUNCER_SECRET: &str = "crowdsec_bouncer_firewall";
 pub const TRAEFIK_SECRET: &str = "crowdsec_bouncer_traefik";
 /// Les ensembles d'IP bannies que le bouncer crée (sa configuration par défaut). Il leur ajoute
 /// un suffixe par origine des décisions (crowdsec-blacklists-0...).
-const SET_V4: &str = "crowdsec-blacklists";
+pub const SET_V4: &str = "crowdsec-blacklists";
 /// La chaîne du bouncer: INPUT et DOCKER-USER y sautent, elle rejette les IP de ses ensembles.
-const CHAIN: &str = "CROWDSEC_CHAIN";
+pub const CHAIN: &str = "CROWDSEC_CHAIN";
 
 /// Le socket proxy de CrowdSec (10.9): il ne sert qu'à lire les logs des apps (D72).
 pub const PROXY: &str = "crowdsec-socket-proxy";

@@ -35,6 +35,7 @@ mod system;
 mod traefik;
 mod trust;
 mod ui;
+mod uninstall;
 mod upgrade;
 
 use clap::{Parser, Subcommand};
@@ -216,6 +217,17 @@ enum Command {
         /// The backup key, when it is not /opt/dotbox/secrets/backup.key
         #[arg(long, value_name = "FILE")]
         key: Option<String>,
+        /// Show every sub-step as it happens (they are always in the log)
+        #[arg(long)]
+        verbose: bool,
+    },
+
+    /// Remove Dot Box from this server: the apps, the core, the service (root). Keeps /data,
+    /// /backups and the users
+    Uninstall {
+        /// Remove Docker too: its packages, its repository and /var/lib/docker
+        #[arg(long)]
+        docker: bool,
         /// Show every sub-step as it happens (they are always in the log)
         #[arg(long)]
         verbose: bool,
@@ -477,6 +489,7 @@ fn main() -> ExitCode {
             key,
             verbose,
         } => restore::run(&what, app.as_deref(), key.as_deref(), cli.yes, verbose),
+        Command::Uninstall { docker, verbose } => uninstall::run(docker, cli.yes, verbose),
         Command::Version => client::version(json),
         Command::Upgrade { verbose } => upgrade::run(verbose),
         Command::Completion { shell } => {

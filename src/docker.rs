@@ -10,13 +10,13 @@ use crate::{prompt, ui};
 /// Clé officielle du dépôt Docker, la même pour Debian et Ubuntu.
 /// Empreinte 9DC8 5822 9FC7 DD38 854A E2D8 8D81 803C 0EBF CD88, vérifiée avec gpg (Journal 3.3).
 const KEY: &str = include_str!("../assets/docker.asc");
-const KEYRING: &str = "/etc/apt/keyrings/docker.asc";
-const SOURCES: &str = "/etc/apt/sources.list.d/docker.sources";
-const DAEMON_JSON: &str = "/etc/docker/daemon.json";
-const NETWORK: &str = "dotbox";
+pub const KEYRING: &str = "/etc/apt/keyrings/docker.asc";
+pub const SOURCES: &str = "/etc/apt/sources.list.d/docker.sources";
+pub const DAEMON_JSON: &str = "/etc/docker/daemon.json";
+pub const NETWORK: &str = "dotbox";
 
 /// Les paquets de la doc, dernière version du dépôt.
-const PACKAGES: &[&str] = &[
+pub const PACKAGES: &[&str] = &[
     "docker-ce",
     "docker-ce-cli",
     "containerd.io",

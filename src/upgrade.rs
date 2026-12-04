@@ -8,7 +8,7 @@ use crate::{apps, catalog, crowdsec, system, ui};
 pub const REPO: &str = "Mathod95/dotbox";
 const ASSET: &str = "dotbox-linux-amd64";
 pub const BIN: &str = "/usr/local/bin/dotbox";
-const PREVIOUS: &str = "/usr/local/bin/dotbox.previous";
+pub const PREVIOUS: &str = "/usr/local/bin/dotbox.previous";
 
 /// « v0.0.5 » est-il plus récent que « 0.0.4 »?
 pub fn newer(tag: &str, current: &str) -> bool {

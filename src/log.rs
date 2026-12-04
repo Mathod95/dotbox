@@ -41,8 +41,13 @@ pub fn open(kind: &str, stamp: &str, header: &str) -> Result<String, String> {
         .map_err(|e| format!("cannot create {DIR}: {e}"))?;
     fs::set_permissions(DIR, fs::Permissions::from_mode(0o700))
         .map_err(|e| format!("cannot set the permissions of {DIR}: {e}"))?;
-    let name = file_name(kind, stamp, |n| std::path::Path::new(DIR).join(n).exists());
-    let path = format!("{DIR}/{name}");
+    open_in(DIR, kind, stamp, header)
+}
+
+/// Le log dans un autre dossier, qui existe déjà (dotbox uninstall: /opt/dotbox s'en va).
+pub fn open_in(dir: &str, kind: &str, stamp: &str, header: &str) -> Result<String, String> {
+    let name = file_name(kind, stamp, |n| std::path::Path::new(dir).join(n).exists());
+    let path = format!("{dir}/{name}");
     let mut file = OpenOptions::new()
         .create_new(true)
         .write(true)

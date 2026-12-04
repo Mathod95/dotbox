@@ -203,6 +203,19 @@
       ]
     },
     {
+      "stage": "install",
+      "domain": "core",
+      "status": "progress",
+      "fr": "CLI: `sudo dotbox uninstall`, retirer Dot Box du serveur (les apps, le core, le service), en gardant `/data`, `/backups` et les utilisateurs, `--docker` pour retirer aussi Docker",
+      "en": "CLI: `sudo dotbox uninstall`, remove Dot Box from the server (the apps, the core, the service), keeping `/data`, `/backups` and the users, `--docker` to remove Docker too",
+      "doc": "cli",
+      "journal": [
+        "22.1-22.4",
+        "D216",
+        "Q127"
+      ]
+    },
+    {
       "stage": "core",
       "domain": "core",
       "status": "progress",
