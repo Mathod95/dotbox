@@ -462,6 +462,9 @@ pub fn run(with_docker: bool, yes: bool, verbose: bool) -> Result<(), String> {
         if std::fs::read_link(shortcut::LINK).is_ok_and(|t| t == Path::new(upgrade::BIN)) {
             remove_file(shortcut::LINK)?;
         }
+        for f in shortcut::completion_paths() {
+            remove_file(&f)?;
+        }
         remove_file(upgrade::PREVIOUS)?;
         // en dernier: le binaire qui tourne peut être effacé, Linux le garde jusqu'à la fin
         remove_file(upgrade::BIN)?;

@@ -10,6 +10,10 @@
       "new": [],
       "changed": [
         {
+          "fr": "Moteur: le MOTD s'affiche à chaque shell de connexion, une seule fois: une connexion SSH, `su -` ou `sudo -i`. Il passe de `/etc/update-motd.d` à `/etc/profile.d/dotbox-motd.sh`, l'ancien script est retiré",
+          "en": "Engine: the MOTD shows at each login shell, only once: an SSH login, `su -` or `sudo -i`. It moves from `/etc/update-motd.d` to `/etc/profile.d/dotbox-motd.sh`, the old script is removed"
+        },
+        {
           "fr": "CLI: la carte de fin de `sudo dotbox init` n'affiche plus jamais le mot de passe d'Authelia. Un seul bloc: User, Authelia password (`sudo dotbox authelia password`), Authelia verify, Log et Backup key",
           "en": "CLI: the end card of `sudo dotbox init` never shows the Authelia password anymore. One block: User, Authelia password (`sudo dotbox authelia password`), Authelia verify, Log and Backup key"
         },
@@ -35,6 +39,14 @@
         "en": "Uninstall Dot Box"
       },
       "new": [
+        {
+          "fr": "CLI: `sudo dotbox init` pose l'autocomplétion de `dotbox` et `db` pour bash, et pour zsh et fish s'ils sont installés: active dès le Tab suivant, sans se reconnecter. `sudo dotbox upgrade` la réécrit, `sudo dotbox uninstall` la retire",
+          "en": "CLI: `sudo dotbox init` sets up Tab completion of `dotbox` and `db` for bash, and for zsh and fish if they are installed: active at the next Tab, without logging in again. `sudo dotbox upgrade` writes it again, `sudo dotbox uninstall` removes it"
+        },
+        {
+          "fr": "CLI: `dotbox doctor` signale quand `bash-completion` manque",
+          "en": "CLI: `dotbox doctor` reports when `bash-completion` is missing"
+        },
         {
           "fr": "CLI: `sudo dotbox uninstall` retire Dot Box du serveur, dans l'ordre inverse de l'installation: les apps, les minuteurs, le MOTD, le durcissement SSH, le service, CrowdSec et ses règles de pare-feu, Authelia, Traefik, `/opt/dotbox` et la commande. Garde `/data`, `/backups` et les utilisateurs. `--docker` retire aussi Docker",
           "en": "CLI: `sudo dotbox uninstall` removes Dot Box from the server, in the reverse order of the installation: the apps, the timers, the MOTD, the SSH hardening, the service, CrowdSec and its firewall rules, Authelia, Traefik, `/opt/dotbox` and the command. Keeps `/data`, `/backups` and the users. `--docker` removes Docker too"

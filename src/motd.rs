@@ -1,6 +1,7 @@
-//! `dotbox motd` (Journal, étape 17, D86, D89, D90, D107): le message d'accueil SSH. À chaque
-//! connexion, pam_motd lance /etc/update-motd.d/60-dotbox en root, qui appelle `dotbox motd
-//! --login`. Ce qui est rapide est lu en direct (/proc, df, docker ps, acme.json, backup.json).
+//! `dotbox motd` (Journal, étape 17, D86, D89, D90, D107): le message d'accueil. À chaque shell de
+//! connexion interactif (une connexion SSH, su -, sudo -i), /etc/profile.d/dotbox-motd.sh appelle
+//! `dotbox motd --login` en root, `dotbox motd` (le service) pour un membre du groupe dotbox, une
+//! seule fois (D224: plus par pam_motd, qui ne passe ni par su - ni par sudo -i). Ce qui est rapide est lu en direct (/proc, df, docker ps, acme.json, backup.json).
 //! Ce qui est lent est lu dans /opt/dotbox/motd.json, écrit par `dotbox motd --refresh` (chaque
 //! nuit, par dotbox-doctor.timer, qui lance aussi doctor et relit le catalogue) et, pour CrowdSec,
 //! par le service toutes les dix minutes. Chaque ligne en cache dit son âge.
@@ -16,7 +17,10 @@ use crate::doctor::{self, Level};
 use crate::out::say;
 use crate::{backup, github, status, system, upgrade};
 
-pub const SCRIPT: &str = "/etc/update-motd.d/60-dotbox";
+/// Le script, lu par /etc/profile pour chaque shell de connexion (D224).
+pub const SCRIPT: &str = "/etc/profile.d/dotbox-motd.sh";
+/// L'ancienne place (pam_motd, jusqu'à la v0.0.11): retirée.
+pub const OLD_SCRIPT: &str = "/etc/update-motd.d/60-dotbox";
 pub const UNAME: &str = "/etc/update-motd.d/10-uname";
 pub const ETC_MOTD: &str = "/etc/motd";
 /// La copie de /etc/motd, remise quand motd.enabled passe à false.
@@ -33,12 +37,19 @@ const WARN_PCT: u64 = 90;
 const CERT_WARN_DAYS: i64 = 14;
 const OLD: i64 = 2 * 86_400;
 
-/// Le script de pam_motd. timeout: un Docker qui ne répond plus ne bloque pas la connexion.
-pub const SCRIPT_TEXT: &str = "#!/bin/sh
-# Écrit par dotbox (init, sync): le message d'accueil de Dotbox, motd de /opt/dotbox/dotbox.yml (D86).
-[ -x /usr/local/bin/dotbox ] || exit 0
-exec timeout 5 /usr/local/bin/dotbox motd --login
-";
+/// Le script de /etc/profile.d, lu (pas lancé) par sh et bash: return, jamais exit. Seulement un
+/// shell interactif sur un terminal. timeout: un Docker ou un service qui ne répond plus ne bloque
+/// pas la connexion. Hors du groupe dotbox, le service refuse: rien ne s'affiche.
+pub const SCRIPT_TEXT: &str = r#"# Écrit par dotbox (init, sync): le message d'accueil de Dotbox, motd de /opt/dotbox/dotbox.yml (D86, D224).
+case $- in *i*) ;; *) return 0 ;; esac
+[ -t 1 ] || return 0
+[ -x /usr/local/bin/dotbox ] || return 0
+if [ "$(id -u)" = 0 ]; then
+  timeout 5 /usr/local/bin/dotbox motd --login 2>/dev/null
+else
+  timeout 5 /usr/local/bin/dotbox motd 2>/dev/null
+fi
+"#;
 
 // ---------- les réglages
 
@@ -995,10 +1006,13 @@ pub fn gaps(s: &Settings) -> Vec<(String, &'static str)> {
     if s.enabled {
         match script {
             None => out.push((format!("{SCRIPT} missing (motd.enabled)"), "written again")),
-            Some(t) if t != SCRIPT_TEXT || !executable(SCRIPT) => {
+            Some(t) if t != SCRIPT_TEXT => {
                 out.push((format!("{SCRIPT} out of date"), "written again"))
             }
             _ => {}
+        }
+        if Path::new(OLD_SCRIPT).exists() {
+            out.push((format!("{OLD_SCRIPT}, the old place (pam_motd)"), "removed"));
         }
         if executable(UNAME) {
             out.push((
@@ -1015,6 +1029,12 @@ pub fn gaps(s: &Settings) -> Vec<(String, &'static str)> {
     } else {
         if script.is_some() {
             out.push((format!("{SCRIPT} there, motd.enabled is false"), "removed"));
+        }
+        if Path::new(OLD_SCRIPT).exists() {
+            out.push((
+                format!("{OLD_SCRIPT} there, motd.enabled is false"),
+                "removed",
+            ));
         }
         if Path::new(UNAME_MARK).exists() {
             out.push((
@@ -1050,10 +1070,15 @@ pub fn setup(s: &Settings) -> Result<String, String> {
         say("check", "dotbox-doctor.timer");
     }
     if s.enabled {
-        if system::write_if_changed(SCRIPT, SCRIPT_TEXT, 0o755)? {
+        if system::write_if_changed(SCRIPT, SCRIPT_TEXT, 0o644)? {
             say("write", SCRIPT);
         }
-        set_mode(SCRIPT, 0o755)?;
+        // l'ancienne place: sinon le message s'afficherait deux fois à une connexion SSH
+        if Path::new(OLD_SCRIPT).exists() {
+            std::fs::remove_file(OLD_SCRIPT)
+                .map_err(|e| format!("cannot delete {OLD_SCRIPT}: {e}"))?;
+            say("delete", &format!("{OLD_SCRIPT} (the old place)"));
+        }
         if executable(UNAME) {
             system::write_if_changed(UNAME_MARK, "", 0o644)?;
             set_mode(UNAME, 0o644)?;
@@ -1080,9 +1105,11 @@ pub fn setup(s: &Settings) -> Result<String, String> {
 
 /// Le message de Debian, comme avant DOTBOX: le script retiré, 10-uname et /etc/motd remis.
 pub fn restore_debian() -> Result<(), String> {
-    if Path::new(SCRIPT).exists() {
-        std::fs::remove_file(SCRIPT).map_err(|e| format!("cannot delete {SCRIPT}: {e}"))?;
-        say("delete", SCRIPT);
+    for script in [SCRIPT, OLD_SCRIPT] {
+        if Path::new(script).exists() {
+            std::fs::remove_file(script).map_err(|e| format!("cannot delete {script}: {e}"))?;
+            say("delete", script);
+        }
     }
     if Path::new(UNAME_MARK).exists() {
         if Path::new(UNAME).exists() {
@@ -1450,8 +1477,11 @@ mod tests {
 
     #[test]
     fn the_login_script() {
-        assert!(SCRIPT_TEXT.starts_with("#!/bin/sh\n"));
-        assert!(SCRIPT_TEXT.contains("timeout 5 /usr/local/bin/dotbox motd --login"));
+        // lu par /etc/profile: pas de exit, qui fermerait la session
+        assert!(!SCRIPT_TEXT.contains("exit"));
+        assert!(SCRIPT_TEXT.contains("case $- in *i*) ;; *) return 0 ;; esac"));
+        assert!(SCRIPT_TEXT.contains("timeout 5 /usr/local/bin/dotbox motd --login 2>/dev/null"));
+        assert!(SCRIPT_TEXT.contains("timeout 5 /usr/local/bin/dotbox motd 2>/dev/null"));
         let u = units();
         assert!(u[1].1.contains("OnCalendar=*-*-* 05:00:00"));
         assert!(

@@ -31,11 +31,21 @@ Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
   <p>Dot Box keeps a copy of what it changes, so turning the MOTD off puts Debian's message back.</p>
 
   <h2 id="how">How it works on Debian</h2>
+  <div class="prop-old" data-prop="306">
   <ul>
     <li>At each SSH login, <code>pam_motd</code> runs the scripts in <code>/etc/update-motd.d/</code>, one after the other, as root. It does not run for <code>su</code>.</li>
     <li>The login waits for them: a slow MOTD slows down every login. That is why some lines may come from a cache (see <a href="#live">Live or cached</a>).</li>
     <li>Dot Box adds one script there, which runs <code>dotbox motd</code>.</li>
   </ul>
+  </div>
+  <div class="prop-new" data-prop="306">
+  <ul>
+    <li>Each login shell reads the scripts in <code>/etc/profile.d/</code>: an SSH login, <code>su -</code> and <code>sudo -i</code> alike. Dotbox adds one there, <code>dotbox-motd.sh</code>, so the message shows once per login, right after <code>su - &lt;user&gt;</code> too, without logging out.</li>
+    <li>It only runs in an interactive terminal: <code>scp</code>, <code>rsync</code> and <code>ssh host command</code> never see it.</li>
+    <li>The login waits for it: a slow MOTD slows down every login. That is why some lines may come from a cache (see <a href="#live">Live or cached</a>).</li>
+    <li>Debian's own way, <code>pam_motd</code> and <code>/etc/update-motd.d/</code>, only runs at an SSH login, not for <code>su</code>. Dotbox no longer uses it.</li>
+  </ul>
+  </div>
 
   <h2 id="styles">Styles</h2>
   <p>Four styles, with the same lines. <b>compact</b> is the default. The others are picked in <code>dotbox.yml</code>, or tried once with <code>dotbox motd --style &lt;style&gt;</code>. The colors and symbols are the ones of the rest of the CLI, the cliclack frame of <code>dotbox status</code> and <code>dotbox doctor</code>.</p>
@@ -191,7 +201,12 @@ motd:
       <tr><td>Footer</td><td><code>dotbox status · dotbox --help</code> and the web interface's address, <code>https://dotbox.example.com</code></td><td>Always</td><td>Never</td></tr>
     </tbody>
   </table></div>
+  <div class="prop-old" data-prop="313">
   <p>The <code>Last login</code> line printed by sshd stays as it is, under the message: Dot Box does not touch the SSH configuration on its own. The SSH hardening option may bring it into the message later.</p>
+  </div>
+  <div class="prop-new" data-prop="313">
+  <p>The <code>Last login</code> line printed by sshd stays as it is, just above the message: Dotbox does not touch the SSH configuration on its own. The SSH hardening option may bring it into the message later.</p>
+  </div>
 
   <div class="prop-old" data-prop="285">
   <h2 id="never">What it never shows (open, Q55)</h2>

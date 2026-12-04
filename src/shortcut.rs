@@ -83,6 +83,76 @@ pub fn setup() -> String {
     }
 }
 
+/// Les complétions posées par dotbox init (D225): bash, chargée à la demande par bash-completion
+/// dès le premier Tab, même dans une session déjà ouverte. zsh et fish seulement s'ils sont là.
+pub const BASH_DIR: &str = "/usr/share/bash-completion/completions";
+pub const ZSH_FILE: &str = "/usr/share/zsh/vendor-completions/_dotbox";
+pub const FISH_FILE: &str = "/usr/share/fish/vendor_completions.d/dotbox.fish";
+/// Le paquet de Debian qui charge les complétions de bash (pas installé par dotbox, D225).
+pub const BASH_COMPLETION: &str = "/usr/share/bash-completion/bash_completion";
+
+/// Les fichiers de complétion: (chemin, shell). bash pour dotbox et db (bash-completion cherche
+/// un fichier au nom de la commande), zsh et fish seulement s'ils sont installés.
+pub fn completion_files(db: bool) -> Vec<(String, clap_complete::Shell)> {
+    use clap_complete::Shell;
+    let mut out = vec![(format!("{BASH_DIR}/dotbox"), Shell::Bash)];
+    if db {
+        out.push((format!("{BASH_DIR}/{NAME}"), Shell::Bash));
+    }
+    if crate::system::run("sh", &["-c", "command -v zsh"]).is_ok() {
+        out.push((ZSH_FILE.to_string(), Shell::Zsh));
+    }
+    if crate::system::run("sh", &["-c", "command -v fish"]).is_ok() {
+        out.push((FISH_FILE.to_string(), Shell::Fish));
+    }
+    out
+}
+
+/// Pose les complétions avec `script` (celle de ce binaire, ou celle du nouveau après dotbox
+/// upgrade). Rend le résumé de la carte. Ne fait jamais échouer init: un confort.
+pub fn install_completions(script: impl Fn(clap_complete::Shell) -> Option<String>) -> String {
+    let db = std::fs::read_link(LINK).is_ok_and(|t| t == Path::new(crate::upgrade::BIN));
+    let mut shells = Vec::new();
+    for (path, shell) in completion_files(db) {
+        let Some(text) = script(shell) else { continue };
+        if let Some(dir) = Path::new(&path).parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        match crate::system::write_if_changed(&path, &text, 0o644) {
+            Ok(true) => say("write", &path),
+            Ok(false) => say("check", &path),
+            Err(e) => {
+                say("skip", &e);
+                continue;
+            }
+        }
+        let name = shell.to_string();
+        if !shells.contains(&name) {
+            shells.push(name);
+        }
+    }
+    if shells.is_empty() {
+        return "no completion".into();
+    }
+    if !Path::new(BASH_COMPLETION).exists() {
+        say(
+            "check",
+            "bash-completion is not installed: dotbox doctor says so",
+        );
+    }
+    format!("{} completion", shells.join(", "))
+}
+
+/// Retire les complétions (dotbox uninstall).
+pub fn completion_paths() -> Vec<String> {
+    vec![
+        format!("{BASH_DIR}/dotbox"),
+        format!("{BASH_DIR}/{NAME}"),
+        ZSH_FILE.to_string(),
+        FISH_FILE.to_string(),
+    ]
+}
+
 /// Le script de complétion de dotbox, déclaré aussi pour db.
 pub fn completion(shell: clap_complete::Shell) -> String {
     use clap::CommandFactory;

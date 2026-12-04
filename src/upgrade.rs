@@ -87,6 +87,13 @@ pub fn run(verbose: bool) -> Result<(), String> {
             system::run("systemctl", &["restart", "dotbox"])?;
             say("restart", "dotbox.service");
         }
+        // les complétions du nouveau binaire: ses nouvelles commandes (D225)
+        let completion = crate::shortcut::install_completions(|sh| {
+            system::run(BIN, &["completion", &sh.to_string()])
+                .ok()
+                .map(|t| t + "\n")
+        });
+        say("check", &completion);
         changed = true;
         ui::done(&format!("{current} → {latest}, service restarted"));
         Ok(())

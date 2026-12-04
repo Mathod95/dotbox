@@ -300,7 +300,12 @@ fn steps(args: &Args) -> Result<(), String> {
     let welcome = motd::setup(&motd::Settings::of(&cfg)?)?;
     // le raccourci db (D143), seulement si aucune commande db n'existe
     let short = crate::shortcut::setup();
-    ui::done(&format!("{service}, {planned}, {welcome}, {short}"));
+    // l'autocomplétion (D225): active dès le premier Tab, sans se reconnecter
+    let completion =
+        crate::shortcut::install_completions(|sh| Some(crate::shortcut::completion(sh)));
+    ui::done(&format!(
+        "{service}, {planned}, {welcome}, {short}, {completion}"
+    ));
 
     // la carte de fin (D26, D32, D37)
     let docker_state =

@@ -39,7 +39,7 @@
 
   <section class="sec prose" aria-labelledby="cli-db">
     <h2 id="cli-db">The db shortcut</h2>
-    <p><code>dotbox init</code> also installs <code>db</code>, a shorter name for the same command: <code>db status</code>, <code>db install radarr</code>, <code>sudo db init</code>. It is a link to <code>dotbox</code> in <code>/usr/local/bin</code>, so it works with <code>sudo</code> and in scripts, and <code>dotbox upgrade</code> keeps it. The script of <code>dotbox completion</code> declares both names. The pages of this site always write <code>dotbox</code>.</p>
+    <p><code>dotbox init</code> also installs <code>db</code>, a shorter name for the same command: <code>db status</code>, <code>db install radarr</code>, <code>sudo db init</code>. It is a link to <code>dotbox</code> in <code>/usr/local/bin</code>, so it works with <code>sudo</code> and in scripts, and <code>dotbox upgrade</code> keeps it. <span class="prop-old" data-prop="310">The script of <code>dotbox completion</code> declares both names.</span><span class="prop-new" data-prop="310"><code>dotbox init</code> sets up Tab completion for both names.</span> The pages of this site always write <code>dotbox</code>.</p>
     <p>If a <code>db</code> command already exists on the server, Dot Box leaves it alone: the Service line of <code>init</code> says <code>db taken, no shortcut</code>, and only <code>dotbox</code> is there.</p>
   </section>
 
@@ -321,10 +321,11 @@ td:last-child code { color: var(--label); }
         was: {
           d: { fr: "Lit (get) ou écrit (set) une clé de dotbox.yml, après l'avoir vérifiée. N'applique rien: dotbox diff montre le plan, dotbox sync l'applique. Une liste fermée de clés (domain, ca, et plus tard paths, backup, update, le sous-domaine et l'accès des apps). user est refusée, paths.data demande sudo", en: "Read (get) or write (set) a key of dotbox.yml, after checking it. Applies nothing: dotbox diff shows the plan, dotbox sync applies it. A closed list of keys (domain, ca, and later paths, backup, update, the apps' subdomain and access). user is refused, paths.data needs sudo" },
           out: [["ok", "  ✓ domain: example.com → example.org"], ["dim", "  then: dotbox diff to see the plan, dotbox sync to apply it"]] } },
-      { name: "completion", h: ["completion", "bash|zsh|fish", "The shell completion script, on standard output"], state: "done", args: "bash|zsh|fish",
-        d: { fr: "Génère l'autocomplétion du shell", en: "Generate shell completion" },
-        ex: "dotbox completion bash > ~/.local/share/bash-completion/completions/dotbox",
-        out: [["dim", "  (nothing on screen: the script goes to the file, a new shell picks it up)"]] }
+      { name: "completion", h: ["completion", "bash|zsh|fish", "The shell completion script, on standard output"], state: "done", args: "bash|zsh|fish", prop: 309,
+        d: { fr: "Écrit le script d'autocomplétion du shell. sudo dotbox init le pose déjà pour bash (et zsh, fish s'ils sont installés), dotbox upgrade le réécrit: utile pour un autre shell ou un autre dossier", en: "Prints the shell completion script. sudo dotbox init already sets it up for bash (and zsh, fish if they are installed), and dotbox upgrade writes it again: useful for another shell or another folder" },
+        ex: "dotbox completion zsh > ~/.zfunc/_dotbox",
+        out: [["dim", "  (nothing on screen: the script goes to the file, a new shell picks it up)"]],
+        was: { d: { fr: "Génère l'autocomplétion du shell", en: "Generate shell completion" }, ex: "dotbox completion bash > ~/.local/share/bash-completion/completions/dotbox" } }
     ] }
   ];
   var FLAGS = [

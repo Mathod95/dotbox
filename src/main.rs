@@ -89,7 +89,7 @@ enum Command {
         /// Show another style once: compact, fastfetch, banner or ascii
         #[arg(long, value_name = "STYLE")]
         style: Option<String>,
-        /// Called at each SSH login by /etc/update-motd.d/60-dotbox
+        /// Called at each login shell by /etc/profile.d/dotbox-motd.sh, as root
         #[arg(long, hide = true)]
         login: bool,
     },

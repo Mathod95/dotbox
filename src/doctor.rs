@@ -195,7 +195,9 @@ pub fn run() -> Result<Report, String> {
             c
         }));
     };
-    add("System", system_check());
+    let mut system = system_check();
+    system.push(completion_check());
+    add("System", system);
     add("Docker", docker_checks());
     add(
         "DNS",
@@ -253,6 +255,18 @@ fn system_check() -> Vec<Check> {
             format!("{} {arch} is not supported", os.pretty),
             "Debian 12 or 13, Ubuntu 24.04 or 26.04, amd64 only",
         )]
+    }
+}
+
+/// bash-completion: dotbox ne l'installe pas (D225), il le signale.
+fn completion_check() -> Check {
+    if std::path::Path::new(crate::shortcut::BASH_COMPLETION).exists() {
+        ok("bash-completion, Tab completes dotbox")
+    } else {
+        warn(
+            "bash-completion is not installed: Tab does not complete dotbox",
+            "sudo apt install bash-completion, then log in again",
+        )
     }
 }
 
