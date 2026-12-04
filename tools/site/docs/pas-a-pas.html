@@ -18,21 +18,17 @@
   <p>Tel quel, avec le binaire corrigé (D218) posé à la main, puis <code>dotbox init --ca letsencrypt-staging</code>. Le début montre la connexion en root et <code>export DOTBOX_INSTALLER=1</code>, pour que <code>init</code> numérote ses étapes comme après <code>install.sh</code>.</p>
   <div class="pap-cast" data-cast="install-raw.cast"><p class="pap-cast-none">Pas d'enregistrement sur ce PC.</p></div>
 
-  <h3 id="enregistrement-retouche">Retouché</h3>
+  <h3 id="enregistrement-modifie">Modifié</h3>
   <div class="prop-old" data-prop="305">
-  <p>Retouché à la main: le début coupé, la commande tapée remplacée par celle d'<code>install.sh</code>, et sa ligne <code>[1/9] Dot Box</code> ajoutée. Le reste est la vraie sortie. À refaire au propre par <code>install.sh</code>, sans retouche, une fois la correction de D218 publiée dans une version.</p>
-  <div class="pap-cast" data-cast="install-retouched.cast"><p class="pap-cast-none">Pas d'enregistrement sur ce PC.</p></div>
+  <p>Retouché à la main: le début coupé, la commande tapée remplacée par celle d'<code>install.sh</code> et sa ligne <code>[1/9] DOTBOX</code> ajoutée, le domaine devenu <code>dotbox.io</code> et l'adresse du serveur une adresse d'exemple (les colonnes gardées alignées). Le nom d'utilisateur reste <code>mathod</code>. Le reste est la vraie sortie. À refaire au propre par <code>install.sh</code>, sans retouche de la commande ni de la ligne [1/9], une fois la correction de D218 publiée dans une version.</p>
+  <div class="pap-cast" data-cast="install-clean.cast"><p class="pap-cast-none">Pas d'enregistrement sur ce PC.</p></div>
   </div>
-
-  <h3 id="enregistrement-echec">L'essai échoué (R9)</h3>
-  <p>Le premier essai, par <code>install.sh</code> et la v0.0.11: il s'arrête à l'étape CrowdSec.</p>
-  <div class="pap-cast" data-cast="install-failed.cast"><p class="pap-cast-none">Pas d'enregistrement sur ce PC.</p></div>
 
   <h2 id="remontees">Ce qu'on a remonté</h2>
   <p>Ce qui manque ou ne va pas, vu en chemin. Chaque remontée garde son numéro (R1, R2...) et renvoie vers le Journal quand elle y devient une décision, une question ou une feature.</p>
   <ul>
     <li><b>R1.</b> À l'étape User, le mot de passe d'Authelia n'était demandé qu'une fois. Corrigé: demandé deux fois. La question ne dit pas qu'il sert à la page de connexion web, à revoir (<a href="__DOC_JOURNAL__#d214"__DOC_JOURNAL_TARGET__>Journal, D214</a>).</li>
-    <li><b>R2.</b> La carte de fin affiche le mot de passe d'Authelia en clair. Elle devrait dire où le retrouver, ou la commande qui le montre (<a href="#p297">#297</a>). Le masquer à l'écran: <a href="__DOC_JOURNAL__#q126"__DOC_JOURNAL_TARGET__>Journal, Q126</a>.</li>
+    <li><b>R2.</b> La carte de fin affichait le mot de passe d'Authelia en clair. Corrigé: elle ne l'affiche plus jamais, seulement la commande qui le relit, et ses lignes sont User, Authelia password, Authelia verify, Log et Backup key, dans un seul bloc (<a href="#p297">#297</a>, <a href="__DOC_JOURNAL__#d220"__DOC_JOURNAL_TARGET__>Journal, D220</a>).</li>
     <li><b>R3.</b> Dans la carte de fin, les traits entre les colonnes n'étaient pas verts. Corrigé (<a href="#p298">#298</a>).</li>
     <li><b>R4.</b> Dans la carte de fin, certains composants sont <b><i>healthy</i></b>, d'autres <b><i>running</i></b>. Expliqué, on garde les deux (<a href="__DOC_JOURNAL__#d215"__DOC_JOURNAL_TARGET__>Journal, D215</a>).</li>
     <li><b>R5.</b> La post-installation était coupée en deux colonnes. Corrigé: une liste, le numéro et le texte, puis le lien dessous (<a href="#p300">#300A</a>, #300B gardée au cas où).</li>
@@ -44,21 +40,13 @@
 
   <h2 id="propositions">Propositions pour la carte de fin</h2>
   <p>La carte que <code>dotbox init</code> affiche à la fin, telle qu'elle est (en bleu) et telle que Claude propose de la changer (en vert), avec des valeurs d'exemple. Rien n'est changé dans le code avant la validation de Mathod95, numéro par numéro.</p>
-  <h3 id="p297">Le mot de passe d'Authelia (R2)</h3>
-  <div class="prop-old" data-prop="297">
-<pre>  │  User               admin  group admins                                    │
-  │  Authelia password  Xq7vR2mLp9sTe4KcWb8nZd3F  shown once                   │
-  ├────────────────────────────────────────────────────────────────────────────┤
-  │  Password           sudo dotbox authelia password  read it again           │
-  │  Verify             sudo dotbox authelia verification  code for a device   │</pre>
-  </div>
-  <div class="prop-new" data-prop="297">
-  <p>Le mot de passe n'est plus affiché, seulement la commande qui le relit. La ligne Password, devenue la même, disparaît.</p>
-<pre>  │  User               admin  group admins                                    │
-  │  Authelia password  sudo dotbox authelia password  kept for root           │
-  ├────────────────────────────────────────────────────────────────────────────┤
-  │  Verify             sudo dotbox authelia verification  code for a device   │</pre>
-  </div>
+  <h3 id="p297">Le mot de passe d'Authelia (R2), dicté</h3>
+  <p>Remplacée par la carte que Mathod95 a dictée (<a href="__DOC_JOURNAL__#d220"__DOC_JOURNAL_TARGET__>Journal, D220</a>): un seul bloc, sans séparation, et jamais le mot de passe.</p>
+<pre>  │ User               admin  group admins                                     │
+  │ Authelia password  sudo dotbox authelia password  kept for root            │
+  │ Authelia verify    sudo dotbox authelia verification  code for a device    │
+  │ Log                /opt/dotbox/logs/init-2026-12-04-0912.log  root only    │
+  │ Backup key         sudo cat /opt/dotbox/secrets/backup.key  save a copy    │</pre>
   <h3 id="p298">Les traits entre les colonnes (R3), validée</h3>
   <p>Les traits entre les colonnes en vert, comme le cadre, dans les deux tableaux.</p>
 <pre>  │ Component  │ Version   │ State       │ Address                             │
@@ -102,6 +90,9 @@
 </article>
 
 <!-- CSS -->
+/* le thème Dotbox du terminal de Mathod95, pour asciinema-player */
+.asciinema-player-theme-dotbox { --term-color-foreground: #B8B6B0; --term-color-background: #050505; --term-color-0: #2A2A28; --term-color-1: #F87171; --term-color-2: #10B981; --term-color-3: #F5B942; --term-color-4: #5AA9E6; --term-color-5: #C792EA; --term-color-6: #2DD4BF; --term-color-7: #B8B6B0; --term-color-8: #7D7B76; --term-color-9: #FCA5A5; --term-color-10: #23D18B; --term-color-11: #FCD34D; --term-color-12: #3B8EEA; --term-color-13: #DDB8F5; --term-color-14: #5EEAD4; --term-color-15: #F2F0E9; }
+.asciinema-player-theme-dotbox .ap-cursor { background-color: #10B981; }
 .pap-cast { margin: 8px 0 4px; border: 1px solid #2a2a2a; border-radius: 12px; overflow: hidden; background: #000; min-width: 0; }
 .pap-cast-none { margin: 0; padding: 18px; color: var(--muted); font-style: italic; }
 
@@ -132,7 +123,7 @@
       if (!r.ok) return;
       return player().then(function (AP) {
         box.innerHTML = "";
-        AP.create(cast, box, { idleTimeLimit: 2, fit: "width", terminalFontSize: "13px" });
+        AP.create(cast, box, { idleTimeLimit: 2, fit: "width", terminalFontSize: "13px", theme: "dotbox" });
       });
     }).catch(function () {});
   });

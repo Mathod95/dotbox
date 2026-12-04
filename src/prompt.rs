@@ -10,7 +10,7 @@ use std::io::IsTerminal;
 struct Base;
 impl Theme for Base {}
 
-/// Le thème de Dot Box: le rendu de cliclack, décalé de deux colonnes comme les étapes, avec une
+/// Le thème de DOTBOX: le rendu de cliclack, décalé de deux colonnes comme les étapes, avec une
 /// indication sous la question en cours (└  ...).
 struct Dot {
     hint: String,

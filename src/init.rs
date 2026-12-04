@@ -17,7 +17,7 @@ use crate::{
 
 #[derive(clap::Args)]
 pub struct Args {
-    /// User that runs the apps and Dot Box (asked if not given)
+    /// User that runs the apps and DOTBOX (asked if not given)
     #[arg(long, value_name = "NAME")]
     user: Option<String>,
 
@@ -267,7 +267,7 @@ fn steps(args: &Args) -> Result<(), String> {
 
     // 6. Authelia (portail auth.<domaine>, un compte au nom de l'utilisateur)
     ui::step("Authelia", "login page, password and 6-digit code");
-    let password = authelia::setup(
+    authelia::setup(
         &domain,
         &name,
         chosen.as_deref(),
@@ -286,8 +286,8 @@ fn steps(args: &Args) -> Result<(), String> {
         "{crowdsec_version}, SSH, Traefik and AppSec, bouncer {bouncer_version}"
     ));
 
-    // 8. le service de Dot Box, que la CLI appelle (D79, 11.7)
-    ui::step("Service", "the Dot Box service, behind the dotbox command");
+    // 8. le service de DOTBOX, que la CLI appelle (D79, 11.7)
+    ui::step("Service", "the DOTBOX service, behind the dotbox command");
     let service = serve::setup()?;
     // la sauvegarde (16.2, 16.6, D97): sa clé, et le timer qui suit backup.schedule
     if backup::ensure_key()? {
@@ -312,7 +312,6 @@ fn steps(args: &Args) -> Result<(), String> {
     let info = card::Info {
         password_kept: secrets::read(&authelia::password_secret(&name)).is_some(),
         user: name,
-        password,
         log: log::path().unwrap_or_default(),
         components: vec![
             Component {
@@ -340,7 +339,7 @@ fn steps(args: &Args) -> Result<(), String> {
                 address: String::new(),
             },
             Component {
-                name: "Dot Box".into(),
+                name: "DOTBOX".into(),
                 version: env!("CARGO_PKG_VERSION").into(),
                 state: match system::run("systemctl", &["is-active", "dotbox"]) {
                     Ok(s) if s == "active" => "running".into(),

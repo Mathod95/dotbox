@@ -23,13 +23,13 @@ fn runtime() -> Result<tokio::runtime::Runtime, String> {
 fn unreachable(e: &std::io::Error) -> String {
     match e.kind() {
         std::io::ErrorKind::NotFound => format!(
-            "the Dot Box service is not installed ({SOCKET} is missing): run sudo dotbox init, or add --local as root"
+            "the DOTBOX service is not installed ({SOCKET} is missing): run sudo dotbox init, or add --local as root"
         ),
         std::io::ErrorKind::PermissionDenied => format!(
             "{SOCKET} is for root and the dotbox group: sudo usermod -aG dotbox $USER, then log in again"
         ),
         _ => format!(
-            "the Dot Box service does not answer ({e}): sudo systemctl restart dotbox, or add --local as root"
+            "the DOTBOX service does not answer ({e}): sudo systemctl restart dotbox, or add --local as root"
         ),
     }
 }
@@ -42,7 +42,7 @@ async fn connect() -> Result<Sender, String> {
         .map_err(|e| unreachable(&e))?;
     let (sender, conn) = hyper::client::conn::http1::handshake(TokioIo::new(stream))
         .await
-        .map_err(|e| format!("the Dot Box service: {e}"))?;
+        .map_err(|e| format!("the DOTBOX service: {e}"))?;
     tokio::spawn(async move {
         let _ = conn.await;
     });
@@ -70,13 +70,13 @@ async fn call(method: Method, path: &str, body: Option<Value>) -> Result<Value, 
     let res = sender
         .send_request(request(method, path, body)?)
         .await
-        .map_err(|e| format!("the Dot Box service: {e}"))?;
+        .map_err(|e| format!("the DOTBOX service: {e}"))?;
     let code = res.status();
     let bytes = res
         .into_body()
         .collect()
         .await
-        .map_err(|e| format!("the Dot Box service: {e}"))?
+        .map_err(|e| format!("the DOTBOX service: {e}"))?
         .to_bytes();
     let v: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
     if code.is_success() {
@@ -86,7 +86,7 @@ async fn call(method: Method, path: &str, body: Option<Value>) -> Result<Value, 
             .get("error")
             .and_then(Value::as_str)
             .map(String::from)
-            .unwrap_or_else(|| format!("the Dot Box service answered {code}")))
+            .unwrap_or_else(|| format!("the DOTBOX service answered {code}")))
     }
 }
 
@@ -149,7 +149,7 @@ async fn job(
     let id = started
         .get("job")
         .and_then(Value::as_u64)
-        .ok_or("the Dot Box service gave no job")?;
+        .ok_or("the DOTBOX service gave no job")?;
     let mut sender = connect().await?;
     let mut res = sender
         .send_request(request(
@@ -158,16 +158,16 @@ async fn job(
             None,
         )?)
         .await
-        .map_err(|e| format!("the Dot Box service: {e}"))?;
+        .map_err(|e| format!("the DOTBOX service: {e}"))?;
     if res.status() != StatusCode::OK {
-        return Err(format!("the Dot Box service answered {}", res.status()));
+        return Err(format!("the DOTBOX service answered {}", res.status()));
     }
     let body = res.body_mut();
     let mut buf = String::new();
     let mut result = None;
     let mut failed = false;
     while let Some(frame) = body.frame().await {
-        let frame = frame.map_err(|e| format!("the Dot Box service: {e}"))?;
+        let frame = frame.map_err(|e| format!("the DOTBOX service: {e}"))?;
         let Some(data) = frame.data_ref() else {
             continue;
         };
@@ -195,7 +195,7 @@ async fn job(
             }
         }
     }
-    Err("the Dot Box service closed the job before its end".into())
+    Err("the DOTBOX service closed the job before its end".into())
 }
 
 pub fn install(args: &apps::InstallArgs) -> Result<(), String> {
@@ -412,7 +412,7 @@ pub fn logs(app: &str, tail: u32, follow: bool) -> Result<(), String> {
         let mut res = sender
             .send_request(request(Method::GET, &path, None)?)
             .await
-            .map_err(|e| format!("the Dot Box service: {e}"))?;
+            .map_err(|e| format!("the DOTBOX service: {e}"))?;
         if !res.status().is_success() {
             let bytes = res
                 .into_body()
@@ -424,12 +424,12 @@ pub fn logs(app: &str, tail: u32, follow: bool) -> Result<(), String> {
             return Err(v
                 .get("error")
                 .and_then(Value::as_str)
-                .unwrap_or("the Dot Box service refused")
+                .unwrap_or("the DOTBOX service refused")
                 .to_string());
         }
         let body = res.body_mut();
         while let Some(frame) = body.frame().await {
-            let frame = frame.map_err(|e| format!("the Dot Box service: {e}"))?;
+            let frame = frame.map_err(|e| format!("the DOTBOX service: {e}"))?;
             if let Some(data) = frame.data_ref() {
                 let mut out = std::io::stdout().lock();
                 if out.write_all(data).and_then(|_| out.flush()).is_err() {

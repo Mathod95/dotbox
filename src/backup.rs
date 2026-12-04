@@ -259,7 +259,7 @@ pub fn ensure_key() -> Result<bool, String> {
     let id = age::x25519::Identity::generate();
     let now = system::run("date", &["+%Y-%m-%dT%H:%M:%S%:z"]).unwrap_or_default();
     let text = format!(
-        "# created: {now}\n# public key: {}\n# Dot Box backup key: keep a copy off the server, the archives cannot be read without it.\n{}\n",
+        "# created: {now}\n# public key: {}\n# DOTBOX backup key: keep a copy off the server, the archives cannot be read without it.\n{}\n",
         id.to_public(),
         id.to_string().expose_secret()
     );
@@ -915,7 +915,7 @@ pub fn run(app: Option<&str>, to: Option<&str>, stream: bool, verbose: bool) -> 
             prepare_dir(d)?;
             say("check", &format!("{d} (700, root)"));
         }
-        // --stream: chaque destination doit accepter Dot Box avant qu'une app soit arrêtée
+        // --stream: chaque destination doit accepter DOTBOX avant qu'une app soit arrêtée
         if stream {
             for r in &remotes {
                 remote_list(r, None)?;
@@ -1148,7 +1148,7 @@ fn rclone_args(
     Ok(all)
 }
 
-/// La clé SSH de Dot Box pour sftp (D99, 3): créée la première fois, root seulement.
+/// La clé SSH de DOTBOX pour sftp (D99, 3): créée la première fois, root seulement.
 pub fn ensure_ssh_key() -> Result<bool, String> {
     if Path::new(SSH_KEY).exists() {
         return Ok(false);
@@ -1204,7 +1204,7 @@ fn ensure_known_host(host: &str) -> Result<Option<String>, String> {
     Ok(Some(print.unwrap_or(line)))
 }
 
-/// Prépare une destination sftp: la clé de Dot Box, l'empreinte de l'autre machine.
+/// Prépare une destination sftp: la clé de DOTBOX, l'empreinte de l'autre machine.
 fn prepare_sftp(r: &str) -> Result<(), String> {
     let Some(rest) = r.strip_prefix("sftp:") else {
         return Ok(());
@@ -1225,7 +1225,7 @@ fn prepare_sftp(r: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Un message clair quand l'autre machine refuse la clé de Dot Box.
+/// Un message clair quand l'autre machine refuse la clé de DOTBOX.
 fn explain(r: &str, e: String) -> String {
     let low = e.to_lowercase();
     if r.starts_with("sftp:") && low.contains("knownhosts") {
@@ -1240,7 +1240,7 @@ fn explain(r: &str, e: String) -> String {
     {
         let public = fs::read_to_string(format!("{SSH_KEY}.pub")).unwrap_or_default();
         return format!(
-            "{r} refuses the key of Dot Box: add this line to the account's authorized_keys there\n{}",
+            "{r} refuses the key of DOTBOX: add this line to the account's authorized_keys there\n{}",
             public.trim()
         );
     }
@@ -1338,7 +1338,7 @@ pub fn fetch(r: &str, local: &str, wanted: &[String]) -> Result<(), String> {
 pub fn units(settings: &Settings) -> Result<Vec<(&'static str, Option<String>)>, String> {
     let service = "# Écrit par dotbox (init, sync): la sauvegarde planifiée, backup.schedule de dotbox.yml (D97).
 [Unit]
-Description=Dot Box backup (backup.schedule in /opt/dotbox/dotbox.yml)
+Description=DOTBOX backup (backup.schedule in /opt/dotbox/dotbox.yml)
 After=dotbox.service docker.service
 Wants=dotbox.service
 
@@ -1351,7 +1351,7 @@ ExecStart=/usr/local/bin/dotbox backup
         format!(
             "# Écrit par dotbox (init, sync): backup.schedule de dotbox.yml, « {} » (D97).
 [Unit]
-Description=Dot Box backup, {}
+Description=DOTBOX backup, {}
 
 [Timer]
 OnCalendar={cal}

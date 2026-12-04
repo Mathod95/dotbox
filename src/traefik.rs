@@ -163,7 +163,7 @@ providers:
     endpoint: "tcp://socket-proxy:2375"
     exposedByDefault: false
     network: dotbox
-  # La porte web de Dot Box (11.13, D106): le service tourne sur le serveur, pas dans un
+  # La porte web de DOTBOX (11.13, D106): le service tourne sur le serveur, pas dans un
   # container. dotbox écrit son routeur dans ce dossier, relu quand un fichier change.
   file:
     directory: /etc/traefik/dynamic
@@ -196,7 +196,7 @@ pub const WEB_ROUTE: &str = "/opt/traefik/config/dynamic/dotbox.yml";
 pub fn web_route(domain: &str, gateway: &str, secret: &str, trusted: &Trusted) -> String {
     let (routers, middlewares) = trusted_router(domain, trusted);
     format!(
-        r#"# Écrit par dotbox (init, sync): la porte web de Dot Box (Journal, 11.13, D106).
+        r#"# Écrit par dotbox (init, sync): la porte web de DOTBOX (Journal, 11.13, D106).
 # Ne pas modifier: il est réécrit, et il porte un secret (root seulement).
 http:
   routers:
@@ -411,7 +411,7 @@ fn container_running(name: &str) -> bool {
 }
 
 /// Le joker *.domaine pointe-t-il vers ce serveur? Rend la raison courte du refus, sinon None.
-/// Seul le joker compte: Dot Box ne sert que des sous-domaines, le domaine lui-même peut pointer
+/// Seul le joker compte: DOTBOX ne sert que des sous-domaines, le domaine lui-même peut pointer
 /// ailleurs (un site web, par exemple). Un nom tiré au hasard teste le joker (Journal, D29).
 pub fn dns_problem(domain: &str) -> Option<String> {
     let mine = match system::run("ip", &["-o", "-4", "addr", "show", "scope", "global"]) {

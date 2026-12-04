@@ -1,4 +1,4 @@
-//! `sudo dotbox upgrade` (Journal, 13.8): Dot Box lui-même. La dernière release GitHub, son
+//! `sudo dotbox upgrade` (Journal, 13.8): DOTBOX lui-même. La dernière release GitHub, son
 //! SHA-256 vérifié comme le fait install.sh, l'ancien binaire gardé, puis le service redémarré.
 //! En root, sans le service: il remplace son propre binaire. Ne touche ni aux apps ni au core.
 
@@ -32,7 +32,7 @@ pub fn run(verbose: bool) -> Result<(), String> {
         return Err("dotbox upgrade replaces /usr/local/bin/dotbox: sudo dotbox upgrade".into());
     }
     apps::begin("upgrade", "", 1, verbose)?;
-    ui::step("Dot Box", "the latest release on GitHub");
+    ui::step("DOTBOX", "the latest release on GitHub");
     let current = env!("CARGO_PKG_VERSION");
     let mut changed = false;
     let result = (|| {

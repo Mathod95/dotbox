@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installe Dot Box: télécharge le binaire dotbox, vérifie son SHA-256 et lance `dotbox init`.
+# Installe DOTBOX: télécharge le binaire dotbox, vérifie son SHA-256 et lance `dotbox init`.
 #
 #   su -
 #   wget -qO- https://github.com/Mathod95/dotbox/releases/latest/download/install.sh | bash
@@ -10,7 +10,7 @@
 # Toute autre option est transmise à `dotbox init` (par exemple --user admin).
 #
 # Le script ne fait que ce qui doit se passer avant que le binaire tourne. Le reste (version du
-# système, sudo, utilisateur, Docker, Traefik, Authelia, CrowdSec, Dot Box) est le travail de
+# système, sudo, utilisateur, Docker, Traefik, Authelia, CrowdSec, DOTBOX) est le travail de
 # `dotbox init`. Tout le code est dans main(), appelée à la dernière ligne: si le téléchargement
 # du script est coupé en cours de route, rien ne s'exécute.
 
@@ -22,7 +22,7 @@ BASE_URL="https://github.com/${REPO}/releases/latest/download"
 BIN="/usr/local/bin/dotbox"
 TMP_DIR=""
 
-# Affichage (mockup final de CLI Output, D38): une seule ligne, [1/9] Dot Box, puis dotbox init
+# Affichage (mockup final de CLI Output, D38): une seule ligne, [1/9] DOTBOX, puis dotbox init
 # continue de [2/9] à [9/9]. Couleurs seulement dans un terminal.
 if [ -t 2 ]; then
   GREEN=$'\033[32m'; RED=$'\033[31m'; YELLOW=$'\033[33m'; DIM=$'\033[2m'; RESET=$'\033[0m'; CLEAR=$'\r\033[K'
@@ -33,7 +33,7 @@ PENDING=0
 
 # step MARQUE RÉSUMÉ [DURÉE]: la ligne de l'étape, sur 80 colonnes
 step() {
-  printf '%s  %s %s[1/9]%s %-13s %-49s %s%6s%s\n' "$CLEAR" "$1" "$DIM" "$RESET" "Dot Box" "$2" "$DIM" "${3:-}" "$RESET" >&2
+  printf '%s  %s %s[1/9]%s %-13s %-49s %s%6s%s\n' "$CLEAR" "$1" "$DIM" "$RESET" "DOTBOX" "$2" "$DIM" "${3:-}" "$RESET" >&2
 }
 say() { printf '  %-9s%s\n' "$1" "$2"; }
 die() {
@@ -84,7 +84,7 @@ main() {
   os="$(uname -s)"
   arch="$(uname -m)"
   if [ "$os" != "Linux" ] || [ "$arch" != "x86_64" ]; then
-    die "Dot Box runs on Linux amd64 only (this machine: ${os} ${arch})"
+    die "DOTBOX runs on Linux amd64 only (this machine: ${os} ${arch})"
   fi
 
   # wget: présent par défaut sur Debian et Ubuntu, contrairement à curl
@@ -99,7 +99,7 @@ main() {
   START="$(date +%s%N)"
   PENDING=1
   if [ -n "$CLEAR" ]; then
-    printf '  %s⠼%s %s[1/9]%s %-13s %s' "$YELLOW" "$RESET" "$DIM" "$RESET" "Dot Box" "downloading from GitHub" >&2
+    printf '  %s⠼%s %s[1/9]%s %-13s %s' "$YELLOW" "$RESET" "$DIM" "$RESET" "DOTBOX" "downloading from GitHub" >&2
   fi
   wget -q --https-only -O "${TMP_DIR}/${ASSET}" "${BASE_URL}/${ASSET}" \
     || die "could not download ${ASSET} from ${BASE_URL}"

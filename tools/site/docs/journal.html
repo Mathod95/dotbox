@@ -6613,7 +6613,19 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Pas de v0.0.12 pour un petit correctif",
       p: "Mathod95, le 4 décembre 2026, à la question de Claude (publier la correction de D218 en v0.0.12): « On ne pousse plus rien là, on attend d'avoir plus d'options à ajouter. Pour un simple petit correctif, on ne change rien! ». Puis: « Tu peux désinstaller et relancer l'installation en utilisant le nouveau binaire, ou pas? ».",
       reco: "(1) D218 reste en local, dans next, jusqu'à une version avec plus de choses dedans. (2) La réponse de Claude: oui, mais pas par install.sh, qui télécharge toujours la dernière release (la v0.0.11, avec le bug). Le binaire copié à la main dans /usr/local/bin, puis sudo dotbox init --ca letsencrypt-staging enregistré: la même installation, sans la ligne [1/9] du téléchargement, numérotée [1/8]. Pour le site, la ligne d'install.sh pourra être remise par retouche, ou l'enregistrement refait par install.sh à la prochaine version.",
-      refs: "D217, D218, Q128" }
+      refs: "D217, D218, Q128" },
+    { t: "La carte de fin: un seul bloc, et jamais le mot de passe d'Authelia",
+      p: "Mathod95, le 4 décembre 2026, en voyant l'enregistrement: « Pourquoi le mot de passe d'Authelia est encore visible? Pourquoi avoir Authelia password, et Password, et Verify! Fais un Authelia password, puis un Authelia verify. Ça me semble logique! Pas besoin de séparation en plus: User, Authelia password, Authelia verify, Log, Backup key, dans le même encadré! ».",
+      reco: "Encore visible parce que #297 attendait (Q126). Dicté, donc appliqué: src/card.rs, cinq lignes sans séparation, Authelia password montre sudo dotbox authelia password (kept for root), Authelia verify sudo dotbox authelia verification, puis Log et Backup key. Le mot de passe n'est plus jamais affiché (le champ password de la carte retiré). Un test le vérifie. Remplace #297, tranche Q126.",
+      refs: "#297, Q126, R2, N39" },
+    { t: "Le nom: DOTBOX dans le texte, dotbox dans les commandes",
+      p: "Mathod95, le 4 décembre 2026: « Et par pitié, dotbox c'est écrit en un seul mot, pas en deux! DOTBOX pour le texte classique et dotbox dans les commandes ».",
+      reco: "Appliqué tout de suite à ce que le binaire, install.sh et l'interface web affichent (src/, install.sh, web/), les fichiers attendus des tests et les deux lignes de l'aide sur la page CLI (le test les compare). Le nom affiché par l'application de code d'Authelia (display_name) devient DOTBOX aussi. Gardé en mémoire par Claude. Le reste du site, le Journal et CLAUDE.md contiennent encore « Dot Box » (plus de 600 fois): à remplacer avec l'accord de Mathod95.",
+      refs: "D220" },
+    { t: "L'enregistrement pour le site: dotbox.io, une IP d'exemple, mathod, le thème Dotbox",
+      p: "Mathod95, le 4 décembre 2026: « Le thème que tu m'as créé pour mon terminal VS Code, tu peux l'ajouter pour qu'il soit utilisé dans asciinema? Concernant le domaine, je veux *.dotbox.io. L'IP, tu changes par ce que tu veux, mais pas la mienne! Mon user, tu peux laisser mathod. L'essai échoué, tu peux le retirer! ». Puis il a fourni le thème (Windows Terminal, « Dotbox »), que Claude ne retrouvait pas.",
+      reco: "(1) Le domaine de test remplacé par dotbox.io, les IP par des adresses d'exemple (203.0.113.10...), l'écart de longueur repris dans le blanc suivant de la même ligne pour garder les colonnes. (2) mathod gardé. (3) Le thème Dotbox en CSS pour asciinema-player (fond #050505, texte #B8B6B0, les 16 couleurs). (4) L'essai échoué retiré de Pas à pas. Le tout dans #305, l'encadré bleu (à refaire au propre par install.sh).",
+      refs: "Q128, #305, D219" }
   ];
 
   var QUESTIONS = [
@@ -7408,14 +7420,14 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "Garder l'ordre de l'installation et le tiret."],
       reco: "Tranchée en D215: on garde l'ordre de l'installation et le tiret.",
       refs: "N39, D215" },
-    { n: 126, t: "Le mot de passe d'Authelia sur la carte de fin: le masquer, façon « cliquer pour voir »?",
+    { n: 126, done: "D220", t: "Le mot de passe d'Authelia sur la carte de fin: le masquer, façon « cliquer pour voir »?",
       p: "Mathod95, le 4 décembre 2026, sur R2 et #297: « J'imagine qu'on ne peut pas l'obstruer, le mot de passe, via cliclack? Comme le font parfois certaines applis, en mode spoil ou clic to show, etc.? ».",
       l: ["L'avis de Claude: pas de clic dans un terminal, et cliclack n'a rien pour ça. Le style « caché » d'ANSI (conceal) est ignoré par une partie des terminaux, et le texte reste dans le terminal, sélectionnable et enregistré par asciinema.",
           "Ne pas l'afficher du tout, seulement la commande qui le relit (#297).",
           "Une question « Show the Authelia password? », non par défaut: affiché seulement sur un oui, puis effacé de l'écran à la touche suivante. Reste visible le temps de le lire, donc dans un enregistrement.",
           "Le copier dans le presse-papiers du PC sans l'afficher (séquence OSC 52): marche dans une partie des terminaux, à travers SSH, sans garantie."],
-      reco: "Pas encore tranchée. #297 attend la réponse.",
-      refs: "N39, #297, Q123" },
+      reco: "Tranchée en D220: le mot de passe n'est plus jamais affiché, seulement la commande qui le relit.",
+      refs: "N39, #297, Q123, D220" },
     { n: 127, done: "D216", t: "Une commande pour tout désinstaller?",
       p: "Mathod95, le 4 décembre 2026: « On aurait une commande qui désinstalle tout Dot Box? Pour faire des tests, etc. Tu penses que c'est possible de tout remettre clean, comme si on n'avait jamais installé Dot Box dessus? Ou ça serait un gros chantier, avec toutes les apps, etc.? ».",
       l: ["L'avis de Claude: possible, un chantier moyen. Tout ce que Dot Box écrit est connu (relevé dans src/ le 4 décembre 2026): /opt/dotbox, /opt/traefik, /opt/authelia, /opt/crowdsec et /opt/<app>, les unités systemd (dotbox, dotbox-backup, dotbox-doctor, le bouncer de CrowdSec) et ses règles de pare-feu, /etc/logrotate.d/dotbox-traefik, /etc/modules-load.d/dotbox-*, /etc/ssh/sshd_config.d/00-dotbox.conf, le MOTD (dont /etc/motd, que Dot Box met déjà de côté), le groupe dotbox, /usr/local/bin/dotbox. Les apps ont déjà remove --purge.",
@@ -7717,7 +7729,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213, 214], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39, 215],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],

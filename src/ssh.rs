@@ -2,7 +2,7 @@
 //! dotbox sync. Un seul fichier, /etc/ssh/sshd_config.d/00-dotbox.conf, vérifié par sshd -t puis
 //! sshd -T, et SSH relu (reload: les sessions ouvertes restent). Un filet, comme netplan try:
 //! un minuteur systemd de 5 minutes remet SSH comme avant, sauf si `sudo dotbox ssh confirm` est
-//! tapé depuis une nouvelle connexion, qui prouve que la clé entre. Dot Box ne crée aucune clé.
+//! tapé depuis une nouvelle connexion, qui prouve que la clé entre. DOTBOX ne crée aucune clé.
 
 use std::path::PathBuf;
 
@@ -10,7 +10,7 @@ use crate::config::Config;
 use crate::out::say;
 use crate::system;
 
-/// Le fichier de Dot Box. 00: sshd garde la première valeur lue, et les VPS ont souvent un
+/// Le fichier de DOTBOX. 00: sshd garde la première valeur lue, et les VPS ont souvent un
 /// 50-cloud-init.conf qui remet PasswordAuthentication yes.
 pub const FILE: &str = "/etc/ssh/sshd_config.d/00-dotbox.conf";
 const MAIN: &str = "/etc/ssh/sshd_config";
@@ -71,7 +71,7 @@ impl Settings {
 
 pub fn conf(forwarding: bool) -> String {
     let mut t = String::from(
-        "# Écrit par Dot Box (ssh.hardened dans /opt/dotbox/dotbox.yml, D142): dotbox sync le réécrit.
+        "# Écrit par DOTBOX (ssh.hardened dans /opt/dotbox/dotbox.yml, D142): dotbox sync le réécrit.
 # Revenir en arrière: sudo dotbox config set ssh.hardened false, puis dotbox sync.
 PasswordAuthentication no
 KbdInteractiveAuthentication no

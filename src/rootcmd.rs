@@ -72,7 +72,7 @@ pub fn exec(app: &str, command: &[String]) -> Result<(), String> {
 pub fn template(app: &str) -> String {
     format!(
         "# compose.override.yml de {app}: tes changements à son compose.yml.\n\
-         # Dot Box réécrit compose.yml à chaque install et update, jamais ce fichier.\n\
+         # DOTBOX réécrit compose.yml à chaque install et update, jamais ce fichier.\n\
          # Enregistre et ferme l'éditeur: dotbox edit le vérifie, puis relance {app}.\n\
          # Sans changement, rien n'est fait.\n\
          #\n\

@@ -1,5 +1,5 @@
 //! `sudo dotbox uninstall` (Journal, Q127, R8 de Pas à pas): défait ce que `dotbox init` et
-//! `dotbox install` ont fait, dans l'ordre inverse, pour retrouver le serveur d'avant Dot Box.
+//! `dotbox install` ont fait, dans l'ordre inverse, pour retrouver le serveur d'avant DOTBOX.
 //! En root, sans le service (il est arrêté en chemin). Chaque action ne se fait que si la chose
 //! existe: la commande marche aussi après une installation partielle, et se relance sans risque.
 //! Gardés: /data (les médias), /backups (les archives), l'utilisateur et ses groupes, les paquets
@@ -70,9 +70,7 @@ pub fn plan(apps: &[String], user: Option<&str>, with_docker: bool, others: usiz
     out.push(
         "  Traefik, Authelia, CrowdSec and its firewall bouncer, with their /opt folders".into(),
     );
-    out.push(
-        "  the Dot Box service, the backup and night doctor timers, the dotbox network".into(),
-    );
+    out.push("  the DOTBOX service, the backup and night doctor timers, the dotbox network".into());
     out.push(
         "  the MOTD (Debian's is put back) and the SSH hardening file, if there is one".into(),
     );
@@ -82,7 +80,7 @@ pub fn plan(apps: &[String], user: Option<&str>, with_docker: bool, others: usiz
         out.push(format!(
             "  Docker: its packages, its repository, /var/lib/docker{}",
             if others > 0 {
-                format!(", and {others} container(s) that are not Dot Box's")
+                format!(", and {others} container(s) that are not DOTBOX's")
             } else {
                 String::new()
             }
@@ -140,7 +138,7 @@ fn remove_unit(name: &str, path: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Un compose de Dot Box: ses containers, ses volumes et ses images.
+/// Un compose de DOTBOX: ses containers, ses volumes et ses images.
 fn compose_down(compose: &str) {
     if exists(compose) {
         let _ = system::run(
@@ -164,7 +162,7 @@ fn docker_present() -> bool {
     system::run("docker", &["version", "--format", "{{.Server.Version}}"]).is_ok()
 }
 
-/// Les containers qui ne sont pas à Dot Box (ceux qui restent une fois tout le reste arrêté).
+/// Les containers qui ne sont pas à DOTBOX (ceux qui restent une fois tout le reste arrêté).
 fn other_containers(ours: &[String]) -> Vec<String> {
     system::run("docker", &["ps", "-a", "--format", "{{.Names}}"])
         .unwrap_or_default()
@@ -228,7 +226,7 @@ fn confirm(lines: &[String], yes: bool) -> Result<(), String> {
         );
     }
     let answer = prompt::input(
-        "Type uninstall to remove Dot Box from this server",
+        "Type uninstall to remove DOTBOX from this server",
         "anything else cancels",
         None,
         |_| Ok(()),
@@ -453,8 +451,8 @@ pub fn run(with_docker: bool, yes: bool, verbose: bool) -> Result<(), String> {
         };
         ui::done(&summary);
 
-        // 9. Dot Box: /opt/dotbox, le groupe, le raccourci, la commande
-        ui::step("Dot Box", "settings, secrets, command");
+        // 9. DOTBOX: /opt/dotbox, le groupe, le raccourci, la commande
+        ui::step("DOTBOX", "settings, secrets, command");
         remove_dir(OPT_DOTBOX)?;
         let _ = std::fs::remove_dir_all("/run/dotbox");
         if system::run("getent", &["group", serve::GROUP]).is_ok() {
@@ -472,7 +470,7 @@ pub fn run(with_docker: bool, yes: bool, verbose: bool) -> Result<(), String> {
     })();
     apps::finish(result)?;
     eprintln!();
-    eprintln!("  Dot Box is removed. Kept: /data, /backups, the users.");
+    eprintln!("  DOTBOX is removed. Kept: /data, /backups, the users.");
     eprintln!("  {}", console::style(format!("log: {log_path}")).dim());
     Ok(())
 }
@@ -510,7 +508,7 @@ mod tests {
         assert!(p.contains("the user admin"));
         assert!(p.contains("Docker (--docker removes it too)"));
         let p = plan(&[], None, true, 2).join("\n");
-        assert!(p.contains("2 container(s) that are not Dot Box's"));
+        assert!(p.contains("2 container(s) that are not DOTBOX's"));
         assert!(!p.contains("--docker removes it too"));
     }
 }

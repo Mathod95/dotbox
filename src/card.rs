@@ -1,5 +1,5 @@
-//! La carte de fin de `dotbox init` (mockup final de CLI Output): le compte et son mot de passe
-//! Authelia, les commandes pour le relire, le log, les composants installés, puis la
+//! La carte de fin de `dotbox init` (mockup final de CLI Output): le compte, les commandes qui
+//! relisent son mot de passe Authelia et le code de vérification (jamais le mot de passe, D220), le log, les composants installés, puis la
 //! post-installation avec la page Getting Started de chaque étape. Sur 80 colonnes, plus large
 //! seulement si le domaine est long.
 
@@ -18,8 +18,6 @@ pub struct Component {
 
 pub struct Info {
     pub user: String,
-    /// Some: le mot de passe vient d'être créé (affiché une fois). None: déjà gardé ou absent.
-    pub password: Option<String>,
     /// le mot de passe est gardé pour root (sudo dotbox authelia password)
     pub password_kept: bool,
     pub log: String,
@@ -129,11 +127,7 @@ pub fn render(info: &Info) -> Vec<String> {
 
     let mut out = Vec::new();
     // titre
-    let title = format!(
-        "{} {}",
-        style("✓").green(),
-        style("Dot Box is ready").bold()
-    );
+    let title = format!("{} {}", style("✓").green(), style("DOTBOX is ready").bold());
     let fill =
         inner + 4 - (5 + measure_text_width(&title) + 1 + 1 + info.elapsed.chars().count() + 3);
     out.push(format!(
@@ -149,26 +143,21 @@ pub fn render(info: &Info) -> Vec<String> {
         "User",
         &format!("{}{}", info.user, d("  group admins")),
     ));
-    let pw = match (&info.password, info.password_kept) {
-        (Some(p), _) => format!("{}{}", style(p).bold(), d("  shown once")),
-        (None, true) => d("kept for root, see the command below"),
-        (None, false) => d("not kept (account created before Dot Box kept it)"),
-    };
-    out.push(labeled(inner, "Authelia password", &pw));
-    out.push(grid(inner, '├', '┤', &[]));
+    // le mot de passe n'est jamais affiché (D220): la commande qui le relit, en root
     let cmd = |c: &str| style(c).blue().to_string();
-    out.push(labeled(
-        inner,
-        "Password",
-        &format!(
+    let pw = if info.password_kept {
+        format!(
             "{}{}",
             cmd("sudo dotbox authelia password"),
-            d("  read it again")
-        ),
-    ));
+            d("  kept for root")
+        )
+    } else {
+        d("not kept (account created before DOTBOX kept it)")
+    };
+    out.push(labeled(inner, "Authelia password", &pw));
     out.push(labeled(
         inner,
-        "Verify",
+        "Authelia verify",
         &format!(
             "{}{}",
             cmd("sudo dotbox authelia verification"),
@@ -258,7 +247,6 @@ mod tests {
     fn info(domain: &str) -> Info {
         Info {
             user: "admin".into(),
-            password: Some("Xq7vR2mLp9sTe4KcWb8nZd3F".into()),
             password_kept: true,
             log: "/opt/dotbox/logs/init-2026-11-16-1402.log".into(),
             components: vec![
@@ -305,6 +293,18 @@ mod tests {
         assert!(text.contains("│ CrowdSec   │ -         │ ○ later     │ -"));
         assert!(text.contains("├────────────┴───────────┴─────────────┴"));
         assert!(text.contains("│ User               admin  group admins"));
+        // D220: un seul bloc, sans séparation, et jamais le mot de passe
+        assert!(
+            lines[3].contains("│ Authelia password  sudo dotbox authelia password  kept for root")
+        );
+        assert!(
+            lines[4].contains(
+                "│ Authelia verify    sudo dotbox authelia verification  code for a device"
+            )
+        );
+        assert!(lines[5].contains("│ Log "));
+        assert!(lines[6].contains("│ Backup key "));
+        assert!(!text.contains("│ Password "));
         assert!(text.contains("│ 1. exit, then: exec su - admin"));
         assert!(
             text.contains("│    https://mathod95.github.io/dotbox/getting-started/installation/")

@@ -1,6 +1,6 @@
 //! `sudo dotbox trust`: les réseaux de confiance (D111, D113, D184, étape 20 du Journal).
 //! Depuis ces adresses, Authelia demande moins: `one_factor` (le mot de passe sans le code) ou
-//! `bypass` (sans connexion, et l'interface web de Dot Box reconnaît l'admin: Traefik pose
+//! `bypass` (sans connexion, et l'interface web de DOTBOX reconnaît l'admin: Traefik pose
 //! lui-même Remote-User et Remote-Groups pour ces adresses, D113).
 //! Dans dotbox.yml, sous `trusted_networks`: une liste de { name, address, policy }.
 //! Jamais l'adresse du réseau dotbox ni celle du serveur: tout ce qui passe par le proxy de

@@ -21,7 +21,7 @@ pub const UNAME: &str = "/etc/update-motd.d/10-uname";
 pub const ETC_MOTD: &str = "/etc/motd";
 /// La copie de /etc/motd, remise quand motd.enabled passe à false.
 pub const KEPT: &str = "/opt/dotbox/motd/etc-motd";
-/// Présent quand Dot Box a rendu 10-uname non exécutable: il le remet en partant.
+/// Présent quand DOTBOX a rendu 10-uname non exécutable: il le remet en partant.
 pub const UNAME_MARK: &str = "/opt/dotbox/motd/10-uname-was-executable";
 pub const CACHE: &str = "/opt/dotbox/motd.json";
 pub const TIMER: &str = "/etc/systemd/system/dotbox-doctor.timer";
@@ -35,7 +35,7 @@ const OLD: i64 = 2 * 86_400;
 
 /// Le script de pam_motd. timeout: un Docker qui ne répond plus ne bloque pas la connexion.
 pub const SCRIPT_TEXT: &str = "#!/bin/sh
-# Écrit par dotbox (init, sync): le message d'accueil de Dot Box, motd de /opt/dotbox/dotbox.yml (D86).
+# Écrit par dotbox (init, sync): le message d'accueil de DOTBOX, motd de /opt/dotbox/dotbox.yml (D86).
 [ -x /usr/local/bin/dotbox ] || exit 0
 exec timeout 5 /usr/local/bin/dotbox motd --login
 ";
@@ -98,7 +98,7 @@ pub struct Cache {
     /// les IP bannies par CrowdSec ces dernières 24 h
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bans: Option<Stamp<usize>>,
-    /// la dernière release de Dot Box
+    /// la dernière release de DOTBOX
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub release: Option<Stamp<String>>,
     /// les paquets Debian en attente, et ceux de sécurité
@@ -575,7 +575,7 @@ pub fn core_lines(list: &[status::Container], service_active: bool) -> Vec<Line>
     if !service_active {
         out.push(alert(
             Level::Error,
-            "the Dot Box service is not running".into(),
+            "the DOTBOX service is not running".into(),
             "sudo systemctl restart dotbox",
         ));
     }
@@ -623,7 +623,7 @@ pub fn update_lines(
             out.push(alert(
                 Level::Warn,
                 format!(
-                    "Dot Box {} is out, {}",
+                    "DOTBOX {} is out, {}",
                     r.value.trim_start_matches('v'),
                     ago(now - r.at)
                 ),
@@ -877,7 +877,7 @@ pub fn render(m: &Motd, style_name: &str) -> Vec<String> {
     let mut out = Vec::new();
     match style_name {
         "fastfetch" => {
-            let mut right = vec![format!("{} {title}", style("Dot Box").bold())];
+            let mut right = vec![format!("{} {title}", style("DOTBOX").bold())];
             right.extend(m.lines.iter().map(bare));
             right.push(style(footer(m)).dim().to_string());
             for i in 0..right.len().max(PICTO.len()) {
@@ -905,7 +905,7 @@ pub fn render(m: &Motd, style_name: &str) -> Vec<String> {
             out.push(style(footer(m)).dim().to_string());
         }
         _ => {
-            out.push(format!("{}  {} {title}", bar("┌"), style("Dot Box").bold()));
+            out.push(format!("{}  {} {title}", bar("┌"), style("DOTBOX").bold()));
             out.push(bar("│"));
             out.extend(m.lines.iter().map(marked));
             out.push(bar("│"));
@@ -942,7 +942,7 @@ pub fn units() -> Vec<(&'static str, String)> {
             SERVICE,
             "# Écrit par dotbox (init, sync): doctor chaque nuit, le catalogue relu et le cache du MOTD (D89).
 [Unit]
-Description=Dot Box nightly doctor, catalog and MOTD cache
+Description=DOTBOX nightly doctor, catalog and MOTD cache
 After=dotbox.service docker.service network-online.target
 Wants=network-online.target
 
@@ -956,7 +956,7 @@ ExecStart=/usr/local/bin/dotbox motd --refresh --quiet
             TIMER,
             "# Écrit par dotbox (init, sync): doctor chaque nuit, après la sauvegarde de 04:00 (D89).
 [Unit]
-Description=Dot Box nightly doctor
+Description=DOTBOX nightly doctor
 
 [Timer]
 OnCalendar=*-*-* 05:00:00
@@ -1018,12 +1018,12 @@ pub fn gaps(s: &Settings) -> Vec<(String, &'static str)> {
         }
         if Path::new(UNAME_MARK).exists() {
             out.push((
-                format!("{UNAME} made non-executable by Dot Box"),
+                format!("{UNAME} made non-executable by DOTBOX"),
                 "made executable again",
             ));
         }
         if Path::new(KEPT).exists() {
-            out.push((format!("{ETC_MOTD} emptied by Dot Box"), "put back"));
+            out.push((format!("{ETC_MOTD} emptied by DOTBOX"), "put back"));
         }
     }
     out
@@ -1078,7 +1078,7 @@ pub fn setup(s: &Settings) -> Result<String, String> {
     }
 }
 
-/// Le message de Debian, comme avant Dot Box: le script retiré, 10-uname et /etc/motd remis.
+/// Le message de Debian, comme avant DOTBOX: le script retiré, 10-uname et /etc/motd remis.
 pub fn restore_debian() -> Result<(), String> {
     if Path::new(SCRIPT).exists() {
         std::fs::remove_file(SCRIPT).map_err(|e| format!("cannot delete {SCRIPT}: {e}"))?;
@@ -1148,7 +1148,7 @@ pub fn login() {
             };
             print(&m, &s);
         }
-        Err(e) => crate::clack::put(&format!("Dot Box: {e}")),
+        Err(e) => crate::clack::put(&format!("DOTBOX: {e}")),
     }
 }
 
@@ -1306,7 +1306,7 @@ mod tests {
             texts,
             [
                 "2 apps behind: dotbox update --all",
-                "Dot Box 0.0.9 is out, 10 min ago: sudo dotbox upgrade",
+                "DOTBOX 0.0.9 is out, 10 min ago: sudo dotbox upgrade",
                 "3 Debian updates (1 security), 10 min ago: sudo apt update && sudo apt full-upgrade",
                 "reboot required: sudo reboot, when it suits you",
             ]
@@ -1419,7 +1419,7 @@ mod tests {
         let compact = render(&motd, "compact").join("\n");
         assert_eq!(
             compact,
-            "┌  Dot Box 0.0.6 · example.com
+            "┌  DOTBOX 0.0.6 · example.com
 │
 ◇  System    Debian 13 · up 3 days · load 0.42
 ◇  Apps      14 running · 1 stopped (sonarr)
@@ -1429,7 +1429,7 @@ mod tests {
         );
         let ff = render(&motd, "fastfetch");
         assert_eq!(ff.len(), 7);
-        assert_eq!(ff[0], "● ● ● ● ● ● ●   Dot Box 0.0.6 · example.com");
+        assert_eq!(ff[0], "● ● ● ● ● ● ●   DOTBOX 0.0.6 · example.com");
         assert_eq!(
             ff[1],
             "●           ●   System    Debian 13 · up 3 days · load 0.42"

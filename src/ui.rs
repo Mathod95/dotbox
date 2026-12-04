@@ -5,7 +5,7 @@
 //! `✓ [n/N] Nom  résumé  durée`. Les questions s'affichent sous la ligne de l'étape et
 //! disparaissent avec le reste. Le détail va dans le log (log.rs), et à l'écran avec --verbose.
 //!
-//! Lancé par install.sh (DOTBOX_INSTALLER=1), install.sh a déjà affiché [1/7] Dot Box: les étapes
+//! Lancé par install.sh (DOTBOX_INSTALLER=1), install.sh a déjà affiché [1/7] DOTBOX: les étapes
 //! vont de [2/9] à [9/9]. Seul, de [1/8] à [8/8].
 //!
 //! Dans le service (D79), une tâche (install, remove) tourne dans un processus lancé avec

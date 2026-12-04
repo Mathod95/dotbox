@@ -1,4 +1,4 @@
-//! Dot Box: le binaire qui installe et gère tout le reste (spécification: les pages Getting Started).
+//! DOTBOX: le binaire qui installe et gère tout le reste (spécification: les pages Getting Started).
 
 mod add;
 mod apps;
@@ -48,7 +48,7 @@ struct Cli {
     #[command(subcommand)]
     command: Command,
 
-    /// Do the work in this command, as root, without the Dot Box service (rescue over SSH)
+    /// Do the work in this command, as root, without the DOTBOX service (rescue over SSH)
     #[arg(long, global = true)]
     local: bool,
 
@@ -72,7 +72,7 @@ struct Cli {
 // L'aide ne liste que les commandes qui marchent vraiment: les autres arriveront à mesure.
 #[derive(Subcommand)]
 enum Command {
-    /// Set up the server: checks, sudo, the user that runs the apps, Docker, Traefik, Authelia, CrowdSec and the Dot Box service
+    /// Set up the server: checks, sudo, the user that runs the apps, Docker, Traefik, Authelia, CrowdSec and the DOTBOX service
     Init(init::Args),
 
     /// The core and the apps: version, state, address, and the last doctor's summary
@@ -100,7 +100,7 @@ enum Command {
         search: Option<String>,
     },
 
-    /// What Dot Box knows about an app: image, state, address, access, folders, ports
+    /// What DOTBOX knows about an app: image, state, address, access, folders, ports
     Info {
         #[arg(value_name = "APP")]
         app: String,
@@ -222,7 +222,7 @@ enum Command {
         verbose: bool,
     },
 
-    /// Remove Dot Box from this server: the apps, the core, the service (root). Keeps /data,
+    /// Remove DOTBOX from this server: the apps, the core, the service (root). Keeps /data,
     /// /backups and the users
     Uninstall {
         /// Remove Docker too: its packages, its repository and /var/lib/docker
@@ -233,10 +233,10 @@ enum Command {
         verbose: bool,
     },
 
-    /// The version of this command and of the Dot Box service
+    /// The version of this command and of the DOTBOX service
     Version,
 
-    /// Update Dot Box itself to the latest release (root)
+    /// Update DOTBOX itself to the latest release (root)
     Upgrade {
         /// Show every sub-step as it happens (they are always in the log)
         #[arg(long)]
@@ -270,7 +270,7 @@ enum Command {
         action: authelia_cmd::Action,
     },
 
-    /// Run the Dot Box service, which the CLI talks to (started by systemd: dotbox.service)
+    /// Run the DOTBOX service, which the CLI talks to (started by systemd: dotbox.service)
     // Caché de l'aide: on ne la tape pas soi-même (choix de Mathod95 du 20 novembre 2026).
     #[command(hide = true)]
     Serve,

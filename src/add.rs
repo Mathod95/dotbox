@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 /// Les apps ajoutées avec dotbox add.
 pub const LOCAL: &str = "/opt/dotbox/apps";
 
-/// Des clés du service qui n'ont pas leur place dans un manifest, et que Dot Box remplace.
+/// Des clés du service qui n'ont pas leur place dans un manifest, et que DOTBOX remplace.
 const IGNORED: &[&str] = &[
     "container_name",
     "restart",
@@ -146,7 +146,7 @@ fn environment(v: Option<&Value>) -> Result<Vec<(String, String)>, String> {
     for (k, v) in &out {
         if v.contains("${") || v.starts_with('$') {
             return Err(format!(
-                "environment {k}={v}: Dot Box does not read .env files, write the value itself"
+                "environment {k}={v}: DOTBOX does not read .env files, write the value itself"
             ));
         }
     }
@@ -167,7 +167,7 @@ pub fn manifest(compose: &str, name: &str, port: Option<u16>, from: &str) -> Res
         .collect();
     if names.len() != 1 {
         return Err(format!(
-            "{} services ({}): Dot Box installs apps of one container for now, an app with a database alongside comes later",
+            "{} services ({}): DOTBOX installs apps of one container for now, an app with a database alongside comes later",
             names.len(),
             names.join(", ")
         ));
@@ -184,7 +184,7 @@ pub fn manifest(compose: &str, name: &str, port: Option<u16>, from: &str) -> Res
             k if IGNORED.contains(&k) => ignored.push(k.to_string()),
             k => {
                 return Err(format!(
-                    "service {service}: {k} is not supported yet by Dot Box manifests"
+                    "service {service}: {k} is not supported yet by DOTBOX manifests"
                 ));
             }
         }
@@ -309,7 +309,7 @@ pub fn run(file: &str, name: &str, port: Option<u16>) -> Result<(), String> {
     if !a.ignored.is_empty() {
         line(
             "ignored",
-            &format!("{} (Dot Box sets them)", a.ignored.join(", ")),
+            &format!("{} (DOTBOX sets them)", a.ignored.join(", ")),
         );
     }
     line(

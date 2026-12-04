@@ -50,7 +50,7 @@ pub fn list(search: &str) -> Result<Vec<CatalogApp>, String> {
     Ok(names
         .into_iter()
         .filter_map(|n| {
-            // un manifest pour un Dot Box plus récent est passé, pas une erreur
+            // un manifest pour un DOTBOX plus récent est passé, pas une erreur
             let m = crate::add::load(&dir, &n).ok()?;
             let hit = s.is_empty() || n.contains(&s) || m.description.to_lowercase().contains(&s);
             hit.then(|| CatalogApp {

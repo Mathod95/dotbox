@@ -1,4 +1,4 @@
-// L'interface web de Dot Box (Journal, 11.19 à 11.26, D102): du JavaScript simple, sans framework,
+// L'interface web de DOTBOX (Journal, 11.19 à 11.26, D102): du JavaScript simple, sans framework,
 // qui appelle la même API que la CLI (/api/v1). Rien n'est gardé dans le navigateur (D105).
 (function () {
   "use strict";
@@ -538,7 +538,7 @@
   function render() {
     var v = current(), m = $("main"), mine = ++drawing;
     nav();
-    document.title = TITLES[v] + " · Dot Box";
+    document.title = TITLES[v] + " · DOTBOX";
     var fresh = el("div");
     fresh.className = "view";
     var wait = el("p", "loading", "Loading");

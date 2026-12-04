@@ -1087,7 +1087,7 @@ pub fn load(dir: &Path, app: &str) -> Result<Manifest, String> {
     {
         if parse_version(&min).is_some() && !supported(&min, current) {
             return Err(format!(
-                "{app} needs Dot Box {min} or newer, this is {current}: install a newer Dot Box first"
+                "{app} needs DOTBOX {min} or newer, this is {current}: install a newer DOTBOX first"
             ));
         }
     }
@@ -1101,7 +1101,7 @@ pub fn load(dir: &Path, app: &str) -> Result<Manifest, String> {
     }
     if !supported(&m.min_dotbox, current) {
         return Err(format!(
-            "{app} needs Dot Box {} or newer, this is {current}: install a newer Dot Box first",
+            "{app} needs DOTBOX {} or newer, this is {current}: install a newer DOTBOX first",
             m.min_dotbox
         ));
     }
@@ -1238,7 +1238,7 @@ pub fn load_core(dir: &Path, name: &str) -> Result<Core, String> {
     let path = dir.join("core").join(format!("{name}.yml"));
     let text = std::fs::read_to_string(&path).map_err(|e| match e.kind() {
         std::io::ErrorKind::NotFound => format!(
-            "no {name} in the core of the catalog ({}): a catalog for a newer Dot Box?",
+            "no {name} in the core of the catalog ({}): a catalog for a newer DOTBOX?",
             dir.display()
         ),
         _ => format!("cannot read {}: {e}", path.display()),
@@ -1251,7 +1251,7 @@ pub fn load_core(dir: &Path, name: &str) -> Result<Core, String> {
     {
         if parse_version(&min).is_some() && !supported(&min, current) {
             return Err(format!(
-                "{} needs Dot Box {min} or newer, this is {current}: install a newer Dot Box first",
+                "{} needs DOTBOX {min} or newer, this is {current}: install a newer DOTBOX first",
                 path.display()
             ));
         }
@@ -1266,7 +1266,7 @@ pub fn load_core(dir: &Path, name: &str) -> Result<Core, String> {
     }
     if !supported(&c.min_dotbox, current) {
         return Err(format!(
-            "{} needs Dot Box {} or newer, this is {current}: install a newer Dot Box first",
+            "{} needs DOTBOX {} or newer, this is {current}: install a newer DOTBOX first",
             path.display(),
             c.min_dotbox
         ));
@@ -1828,7 +1828,7 @@ mod tests {
         .unwrap();
         let e = load(&dir, "demo").unwrap_err();
         std::fs::remove_dir_all(&dir).unwrap();
-        assert!(e.contains("needs Dot Box 99.0.0"), "{e}");
+        assert!(e.contains("needs DOTBOX 99.0.0"), "{e}");
     }
 
     #[test]
