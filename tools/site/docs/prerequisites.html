@@ -69,11 +69,24 @@
     <li><b>The ports of some apps</b>, only if you install them: <code>56881</code> over TCP and UDP for qBittorrent's peers, <code>51820</code> over UDP for wg-easy's VPN. They are not web pages: they do not go through Traefik.</li>
   </ul>
   </div>
-  <div class="prop-new" data-prop="219">
+  <div class="prop-new" data-prop="219A">
   <ul>
     <li><b>Ports 80 and 443</b> open to the internet and free, for Traefik: 80 is used to get certificates and to redirect to HTTPS, 443 serves the apps. <code>dotbox init</code> stops if another service uses them.</li>
     <li><b>The SSH port</b> (22 or yours), for administration and emergency access.</li>
     <li><b>The ports of some apps</b>, only if you install them: <code>56881</code> over TCP and UDP for qBittorrent's peers, <code>51820</code> over UDP for wg-easy's VPN, <code>22000</code> over TCP and UDP for Syncthing's other devices. They are not web pages: they do not go through Traefik.</li>
+  </ul>
+  </div>
+  <div class="prop-new" data-prop="219B">
+  <ul>
+    <li><b>Ports 80 and 443</b> open to the internet and free, for Traefik: 80 is used to get certificates and to redirect to HTTPS, 443 serves the apps. <code>dotbox init</code> stops if another service uses them.</li>
+    <li><b>The SSH port</b> (22 or yours), for administration and emergency access.</li>
+    <li><b>The ports of some apps</b>, only if you install them. Their web interface goes through Traefik like any other app. These ports are for something else: other devices connect to them directly, without a browser, so they are published on the server, outside Traefik and Authelia.
+      <ul>
+        <li><b>qBittorrent</b>: <code>56881</code> over TCP and UDP, for the other BitTorrent peers.</li>
+        <li><b>wg-easy</b>: <code>51820</code> over UDP, for the WireGuard VPN of your devices, which log in with their own key.</li>
+        <li><b>Syncthing</b>: <code>22000</code> over TCP and UDP, for your other devices, which Syncthing knows by their device ID.</li>
+      </ul>
+    </li>
   </ul>
   </div>
   <p>If your hosting provider has a firewall in front of the server, open these ports there. Port 80 closed at the provider is the most common reason a certificate cannot be obtained.</p>
