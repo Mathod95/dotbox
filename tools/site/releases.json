@@ -7,7 +7,12 @@
         "fr": "Corrections",
         "en": "Fixes"
       },
-      "new": [],
+      "new": [
+        {
+          "fr": "CLI: `sudo dotbox uninstall` retire Dot Box du serveur, dans l'ordre inverse de l'installation: les apps, les minuteurs, le MOTD, le durcissement SSH, le service, CrowdSec et ses règles de pare-feu, Authelia, Traefik, `/opt/dotbox` et la commande. Garde `/data`, `/backups` et les utilisateurs. `--docker` retire aussi Docker",
+          "en": "CLI: `sudo dotbox uninstall` removes Dot Box from the server, in the reverse order of the installation: the apps, the timers, the MOTD, the SSH hardening, the service, CrowdSec and its firewall rules, Authelia, Traefik, `/opt/dotbox` and the command. Keeps `/data`, `/backups` and the users. `--docker` removes Docker too"
+        }
+      ],
       "changed": [
         {
           "fr": "CLI: la carte de fin de `sudo dotbox init`: les traits entre les colonnes en vert, une seule espace en début de ligne, et la post-installation en liste, le lien sous chaque étape",
