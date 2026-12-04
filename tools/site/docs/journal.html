@@ -7286,7 +7286,22 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "Avant toute publication: le fichier contient tout ce qui s'affiche (domaine, IP, nom d'utilisateur, peut-être le mot de passe d'Authelia sur la carte de fin). À remplacer par example.com, 203.0.113.10 et admin. Un nom plus court ou plus long peut décaler les cadres de la sortie: à vérifier au rejeu.",
           "Plus tard, Claude enregistre lui-même: possible si dotbox init tourne entièrement avec ses options, sans question, à vérifier. Chaque installation reste une écriture sur le serveur, avec l'accord de Mathod95."],
       reco: "Pas encore tranchée.",
-      refs: "D211, D213" }
+      refs: "D211, D213" },
+    { n: 124, t: "La carte de fin: healthy pour certains, running pour d'autres",
+      p: "Mathod95, le 4 décembre 2026 (N39, R4): « Pourquoi on a des containers qui sont rapportés comme healthy et d'autres en running? ».",
+      l: ["La raison, lue dans src/init.rs et src/crowdsec.rs: Docker et Dot Box ne sont pas des containers mais des services systemd. Leur état vient de systemctl is-active, qui dit seulement s'ils tournent: running. Traefik, Authelia et CrowdSec sont des containers avec un healthcheck: healthy veut dire que leur test de santé passe. Pour CrowdSec, il faut aussi que le bouncer pare-feu (un service systemd) tourne.",
+          "Garder les deux mots, qui disent deux choses différentes.",
+          "Un seul mot pour tout, et le détail dans dotbox status."],
+      reco: "Pas encore tranchée, on en parle.",
+      refs: "N39" },
+    { n: 125, t: "La carte de fin: le trou dans la colonne Address (Docker, CrowdSec)",
+      p: "Mathod95, le 4 décembre 2026 (N39, R7): « CrowdSec n'a pas de dashboard par défaut, c'est bien ça? Pareil pour Docker, j'imagine? Parce que du coup, ça fait Docker, Traefik, Authelia, CrowdSec, vu que c'est l'ordre des installations, mais ça me dérange, le trou que ça crée au niveau des adresses! ».",
+      l: ["Oui pour les deux. Docker n'a pas d'interface web. CrowdSec n'en a pas sur le serveur: il se lit avec sa commande cscli, et sa Console en ligne (app.crowdsec.net) est en option, avec un compte. Dot Box n'installe ni l'une ni l'autre.",
+          "Ranger d'abord ce qui a une adresse (Traefik, Authelia, Dot Box), puis Docker et CrowdSec.",
+          "Mettre autre chose qu'un tiret pour Docker et CrowdSec, par exemple une commande.",
+          "Garder l'ordre de l'installation et le tiret."],
+      reco: "Pas encore tranchée, on en parle.",
+      refs: "N39" }
   ];
 
 
@@ -7494,7 +7509,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Les 9 pull requests de Renovate du 3 décembre 2026, vérifiées avant la fusion",
       p: "Mathod95, le 3 décembre 2026: « Avant de poursuivre, il y a 9 pull requests et une issue ouvertes sur GitHub!! Tu peux faire en sorte de tout valider et tout vérifier? ».",
       reco: "(1) Les 9: autobrr v1.92.0 (#25), Wizarr v2026.12.0 (#23), Homarr v2.15.0 (#20), Tracearr 3.3.0 (#19), TimescaleDB pg18.7-ts2.32.2 pour Tracearr (#17), postgres 18.7 pour Jellystat (#16), qui v1.37.0 (#14), Prowlarr 3.1.0.5799-ls171 (#12), Traefik v3.8.0 (#11). Une ligne de manifest chacune. (2) CI: tout réussi, sauf « Les images existent » de #20. Vérifié par Claude dans les registres: v2.15.0 de Homarr existe, comme les 28 images du catalogue une fois les 9 fusionnées en local. Les 210 tests passent. (3) Notes de version lues: rien à changer dans les manifests. Traefik v3.8.0: aucun réglage de Dot Box touché par le guide de migration, trois failles corrigées. À vérifier à la réinstallation: le healthcheck, le plugin CrowdSec, la connexion par Authelia. Wizarr: tout le monde se reconnecte une fois, TRUST_PROXY_HEADERS (déjà dans le manifest) compte les visiteurs un par un, ses passkeys sont liées à la première adresse. Tracearr 3.3.0: revenir à 3.2 demande une sauvegarde d'avant la mise à jour. Homarr: sa migration se fait seule au démarrage. Prowlarr, qui, autobrr: rien. (4) Pas vérifié: le changelog de TimescaleDB (illisible). Une base existante garde son extension en 2.29.1 tant qu'ALTER EXTENSION timescaledb UPDATE n'est pas lancé, que l'image garde l'ancienne version n'est pas confirmé. PostgreSQL 18.1 à 18.7: pas de dump, mais des REINDEX conseillés pour certains index (bpchar, GIN, ltree, btree_gist). Sans effet sur le serveur de test, réinstallé à neuf. Pour plus tard: dotbox update ne lance ni ALTER EXTENSION ni REINDEX, et --rollback ne remet pas une base déjà migrée (Tracearr). (5) L'issue #4 est le Dependency Dashboard de Renovate, sa liste de suivi: elle reste ouverte, c'est normal. (6) main poussé le même jour avec l'accord de Mathod95, donné juste avant: GitHub a fermé les 9 comme fusionnées, plus aucune pull request ouverte. (7) L'issue #4, lue après le push sur la demande de Mathod95 (« Et l'issue? »): c'est le Dependency Dashboard, que Renovate tient à jour lui-même. Fermée, elle serait recréée. Sa section « Open » listait encore les 9, elle se vide au passage suivant de Renovate. En attente de son horaire (lundi avant 06:00, renovate.json): une pull request des crates Rust, age 0.12.1 vers 0.13.0, et dans Cargo.lock clap 4.6.10, hyper 1.13.0 et sha2 0.11.3. age passe à une version mineure en 0.x, qui peut changer son API: c'est lui qui chiffre les sauvegardes. À vérifier: les tests, et une archive faite avec 0.12 qui s'ouvre encore.",
-      refs: "7.14, D65, D212, D211" }
+      refs: "7.14, D65, D212, D211" },
+    { t: "La carte de fin de dotbox init, vue à la réinstallation pas à pas",
+      p: "Mathod95, le 4 décembre 2026, après sa première installation de la v0.0.10 sur le serveur de test reformaté, avec deux captures de la carte: « Pour moi, il y a deux soucis: le premier était le besoin de double mot de passe pour Authelia, qu'on vient de corriger! Le second est l'affichage en clair du mot de passe d'Authelia dans le récap!!! Il ne devrait pas s'afficher en clair, à la place on devrait indiquer où on peut le retrouver, ou la commande pour le voir!! Il y a des sections du tableau qui ne sont pas vertes! Pourquoi on a des containers rapportés comme healthy et d'autres en running? La partie post-installation, je ne vois pas pourquoi on la coupe [...] Dans pas à pas, rajoute la commande pour utiliser des certificats de staging!! On va faire plusieurs installs pour valider que tout est ok! Dans les deux premiers tableaux, l'écart de début de ligne est de 2 alors que tout le reste est de 1 [...] CrowdSec n'a pas de dashboard par défaut, c'est bien ça? Pareil pour Docker, j'imagine? [...] ça me dérange, le trou que ça crée au niveau des adresses! Note tout et on en parle ». Avant de modifier la CLI et la carte: des propositions blue/green dans Pas à pas.",
+      reco: "Rangé dans Pas à pas, « Ce qu'on a remonté »: R2 à R7. Propositions dans Pas à pas, sur la vraie sortie de src/card.rs avec des valeurs d'exemple: #297 (le mot de passe remplacé par sudo dotbox authelia password, la ligne Password retirée), #298 (les traits entre les colonnes en vert: aujourd'hui grisés, d(\"│\") dans cells()), #299 (une espace en début de ligne au lieu de deux, labeled()), #300A et #300B (la post-installation sans colonne #, le lien aligné sous le texte ou au début de la ligne). Ajoutée directement dans Pas à pas, sur sa demande: la commande d'installation avec --ca letsencrypt-staging (bash -s -- passe l'option à install.sh, qui la transmet à dotbox init). Q124 (healthy et running) et Q125 (le trou des adresses) restent à discuter.",
+      refs: "D211, D213, D214, Q124, Q125, #297, #298, #299, #300" }
   ];
 
   var LABELS = { fait: "fait", echec: "échec", propose: "proposé", valide: "validé", refuse: "refusé", remplace: "remplacé", backlog: "backlog" };
@@ -7573,9 +7592,9 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "19": [119], "20": [105, 106, 115], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
+    "6": [22, 23, 27, 124, 125], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "19": [119], "20": [105, 106, 115], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
   };
-  var NHOME = { "sans": [34], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20] };
+  var NHOME = { "6": [39], "sans": [34], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20] };
   var placed = {};
   function jOf(key) {
     var nums = HOME[key] || [];
