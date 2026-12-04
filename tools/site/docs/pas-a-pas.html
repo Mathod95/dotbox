@@ -12,8 +12,21 @@
 <pre><span class="p">#</span> wget -qO- https://github.com/Mathod95/dotbox/releases/latest/download/install.sh | bash -s -- --ca letsencrypt-staging</pre>
 
   <h2 id="enregistrement">L'enregistrement</h2>
-  <p>L'installation en staging, enregistrée avec asciinema le 4 décembre 2026, telle quelle. Celle-ci s'arrête sur l'échec de R9 (<a href="__DOC_JOURNAL__#q128"__DOC_JOURNAL_TARGET__>Journal, Q128</a>). Brute: elle contient le vrai domaine et l'adresse du serveur, donc elle ne vit que sur le PC, hors du repo (<code>tools/site/private-casts/</code>, ignoré par Git), et seulement dans le site local. La version nettoyée viendra ensuite.</p>
-  <div id="pap-cast" class="pap-cast"><p class="pap-cast-none">Pas d'enregistrement sur ce PC.</p></div>
+  <p>L'installation en staging, enregistrée avec asciinema le 4 décembre 2026 (<a href="__DOC_JOURNAL__#q128"__DOC_JOURNAL_TARGET__>Journal, Q128</a>). Les fichiers contiennent le vrai domaine et l'adresse du serveur: ils ne vivent que sur le PC, hors du repo (<code>tools/site/private-casts/</code>, ignoré par Git), et seulement dans le site local. La version nettoyée viendra ensuite.</p>
+
+  <h3 id="enregistrement-brut">Brut</h3>
+  <p>Tel quel, avec le binaire corrigé (D218) posé à la main, puis <code>dotbox init --ca letsencrypt-staging</code>. Le début montre la connexion en root et <code>export DOTBOX_INSTALLER=1</code>, pour que <code>init</code> numérote ses étapes comme après <code>install.sh</code>.</p>
+  <div class="pap-cast" data-cast="install-raw.cast"><p class="pap-cast-none">Pas d'enregistrement sur ce PC.</p></div>
+
+  <h3 id="enregistrement-retouche">Retouché</h3>
+  <div class="prop-old" data-prop="305">
+  <p>Retouché à la main: le début coupé, la commande tapée remplacée par celle d'<code>install.sh</code>, et sa ligne <code>[1/9] Dot Box</code> ajoutée. Le reste est la vraie sortie. À refaire au propre par <code>install.sh</code>, sans retouche, une fois la correction de D218 publiée dans une version.</p>
+  <div class="pap-cast" data-cast="install-retouched.cast"><p class="pap-cast-none">Pas d'enregistrement sur ce PC.</p></div>
+  </div>
+
+  <h3 id="enregistrement-echec">L'essai échoué (R9)</h3>
+  <p>Le premier essai, par <code>install.sh</code> et la v0.0.11: il s'arrête à l'étape CrowdSec.</p>
+  <div class="pap-cast" data-cast="install-failed.cast"><p class="pap-cast-none">Pas d'enregistrement sur ce PC.</p></div>
 
   <h2 id="remontees">Ce qu'on a remonté</h2>
   <p>Ce qui manque ou ne va pas, vu en chemin. Chaque remontée garde son numéro (R1, R2...) et renvoie vers le Journal quand elle y devient une décision, une question ou une feature.</p>
@@ -94,23 +107,33 @@
 
 <!-- JS -->
 (function () {
-  var box = document.getElementById("pap-cast");
-  if (!box) return;
-  var CAST = "install-raw.cast";
-  var V = "3.10.0";
-  var base = "https://cdn.jsdelivr.net/npm/asciinema-player@" + V + "/dist/bundle/";
-  fetch(CAST, { method: "HEAD" }).then(function (r) {
-    if (!r.ok) return;
-    var css = document.createElement("link");
-    css.rel = "stylesheet";
-    css.href = base + "asciinema-player.css";
-    document.head.appendChild(css);
-    var js = document.createElement("script");
-    js.src = base + "asciinema-player.min.js";
-    js.onload = function () {
-      box.innerHTML = "";
-      window.AsciinemaPlayer.create(CAST, box, { idleTimeLimit: 2, fit: "width", terminalFontSize: "13px" });
-    };
-    document.head.appendChild(js);
-  }).catch(function () {});
+  var boxes = Array.prototype.slice.call(document.querySelectorAll("[data-cast]"));
+  if (!boxes.length) return;
+  var base = "https://cdn.jsdelivr.net/npm/asciinema-player@3.10.0/dist/bundle/";
+  var loading = null;
+  function player() {
+    if (loading) return loading;
+    loading = new Promise(function (ok, ko) {
+      var css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = base + "asciinema-player.css";
+      document.head.appendChild(css);
+      var js = document.createElement("script");
+      js.src = base + "asciinema-player.min.js";
+      js.onload = function () { ok(window.AsciinemaPlayer); };
+      js.onerror = ko;
+      document.head.appendChild(js);
+    });
+    return loading;
+  }
+  boxes.forEach(function (box) {
+    var cast = box.getAttribute("data-cast");
+    fetch(cast, { method: "HEAD" }).then(function (r) {
+      if (!r.ok) return;
+      return player().then(function (AP) {
+        box.innerHTML = "";
+        AP.create(cast, box, { idleTimeLimit: 2, fit: "width", terminalFontSize: "13px" });
+      });
+    }).catch(function () {});
+  });
 })();
