@@ -15,12 +15,12 @@
   <p>L'installation en staging, enregistrée avec asciinema le 4 décembre 2026 (<a href="__DOC_JOURNAL__#q128"__DOC_JOURNAL_TARGET__>Journal, Q128</a>). Les fichiers contiennent le vrai domaine et l'adresse du serveur: ils ne vivent que sur le PC, hors du repo (<code>tools/site/private-casts/</code>, ignoré par Git), et seulement dans le site local.</p>
 
   <h3 id="enregistrement-brut">Brut</h3>
-  <p>Tel quel, avec le binaire corrigé (D218) posé à la main, puis <code>dotbox init --ca letsencrypt-staging</code>. Le début montre la connexion SSH, <code>sudo -i</code> et <code>export DOTBOX_INSTALLER=1</code>, pour que <code>init</code> numérote ses étapes comme après <code>install.sh</code>. Après la carte, l'étape 1 de la post-installation (<code>exit</code>, <code>exec su - mathod</code>) puis <code>dotbox motd</code>, le message affiché à chaque connexion SSH.</p>
+  <p>Tel quel, dans un terminal de 140 colonnes sur 80 lignes: la connexion <code>ssh</code>, <code>su -</code>, puis <code>dotbox init --ca letsencrypt-staging</code> avec le binaire corrigé (D218) posé à la main. <code>DOTBOX_INSTALLER=1</code>, mis dans le <code>.bashrc</code> de root le temps de l'enregistrement, fait numéroter les étapes comme après <code>install.sh</code>. Après la carte, l'étape 1 de la post-installation: <code>exit</code>, <code>exit</code>, puis une nouvelle connexion <code>ssh</code>, où le MOTD s'affiche tout seul.</p>
   <div class="pap-cast" data-cast="install-raw.cast"><p class="pap-cast-none">Pas d'enregistrement sur ce PC.</p></div>
 
   <h3 id="enregistrement-modifie">Modifié</h3>
   <div class="prop-old" data-prop="305">
-  <p>Retouché à la main: le début coupé, la commande tapée remplacée par celle d'<code>install.sh</code> et sa ligne <code>[1/9] DOTBOX</code> ajoutée, le domaine devenu <code>dotbox.io</code> et l'adresse du serveur une adresse d'exemple (les colonnes gardées alignées). Le nom d'utilisateur reste <code>mathod</code>. Le reste est la vraie sortie. À refaire au propre par <code>install.sh</code>, sans retouche de la commande ni de la ligne [1/9], une fois la correction de D218 publiée dans une version.</p>
+  <p>Retouché à la main: <code>ssh dotbox-test</code> devient <code>ssh mathod@dotbox.io</code>, la commande <code>dotbox init</code> devient celle d'<code>install.sh</code> avec sa ligne <code>[1/9] DOTBOX</code>, le domaine devient <code>dotbox.io</code> et les adresses IP des adresses d'exemple (les colonnes gardées alignées). Le nom d'utilisateur reste <code>mathod</code>. Le reste est la vraie sortie. À refaire au propre par <code>install.sh</code>, sans retouche de la commande ni de la ligne [1/9], une fois la correction de D218 publiée dans une version.</p>
   <div class="pap-cast" data-cast="install-clean.cast"><p class="pap-cast-none">Pas d'enregistrement sur ce PC.</p></div>
   </div>
 
@@ -91,8 +91,8 @@
 
 <!-- CSS -->
 /* le thème Dotbox du terminal de Mathod95, pour asciinema-player */
-.asciinema-player-theme-dotbox { --term-color-foreground: #B8B6B0; --term-color-background: #050505; --term-color-0: #2A2A28; --term-color-1: #F87171; --term-color-2: #10B981; --term-color-3: #F5B942; --term-color-4: #5AA9E6; --term-color-5: #C792EA; --term-color-6: #2DD4BF; --term-color-7: #B8B6B0; --term-color-8: #7D7B76; --term-color-9: #FCA5A5; --term-color-10: #23D18B; --term-color-11: #FCD34D; --term-color-12: #3B8EEA; --term-color-13: #DDB8F5; --term-color-14: #5EEAD4; --term-color-15: #F2F0E9; }
-.asciinema-player-theme-dotbox .ap-cursor { background-color: #10B981; }
+.ap-player.asciinema-player-theme-dotbox, .asciinema-player-theme-dotbox .ap-player { --term-color-foreground: #B8B6B0; --term-color-background: #050505; --term-color-0: #2A2A28; --term-color-1: #F87171; --term-color-2: #10B981; --term-color-3: #F5B942; --term-color-4: #5AA9E6; --term-color-5: #C792EA; --term-color-6: #2DD4BF; --term-color-7: #B8B6B0; --term-color-8: #7D7B76; --term-color-9: #FCA5A5; --term-color-10: #23D18B; --term-color-11: #FCD34D; --term-color-12: #3B8EEA; --term-color-13: #DDB8F5; --term-color-14: #5EEAD4; --term-color-15: #F2F0E9; }
+.ap-player.asciinema-player-theme-dotbox .ap-cursor { background-color: #10B981; }
 .pap-cast { margin: 8px 0 4px; border: 1px solid #2a2a2a; border-radius: 12px; overflow: hidden; background: #000; min-width: 0; }
 .pap-cast-none { margin: 0; padding: 18px; color: var(--muted); font-style: italic; }
 
@@ -123,7 +123,10 @@
       if (!r.ok) return;
       return player().then(function (AP) {
         box.innerHTML = "";
-        AP.create(cast, box, { idleTimeLimit: 2, fit: "width", terminalFontSize: "13px", theme: "dotbox" });
+        var opts = { idleTimeLimit: 2, fit: "width", terminalFontSize: "13px", theme: "dotbox" };
+        var poster = box.getAttribute("data-poster") || (location.hash.indexOf("poster=") >= 0 ? "npt:" + location.hash.split("poster=")[1] : "");
+        if (poster) opts.poster = poster;
+        AP.create(cast, box, opts);
       });
     }).catch(function () {});
   });
