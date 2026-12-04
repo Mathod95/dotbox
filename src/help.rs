@@ -32,11 +32,11 @@ pub const GROUPS: &[(&str, &[Entry])] = &[
                 "[--refresh] [--style <s>]",
                 "The SSH welcome message, as at login",
             ),
-            ("upgrade", "", "Update DOTBOX itself (sudo)"),
+            ("upgrade", "", "Update Dotbox itself (sudo)"),
             (
                 "uninstall",
                 "[--docker]",
-                "Remove DOTBOX, keep /data and /backups (sudo)",
+                "Remove Dotbox, keep /data and /backups (sudo)",
             ),
             ("ssh confirm", "", "Keep the SSH hardening (sudo)"),
             ("version", "", "This command's version and the service's"),
@@ -204,7 +204,7 @@ pub fn text() -> String {
     let mut s = String::new();
     s += &format!(
         "{}{}\n\n",
-        style(format!("DOTBOX {}", env!("CARGO_PKG_VERSION"))).bold(),
+        style(format!("Dotbox {}", env!("CARGO_PKG_VERSION"))).bold(),
         style(" · self-hosted apps on Docker Compose, behind Traefik and Authelia").dim()
     );
     s += &format!(

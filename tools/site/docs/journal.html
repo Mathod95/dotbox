@@ -6646,7 +6646,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "L'enregistrement pour le site: dotbox.io, une IP d'exemple, mathod, le thème Dotbox",
       p: "Mathod95, le 4 décembre 2026: « Le thème que tu m'as créé pour mon terminal VS Code, tu peux l'ajouter pour qu'il soit utilisé dans asciinema? Concernant le domaine, je veux *.dotbox.io. L'IP, tu changes par ce que tu veux, mais pas la mienne! Mon user, tu peux laisser mathod. L'essai échoué, tu peux le retirer! ». Puis il a fourni le thème (Windows Terminal, « Dotbox »), que Claude ne retrouvait pas.",
       reco: "(1) Le domaine de test remplacé par dotbox.io, les IP par des adresses d'exemple (203.0.113.10...), l'écart de longueur repris dans le blanc suivant de la même ligne pour garder les colonnes. (2) mathod gardé. (3) Le thème Dotbox en CSS pour asciinema-player (fond #050505, texte #B8B6B0, les 16 couleurs). (4) L'essai échoué retiré de Pas à pas. Le tout dans #305, l'encadré bleu (à refaire au propre par install.sh).",
-      refs: "Q128, #305, D219" }
+      refs: "Q128, #305, D219" },
+    { t: "Dotbox dans le terminal",
+      p: "Mathod95, le 4 décembre 2026, en voyant l'enregistrement: « Dans le terminal, tu utilises DOTBOX!! Je veux Dotbox! ».",
+      reco: "Complète D221: Dotbox dans tout ce que le terminal affiche (src/, install.sh, la ligne [1/9], la carte « Dotbox is ready », le MOTD, l'aide, les messages, les unités systemd et le nom de l'application de code d'Authelia), DOTBOX dans le texte courant (le site), dotbox dans les commandes. Les noms techniques (DOTBOX_INSTALLER, DOTBOX_EVENTS) ne changent pas, ni les commentaires du code. Les deux lignes de l'aide sur la page CLI suivent (le test les compare). 213 tests passent. Dans l'enregistrement modifié: DOTBOX remplacé par Dotbox (même longueur). Gardé en mémoire par Claude.",
+      refs: "D221, Q128" }
   ];
 
   var QUESTIONS = [
@@ -7469,7 +7473,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       l: ["La réponse de Claude, vérifiée sur le serveur (lecture de /etc/pam.d): le MOTD est affiché par pam_motd, que Debian ne met que dans /etc/pam.d/sshd et /etc/pam.d/login (une connexion SSH, ou la console). /etc/pam.d/su n'en a pas: su - ouvre une session de connexion sans MOTD. Il faut donc une nouvelle connexion SSH.",
           "Garder ça: le MOTD à chaque connexion SSH, comme Debian.",
           "L'afficher aussi après su - (un script dans /etc/profile.d, lu par chaque shell de connexion): mais il s'afficherait deux fois à une connexion SSH, sauf à le détecter."],
-      reco: "Pas encore tranchée. Le vide: la hauteur des enregistrements ramenée de 80 à 72 lignes (rien de coupé en haut, vérifié à l'image).",
+      reco: "Pas encore tranchée. Le vide: la hauteur des enregistrements ramenée de 80 à 72 lignes (rien de coupé en haut, vérifié à l'image). Mathod95, ensuite: « Q129 peut être intéressant, ça éviterait l'étape déconnexion, mais oui, il faut que ça s'affiche une seule fois! ». La proposition de Claude: ne plus passer par /etc/update-motd.d, mais par un script /etc/profile.d/dotbox-motd.sh, lu par chaque shell de connexion interactif. Une seule fois par connexion SSH, et une fois après su - ou sudo -i. Pour un compte hors du groupe dotbox (sans accès au service), rien ne s'affiche, sans erreur. À coder avec l'accord de Mathod95. Puis la longueur de l'enregistrement: « L'enregistrement est long, il ne devait pas être plus court avec un flag que tu avais proposé? »: -i 2 était là, mais il ne raccourcit que les pauses sans rien à l'écran, et les attentes de l'installation sont des animations. Le modifié accélère ces animations (speed.py, 2 s au plus chacune): 60 s au lieu de 215.",
       refs: "D86, J413, Q128" }
   ];
 
@@ -7757,7 +7761,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213, 214], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39, 215],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],

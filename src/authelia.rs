@@ -228,7 +228,7 @@ theme: 'auto'
 totp:
   issuer: '{domain}'
 webauthn:
-  display_name: 'DOTBOX'
+  display_name: 'Dotbox'
 duo_api:
   disable: true
 

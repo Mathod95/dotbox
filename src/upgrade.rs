@@ -32,7 +32,7 @@ pub fn run(verbose: bool) -> Result<(), String> {
         return Err("dotbox upgrade replaces /usr/local/bin/dotbox: sudo dotbox upgrade".into());
     }
     apps::begin("upgrade", "", 1, verbose)?;
-    ui::step("DOTBOX", "the latest release on GitHub");
+    ui::step("Dotbox", "the latest release on GitHub");
     let current = env!("CARGO_PKG_VERSION");
     let mut changed = false;
     let result = (|| {

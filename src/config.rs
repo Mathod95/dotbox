@@ -224,7 +224,7 @@ impl Config {
     pub fn render(&self) -> Result<String, String> {
         let body = serde_yaml_ng::to_string(&self.with_defaults()).map_err(|e| e.to_string())?;
         Ok(format!(
-            "# DOTBOX settings, explained at {}dotbox-yml/\n{body}",
+            "# Dotbox settings, explained at {}dotbox-yml/\n{body}",
             crate::card::DOCS
         ))
     }
@@ -358,7 +358,7 @@ mod tests {
         assert_eq!(again.get("domain").as_deref(), Some("example.org"));
         assert_eq!(again.get("ca").as_deref(), Some("letsencrypt-staging"));
         assert!(text.contains("future:"));
-        assert!(text.starts_with("# DOTBOX"));
+        assert!(text.starts_with("# Dotbox"));
     }
 
     #[test]

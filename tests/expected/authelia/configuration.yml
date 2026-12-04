@@ -13,7 +13,7 @@ theme: 'auto'
 totp:
   issuer: 'example.com'
 webauthn:
-  display_name: 'DOTBOX'
+  display_name: 'Dotbox'
 duo_api:
   disable: true
 

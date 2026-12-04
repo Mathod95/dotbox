@@ -71,7 +71,7 @@ impl Settings {
 
 pub fn conf(forwarding: bool) -> String {
     let mut t = String::from(
-        "# Écrit par DOTBOX (ssh.hardened dans /opt/dotbox/dotbox.yml, D142): dotbox sync le réécrit.
+        "# Écrit par Dotbox (ssh.hardened dans /opt/dotbox/dotbox.yml, D142): dotbox sync le réécrit.
 # Revenir en arrière: sudo dotbox config set ssh.hardened false, puis dotbox sync.
 PasswordAuthentication no
 KbdInteractiveAuthentication no

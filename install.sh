@@ -33,7 +33,7 @@ PENDING=0
 
 # step MARQUE RÉSUMÉ [DURÉE]: la ligne de l'étape, sur 80 colonnes
 step() {
-  printf '%s  %s %s[1/9]%s %-13s %-49s %s%6s%s\n' "$CLEAR" "$1" "$DIM" "$RESET" "DOTBOX" "$2" "$DIM" "${3:-}" "$RESET" >&2
+  printf '%s  %s %s[1/9]%s %-13s %-49s %s%6s%s\n' "$CLEAR" "$1" "$DIM" "$RESET" "Dotbox" "$2" "$DIM" "${3:-}" "$RESET" >&2
 }
 say() { printf '  %-9s%s\n' "$1" "$2"; }
 die() {
@@ -84,7 +84,7 @@ main() {
   os="$(uname -s)"
   arch="$(uname -m)"
   if [ "$os" != "Linux" ] || [ "$arch" != "x86_64" ]; then
-    die "DOTBOX runs on Linux amd64 only (this machine: ${os} ${arch})"
+    die "Dotbox runs on Linux amd64 only (this machine: ${os} ${arch})"
   fi
 
   # wget: présent par défaut sur Debian et Ubuntu, contrairement à curl
@@ -99,7 +99,7 @@ main() {
   START="$(date +%s%N)"
   PENDING=1
   if [ -n "$CLEAR" ]; then
-    printf '  %s⠼%s %s[1/9]%s %-13s %s' "$YELLOW" "$RESET" "$DIM" "$RESET" "DOTBOX" "downloading from GitHub" >&2
+    printf '  %s⠼%s %s[1/9]%s %-13s %s' "$YELLOW" "$RESET" "$DIM" "$RESET" "Dotbox" "downloading from GitHub" >&2
   fi
   wget -q --https-only -O "${TMP_DIR}/${ASSET}" "${BASE_URL}/${ASSET}" \
     || die "could not download ${ASSET} from ${BASE_URL}"

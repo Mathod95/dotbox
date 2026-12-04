@@ -28,7 +28,7 @@ fn choose(what: &str, app: Option<&str>, dirs: &[String]) -> Result<Vec<Archive>
             .map(|f| f.to_string_lossy().into_owned())
             .unwrap_or_default();
         let (name, stamp) = backup::parse_name(&file).ok_or(format!(
-            "{what}: not a DOTBOX archive (<app>-<date>.tar.zst.age)"
+            "{what}: not a Dotbox archive (<app>-<date>.tar.zst.age)"
         ))?;
         if let Some(a) = app {
             if a != name {

@@ -110,7 +110,7 @@ async fn check_peer(ConnectInfo(peer): ConnectInfo<Peer>, req: Request, next: Ne
     } else {
         problem(
             StatusCode::FORBIDDEN,
-            "only root and the dotbox group may use DOTBOX: sudo usermod -aG dotbox $USER, then log in again",
+            "only root and the dotbox group may use Dotbox: sudo usermod -aG dotbox $USER, then log in again",
         )
     }
 }
@@ -155,7 +155,7 @@ pub fn web_allowed(
         return Err("only for the admins group of Authelia");
     }
     if changes && origin != Some(format!("https://dotbox.{domain}").as_str()) {
-        return Err("a change must come from the DOTBOX page itself");
+        return Err("a change must come from the Dotbox page itself");
     }
     Ok(())
 }
@@ -912,9 +912,9 @@ const BIN: &str = "/usr/local/bin/dotbox";
 /// L'unité systemd du service (11.7).
 pub fn unit() -> String {
     format!(
-        "# Écrit par dotbox init: le service de DOTBOX, que la CLI appelle par {SOCKET} (D79).
+        "# Écrit par dotbox init: le service de Dotbox, que la CLI appelle par {SOCKET} (D79).
 [Unit]
-Description=DOTBOX service (the API behind the dotbox command)
+Description=Dotbox service (the API behind the dotbox command)
 After=docker.service network-online.target
 Wants=docker.service network-online.target
 

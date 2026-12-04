@@ -259,7 +259,7 @@ pub fn ensure_key() -> Result<bool, String> {
     let id = age::x25519::Identity::generate();
     let now = system::run("date", &["+%Y-%m-%dT%H:%M:%S%:z"]).unwrap_or_default();
     let text = format!(
-        "# created: {now}\n# public key: {}\n# DOTBOX backup key: keep a copy off the server, the archives cannot be read without it.\n{}\n",
+        "# created: {now}\n# public key: {}\n# Dotbox backup key: keep a copy off the server, the archives cannot be read without it.\n{}\n",
         id.to_public(),
         id.to_string().expose_secret()
     );
@@ -1240,7 +1240,7 @@ fn explain(r: &str, e: String) -> String {
     {
         let public = fs::read_to_string(format!("{SSH_KEY}.pub")).unwrap_or_default();
         return format!(
-            "{r} refuses the key of DOTBOX: add this line to the account's authorized_keys there\n{}",
+            "{r} refuses the key of Dotbox: add this line to the account's authorized_keys there\n{}",
             public.trim()
         );
     }
@@ -1338,7 +1338,7 @@ pub fn fetch(r: &str, local: &str, wanted: &[String]) -> Result<(), String> {
 pub fn units(settings: &Settings) -> Result<Vec<(&'static str, Option<String>)>, String> {
     let service = "# Écrit par dotbox (init, sync): la sauvegarde planifiée, backup.schedule de dotbox.yml (D97).
 [Unit]
-Description=DOTBOX backup (backup.schedule in /opt/dotbox/dotbox.yml)
+Description=Dotbox backup (backup.schedule in /opt/dotbox/dotbox.yml)
 After=dotbox.service docker.service
 Wants=dotbox.service
 
@@ -1351,7 +1351,7 @@ ExecStart=/usr/local/bin/dotbox backup
         format!(
             "# Écrit par dotbox (init, sync): backup.schedule de dotbox.yml, « {} » (D97).
 [Unit]
-Description=DOTBOX backup, {}
+Description=Dotbox backup, {}
 
 [Timer]
 OnCalendar={cal}

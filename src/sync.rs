@@ -149,7 +149,7 @@ pub fn core_parts(
             None => Ok(catalog::load_core(dir, core)?
                 .image(key)
                 .map_err(|e| {
-                    format!("{e}: the catalog is older than this DOTBOX, run dotbox update to read it again, then dotbox sync")
+                    format!("{e}: the catalog is older than this Dotbox, run dotbox update to read it again, then dotbox sync")
                 })?
                 .to_string()),
         }
@@ -494,7 +494,7 @@ fn app_gaps(
                     )
                 } else {
                     (
-                        "compose.yml out of date (dotbox.yml, or a new DOTBOX)",
+                        "compose.yml out of date (dotbox.yml, or a new Dotbox)",
                         "dotbox sync",
                     )
                 };
@@ -747,7 +747,7 @@ fn apply(targets: &[String]) -> Result<(), String> {
         }
     }
     if targets.iter().any(|t| t == "dotbox") {
-        ui::step("DOTBOX", "the web gate, the timers and the MOTD");
+        ui::step("Dotbox", "the web gate, the timers and the MOTD");
         let done = backup::setup_timer(&backup::Settings::of(&cfg)?)?;
         let welcome = motd::setup(&motd::Settings::of(&cfg)?)?;
         ui::done(&format!("web gate, {done}, {welcome}"));

@@ -287,7 +287,7 @@ fn steps(args: &Args) -> Result<(), String> {
     ));
 
     // 8. le service de DOTBOX, que la CLI appelle (D79, 11.7)
-    ui::step("Service", "the DOTBOX service, behind the dotbox command");
+    ui::step("Service", "the Dotbox service, behind the dotbox command");
     let service = serve::setup()?;
     // la sauvegarde (16.2, 16.6, D97): sa clé, et le timer qui suit backup.schedule
     if backup::ensure_key()? {
@@ -339,7 +339,7 @@ fn steps(args: &Args) -> Result<(), String> {
                 address: String::new(),
             },
             Component {
-                name: "DOTBOX".into(),
+                name: "Dotbox".into(),
                 version: env!("CARGO_PKG_VERSION").into(),
                 state: match system::run("systemctl", &["is-active", "dotbox"]) {
                     Ok(s) if s == "active" => "running".into(),

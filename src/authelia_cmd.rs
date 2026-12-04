@@ -50,7 +50,7 @@ fn password(name: Option<String>) -> Result<(), String> {
             Ok(())
         }
         None => Err(format!(
-            "no password kept for {name}: the account was created before DOTBOX kept passwords, or by hand"
+            "no password kept for {name}: the account was created before Dotbox kept passwords, or by hand"
         )),
     }
 }

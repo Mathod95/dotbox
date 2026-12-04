@@ -14,8 +14,8 @@
           "en": "CLI: the end card of `sudo dotbox init` never shows the Authelia password anymore. One block: User, Authelia password (`sudo dotbox authelia password`), Authelia verify, Log and Backup key"
         },
         {
-          "fr": "CLI: le nom s'écrit DOTBOX dans tout ce que la commande, `install.sh` et l'interface web affichent",
-          "en": "CLI: the name is written DOTBOX in everything the command, `install.sh` and the web interface show"
+          "fr": "CLI: le nom s'écrit Dotbox dans tout ce que la commande et `install.sh` affichent, DOTBOX dans l'interface web",
+          "en": "CLI: the name is written Dotbox in everything the command and `install.sh` show, DOTBOX in the web interface"
         }
       ],
       "fixed": [

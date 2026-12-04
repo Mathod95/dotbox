@@ -40,7 +40,7 @@ providers:
     endpoint: "tcp://socket-proxy:2375"
     exposedByDefault: false
     network: dotbox
-  # La porte web de DOTBOX (11.13, D106): le service tourne sur le serveur, pas dans un
+  # La porte web de Dotbox (11.13, D106): le service tourne sur le serveur, pas dans un
   # container. dotbox écrit son routeur dans ce dossier, relu quand un fichier change.
   file:
     directory: /etc/traefik/dynamic

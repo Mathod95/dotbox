@@ -127,7 +127,7 @@ pub fn render(info: &Info) -> Vec<String> {
 
     let mut out = Vec::new();
     // titre
-    let title = format!("{} {}", style("✓").green(), style("DOTBOX is ready").bold());
+    let title = format!("{} {}", style("✓").green(), style("Dotbox is ready").bold());
     let fill =
         inner + 4 - (5 + measure_text_width(&title) + 1 + 1 + info.elapsed.chars().count() + 3);
     out.push(format!(
@@ -152,7 +152,7 @@ pub fn render(info: &Info) -> Vec<String> {
             d("  kept for root")
         )
     } else {
-        d("not kept (account created before DOTBOX kept it)")
+        d("not kept (account created before Dotbox kept it)")
     };
     out.push(labeled(inner, "Authelia password", &pw));
     out.push(labeled(

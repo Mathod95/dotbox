@@ -35,7 +35,7 @@ const OLD: i64 = 2 * 86_400;
 
 /// Le script de pam_motd. timeout: un Docker qui ne répond plus ne bloque pas la connexion.
 pub const SCRIPT_TEXT: &str = "#!/bin/sh
-# Écrit par dotbox (init, sync): le message d'accueil de DOTBOX, motd de /opt/dotbox/dotbox.yml (D86).
+# Écrit par dotbox (init, sync): le message d'accueil de Dotbox, motd de /opt/dotbox/dotbox.yml (D86).
 [ -x /usr/local/bin/dotbox ] || exit 0
 exec timeout 5 /usr/local/bin/dotbox motd --login
 ";
@@ -575,7 +575,7 @@ pub fn core_lines(list: &[status::Container], service_active: bool) -> Vec<Line>
     if !service_active {
         out.push(alert(
             Level::Error,
-            "the DOTBOX service is not running".into(),
+            "the Dotbox service is not running".into(),
             "sudo systemctl restart dotbox",
         ));
     }
@@ -623,7 +623,7 @@ pub fn update_lines(
             out.push(alert(
                 Level::Warn,
                 format!(
-                    "DOTBOX {} is out, {}",
+                    "Dotbox {} is out, {}",
                     r.value.trim_start_matches('v'),
                     ago(now - r.at)
                 ),
@@ -877,7 +877,7 @@ pub fn render(m: &Motd, style_name: &str) -> Vec<String> {
     let mut out = Vec::new();
     match style_name {
         "fastfetch" => {
-            let mut right = vec![format!("{} {title}", style("DOTBOX").bold())];
+            let mut right = vec![format!("{} {title}", style("Dotbox").bold())];
             right.extend(m.lines.iter().map(bare));
             right.push(style(footer(m)).dim().to_string());
             for i in 0..right.len().max(PICTO.len()) {
@@ -905,7 +905,7 @@ pub fn render(m: &Motd, style_name: &str) -> Vec<String> {
             out.push(style(footer(m)).dim().to_string());
         }
         _ => {
-            out.push(format!("{}  {} {title}", bar("┌"), style("DOTBOX").bold()));
+            out.push(format!("{}  {} {title}", bar("┌"), style("Dotbox").bold()));
             out.push(bar("│"));
             out.extend(m.lines.iter().map(marked));
             out.push(bar("│"));
@@ -942,7 +942,7 @@ pub fn units() -> Vec<(&'static str, String)> {
             SERVICE,
             "# Écrit par dotbox (init, sync): doctor chaque nuit, le catalogue relu et le cache du MOTD (D89).
 [Unit]
-Description=DOTBOX nightly doctor, catalog and MOTD cache
+Description=Dotbox nightly doctor, catalog and MOTD cache
 After=dotbox.service docker.service network-online.target
 Wants=network-online.target
 
@@ -956,7 +956,7 @@ ExecStart=/usr/local/bin/dotbox motd --refresh --quiet
             TIMER,
             "# Écrit par dotbox (init, sync): doctor chaque nuit, après la sauvegarde de 04:00 (D89).
 [Unit]
-Description=DOTBOX nightly doctor
+Description=Dotbox nightly doctor
 
 [Timer]
 OnCalendar=*-*-* 05:00:00
@@ -1018,12 +1018,12 @@ pub fn gaps(s: &Settings) -> Vec<(String, &'static str)> {
         }
         if Path::new(UNAME_MARK).exists() {
             out.push((
-                format!("{UNAME} made non-executable by DOTBOX"),
+                format!("{UNAME} made non-executable by Dotbox"),
                 "made executable again",
             ));
         }
         if Path::new(KEPT).exists() {
-            out.push((format!("{ETC_MOTD} emptied by DOTBOX"), "put back"));
+            out.push((format!("{ETC_MOTD} emptied by Dotbox"), "put back"));
         }
     }
     out
@@ -1148,7 +1148,7 @@ pub fn login() {
             };
             print(&m, &s);
         }
-        Err(e) => crate::clack::put(&format!("DOTBOX: {e}")),
+        Err(e) => crate::clack::put(&format!("Dotbox: {e}")),
     }
 }
 
@@ -1306,7 +1306,7 @@ mod tests {
             texts,
             [
                 "2 apps behind: dotbox update --all",
-                "DOTBOX 0.0.9 is out, 10 min ago: sudo dotbox upgrade",
+                "Dotbox 0.0.9 is out, 10 min ago: sudo dotbox upgrade",
                 "3 Debian updates (1 security), 10 min ago: sudo apt update && sudo apt full-upgrade",
                 "reboot required: sudo reboot, when it suits you",
             ]
@@ -1419,7 +1419,7 @@ mod tests {
         let compact = render(&motd, "compact").join("\n");
         assert_eq!(
             compact,
-            "┌  DOTBOX 0.0.6 · example.com
+            "┌  Dotbox 0.0.6 · example.com
 │
 ◇  System    Debian 13 · up 3 days · load 0.42
 ◇  Apps      14 running · 1 stopped (sonarr)
@@ -1429,7 +1429,7 @@ mod tests {
         );
         let ff = render(&motd, "fastfetch");
         assert_eq!(ff.len(), 7);
-        assert_eq!(ff[0], "● ● ● ● ● ● ●   DOTBOX 0.0.6 · example.com");
+        assert_eq!(ff[0], "● ● ● ● ● ● ●   Dotbox 0.0.6 · example.com");
         assert_eq!(
             ff[1],
             "●           ●   System    Debian 13 · up 3 days · load 0.42"
