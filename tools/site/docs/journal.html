@@ -4429,6 +4429,13 @@ PC: src/init.rs, motd.rs, backup.rs, ssh.rs, trust.rs, authelia.rs et doctor.rs 
       does: "Mathod95: « Dans la vidéo, ça affiche dotbox.<domaine>? Tu penses qu'on peut l'éditer pour afficher juste dotbox.io? Pareil dans les screenshots? D'ailleurs, il faudrait pouvoir, au clic sur une image, lui rendre sa taille d'origine, ou avoir un truc genre GLightbox? ». Le domaine ne se lisait qu'à un endroit: le nom de l'application de code, réglé par Dotbox sur le domaine (totp.issuer d'Authelia). L'attente: pour qu'Authelia redemande la vérification d'identité (sinon l'étape manque à la vidéo), et sous sa limite (R10).",
       effect: "Serveur: l'application de code supprimée puis réenregistrée. PC: 11 captures et authelia.webm remplacés, la clé dans authelia-totp.",
       result: "Réussi à 10:05, les 11 étapes, vérification d'identité comprise. La dernière capture montre dotbox.io. Le QR code garde le vrai domaine et la clé, encodés. Les captures s'agrandissent au clic dans Pas à pas (flèches, Échap), sans bibliothèque.",
+      undo: "Rien: le serveur sera reformaté." },
+    { id: "J417", time: "11:56", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "D226: une passkey (WebAuthn) enregistrée dans Authelia, en vidéo et en captures",
+      cmd: `Playwright avec l'authentificateur virtuel de Chromium (CDP WebAuthn.addVirtualAuthenticator: ctap2, internal, clé résidente, vérification de l'utilisateur): connexion (mot de passe, code à 6 chiffres), Add sous WebAuthn, vérification d'identité, la description « My laptop », Next ; puis déconnexion, connexion, Methods, Security Key`,
+      does: "Mathod95: « T'as pas ajouté le WebAuthn? ». Lancé après 11 minutes d'attente, pour que la vérification d'identité soit redemandée et filmée.",
+      effect: "Serveur: une passkey « My laptop » pour mathod dans Authelia. PC: 9 captures (12 à 20) et webauthn.webm dans ~/.config/dotbox-test/authelia-guide/webauthn/ et tools/site/private-casts/authelia/webauthn/ (ignoré par Git).",
+      result: "Réussi: « Successfully added the WebAuthn Credential », puis la reconnexion avec la passkey: « Security Key, Authenticated ». Le domaine remplacé par dotbox.io dans la page, comme pour l'application de code. Dans Pas à pas, sous Configurer Authelia.",
       undo: "Rien: le serveur sera reformaté." }
   ];
 
@@ -7794,7 +7801,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "14": [213, 214, 215, 216, 217, 218, 298, 303],
     "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 382, 383, 384, 387, 389, 392, 399], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371, 390, 391],
     "18": [326, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342],
-    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416],
+    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417],
     "1": [6, 7, 8, 9, 10, 11, 12, 14, 15],
     "2": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 67, 69, 70],
     "3": [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43],

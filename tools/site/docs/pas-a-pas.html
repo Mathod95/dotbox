@@ -43,6 +43,21 @@
     <figure class="pap-shot"><img src="authelia/11-enregistre.png" alt="Étape 11" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>11.</b> C'est enregistré: One-Time Password devient la méthode par défaut. Les apps derrière Authelia demandent maintenant le mot de passe, puis ce code.</figcaption></figure>
   </div>
 
+  <h3 id="authelia-passkey">Une passkey (WebAuthn)</h3>
+  <p>En plus de l'application de code: une passkey, l'empreinte ou le visage de l'appareil au lieu du code à 6 chiffres. Faite par Claude avec Playwright et l'authentificateur virtuel de Chromium, qui joue le rôle de l'appareil (<a href="__DOC_JOURNAL__#j417"__DOC_JOURNAL_TARGET__>Journal, J417</a>).</p>
+  <video class="pap-video" src="authelia/webauthn/webauthn.webm" controls preload="metadata" onerror="this.hidden=true"></video>
+  <div class="pap-shots">
+    <figure class="pap-shot"><img src="authelia/webauthn/12-code-a-6-chiffres.png" alt="Étape 12" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>12.</b> Se reconnecter: le mot de passe, puis le code à 6 chiffres de l'application, maintenant la méthode par défaut.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/13-reglages-webauthn.png" alt="Étape 13" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>13.</b> Les réglages: <b>Add</b> sous WebAuthn Credentials.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/14-webauthn-verification-identite.png" alt="Étape 14" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>14.</b> De nouveau la vérification d'identité, si la précédente date de plus de quelques minutes.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/15-webauthn-verification-remplie.png" alt="Étape 15" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>15.</b> Le code de <code>sudo dotbox authelia verification</code>, puis <b>Verify</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/16-description.png" alt="Étape 16" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>16.</b> Un nom pour la passkey, pour la reconnaître plus tard.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/17-description-remplie.png" alt="Étape 17" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>17.</b> Le nom tapé, puis <b>Next</b>: le navigateur demande l'empreinte, le visage ou le code de l'appareil (ici, l'appareil est simulé).</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/18-passkey-enregistree.png" alt="Étape 18" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>18.</b> La passkey est enregistrée, à côté de l'application de code.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/19-methodes.png" alt="Étape 19" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>19.</b> À la connexion suivante, après le mot de passe: <b>Methods</b>, puis <b>Security Key</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/20-connecte-avec-la-passkey.png" alt="Étape 20" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>20.</b> Connecté avec la passkey, sans taper de code.</figcaption></figure>
+  </div>
+
   <h2 id="remontees">Ce qu'on a remonté</h2>
   <p>Ce qui manque ou ne va pas, vu en chemin. Chaque remontée garde son numéro (R1, R2...) et renvoie vers le Journal quand elle y devient une décision, une question ou une feature.</p>
   <ul>
