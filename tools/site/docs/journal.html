@@ -4317,6 +4317,13 @@ PC: src/init.rs, motd.rs, backup.rs, ssh.rs, trust.rs, authelia.rs et doctor.rs 
       does: "Demandé par Mathod95: « Tu peux vérifier que le serveur dotbox tourne bien en termes de RAM et de CPU actuellement? ».",
       effect: "Rien n'est modifié.",
       result: "En marche depuis 15 jours. 2 cœurs, charge 1,34, 0,98 et 0,96 (environ la moitié). Pression processeur (some): 13,5 % sur 10 s, 7,4 % sur 5 min: des pics où un processus attend le processeur, en partie dus à cette mesure. vmstat: 85 à 97 % libre, sauf une seconde à 39 % pendant les commandes. Mémoire: 3,9 Go, 3,2 Go utilisés, 693 Mo disponibles, pas de swap. Pression mémoire 0. Aucun manque de mémoire ni processus tué en 7 jours, aucun container redémarré. 26 containers, environ 2,6 Go à eux tous: CrowdSec 333 Mo, la base de Tracearr 224 Mo, Homarr 215 Mo, Tracearr 194 Mo, Jellyfin 185 Mo, Seerr 174 Mo. Au moment de la mesure, Plex prenait 13 % du processeur, Traefik 6 %. Disque: 19 %. Avis de Claude: le serveur tourne bien, mais sans marge pour plus. 4 Go pour 20 apps, c'est au-dessus de ce que dit Prerequisites (4 Go pour une dizaine d'apps, 8 Go avec un serveur média et une grande bibliothèque). Sans swap, un transcodage ou une nouvelle app pourrait faire tuer un processus par le système. Pistes, à décider: un fichier de swap de 2 à 4 Go (une écriture système, avec accord), retirer des apps qui ne servent pas aux essais, ou plus de mémoire. Puis Mathod95: « Ça va vraiment servir, le swap? C'est qu'un serveur de test, ça ira sur mon serveur Saltbox par la suite hein!! ». Réponse de Claude: pas nécessaire ici. Aucune pression mémoire, aucun processus tué en 7 jours, et le serveur sera formaté. Le swap ne sert qu'à éviter qu'un pic tue un processus. Si le serveur ralentit ou si une app s'arrête, regarder d'abord la mémoire. Pour le serveur de production, vérifier sa mémoire avant la migration: Prerequisites demande 8 Go avec un serveur média. D98 tient toujours: Claude ne met jamais Dot Box sur le Saltbox tant que Mathod95 ne le décide pas.",
+      undo: "Rien à annuler." },
+    { id: "J401", time: "06:39", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "22.3: l'accès de Claude au serveur réinstallé",
+      cmd: `ssh -o BatchMode=yes dotbox-test 'echo ok; id -un'`,
+      does: "Mathod95: « Go, teste uninstall sur le serveur ». D'abord vérifier l'accès.",
+      effect: "Rien n'est modifié.",
+      result: "Refusé: Permission denied (publickey,password). Le serveur a été reformaté (D211): la clé de Claude (~/.ssh/dotbox-test) n'y est plus. Il faut que Mathod95 l'y remette, et que le mot de passe de ~/.config/dotbox-test/sudo-pass soit celui de l'utilisateur créé à la réinstallation.",
       undo: "Rien à annuler." }
   ];
 
@@ -7612,7 +7619,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "14": [213, 214, 215, 216, 217, 218, 298, 303],
     "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 382, 383, 384, 387, 389, 392, 399], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371, 390, 391],
     "18": [326, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342],
-    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400],
+    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401],
     "1": [6, 7, 8, 9, 10, 11, 12, 14, 15],
     "2": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 67, 69, 70],
     "3": [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43],
