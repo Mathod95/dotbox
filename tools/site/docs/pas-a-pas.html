@@ -24,6 +24,25 @@
   <div class="pap-cast" data-cast="install-clean.cast"><p class="pap-cast-none">Pas d'enregistrement sur ce PC.</p></div>
   </div>
 
+  <h2 id="authelia">Configurer Authelia</h2>
+  <p>L'étape 2 de la post-installation: se connecter à Authelia et enregistrer l'application de code (6 chiffres). Faite par Claude avec Playwright, le 4 décembre 2026, sur l'installation en staging (<a href="__DOC_JOURNAL__#d226"__DOC_JOURNAL_TARGET__>Journal, D226</a>). Les captures montrent le vrai domaine dans le titre de l'application et le QR code avec sa clé: elles ne vivent que sur le PC, comme les enregistrements. Le serveur de test sera reformaté.</p>
+  <h3 id="authelia-video">La vidéo</h3>
+  <video class="pap-video" src="authelia/authelia.webm" controls preload="metadata" onerror="this.hidden=true"></video>
+  <h3 id="authelia-etapes">Étape par étape</h3>
+  <div class="pap-shots">
+    <figure class="pap-shot"><img src="authelia/01-connexion.png" alt="Étape 1" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>1.</b> Ouvrir <code>https://auth.dotbox.io</code>, la page de connexion d'Authelia.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/02-connexion-remplie.png" alt="Étape 2" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>2.</b> Entrer l'utilisateur et le mot de passe d'Authelia choisi à l'installation (<code>sudo dotbox authelia password</code> le relit), puis <b>Sign in</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/03-deuxieme-facteur.png" alt="Étape 3" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>3.</b> Authelia demande un deuxième facteur, pas encore enregistré: <b>Register device</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/04-reglages.png" alt="Étape 4" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>4.</b> Les réglages de l'utilisateur: <b>Add</b> sous One-Time Password.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/05-verification-identite.png" alt="Étape 5" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>5.</b> Authelia vérifie d'abord l'identité: il « envoie » un code à usage unique. Dotbox n'envoie pas d'e-mail, le code se lit sur le serveur.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/06-verification-remplie.png" alt="Étape 6" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>6.</b> Le code donné par <code>sudo dotbox authelia verification</code>, puis <b>Verify</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/07-code-depart.png" alt="Étape 7" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>7.</b> L'enregistrement de l'application de code, en trois étapes. Les réglages par défaut conviennent: <b>Next</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/08-qr-code.png" alt="Étape 8" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>8.</b> Scanner le QR code avec l'application de code du téléphone, puis <b>Next</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/09-confirmation.png" alt="Étape 9" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>9.</b> Authelia demande le code à 6 chiffres que l'application affiche.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/10-confirmation-remplie.png" alt="Étape 10" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>10.</b> Le code tapé, puis <b>Next</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/11-enregistre.png" alt="Étape 11" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>11.</b> C'est enregistré: One-Time Password devient la méthode par défaut. Les apps derrière Authelia demandent maintenant le mot de passe, puis ce code.</figcaption></figure>
+  </div>
+
   <h2 id="remontees">Ce qu'on a remonté</h2>
   <p>Ce qui manque ou ne va pas, vu en chemin. Chaque remontée garde son numéro (R1, R2...) et renvoie vers le Journal quand elle y devient une décision, une question ou une feature.</p>
   <ul>
@@ -36,6 +55,7 @@
     <li><b>R7.</b> Docker et CrowdSec n'ont pas d'adresse: un trou dans la colonne Address. On garde l'ordre de l'installation (<a href="__DOC_JOURNAL__#d215"__DOC_JOURNAL_TARGET__>Journal, D215</a>).</li>
     <li><b>R8.</b> Une commande pour tout désinstaller, et remettre le serveur comme avant Dot Box. Codée: <code>sudo dotbox uninstall</code>, testée sur le serveur le 4 décembre 2026, sans apps ni durcissement SSH: il ne reste rien de Dot Box, SSH répond (<a href="__DOC_JOURNAL__#d216"__DOC_JOURNAL_TARGET__>Journal, D216</a>).</li>
     <li><b>R9.</b> Juste après une désinstallation, <code>dotbox init</code> a échoué à l'étape CrowdSec: CrowdSec n'avait encore aucune décision, et Dot Box exigeait une règle de bannissement dans la chaîne du bouncer. Corrigé, testé sur le serveur (<a href="__DOC_JOURNAL__#d218"__DOC_JOURNAL_TARGET__>Journal, D218</a>).</li>
+    <li><b>R10.</b> Authelia limite les codes de vérification d'identité: après plusieurs « Add » d'affilée, il répond « Failed to generate the One-Time Code. Please try again later » (429) pendant quelques minutes. À dire dans le guide (<a href="__DOC_JOURNAL__#j415"__DOC_JOURNAL_TARGET__>Journal, J415</a>).</li>
   </ul>
 
   <h2 id="propositions">Propositions pour la carte de fin</h2>
@@ -90,6 +110,11 @@
 </article>
 
 <!-- CSS -->
+.pap-video { width: 100%; border: 1px solid #2a2a2a; border-radius: 12px; background: #000; }
+.pap-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+.pap-shot { margin: 0; display: grid; gap: 8px; }
+.pap-shot img { width: 100%; border: 1px solid #2a2a2a; border-radius: 10px; background: #fff; }
+.pap-shot figcaption { font-size: 14px; color: var(--text, #b8b6b0); }
 /* le thème Dotbox du terminal de Mathod95, pour asciinema-player */
 .ap-player.asciinema-player-theme-dotbox, .asciinema-player-theme-dotbox .ap-player { --term-color-foreground: #B8B6B0; --term-color-background: #050505; --term-color-0: #2A2A28; --term-color-1: #F87171; --term-color-2: #10B981; --term-color-3: #F5B942; --term-color-4: #5AA9E6; --term-color-5: #C792EA; --term-color-6: #2DD4BF; --term-color-7: #B8B6B0; --term-color-8: #7D7B76; --term-color-9: #FCA5A5; --term-color-10: #23D18B; --term-color-11: #FCD34D; --term-color-12: #3B8EEA; --term-color-13: #DDB8F5; --term-color-14: #5EEAD4; --term-color-15: #F2F0E9; }
 .ap-player.asciinema-player-theme-dotbox .ap-cursor { background-color: #10B981; }

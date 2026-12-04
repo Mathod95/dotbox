@@ -300,11 +300,14 @@ def site():
     (SITE / "icons").mkdir(parents=True, exist_ok=True)
     for f in sorted(ICONS.glob("*.svg")):
         shutil.copyfile(f, SITE / "icons" / f.name)
-    # les enregistrements bruts (Pas à pas): seulement dans le site local, jamais dans le repo
+    # les enregistrements bruts et les captures (Pas à pas): seulement dans le site local, jamais dans le repo
     # (ignorés par Git, ils contiennent le vrai domaine)
     if "pas-a-pas" in [d["slug"] for d in DOCS] and PRIVATE_CASTS.is_dir():
-        for f in sorted(PRIVATE_CASTS.glob("*.cast")):
-            shutil.copyfile(f, SITE / "getting-started" / "pas-a-pas" / f.name)
+        for f in sorted(PRIVATE_CASTS.rglob("*")):
+            if f.is_file():
+                out = SITE / "getting-started" / "pas-a-pas" / f.relative_to(PRIVATE_CASTS)
+                out.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(f, out)
     print(f"{len(pages)} pages -> {SITE}")
 
 
