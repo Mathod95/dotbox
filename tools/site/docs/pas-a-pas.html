@@ -110,6 +110,15 @@
 </article>
 
 <!-- CSS -->
+.pap-shot img { cursor: zoom-in; }
+.pap-lightbox { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .88); cursor: zoom-out; }
+.pap-lightbox[hidden] { display: none; }
+.pap-lightbox figure { margin: 0; display: grid; gap: 10px; max-width: min(1400px, 100%); }
+.pap-lightbox img { max-width: 100%; max-height: calc(100vh - 120px); border-radius: 10px; background: #fff; justify-self: center; }
+.pap-lightbox figcaption { color: #e8e6df; font-size: 15px; text-align: center; }
+.pap-lightbox button { position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border: 1px solid #2a2a2a; border-radius: 50%; background: #111; color: #e8e6df; font-size: 22px; cursor: pointer; }
+.pap-lightbox .prev { left: 16px; }
+.pap-lightbox .next { right: 16px; }
 .pap-video { width: 100%; border: 1px solid #2a2a2a; border-radius: 12px; background: #000; }
 .pap-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
 .pap-shot { margin: 0; display: grid; gap: 8px; }
@@ -154,5 +163,36 @@
         AP.create(cast, box, opts);
       });
     }).catch(function () {});
+  });
+})();
+
+// les captures: un clic les ouvre en grand, Échap ou un clic ferme, ← et → passent de l'une à l'autre
+(function () {
+  var shots = Array.prototype.slice.call(document.querySelectorAll(".pap-shot img"));
+  if (!shots.length) return;
+  var box = document.createElement("div");
+  box.className = "pap-lightbox";
+  box.hidden = true;
+  box.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure><button class="prev" aria-label="Précédente">‹</button><button class="next" aria-label="Suivante">›</button>';
+  document.body.appendChild(box);
+  var img = box.querySelector("img"), cap = box.querySelector("figcaption"), at = 0;
+  function show(i) {
+    at = (i + shots.length) % shots.length;
+    img.src = shots[at].src;
+    img.alt = shots[at].alt;
+    var c = shots[at].closest("figure").querySelector("figcaption");
+    cap.innerHTML = c ? c.innerHTML : "";
+    box.hidden = false;
+  }
+  function close() { box.hidden = true; }
+  shots.forEach(function (s, i) { s.addEventListener("click", function () { show(i); }); });
+  box.addEventListener("click", function (e) { if (e.target.tagName !== "BUTTON") close(); });
+  box.querySelector(".prev").addEventListener("click", function () { show(at - 1); });
+  box.querySelector(".next").addEventListener("click", function () { show(at + 1); });
+  document.addEventListener("keydown", function (e) {
+    if (box.hidden) return;
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowLeft") show(at - 1);
+    else if (e.key === "ArrowRight") show(at + 1);
   });
 })();
