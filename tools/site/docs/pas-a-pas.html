@@ -12,7 +12,7 @@
 <pre><span class="p">#</span> wget -qO- https://github.com/Mathod95/dotbox/releases/latest/download/install.sh | bash -s -- --ca letsencrypt-staging</pre>
 
   <h2 id="enregistrement">L'enregistrement</h2>
-  <p>L'installation en staging, enregistrée avec asciinema le 4 décembre 2026 (<a href="__DOC_JOURNAL__#q128"__DOC_JOURNAL_TARGET__>Journal, Q128</a>). Les fichiers contiennent le vrai domaine et l'adresse du serveur: ils ne vivent que sur le PC, hors du repo (<code>tools/site/private-casts/</code>, ignoré par Git), et seulement dans le site local. La version nettoyée viendra ensuite.</p>
+  <p>L'installation en staging, enregistrée avec asciinema le 4 décembre 2026 (<a href="__DOC_JOURNAL__#q128"__DOC_JOURNAL_TARGET__>Journal, Q128</a>). Les fichiers contiennent le vrai domaine et l'adresse du serveur: ils ne vivent que sur le PC, hors du repo (<code>tools/site/private-casts/</code>, ignoré par Git), et seulement dans le site local.</p>
 
   <h3 id="enregistrement-brut">Brut</h3>
   <p>Tel quel, avec le binaire corrigé (D218) posé à la main, puis <code>dotbox init --ca letsencrypt-staging</code>. Le début montre la connexion SSH, <code>sudo -i</code> et <code>export DOTBOX_INSTALLER=1</code>, pour que <code>init</code> numérote ses étapes comme après <code>install.sh</code>. Après la carte, l'étape 1 de la post-installation (<code>exit</code>, <code>exec su - mathod</code>) puis <code>dotbox motd</code>, le message affiché à chaque connexion SSH.</p>
