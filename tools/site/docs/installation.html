@@ -115,20 +115,6 @@ apps:
   <p>At the end, <code>init</code> shows a card: the state of the core, your account and its web password, shown once, then what is left to do. Root can read the password again with <code>sudo dotbox authelia password</code>. The first thing to do: log in to Authelia and register your two-factor method (see <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>).</p>
   <p><code>init</code> does not update the system and never reboots the server: <code>dotbox doctor</code> reports pending system updates, automatic security updates turned off, and when a reboot is needed (see <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>).</p>
   <p>Your answers are kept in <code>/opt/dotbox/dotbox.yml</code>, and each installed app adds its subdomain and access level to it (and <code>stopped: true</code> when you stop it with <code>dotbox stop</code>). The file has no comments, apart from its first line: Dot Box may rewrite it whole. <code>ca</code> is <code>letsencrypt</code>, or <code>letsencrypt-staging</code> for trials.</p>
-  <div class="prop-old" data-prop="236">
-  <pre># Dot Box: configuration du serveur (spec: Getting Started).
-domain: example.com
-ca: letsencrypt
-user: admin
-apps:
-  radarr:
-    subdomain: radarr
-    access: two_factor
-  jellyfin:
-    subdomain: jellyfin
-    access: app</pre>
-  </div>
-  <div class="prop-new" data-prop="236">
   <pre># Dotbox settings, explained at https://mathod95.github.io/dotbox/getting-started/dotbox-yml/
 domain: example.com
 ca: letsencrypt
@@ -153,7 +139,6 @@ ssh:
   hardened: false
   forwarding: true
 trusted_networks: []</pre>
-  </div>
   <p>The file holds every setting, even those still at their default:</p>
   <ul>
     <li><b>Backup</b> (<code>backup</code>): on, every day, see <a href="__DOC_BACKUP__"__DOC_BACKUP_TARGET__>Backup</a>.</li>
