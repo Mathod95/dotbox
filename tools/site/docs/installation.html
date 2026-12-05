@@ -129,7 +129,7 @@ apps:
     access: app</pre>
   </div>
   <div class="prop-new" data-prop="236">
-  <pre># Dot Box settings, explained at https://mathod95.github.io/dotbox/getting-started/dotbox-yml/
+  <pre># Dotbox settings, explained at https://mathod95.github.io/dotbox/getting-started/dotbox-yml/
 domain: example.com
 ca: letsencrypt
 user: admin
@@ -139,7 +139,20 @@ apps:
     access: two_factor
   jellyfin:
     subdomain: jellyfin
-    access: app</pre>
+    access: app
+backup:
+  schedule: daily 04:00
+  keep: 7
+  exclude: []
+  destinations:
+  - local: /backups
+motd:
+  enabled: true
+  style: compact
+ssh:
+  hardened: false
+  forwarding: true
+trusted_networks: []</pre>
   </div>
   <p>The file holds every setting, even those still at their default:</p>
   <ul>

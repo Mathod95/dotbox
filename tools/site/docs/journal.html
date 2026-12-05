@@ -4464,6 +4464,13 @@ PC: src/init.rs, motd.rs, backup.rs, ssh.rs, trust.rs, authelia.rs et doctor.rs 
       does: "Vérifier que tout tourne.",
       effect: "Aucun.",
       result: "Le core (6 containers) et les onze apps healthy, la base et le cache de Tracearr sous Tracearr. Plex et Seerr: « app after setup », Wizarr: « public after setup ». Traefik est en v3.8.0 (catalogue relu à l'installation). Restent: aucune sauvegarde, et le doctor de 17:24 (4 problèmes).",
+      undo: "Rien." },
+    { id: "J422", time: "05:54", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "Le dotbox.yml écrit par init, pour l'exemple de la page Installation (#236)",
+      cmd: `sudo cat /opt/dotbox/dotbox.yml`,
+      does: "Mathod95: « 236 a besoin d'être mis à jour je pense ». L'exemple de la proposition datait d'avant D207: il ne montrait que domain, ca, user et apps.",
+      effect: "Aucun.",
+      result: "Le fichier: la première ligne « # Dotbox settings, explained at … », domain, ca, user, apps (les onze de J420), puis backup (schedule, keep, exclude, destinations), motd, ssh et trusted_networks, chacun à sa valeur par défaut. #236 refaite sous son numéro (D95) sur ce modèle, avec example.com, admin, Radarr et Jellyfin.",
       undo: "Rien." }
   ];
 
@@ -7829,7 +7836,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "14": [213, 214, 215, 216, 217, 218, 298, 303],
     "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 382, 383, 384, 387, 389, 392, 399], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371, 390, 391],
     "18": [326, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342],
-    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421],
+    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422],
     "1": [6, 7, 8, 9, 10, 11, 12, 14, 15],
     "2": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 67, 69, 70],
     "3": [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43],
