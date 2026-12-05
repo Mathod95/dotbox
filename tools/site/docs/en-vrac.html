@@ -141,6 +141,77 @@
       <li>Passer Jellyfin, Plex ou Vaultwarden en <b>one_factor</b> (ou two_factor) bloque leurs applications TV, mobiles ou de bureau, qui ne passent pas par Authelia.</li>
     </ul>
   </section>
+
+  <section class="vrac" id="v4">
+    <div class="vrac-head"><span class="vrac-n">V4</span><h2 id="v4-auto">Ce qui tourne tout seul sur le serveur</h2></div>
+    <dl class="vrac-meta">
+      <dt>Ira dans</dt><dd>À décider: une section de MOTD, de Paths, ou une page à elle dans References.</dd>
+      <dt>Sources</dt><dd><a href="__DOC_JOURNAL__#j423"__DOC_JOURNAL_TARGET__>Journal, J423</a> (les minuteurs du serveur de test, le 5 décembre 2026), le code: <code>src/backup.rs</code>, <code>src/motd.rs</code>, <code>src/serve.rs</code>, <code>src/ssh.rs</code>, <code>src/crowdsec.rs</code>, <code>src/engine.rs</code>.</dd>
+    </dl>
+
+    <h4>Une journée</h4>
+    <div class="cal">
+      <div class="cal-row"><span class="cal-name">Sauvegarde<small>04:00</small></span><span class="cal-lane"><span class="cal-bar cal-dbx " style="left:16.667%;width:1.042%"></span></span></div>
+      <div class="cal-row"><span class="cal-name">Doctor de nuit<small>05:00 à 05:15</small></span><span class="cal-lane"><span class="cal-bar cal-dbx " style="left:20.833%;width:1.042%"></span></span></div>
+      <div class="cal-row"><span class="cal-name">Bans CrowdSec<small>toutes les 10 min</small></span><span class="cal-lane"><span class="cal-bar cal-dbx cal-thin" style="left:0.000%;width:100.000%"></span></span></div>
+      <div class="cal-row"><span class="cal-name">Mises à jour des apps<small>dimanche 06:00, prévu</small></span><span class="cal-lane"><span class="cal-bar cal-plan " style="left:25.000%;width:2.083%"></span></span></div>
+      <div class="cal-row"><span class="cal-name">logrotate, dpkg<small>00:00</small></span><span class="cal-lane"><span class="cal-bar cal-deb " style="left:0.000%;width:1.042%"></span></span></div>
+      <div class="cal-row"><span class="cal-name">apt-daily-upgrade<small>06:00 à 07:00</small></span><span class="cal-lane"><span class="cal-bar cal-deb " style="left:25.000%;width:4.167%"></span></span></div>
+      <div class="cal-row"><span></span><span class="cal-hours"><span style="left:0.000%">00h</span><span style="left:12.500%">03h</span><span style="left:25.000%">06h</span><span style="left:37.500%">09h</span><span style="left:50.000%">12h</span><span style="left:62.500%">15h</span><span style="left:75.000%">18h</span><span style="left:87.500%">21h</span><span style="left:100.000%">24h</span></span></div>
+      <p class="cal-legend"><span class="cal-key cal-dbx"></span>Dotbox <span class="cal-key cal-deb"></span>Debian, pas Dotbox <span class="cal-key cal-plan"></span>Prévu, pas codé</p>
+    </div>
+
+    <h4>Chaque nuit, Dotbox</h4>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Quand</th><th>Quoi</th><th>Ce qu'il fait</th><th>Se règle</th></tr></thead>
+      <tbody>
+        <tr><td>04:00</td><td><code>dotbox-backup.timer</code></td><td>La sauvegarde: <code>/opt/dotbox</code>, puis chaque app, arrêtée, archivée, relancée. Les archives chiffrées dans <code>/backups</code>, puis vers les destinations distantes. <code>keep</code> fait le ménage. La nuit du 5 décembre: lancée à 04:00:28.</td><td><code>backup.schedule</code>, <code>backup.keep</code></td></tr>
+        <tr><td>05:00, jusqu'à 15 min plus tard</td><td><code>dotbox-doctor.timer</code></td><td><code>dotbox motd --refresh</code>: le doctor (<code>doctor.json</code>), le catalogue relu sur GitHub, la dernière version de Dotbox, les mises à jour Debian en attente (simulées, rien n'est installé), les bans CrowdSec, et le plus gros dossier d'un disque plein à plus de 90 %. Le retard au hasard évite que tous les serveurs aillent sur GitHub à la même seconde. La nuit du 5 décembre: à 05:06.</td><td>L'heure est fixe</td></tr>
+      </tbody>
+    </table></div>
+    <p>Les deux minuteurs ont <code>Persistent=true</code>: si le serveur était éteint à l'heure prévue, ils se lancent à son démarrage.</p>
+
+    <h4>En continu, Dotbox</h4>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Tous les</th><th>Quoi</th><th>Ce qu'il fait</th></tr></thead>
+      <tbody>
+        <tr><td>10 min</td><td>Le service <code>dotbox serve</code></td><td>Compte les IP bannies par CrowdSec sur 24 h, pour le MOTD et l'interface web.</td></tr>
+        <tr><td>10 s</td><td>Le bouncer pare-feu de CrowdSec</td><td>Demande à CrowdSec les nouvelles IP à bloquer, et les écrit dans le pare-feu.</td></tr>
+        <tr><td>30 s</td><td>Docker, pour chaque app et le core</td><td>Le healthcheck: l'état <b><i>healthy</i></b> ou <b><i>unhealthy</i></b> de <code>dotbox status</code>. 10 s pour les bases de données des apps.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>Seulement quand on le demande</h4>
+    <ul>
+      <li><b>Le filet SSH</b>: après <code>dotbox sync ssh</code>, un minuteur de 5 minutes (<code>systemd-run</code>). Sans <code>sudo dotbox ssh confirm</code> avant la fin, il remet SSH comme avant.</li>
+    </ul>
+
+    <h4>Les outils du core, à leur façon</h4>
+    <p>Réglages par défaut des outils, pas posés par Dotbox ni vérifiés sur le serveur.</p>
+    <ul>
+      <li><b>Traefik</b> vérifie ses certificats chaque jour et renouvelle ceux qui expirent dans moins de 30 jours.</li>
+      <li><b>CrowdSec</b> récupère régulièrement la liste communautaire des IP malveillantes.</li>
+      <li><b>Docker</b> relance un container arrêté par erreur ou après un redémarrage du serveur (<code>restart: unless-stopped</code>).</li>
+    </ul>
+
+    <h4>Debian, pas Dotbox</h4>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Quand</th><th>Minuteur</th><th>Ce qu'il fait</th></tr></thead>
+      <tbody>
+        <tr><td>Deux fois par jour, au hasard</td><td><code>apt-daily.timer</code></td><td>Télécharge la liste des mises à jour, n'installe rien.</td></tr>
+        <tr><td>06:00, jusqu'à 1 h plus tard</td><td><code>apt-daily-upgrade.timer</code></td><td>N'installe rien tant que <code>unattended-upgrades</code> n'est pas installé (doctor le signale).</td></tr>
+        <tr><td>00:00</td><td><code>logrotate.timer</code>, <code>dpkg-db-backup.timer</code></td><td>Tourne les logs du système, garde une copie de la base des paquets.</td></tr>
+        <tr><td>Chaque jour</td><td><code>man-db.timer</code>, <code>systemd-tmpfiles-clean.timer</code></td><td>L'index des pages de manuel, le ménage de <code>/tmp</code>.</td></tr>
+        <tr><td>Dimanche 03:10</td><td><code>e2scrub_all.timer</code></td><td>Vérifie les systèmes de fichiers ext4 sur LVM (aucun sur ce serveur).</td></tr>
+        <tr><td>Lundi</td><td><code>fstrim.timer</code></td><td>Signale aux SSD les blocs libérés.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>Prévu, pas encore codé</h4>
+    <ul>
+      <li><b>Les mises à jour des apps</b>, chaque dimanche à 06:00, chacune sauvegardée juste avant (D209). Réglable par <code>update.schedule</code>, ou <code>off</code>.</li>
+    </ul>
+  </section>
 </article>
 
 <!-- CSS -->
@@ -157,3 +228,20 @@
 .vrac-meta a:hover { text-decoration: underline; }
 .vrac h4 { margin: 6px 0 -4px; font-size: 16px; font-weight: 700; color: var(--lit); }
 @media (max-width: 640px) { .vrac { padding: 16px; } .vrac-meta { grid-template-columns: 1fr; } }
+.cal { display: grid; gap: 4px; padding: 16px; border: 1px solid #2a2a2a; border-radius: 12px; background: var(--bg); }
+.cal-row { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 30px; }
+.cal-name { display: grid; font-size: 14px; color: var(--lit); line-height: 1.2; }
+.cal-name small { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.cal-lane { position: relative; height: 22px; border-radius: 4px; background: repeating-linear-gradient(90deg, #232323 0 1px, transparent 1px calc(100% / 8)), #111; }
+.cal-bar { position: absolute; top: 3px; bottom: 3px; min-width: 6px; border-radius: 3px; }
+.cal-thin { top: 9px; bottom: 9px; opacity: .55; }
+.cal-dbx { background: var(--accent); }
+.cal-deb { background: var(--muted); }
+.cal-plan { background: transparent; border: 1px dashed var(--design); }
+.cal-hours { position: relative; height: 16px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.cal-hours span { position: absolute; transform: translateX(-50%); }
+.cal-hours span:first-child { transform: none; }
+.cal-hours span:last-child { transform: translateX(-100%); }
+.cal-legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.cal-key { display: inline-block; width: 10px; height: 10px; margin-right: -10px; border-radius: 2px; }
+@media (max-width: 640px) { .cal-row { grid-template-columns: 1fr; gap: 4px; } }
