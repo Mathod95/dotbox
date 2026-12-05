@@ -1,215 +1,198 @@
 <!-- LEDE -->
-<p class="lede" data-l="fr">En vrac<i>●</i>des blocs d'information à ranger plus tard dans la doc.</p>
-<p class="lede" data-l="en">Loose notes<i>●</i>blocks of information to file into the docs later (page in French).</p>
+<p class="lede">En vrac<i>●</i>blocks of information to file into the docs later.</p>
 
 <!-- CONTENT -->
 <article class="prose vrac-page">
-  <p class="note"><b>Page de travail.</b> Ce n'est pas la spécification. On y met ce qu'on apprend en avançant et qui n'a pas encore sa place dans la doc. Chaque bloc a un numéro fixe (V1, V2...), dit où il ira, et cite ses sources. Quand il passe dans une page de la doc (par une proposition, en encadrés), il reste ici, marqué « rangé dans ».</p>
+  <p class="note"><b>Work page.</b> This is not the specification. It holds what we learn along the way and that has no place in the docs yet. Each block has a fixed number (V1, V2...), says where it will go, and lists its sources. Once it moves into a page of the docs (through a proposal, in boxes), it stays here, marked "Filed in".</p>
 
   <section class="vrac vrac-done" id="v1">
-    <div class="vrac-head"><span class="vrac-n">V1</span><h2 id="v1-images">Les images Docker: d'où elles viennent, et pourquoi</h2></div>
+    <div class="vrac-head"><span class="vrac-n">V1</span><h2 id="v1-images">Docker images: where they come from, and why</h2></div>
     <dl class="vrac-meta">
-      <dt>Rangé dans</dt><dd><a href="__DOC_APPS__#fr-images"__DOC_APPS_TARGET__>Apps · Overview, « D'où viennent les images »</a> (17 novembre 2026, Journal D55)</dd>
-      <dt>Sources</dt><dd><a href="https://wiki.servarr.com/radarr/installation/docker" target="_blank" rel="noopener">Wiki Servarr ↗</a> <a href="https://docs.linuxserver.io/" target="_blank" rel="noopener">linuxserver.io ↗</a> <a href="https://hotio.dev/" target="_blank" rel="noopener">hotio ↗</a> <a href="https://github.com/saltyorg/Saltbox" target="_blank" rel="noopener">Saltbox ↗</a> · Journal: D15, D20, J109</dd>
+      <dt>Filed in</dt><dd><a href="__DOC_APPS__#fr-images"__DOC_APPS_TARGET__>Apps · Overview, "Where images come from"</a> (17 November 2026, Journal D55)</dd>
+      <dt>Sources</dt><dd><a href="https://wiki.servarr.com/radarr/installation/docker" target="_blank" rel="noopener">Servarr wiki ↗</a> <a href="https://docs.linuxserver.io/" target="_blank" rel="noopener">linuxserver.io ↗</a> <a href="https://hotio.dev/" target="_blank" rel="noopener">hotio ↗</a> <a href="https://github.com/saltyorg/Saltbox" target="_blank" rel="noopener">Saltbox ↗</a> · Journal: D15, D20, J109</dd>
     </dl>
-
-    <h4>La règle</h4>
-    <p>Pour chaque app, Dot Box prend <b>l'image officielle du projet</b>, quand il en publie une et la maintient. Sinon, celle de <b>linuxserver.io</b>. Toujours à une <b>version précise</b>, jamais <code>latest</code> (Journal, D15): une mise à jour est un changement voulu, proposé par Renovate et testé, jamais une surprise au redémarrage.</p>
-
-    <h4>Les images utilisées</h4>
+    <h4>The rule</h4>
+    <p>For each app, Dotbox takes <b>the project's official image</b>, when it publishes one and maintains it. Otherwise, the one from <b>linuxserver.io</b>. Always at an <b>exact version</b>, never <code>latest</code> (Journal, D15): an update is a deliberate change, proposed by Renovate and tested, never a surprise at restart.</p>
+    <h4>The images used</h4>
     <div class="table-scroll"><table>
-      <thead><tr><th>Composant</th><th>Image</th><th>Fournisseur</th><th>Pourquoi</th></tr></thead>
+      <thead><tr><th>Component</th><th>Image</th><th>Provider</th><th>Why</th></tr></thead>
       <tbody>
-        <tr><td>Traefik</td><td><code>traefik:v3.7.19</code></td><td>Traefik Labs, officielle</td><td>Le projet publie son image.</td></tr>
-        <tr><td>Authelia</td><td><code>authelia/authelia:4.39.28</code></td><td>Authelia, officielle</td><td>Le projet publie son image.</td></tr>
-        <tr><td>Socket proxy</td><td><code>lscr.io/linuxserver/socket-proxy</code></td><td>linuxserver</td><td>Un petit proxy en lecture seule devant le socket Docker, pour Traefik (Journal, D20).</td></tr>
-        <tr><td>Prowlarr</td><td><code>lscr.io/linuxserver/prowlarr</code></td><td>linuxserver</td><td>Pas d'image officielle (voir plus bas).</td></tr>
-        <tr><td>Radarr</td><td><code>lscr.io/linuxserver/radarr</code></td><td>linuxserver</td><td>Pas d'image officielle.</td></tr>
-        <tr><td>Sonarr</td><td><code>lscr.io/linuxserver/sonarr</code></td><td>linuxserver, prévue</td><td>Pas d'image officielle. À confirmer avec Sonarr.</td></tr>
-        <tr><td>qBittorrent</td><td><code>lscr.io/linuxserver/qbittorrent</code></td><td>linuxserver, prévue</td><td>À confirmer avec qBittorrent.</td></tr>
-        <tr><td>Jellyfin, Plex</td><td>à décider</td><td></td><td>Les deux projets publient une image officielle: la règle la désignerait. À vérifier le moment venu.</td></tr>
+        <tr><td>Traefik</td><td><code>traefik:v3.7.19</code></td><td>Traefik Labs, official</td><td>The project publishes its image.</td></tr>
+        <tr><td>Authelia</td><td><code>authelia/authelia:4.39.28</code></td><td>Authelia, official</td><td>The project publishes its image.</td></tr>
+        <tr><td>Socket proxy</td><td><code>lscr.io/linuxserver/socket-proxy</code></td><td>linuxserver</td><td>A small read-only proxy in front of the Docker socket, for Traefik (Journal, D20).</td></tr>
+        <tr><td>Prowlarr</td><td><code>lscr.io/linuxserver/prowlarr</code></td><td>linuxserver</td><td>No official image (see below).</td></tr>
+        <tr><td>Radarr</td><td><code>lscr.io/linuxserver/radarr</code></td><td>linuxserver</td><td>No official image.</td></tr>
+        <tr><td>Sonarr</td><td><code>lscr.io/linuxserver/sonarr</code></td><td>linuxserver, planned</td><td>No official image. To confirm with Sonarr.</td></tr>
+        <tr><td>qBittorrent</td><td><code>lscr.io/linuxserver/qbittorrent</code></td><td>linuxserver, planned</td><td>To confirm with qBittorrent.</td></tr>
+        <tr><td>Jellyfin, Plex</td><td>to decide</td><td></td><td>Both projects publish an official image: the rule would pick it. To check when the time comes.</td></tr>
       </tbody>
     </table></div>
-
-    <h4>Pourquoi pas l'image de Radarr?</h4>
-    <p>Elle n'existe pas. Le wiki de Radarr (Servarr) le dit: « The Radarr team does not offer an official Docker image ». Il renvoie vers deux images tenues par d'autres: celle de linuxserver et celle de hotio. Il n'y a pas d'image <code>radarr/radarr</code>, ni sur Docker Hub ni sur ghcr.io (vérifié le 17 novembre 2026). Même chose pour Prowlarr et Sonarr, du même projet Servarr.</p>
-
-    <h4>Pourquoi linuxserver plutôt que hotio</h4>
+    <h4>Why not Radarr's own image?</h4>
+    <p>There is none. The Radarr wiki (Servarr) says so: "The Radarr team does not offer an official Docker image". It points to two images kept by others: linuxserver's and hotio's. There is no <code>radarr/radarr</code> image, on Docker Hub or on ghcr.io (checked on 17 November 2026). The same goes for Prowlarr and Sonarr, from the same Servarr project.</p>
+    <h4>Why linuxserver rather than hotio</h4>
     <ul>
-      <li>Une seule famille d'images pour presque tout Dot Box, avec les mêmes conventions: <code>PUID</code> et <code>PGID</code> pour l'utilisateur, <code>TZ</code>, la configuration dans <code>/config</code>.</li>
-      <li>Des versions précises: dans <code>7.0.3.10918-ls328</code>, <code>7.0.3.10918</code> est la version de Radarr et <code>ls328</code> le numéro de reconstruction de linuxserver. Ils reconstruisent régulièrement l'image avec les correctifs de sécurité du système de base, chaque fois avec un nouveau tag. Renovate sait lire ces tags.</li>
-      <li>L'image la plus utilisée et la mieux documentée.</li>
+      <li>One family of images for almost all of Dotbox, with the same conventions: <code>PUID</code> and <code>PGID</code> for the user, <code>TZ</code>, the configuration in <code>/config</code>.</li>
+      <li>Exact versions: in <code>7.0.3.10918-ls328</code>, <code>7.0.3.10918</code> is Radarr's version and <code>ls328</code> linuxserver's rebuild number. They rebuild the image regularly with the security fixes of the base system, each time with a new tag. Renovate can read these tags.</li>
+      <li>The most used and best documented image.</li>
     </ul>
-    <p>hotio fait un travail comparable: ce n'est pas un mauvais choix, c'est un choix de cohérence. Les deux respectent ce que demande le wiki de Radarr: un <code>/data</code> commun pour les hardlinks, et les droits réglés par l'utilisateur et le groupe.</p>
-
-    <h4>Le revers</h4>
-    <p>On dépend d'un tiers en plus du projet: quand Radarr sort une version, il faut attendre que linuxserver reconstruise son image, en général quelques heures. Radarr 7.0.3 est sorti le 16 novembre 2026, l'image <code>-ls328</code> était là le lendemain.</p>
-
-    <h4>Ce que fait Saltbox</h4>
-    <p>Radarr vient de hotio, en <code>release</code>, sans version fixée: la dernière version au moment de l'installation. qBittorrent vient de sa propre image, <code>saltydk/qbittorrent</code> (code de Saltbox lu le 17 novembre 2026).</p>
+    <p>hotio does comparable work: it is not a bad choice, it is a choice of consistency. Both follow what the Radarr wiki asks: a shared <code>/data</code> for hardlinks, and permissions set by the user and the group.</p>
+    <h4>The downside</h4>
+    <p>We depend on a third party on top of the project: when Radarr releases a version, linuxserver has to rebuild its image, usually within a few hours. Radarr 7.0.3 came out on 16 November 2026, the <code>-ls328</code> image was there the next day.</p>
+    <h4>What Saltbox does</h4>
+    <p>Radarr comes from hotio, as <code>release</code>, with no fixed version: the latest one at install time. qBittorrent comes from its own image, <code>saltydk/qbittorrent</code> (Saltbox code read on 17 November 2026).</p>
   </section>
 
   <section class="vrac vrac-done" id="v2">
-    <div class="vrac-head"><span class="vrac-n">V2</span><h2 id="v2-ssh">Durcir SSH: ce que disent les guides, et des pistes pour Dot Box</h2></div>
+    <div class="vrac-head"><span class="vrac-n">V2</span><h2 id="v2-ssh">Hardening SSH: what the guides say, and ideas for Dotbox</h2></div>
     <dl class="vrac-meta">
-      <dt>Rangé dans</dt><dd><a href="__DOC_POST_INSTALLATION__#en-ssh-harden"__DOC_POST_INSTALLATION_TARGET__>Post-installation, « Secure SSH »</a> (#175 et #218, 29 novembre 2026, Journal D188 à D192). Le durcissement est dans la v0.0.9. Security et CLI suivent avec #232, #262 et #226.</dd>
-      <dt>Sources</dt><dd><a href="https://cyber.gouv.fr/sites/default/files/2014/01/NT_OpenSSH.pdf" target="_blank" rel="noopener">ANSSI ↗</a> <a href="https://infosec.mozilla.org/guidelines/openssh" target="_blank" rel="noopener">Mozilla ↗</a> <a href="https://www.ssh-audit.com/hardening_guides.html" target="_blank" rel="noopener">ssh-audit ↗</a> <a href="https://www.openssh.com/txt/release-10.0" target="_blank" rel="noopener">OpenSSH 10.0 ↗</a> <a href="https://www.virtua.cloud/learn/en/tutorials/ssh-security-config-linux-vps" target="_blank" rel="noopener">Virtua ↗</a> <a href="https://github.com/imthenachoman/How-To-Secure-A-Linux-Server" target="_blank" rel="noopener">How To Secure A Linux Server ↗</a> <a href="https://github.com/dev-sec/ansible-collection-hardening/tree/master/roles/ssh_hardening" target="_blank" rel="noopener">DevSec ↗</a> · lus le 21 novembre 2026</dd>
+      <dt>Filed in</dt><dd><a href="__DOC_POST_INSTALLATION__#en-ssh-harden"__DOC_POST_INSTALLATION_TARGET__>Post-installation, "Secure SSH"</a> (#175 and #218, 29 November 2026, Journal D188 to D192). The hardening is in v0.0.9. Security and CLI follow with #232, #262 and #226.</dd>
+      <dt>Sources</dt><dd><a href="https://cyber.gouv.fr/sites/default/files/2014/01/NT_OpenSSH.pdf" target="_blank" rel="noopener">ANSSI ↗</a> <a href="https://infosec.mozilla.org/guidelines/openssh" target="_blank" rel="noopener">Mozilla ↗</a> <a href="https://www.ssh-audit.com/hardening_guides.html" target="_blank" rel="noopener">ssh-audit ↗</a> <a href="https://www.openssh.com/txt/release-10.0" target="_blank" rel="noopener">OpenSSH 10.0 ↗</a> <a href="https://www.virtua.cloud/learn/en/tutorials/ssh-security-config-linux-vps" target="_blank" rel="noopener">Virtua ↗</a> <a href="https://github.com/imthenachoman/How-To-Secure-A-Linux-Server" target="_blank" rel="noopener">How To Secure A Linux Server ↗</a> <a href="https://github.com/dev-sec/ansible-collection-hardening/tree/master/roles/ssh_hardening" target="_blank" rel="noopener">DevSec ↗</a> · read on 21 November 2026</dd>
     </dl>
-
-    <h4>Ce qui est déjà en place</h4>
+    <h4>What is already in place</h4>
     <ul>
-      <li>OpenSSH 10.0 sur Debian 13: l'échange de clés post-quantique <code>mlkem768x25519-sha256</code> par défaut, DSA supprimé, et le serveur ne propose plus les échanges Diffie-Hellman « modp ». Les listes d'algorithmes et le tri du fichier <code>moduli</code> que recopient les guides, écrits pour OpenSSH 9, n'apportent presque plus rien ici.</li>
-      <li>CrowdSec lit les logs de SSH et bannit au pare-feu qui devine les mots de passe. Pas besoin de fail2ban ni des règles iptables de limitation que proposent ssh-audit et How To Secure A Linux Server.</li>
-      <li><code>dotbox doctor</code> signale déjà un mot de passe accepté et root autorisé en SSH (lus dans <code>sshd -T</code>).</li>
+      <li>OpenSSH 10.0 on Debian 13: the post-quantum key exchange <code>mlkem768x25519-sha256</code> by default, DSA removed, and the server no longer offers the "modp" Diffie-Hellman exchanges. The algorithm lists and the <code>moduli</code> filtering the guides copy, written for OpenSSH 9, add almost nothing here.</li>
+      <li>CrowdSec reads the SSH logs and bans at the firewall whoever guesses passwords. No need for fail2ban, or for the iptables rate-limit rules ssh-audit and How To Secure A Linux Server suggest.</li>
+      <li><code>dotbox doctor</code> already reports an accepted password and root allowed over SSH (read from <code>sshd -T</code>).</li>
     </ul>
-
-    <h4>Ce que recommandent les guides</h4>
+    <h4>What the guides recommend</h4>
     <div class="table-scroll"><table>
-      <thead><tr><th>Réglage</th><th>Valeur</th><th>Pourquoi</th><th>Guides</th></tr></thead>
+      <thead><tr><th>Setting</th><th>Value</th><th>Why</th><th>Guides</th></tr></thead>
       <tbody>
-        <tr><td><code>PasswordAuthentication</code>, <code>KbdInteractiveAuthentication</code></td><td><code>no</code></td><td>Des clés seulement. Le second compte aussi: par PAM, il peut encore accepter un mot de passe (Mozilla).</td><td>Tous</td></tr>
-        <tr><td><code>PermitRootLogin</code></td><td><code>no</code></td><td>On sait qui a fait quoi: on entre avec son compte, puis <code>sudo</code>.</td><td>ANSSI, Mozilla, Virtua, How To</td></tr>
-        <tr><td><code>AuthenticationMethods</code></td><td><code>publickey</code></td><td>Une seule façon d'entrer, dite clairement.</td><td>Virtua</td></tr>
-        <tr><td><code>AllowUsers</code> ou <code>AllowGroups</code></td><td>Ton compte, ou un groupe</td><td>Un compte créé par un paquet, même avec une clé, ne peut pas entrer.</td><td>ANSSI, Virtua, How To, DevSec</td></tr>
-        <tr><td><code>MaxAuthTries</code>, <code>LoginGraceTime</code></td><td><code>3</code>, <code>20</code> à <code>30</code></td><td>Moins d'essais par connexion, moins de temps pour se connecter (120 s par défaut).</td><td>Virtua, How To</td></tr>
-        <tr><td><code>ClientAliveInterval</code>, <code>ClientAliveCountMax</code></td><td><code>300</code>, <code>2</code></td><td>Une session oubliée se ferme après 10 minutes.</td><td>Virtua</td></tr>
-        <tr><td><code>X11Forwarding</code></td><td><code>no</code></td><td>Aucun affichage graphique sur un serveur. Debian le met à <code>yes</code>.</td><td>Virtua, How To</td></tr>
-        <tr><td><code>AllowAgentForwarding</code></td><td><code>no</code></td><td>Un root du serveur pourrait se servir de tes clés pendant ta session.</td><td>Virtua, How To</td></tr>
-        <tr><td><code>AllowTcpForwarding</code>, <code>PermitTunnel</code>, <code>GatewayPorts</code></td><td><code>no</code></td><td>Le serveur ne sert pas de tunnel vers ailleurs.</td><td>Virtua, How To</td></tr>
-        <tr><td><code>LogLevel</code></td><td><code>VERBOSE</code></td><td>L'empreinte de la clé utilisée est écrite dans les logs.</td><td>Mozilla, Virtua</td></tr>
-        <tr><td><code>RequiredRSASize</code></td><td><code>3072</code></td><td>Refuse les clés RSA trop courtes.</td><td>ssh-audit, How To</td></tr>
-        <tr><td>Algorithmes, <code>moduli</code></td><td>Listes courtes, groupes d'au moins 3072 bits</td><td>Retirer les vieux algorithmes. Utile sur OpenSSH 9 (Debian 12, Ubuntu 24.04).</td><td>Mozilla, ssh-audit, Virtua</td></tr>
-        <tr><td>Un fichier à part</td><td><code>/etc/ssh/sshd_config.d/00-….conf</code></td><td>Facile à retirer. Le <code>00-</code> passe avant les autres fichiers, car sshd garde la première valeur lue.</td><td>Virtua, ssh-audit</td></tr>
-        <tr><td>Double authentification</td><td>Code TOTP par PAM</td><td>Une clé et un code. Demande un paquet en plus (<code>libpam-google-authenticator</code>).</td><td>Mozilla, How To</td></tr>
+        <tr><td><code>PasswordAuthentication</code>, <code>KbdInteractiveAuthentication</code></td><td><code>no</code></td><td>Keys only. The second one matters too: through PAM, it can still accept a password (Mozilla).</td><td>All</td></tr>
+        <tr><td><code>PermitRootLogin</code></td><td><code>no</code></td><td>We know who did what: you log in with your account, then <code>sudo</code>.</td><td>ANSSI, Mozilla, Virtua, How To</td></tr>
+        <tr><td><code>AuthenticationMethods</code></td><td><code>publickey</code></td><td>One way in, stated clearly.</td><td>Virtua</td></tr>
+        <tr><td><code>AllowUsers</code> or <code>AllowGroups</code></td><td>Your account, or a group</td><td>An account created by a package cannot log in, even with a key.</td><td>ANSSI, Virtua, How To, DevSec</td></tr>
+        <tr><td><code>MaxAuthTries</code>, <code>LoginGraceTime</code></td><td><code>3</code>, <code>20</code> to <code>30</code></td><td>Fewer attempts per connection, less time to log in (120 s by default).</td><td>Virtua, How To</td></tr>
+        <tr><td><code>ClientAliveInterval</code>, <code>ClientAliveCountMax</code></td><td><code>300</code>, <code>2</code></td><td>A forgotten session closes after 10 minutes.</td><td>Virtua</td></tr>
+        <tr><td><code>X11Forwarding</code></td><td><code>no</code></td><td>No graphical display on a server. Debian sets it to <code>yes</code>.</td><td>Virtua, How To</td></tr>
+        <tr><td><code>AllowAgentForwarding</code></td><td><code>no</code></td><td>A root on the server could use your keys during your session.</td><td>Virtua, How To</td></tr>
+        <tr><td><code>AllowTcpForwarding</code>, <code>PermitTunnel</code>, <code>GatewayPorts</code></td><td><code>no</code></td><td>The server is not a tunnel to elsewhere.</td><td>Virtua, How To</td></tr>
+        <tr><td><code>LogLevel</code></td><td><code>VERBOSE</code></td><td>The fingerprint of the key used goes into the logs.</td><td>Mozilla, Virtua</td></tr>
+        <tr><td><code>RequiredRSASize</code></td><td><code>3072</code></td><td>Refuses RSA keys that are too short.</td><td>ssh-audit, How To</td></tr>
+        <tr><td>Algorithms, <code>moduli</code></td><td>Short lists, groups of at least 3072 bits</td><td>Remove old algorithms. Useful on OpenSSH 9 (Debian 12, Ubuntu 24.04).</td><td>Mozilla, ssh-audit, Virtua</td></tr>
+        <tr><td>A separate file</td><td><code>/etc/ssh/sshd_config.d/00-….conf</code></td><td>Easy to remove. <code>00-</code> comes before the other files, because sshd keeps the first value it reads.</td><td>Virtua, ssh-audit</td></tr>
+        <tr><td>Two-factor authentication</td><td>TOTP code through PAM</td><td>A key and a code. Needs one more package (<code>libpam-google-authenticator</code>).</td><td>Mozilla, How To</td></tr>
       </tbody>
     </table></div>
-
-    <h4>Les pièges</h4>
+    <h4>The traps</h4>
     <ul>
-      <li>Se fermer la porte: une clé qui ne marche pas, un <code>AllowUsers</code> au mauvais nom, et plus personne n'entre. Tous les guides disent la même chose: garder la session ouverte, vérifier avec <code>sshd -t</code> avant de relancer, et en dernier recours, la console de l'hébergeur.</li>
-      <li>La première valeur gagne: un autre fichier de <code>sshd_config.d</code> peut défaire le durcissement. Les images de beaucoup d'hébergeurs en posent un (souvent <code>50-cloud-init.conf</code>, avec <code>PasswordAuthentication yes</code>). Seul <code>sshd -T</code> montre les valeurs vraiment appliquées.</li>
-      <li>Des algorithmes trop stricts: un vieux client ne se connecte plus (« no matching cipher »).</li>
-      <li><code>RequiredRSASize 3072</code> refuse une clé RSA de 2048 bits, encore courante.</li>
-      <li>Changer le port SSH: peu utile avec CrowdSec, et une source d'erreurs (déjà noté dans Q9).</li>
+      <li>Locking yourself out: a key that does not work, an <code>AllowUsers</code> with the wrong name, and nobody gets in. All the guides say the same: keep the session open, check with <code>sshd -t</code> before reloading, and as a last resort, the hosting provider's console.</li>
+      <li>The first value wins: another file in <code>sshd_config.d</code> can undo the hardening. Many providers' images add one (often <code>50-cloud-init.conf</code>, with <code>PasswordAuthentication yes</code>). Only <code>sshd -T</code> shows the values really applied.</li>
+      <li>Algorithms that are too strict: an old client can no longer connect ("no matching cipher").</li>
+      <li><code>RequiredRSASize 3072</code> refuses a 2048-bit RSA key, still common.</li>
+      <li>Changing the SSH port: of little use with CrowdSec, and a source of mistakes (already noted in Q9).</li>
     </ul>
-
-    <h4>Piste 1. Une commande, jamais d'office</h4>
-    <p><code>sudo dotbox ssh harden</code>, en root et sans le service, comme <code>exec</code> et <code>edit</code> (D80). <code>sudo dotbox ssh unharden</code> retire le fichier. <code>dotbox doctor</code> la propose quand il trouve un mot de passe accepté. Pas de question dans <code>dotbox init</code>: au moment de l'installation, l'utilisateur n'a souvent pas encore de clé sur son compte.</p>
-
-    <h4>Piste 2. Vérifier avant de toucher</h4>
+    <h4>Idea 1. A command, never on its own</h4>
+    <p><code>sudo dotbox ssh harden</code>, as root and without the service, like <code>exec</code> and <code>edit</code> (D80). <code>sudo dotbox ssh unharden</code> removes the file. <code>dotbox doctor</code> suggests it when it finds a password accepted. No question in <code>dotbox init</code>: at install time, the user often has no key on their account yet.</p>
+    <h4>Idea 2. Check before touching</h4>
     <ul>
-      <li>Une clé dans <code>~/.ssh/authorized_keys</code> de l'utilisateur de <code>dotbox.yml</code>, sinon la commande refuse et dit comment en ajouter une (<code>ssh-copy-id</code>).</li>
-      <li>L'utilisateur dans le groupe <code>sudo</code>, pour qu'il puisse encore passer root sans <code>PermitRootLogin</code>.</li>
-      <li>Une clé RSA de moins de 3072 bits: <code>RequiredRSASize</code> n'est pas posé, et doctor conseille une clé ed25519.</li>
+      <li>A key in <code>~/.ssh/authorized_keys</code> of the user in <code>dotbox.yml</code>, otherwise the command refuses and says how to add one (<code>ssh-copy-id</code>).</li>
+      <li>The user in the <code>sudo</code> group, so they can still become root without <code>PermitRootLogin</code>.</li>
+      <li>An RSA key under 3072 bits: <code>RequiredRSASize</code> is not set, and doctor advises an ed25519 key.</li>
     </ul>
-
-    <h4>Piste 3. Un seul fichier, vérifié</h4>
-    <p><code>/etc/ssh/sshd_config.d/00-dotbox.conf</code>, puis <code>sshd -t</code>, puis un <code>reload</code> (les sessions ouvertes restent), puis <code>sshd -T</code> pour voir que chaque valeur est bien appliquée, sans qu'un autre fichier l'ait défaite.</p>
-
-    <h4>Piste 4. Le filet: revenir en arrière tout seul</h4>
-    <p>Comme <code>netplan try</code>. Après le reload, Dot Box demande d'ouvrir une <b>nouvelle</b> connexion SSH et d'y taper <code>sudo dotbox ssh confirm</code>, dans les 5 minutes. Sans cette confirmation, un minuteur systemd (<code>systemd-run --on-active=5min</code>) retire le fichier et relance sshd. Personne ne reste enfermé dehors, même si la session en cours coupe.</p>
-
-    <h4>Piste 5. Le contenu, en deux niveaux</h4>
+    <h4>Idea 3. A single file, checked</h4>
+    <p><code>/etc/ssh/sshd_config.d/00-dotbox.conf</code>, then <code>sshd -t</code>, then a <code>reload</code> (open sessions stay), then <code>sshd -T</code> to see that each value is really applied, without another file undoing it.</p>
+    <h4>Idea 4. The safety net: going back on its own</h4>
+    <p>Like <code>netplan try</code>. After the reload, Dotbox asks you to open a <b>new</b> SSH connection and type <code>sudo dotbox ssh confirm</code> in it, within 5 minutes. Without that confirmation, a systemd timer (<code>systemd-run --on-active=5min</code>) removes the file and reloads sshd. Nobody stays locked out, even if the current session drops.</p>
+    <h4>Idea 5. The content, on two levels</h4>
     <ul>
-      <li>De base: <code>PasswordAuthentication no</code>, <code>KbdInteractiveAuthentication no</code>, <code>PermitRootLogin no</code>, <code>AuthenticationMethods publickey</code>, <code>MaxAuthTries 3</code>, <code>LoginGraceTime 30</code>, <code>ClientAliveInterval 300</code> et <code>ClientAliveCountMax 2</code>, <code>X11Forwarding no</code>, <code>AllowAgentForwarding no</code>, <code>LogLevel VERBOSE</code> (à vérifier avec le parser SSH de CrowdSec).</li>
-      <li>En option: <code>AllowUsers</code> avec l'utilisateur de <code>dotbox.yml</code>, <code>AllowTcpForwarding no</code> (casse les tunnels <code>ssh -L</code>, que certains utilisent pour joindre une app), les listes d'algorithmes sur OpenSSH 9 seulement.</li>
-      <li>Pas fait: changer le port, fail2ban, des règles iptables, le code TOTP par PAM (un paquet en plus, et une clé avec CrowdSec suffit pour un serveur Dot Box).</li>
+      <li>Base: <code>PasswordAuthentication no</code>, <code>KbdInteractiveAuthentication no</code>, <code>PermitRootLogin no</code>, <code>AuthenticationMethods publickey</code>, <code>MaxAuthTries 3</code>, <code>LoginGraceTime 30</code>, <code>ClientAliveInterval 300</code> and <code>ClientAliveCountMax 2</code>, <code>X11Forwarding no</code>, <code>AllowAgentForwarding no</code>, <code>LogLevel VERBOSE</code> (to check against CrowdSec's SSH parser).</li>
+      <li>Optional: <code>AllowUsers</code> with the user in <code>dotbox.yml</code>, <code>AllowTcpForwarding no</code> (breaks <code>ssh -L</code> tunnels, which some use to reach an app), the algorithm lists on OpenSSH 9 only.</li>
+      <li>Not done: changing the port, fail2ban, iptables rules, the TOTP code through PAM (one more package, and a key with CrowdSec is enough for a Dotbox server).</li>
     </ul>
-
-    <h4>Piste 6. Un doctor plus complet</h4>
-    <p>En plus du mot de passe et de root: <code>X11Forwarding</code> et <code>AllowAgentForwarding</code>, un fichier de <code>sshd_config.d</code> qui défait <code>00-dotbox.conf</code>, des clés DSA ou RSA trop courtes dans <code>authorized_keys</code>, et la version d'OpenSSH.</p>
-
-    <h4>Piste 7. Plus tard</h4>
+    <h4>Idea 6. A fuller doctor</h4>
+    <p>On top of the password and root: <code>X11Forwarding</code> and <code>AllowAgentForwarding</code>, a file in <code>sshd_config.d</code> that undoes <code>00-dotbox.conf</code>, DSA keys or RSA keys that are too short in <code>authorized_keys</code>, and the OpenSSH version.</p>
+    <h4>Idea 7. Later</h4>
     <ul>
-      <li>SSH réservé au VPN (WireGuard ou NetBird, comme prévu pour ne pas se bannir soi-même): plus aucune connexion SSH depuis Internet.</li>
-      <li>Les clés matérielles FIDO2 (<code>sk-ssh-ed25519</code>, une YubiKey par exemple): une double authentification gérée par OpenSSH lui-même, sans rien installer, à la place du code TOTP.</li>
+      <li>SSH only through the VPN (WireGuard or NetBird, as planned so as not to ban yourself): no more SSH connections from the Internet.</li>
+      <li>FIDO2 hardware keys (<code>sk-ssh-ed25519</code>, a YubiKey for example): two-factor authentication handled by OpenSSH itself, with nothing to install, instead of the TOTP code.</li>
     </ul>
   </section>
 
   <section class="vrac" id="v3">
-    <div class="vrac-head"><span class="vrac-n">V3</span><h2 id="v3-acces">Les niveaux d'accès: le défaut de chaque app, et ce qui se passe quand on en change</h2></div>
+    <div class="vrac-head"><span class="vrac-n">V3</span><h2 id="v3-acces">Access levels: each app's default, and what happens when you change it</h2></div>
     <dl class="vrac-meta">
-      <dt>Ira dans</dt><dd>Les pages des apps et <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a> (#191, #235, #268), pas sur l'accueil (Journal, D203, Q119)</dd>
-      <dt>Sources</dt><dd>Les manifests de <code>catalog/</code>, <code>src/authelia.rs</code>, <code>src/config_cmd.rs</code> (30 novembre 2026) · Journal: D71, D178</dd>
+      <dt>Goes in</dt><dd>The app pages and <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a> (#191, #235, #268), not on the home page (Journal, D203, Q119)</dd>
+      <dt>Sources</dt><dd>The manifests in <code>catalog/</code>, <code>src/authelia.rs</code>, <code>src/config_cmd.rs</code> (30 November 2026) · Journal: D71, D178</dd>
     </dl>
-    <p>À vérifier d'abord: une partie est déjà dans la doc. N'ajouter que ce qui manque.</p>
+    <p>Check first: part of it is already in the docs. Only add what is missing.</p>
     <ul>
-      <li><b>two_factor</b> est le niveau par défaut de 15 des 20 apps. L'interface web et le tableau de bord de Traefik sont aussi en two_factor, sans réglage pour en changer, sauf depuis un réseau de confiance.</li>
-      <li><b>app</b>: Jellyfin, Plex, Seerr et Vaultwarden. <b>public</b>: Wizarr. Par défaut, ces cinq apps ne passent pas par Authelia.</li>
-      <li>Jellyfin, Plex, Seerr et Wizarr restent derrière Authelia tant que leur configuration de départ n'est pas terminée. La page <code>/admin</code> de Vaultwarden y reste toujours.</li>
-      <li>Changer de niveau: <code>--access</code> à l'installation, ou <code>dotbox config set apps.&lt;app&gt;.access</code>, puis <code>dotbox sync</code>.</li>
-      <li>Passer Jellyfin, Plex ou Vaultwarden en <b>one_factor</b> (ou two_factor) bloque leurs applications TV, mobiles ou de bureau, qui ne passent pas par Authelia.</li>
+      <li><b>two_factor</b> is the default level of 15 of the 20 apps. The web interface and Traefik's dashboard are two_factor too, with no setting to change it, except from a trusted network.</li>
+      <li><b>app</b>: Jellyfin, Plex, Seerr and Vaultwarden. <b>public</b>: Wizarr. By default, these five apps do not go through Authelia.</li>
+      <li>Jellyfin, Plex, Seerr and Wizarr stay behind Authelia until their first-run setup is done. Vaultwarden's <code>/admin</code> page always stays behind it.</li>
+      <li>Changing the level: <code>--access</code> at install, or <code>dotbox config set apps.&lt;app&gt;.access</code>, then <code>dotbox sync</code>.</li>
+      <li>Moving Jellyfin, Plex or Vaultwarden to <b>one_factor</b> (or two_factor) blocks their TV, mobile and desktop apps, which cannot go through Authelia.</li>
     </ul>
   </section>
 
   <section class="vrac" id="v4">
-    <div class="vrac-head"><span class="vrac-n">V4</span><h2 id="v4-auto">Ce qui tourne tout seul sur le serveur</h2></div>
+    <div class="vrac-head"><span class="vrac-n">V4</span><h2 id="v4-auto">What runs on its own on the server</h2></div>
     <dl class="vrac-meta">
-      <dt>Ira dans</dt><dd>À décider: une section de MOTD, de Paths, ou une page à elle dans References.</dd>
-      <dt>Sources</dt><dd><a href="__DOC_JOURNAL__#j423"__DOC_JOURNAL_TARGET__>Journal, J423</a> (les minuteurs du serveur de test, le 5 décembre 2026), le code: <code>src/backup.rs</code>, <code>src/motd.rs</code>, <code>src/serve.rs</code>, <code>src/ssh.rs</code>, <code>src/crowdsec.rs</code>, <code>src/engine.rs</code>.</dd>
+      <dt>Goes in</dt><dd>To decide: a section of MOTD, of Paths, or a page of its own in References.</dd>
+      <dt>Sources</dt><dd><a href="__DOC_JOURNAL__#j423"__DOC_JOURNAL_TARGET__>Journal, J423</a> (the timers of the test server, 5 December 2026), the code: <code>src/backup.rs</code>, <code>src/motd.rs</code>, <code>src/serve.rs</code>, <code>src/ssh.rs</code>, <code>src/crowdsec.rs</code>, <code>src/engine.rs</code>.</dd>
     </dl>
 
-    <h4>Une journée</h4>
+    <h4>One day</h4>
     <div class="cal">
-      <div class="cal-row"><span class="cal-name">Sauvegarde<small>04:00</small></span><span class="cal-lane"><span class="cal-bar cal-dbx " style="left:16.667%;width:1.042%"></span></span></div>
-      <div class="cal-row"><span class="cal-name">Doctor de nuit<small>05:00 à 05:15</small></span><span class="cal-lane"><span class="cal-bar cal-dbx " style="left:20.833%;width:1.042%"></span></span></div>
-      <div class="cal-row"><span class="cal-name">Bans CrowdSec<small>toutes les 10 min</small></span><span class="cal-lane"><span class="cal-bar cal-dbx cal-thin" style="left:0.000%;width:100.000%"></span></span></div>
-      <div class="cal-row"><span class="cal-name">Mises à jour des apps<small>dimanche 06:00, prévu</small></span><span class="cal-lane"><span class="cal-bar cal-plan " style="left:25.000%;width:2.083%"></span></span></div>
+      <div class="cal-row"><span class="cal-name">Backup<small>04:00</small></span><span class="cal-lane"><span class="cal-bar cal-dbx " style="left:16.667%;width:1.042%"></span></span></div>
+      <div class="cal-row"><span class="cal-name">Night doctor<small>05:00 to 05:15</small></span><span class="cal-lane"><span class="cal-bar cal-dbx " style="left:20.833%;width:1.042%"></span></span></div>
+      <div class="cal-row"><span class="cal-name">CrowdSec bans<small>every 10 min</small></span><span class="cal-lane"><span class="cal-bar cal-dbx cal-thin" style="left:0.000%;width:100.000%"></span></span></div>
+      <div class="cal-row"><span class="cal-name">App updates<small>Sunday 06:00, planned</small></span><span class="cal-lane"><span class="cal-bar cal-plan " style="left:25.000%;width:2.083%"></span></span></div>
       <div class="cal-row"><span class="cal-name">logrotate, dpkg<small>00:00</small></span><span class="cal-lane"><span class="cal-bar cal-deb " style="left:0.000%;width:1.042%"></span></span></div>
-      <div class="cal-row"><span class="cal-name">apt-daily-upgrade<small>06:00 à 07:00</small></span><span class="cal-lane"><span class="cal-bar cal-deb " style="left:25.000%;width:4.167%"></span></span></div>
+      <div class="cal-row"><span class="cal-name">apt-daily-upgrade<small>06:00 to 07:00</small></span><span class="cal-lane"><span class="cal-bar cal-deb " style="left:25.000%;width:4.167%"></span></span></div>
       <div class="cal-row"><span></span><span class="cal-hours"><span style="left:0.000%">00h</span><span style="left:12.500%">03h</span><span style="left:25.000%">06h</span><span style="left:37.500%">09h</span><span style="left:50.000%">12h</span><span style="left:62.500%">15h</span><span style="left:75.000%">18h</span><span style="left:87.500%">21h</span><span style="left:100.000%">24h</span></span></div>
-      <p class="cal-legend"><span class="cal-key cal-dbx"></span>Dotbox <span class="cal-key cal-deb"></span>Debian, pas Dotbox <span class="cal-key cal-plan"></span>Prévu, pas codé</p>
+      <p class="cal-legend"><span class="cal-key cal-dbx"></span>Dotbox <span class="cal-key cal-deb"></span>Debian, not Dotbox <span class="cal-key cal-plan"></span>Planned, not coded yet</p>
     </div>
 
-    <h4>Chaque nuit, Dotbox</h4>
+    <h4>Every night, Dotbox</h4>
     <div class="table-scroll"><table>
-      <thead><tr><th>Quand</th><th>Quoi</th><th>Ce qu'il fait</th><th>Se règle</th></tr></thead>
+      <thead><tr><th>When</th><th>What</th><th>What it does</th><th>Set with</th></tr></thead>
       <tbody>
-        <tr><td>04:00</td><td><code>dotbox-backup.timer</code></td><td>La sauvegarde: <code>/opt/dotbox</code>, puis chaque app, arrêtée, archivée, relancée. Les archives chiffrées dans <code>/backups</code>, puis vers les destinations distantes. <code>keep</code> fait le ménage. La nuit du 5 décembre: lancée à 04:00:28.</td><td><code>backup.schedule</code>, <code>backup.keep</code></td></tr>
-        <tr><td>05:00, jusqu'à 15 min plus tard</td><td><code>dotbox-doctor.timer</code></td><td><code>dotbox motd --refresh</code>: le doctor (<code>doctor.json</code>), le catalogue relu sur GitHub, la dernière version de Dotbox, les mises à jour Debian en attente (simulées, rien n'est installé), les bans CrowdSec, et le plus gros dossier d'un disque plein à plus de 90 %. Le retard au hasard évite que tous les serveurs aillent sur GitHub à la même seconde. La nuit du 5 décembre: à 05:06.</td><td>L'heure est fixe</td></tr>
+        <tr><td>04:00</td><td><code>dotbox-backup.timer</code></td><td>The backup: <code>/opt/dotbox</code>, then each app, stopped, archived, restarted. The encrypted archives go to <code>/backups</code>, then to the remote destinations. <code>keep</code> cleans up. On the night of 5 December: started at 04:00:28.</td><td><code>backup.schedule</code>, <code>backup.keep</code></td></tr>
+        <tr><td>05:00, up to 15 min later</td><td><code>dotbox-doctor.timer</code></td><td><code>dotbox motd --refresh</code>: doctor (<code>doctor.json</code>), the catalog read again from GitHub, the latest Dotbox version, the pending Debian updates (simulated, nothing is installed), the CrowdSec bans, and the biggest folder of a disk over 90 % full. The random delay keeps all servers from reaching GitHub at the same second. On the night of 5 December: at 05:06.</td><td>The time is fixed</td></tr>
       </tbody>
     </table></div>
-    <p>Les deux minuteurs ont <code>Persistent=true</code>: si le serveur était éteint à l'heure prévue, ils se lancent à son démarrage.</p>
+    <p>Both timers have <code>Persistent=true</code>: if the server was off at the planned time, they run when it starts.</p>
 
-    <h4>En continu, Dotbox</h4>
+    <h4>All the time, Dotbox</h4>
     <div class="table-scroll"><table>
-      <thead><tr><th>Tous les</th><th>Quoi</th><th>Ce qu'il fait</th></tr></thead>
+      <thead><tr><th>Every</th><th>What</th><th>What it does</th></tr></thead>
       <tbody>
-        <tr><td>10 min</td><td>Le service <code>dotbox serve</code></td><td>Compte les IP bannies par CrowdSec sur 24 h, pour le MOTD et l'interface web.</td></tr>
-        <tr><td>10 s</td><td>Le bouncer pare-feu de CrowdSec</td><td>Demande à CrowdSec les nouvelles IP à bloquer, et les écrit dans le pare-feu.</td></tr>
-        <tr><td>30 s</td><td>Docker, pour chaque app et le core</td><td>Le healthcheck: l'état <b><i>healthy</i></b> ou <b><i>unhealthy</i></b> de <code>dotbox status</code>. 10 s pour les bases de données des apps.</td></tr>
+        <tr><td>10 min</td><td>The <code>dotbox serve</code> service</td><td>Counts the IPs CrowdSec banned over 24 h, for the MOTD and the web interface.</td></tr>
+        <tr><td>10 s</td><td>CrowdSec's firewall bouncer</td><td>Asks CrowdSec for the new IPs to block, and writes them into the firewall.</td></tr>
+        <tr><td>30 s</td><td>Docker, for each app and the core</td><td>The healthcheck: the <b><i>healthy</i></b> or <b><i>unhealthy</i></b> state in <code>dotbox status</code>. 10 s for the apps' databases.</td></tr>
       </tbody>
     </table></div>
 
-    <h4>Seulement quand on le demande</h4>
+    <h4>Only when asked</h4>
     <ul>
-      <li><b>Le filet SSH</b>: après <code>dotbox sync ssh</code>, un minuteur de 5 minutes (<code>systemd-run</code>). Sans <code>sudo dotbox ssh confirm</code> avant la fin, il remet SSH comme avant.</li>
+      <li><b>The SSH safety net</b>: after <code>dotbox sync ssh</code>, a 5-minute timer (<code>systemd-run</code>). Without <code>sudo dotbox ssh confirm</code> before it ends, it puts SSH back as it was.</li>
     </ul>
 
-    <h4>Les outils du core, à leur façon</h4>
-    <p>Réglages par défaut des outils, pas posés par Dotbox ni vérifiés sur le serveur.</p>
+    <h4>The core's tools, in their own way</h4>
+    <p>The tools' default settings, not set by Dotbox and not checked on the server.</p>
     <ul>
-      <li><b>Traefik</b> vérifie ses certificats chaque jour et renouvelle ceux qui expirent dans moins de 30 jours.</li>
-      <li><b>CrowdSec</b> récupère régulièrement la liste communautaire des IP malveillantes.</li>
-      <li><b>Docker</b> relance un container arrêté par erreur ou après un redémarrage du serveur (<code>restart: unless-stopped</code>).</li>
+      <li><b>Traefik</b> checks its certificates every day and renews those that expire in less than 30 days.</li>
+      <li><b>CrowdSec</b> regularly fetches the community list of malicious IPs.</li>
+      <li><b>Docker</b> restarts a container that stopped by mistake, or after the server restarts (<code>restart: unless-stopped</code>).</li>
     </ul>
 
-    <h4>Debian, pas Dotbox</h4>
+    <h4>Debian, not Dotbox</h4>
     <div class="table-scroll"><table>
-      <thead><tr><th>Quand</th><th>Minuteur</th><th>Ce qu'il fait</th></tr></thead>
+      <thead><tr><th>When</th><th>Timer</th><th>What it does</th></tr></thead>
       <tbody>
-        <tr><td>Deux fois par jour, au hasard</td><td><code>apt-daily.timer</code></td><td>Télécharge la liste des mises à jour, n'installe rien.</td></tr>
-        <tr><td>06:00, jusqu'à 1 h plus tard</td><td><code>apt-daily-upgrade.timer</code></td><td>N'installe rien tant que <code>unattended-upgrades</code> n'est pas installé (doctor le signale).</td></tr>
-        <tr><td>00:00</td><td><code>logrotate.timer</code>, <code>dpkg-db-backup.timer</code></td><td>Tourne les logs du système, garde une copie de la base des paquets.</td></tr>
-        <tr><td>Chaque jour</td><td><code>man-db.timer</code>, <code>systemd-tmpfiles-clean.timer</code></td><td>L'index des pages de manuel, le ménage de <code>/tmp</code>.</td></tr>
-        <tr><td>Dimanche 03:10</td><td><code>e2scrub_all.timer</code></td><td>Vérifie les systèmes de fichiers ext4 sur LVM (aucun sur ce serveur).</td></tr>
-        <tr><td>Lundi</td><td><code>fstrim.timer</code></td><td>Signale aux SSD les blocs libérés.</td></tr>
+        <tr><td>Twice a day, at random</td><td><code>apt-daily.timer</code></td><td>Downloads the list of updates, installs nothing.</td></tr>
+        <tr><td>06:00, up to 1 h later</td><td><code>apt-daily-upgrade.timer</code></td><td>Installs nothing as long as <code>unattended-upgrades</code> is not installed (doctor reports it).</td></tr>
+        <tr><td>00:00</td><td><code>logrotate.timer</code>, <code>dpkg-db-backup.timer</code></td><td>Rotates the system logs, keeps a copy of the package database.</td></tr>
+        <tr><td>Every day</td><td><code>man-db.timer</code>, <code>systemd-tmpfiles-clean.timer</code></td><td>The index of the manual pages, the cleanup of <code>/tmp</code>.</td></tr>
+        <tr><td>Sunday 03:10</td><td><code>e2scrub_all.timer</code></td><td>Checks the ext4 filesystems on LVM (none on this server).</td></tr>
+        <tr><td>Monday</td><td><code>fstrim.timer</code></td><td>Tells the SSDs which blocks are free.</td></tr>
       </tbody>
     </table></div>
 
-    <h4>Prévu, pas encore codé</h4>
+    <h4>Planned, not coded yet</h4>
     <ul>
-      <li><b>Les mises à jour des apps</b>, chaque dimanche à 06:00, chacune sauvegardée juste avant (D209). Réglable par <code>update.schedule</code>, ou <code>off</code>.</li>
+      <li><b>App updates</b>, every Sunday at 06:00, each app backed up just before (D209). Set with <code>update.schedule</code>, or <code>off</code>.</li>
     </ul>
   </section>
 </article>
