@@ -4709,6 +4709,13 @@ PC: src/init.rs, motd.rs, backup.rs, ssh.rs, trust.rs, authelia.rs et doctor.rs 
       does: "Vérifier D238 de bout en bout.",
       effect: "Rien.",
       result: "Mathod95, le 7 décembre 2026: « C'est bon, ça marche ». Puis: « update bien tous les blue/green ». Fait le jour même: #213 (Accessing Apps: les apps s'ouvrent sans Authelia, bypass par défaut, « What bypass opens », Dotbox au lieu de Dot Box), #214 (dotbox.yml: l'exemple trust en 10.8.0.2/32), #314 (Post-installation: le VPN pour qui n'a pas d'adresse fixe), #215 (CLI), #336 à #339 et #343 (wg-easy: un appareil de confiance passe sans Authelia, la question avec trust et bypass par défaut, les règles jamais posées deux fois). Roadmap: la feature de wg-easy cochée, celle des réseaux de confiance à jour. Releases: next.",
+      undo: "Rien." },
+    { id: "J457", time: "00:50", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "Q137: ce que wg-easy sait faire pour la connexion",
+      cmd: `docker exec wg-easy: ls /app ; les variables process.env.* lues par /app/server ; une seconde recherche (OAUTH_*, DISABLE_PASSWORD_AUTH) arrêtée au bout de 2 minutes, trop lente dans le code minifié`,
+      does: "Mathod95: « Pourquoi on doit encore se connecter par la suite sur wg-easy, si on a déjà Authelia en frontal? ».",
+      effect: "Rien.",
+      result: "wg-easy 15.5.0 lit OAUTH_PROVIDERS, OAUTH_AUTO_LAUNCH, OAUTH_AUTO_REGISTER, OAUTH_ALLOWED_DOMAINS, DISABLE_PASSWORD_AUTH, aucune variable pour couper la connexion. La suite lue dans sa doc au tag v15.5.0 (docs/content/advanced/config/external-authentication.md), voir Q137.",
       undo: "Rien." }
   ];
 
@@ -7944,7 +7951,14 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "(A) Garder les deux, one_factor en premier. (B) Ne proposer que one_factor à l'installation de wg-easy: plus de question de politique, --vpn-policy retiré; bypass reste possible ensuite, à la main, par sudo dotbox trust add. (C) Retirer bypass de Dotbox entier, trust compris.",
           "Avis de Claude: (B). Un certificat volé donnerait sans bypass encore besoin du mot de passe; la question devient plus courte. (C) toucherait la porte web (D113: l'interface reconnaît l'admin en bypass)."],
       reco: "Tranchée le 7 décembre 2026: D237 (bypass par défaut, one_factor au choix).",
-      done: "D237" }
+      done: "D237" },
+    { n: 137, t: "wg-easy: une seule connexion, celle d'Authelia?",
+      p: "Mathod95, le 7 décembre 2026, sur #335 (« two_factor, then wg-easy's account: your user and your Authelia password »): « Pourquoi on doit encore se connecter par la suite sur wg-easy, si on a déjà Authelia en frontal? ».",
+      l: ["Pourquoi deux connexions aujourd'hui. wg-easy 15 a ses propres comptes, obligatoires: aucune variable ne coupe sa connexion (J457), et il ne lit pas d'en-tête posé par Authelia (Remote-User), sa doc n'en parle pas. Authelia devant protège l'adresse, mais ne dit pas à wg-easy qui tu es. Son compte sert aussi à Dotbox: l'API en Basic Auth (D234). Depuis un appareil de confiance en bypass (D238), Authelia s'efface: le mot de passe de wg-easy reste alors le seul verrou devant l'outil qui distribue les certificats du VPN.",
+          "Ce que wg-easy 15.5.0 sait faire (sa doc, External Authentication): une connexion OIDC, avec Authelia nommé dans la doc (OAUTH_PROVIDERS=oidc, OAUTH_OIDC_SERVER, CLIENT_ID, CLIENT_SECRET), OAUTH_AUTO_LAUNCH (la page de connexion renvoie tout de suite vers Authelia), le compte relié par son adresse e-mail, et DISABLE_PASSWORD_AUTH (plus de mot de passe). Côté Authelia: son fournisseur OIDC à activer (identity_providers.oidc: une clé de signature, un secret HMAC, un client par app, PKCE, client_secret_post), absent du core aujourd'hui.",
+          "(A) Garder les deux connexions (aujourd'hui): deux verrous, le gestionnaire de mots de passe retient le second. (B) La connexion unique par Authelia (OIDC): Dotbox active le fournisseur OIDC d'Authelia dans le core, crée le client de wg-easy à l'installation, OAUTH_AUTO_LAUNCH=oidc: en ouvrant wg-easy, la session d'Authelia déjà ouverte suffit, aucun second écran. Le mot de passe de wg-easy reste pour l'API de Dotbox (DISABLE_PASSWORD_AUTH coupe-t-il aussi le Basic Auth de l'API? à vérifier avant de s'en servir). Le même mécanisme servirait à d'autres apps qui parlent OIDC. À vérifier aussi: ce que fait l'OIDC d'Authelia depuis un réseau en bypass (ses politiques d'autorisation par réseau). (C) Retirer Authelia devant wg-easy (le niveau app, comme Vaultwarden): une seule connexion, celle de wg-easy, avec sa double authentification à lui, mais l'interface exposée sans Authelia ni CrowdSec devant sa page de connexion.",
+          "Avis de Claude: (A) pour l'instant, (B) ensuite comme chantier du core (l'OIDC d'Authelia, une étape à part), parce qu'il servira à plus d'une app. Pas (C): l'interface qui crée des accès au réseau du serveur doit rester derrière Authelia."],
+      reco: "À trancher par Mathod95." }
   ];
 
 
@@ -8217,7 +8231,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "14": [213, 214, 215, 216, 217, 218, 298, 303],
     "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 382, 383, 384, 387, 389, 392, 399], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371, 390, 391],
     "18": [326, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342],
-    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423],
+    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423],
     "1": [6, 7, 8, 9, 10, 11, 12, 14, 15],
     "2": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 67, 69, 70],
     "3": [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43],
@@ -8236,7 +8250,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "19": [119], "20": [105, 106, 115, 134, 135, 136], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
+    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
   };
   var NHOME = { "6": [39], "sans": [34], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20] };
   var placed = {};
