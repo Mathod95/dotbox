@@ -22,7 +22,8 @@ pub const RESERVED: &[&str] = &[
 
 /// Les valeurs que dotbox remplit à l'installation: l'utilisateur (uid, gid), le fuseau horaire,
 /// l'adresse de l'app (host: <sous-domaine>.<domaine>), son nom (app, celui du container) et le
-/// réseau dotbox (subnet, là où est Traefik).
+/// réseau dotbox (subnet, là où est Traefik), et sa passerelle (gateway: le serveur vu du réseau
+/// dotbox, là où écoute une app sur le réseau du serveur, D233).
 pub const PLACEHOLDERS: &[&str] = &[
     "{{uid}}",
     "{{gid}}",
@@ -30,6 +31,7 @@ pub const PLACEHOLDERS: &[&str] = &[
     "{{host}}",
     "{{app}}",
     "{{subnet}}",
+    "{{gateway}}",
 ];
 
 /// Les quatre niveaux d'accès (Accessing Apps).
@@ -136,6 +138,10 @@ struct Raw {
     /// qui se refont seuls. Chemins relatifs au dossier de l'app, * pour n'importe quoi.
     #[serde(default)]
     backup_exclude: Vec<String>,
+    /// host: le container sur le réseau du serveur (D233), pour un VPN dont Traefik doit voir
+    /// l'adresse des appareils. Seulement dans le catalogue, jamais dans dotbox add.
+    #[serde(default)]
+    network: Option<String>,
 }
 
 /// Un secret: son nom, ou son nom et le modèle d'un secret composé.
@@ -347,6 +353,9 @@ pub struct Manifest {
     pub kernel_modules: Vec<String>,
     /// relatifs à /opt/<app> (D97)
     pub backup_exclude: Vec<String>,
+    /// le container sur le réseau du serveur (network_mode: host), pas sur le réseau dotbox:
+    /// Traefik le joint par la passerelle, une route écrite dans un fichier (D233, wg-easy)
+    pub host_network: bool,
 }
 
 /// Un dossier du serveur dans /data (les médias et les téléchargements).
@@ -713,6 +722,21 @@ pub fn parse(text: &str) -> Result<Manifest, String> {
             ));
         }
     }
+    let host_network = match raw.network.as_deref() {
+        None => false,
+        Some("host") => true,
+        Some(n) => return Err(format!("network {n:?}: only host")),
+    };
+    if host_network {
+        // Docker refuse les sysctls réseau sur le réseau du serveur, et un service n'aurait
+        // plus de réseau privé à partager avec l'app
+        if !sysctls.is_empty() {
+            return Err("sysctls: not with network: host, they would change the server's".into());
+        }
+        if !services.is_empty() {
+            return Err("services: not with network: host".into());
+        }
+    }
     if !raw.authelia_paths.is_empty() && raw.access.behind_authelia() {
         return Err("authelia_paths: only for the levels app and public, the whole app is already behind Authelia".into());
     }
@@ -742,6 +766,7 @@ pub fn parse(text: &str) -> Result<Manifest, String> {
         sysctls,
         kernel_modules: raw.kernel_modules,
         backup_exclude: raw.backup_exclude,
+        host_network,
     })
 }
 
@@ -1716,8 +1741,20 @@ mod tests {
         assert_eq!((m.port, m.access), (51821, Access::TwoFactor));
         assert_eq!(m.cap_add, ["NET_ADMIN"]);
         assert_eq!(m.kernel_modules, ["wireguard"]);
-        assert_eq!(m.sysctls.len(), 2);
+        // sur le réseau du serveur (D233): Docker y refuse les sysctls
+        assert!(m.host_network && m.sysctls.is_empty());
+        assert!(m.env.contains(&("HOST".into(), "{{gateway}}".into())));
         assert_eq!(m.ports.len(), 1);
+    }
+
+    #[test]
+    fn host_network_rules() {
+        let with = |extra: &str| parse(&format!("{OK}{extra}"));
+        assert!(with("network: host\n").unwrap().host_network);
+        assert!(!with("").unwrap().host_network);
+        assert!(with("network: bridge\n").unwrap_err().contains("only host"));
+        let sysctl = "network: host\nsysctls:\n  net.ipv4.ip_forward: \"1\"\n";
+        assert!(with(sysctl).unwrap_err().contains("not with network: host"));
     }
 
     #[test]

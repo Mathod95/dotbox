@@ -29,6 +29,14 @@ pub struct InstallArgs {
     #[arg(long)]
     pub auto_update: bool,
 
+    /// With wg-easy: create this VPN device and trust it (asked when not given)
+    #[arg(long, value_name = "NAME")]
+    pub vpn_device: Option<String>,
+
+    /// The trusted device's policy: one_factor (the password, no code) or bypass (no login)
+    #[arg(long, value_name = "POLICY", requires = "vpn_device")]
+    pub vpn_policy: Option<String>,
+
     /// Show every sub-step as it happens (they are always in the log)
     #[arg(long)]
     pub verbose: bool,
@@ -208,6 +216,21 @@ pub fn install(args: &InstallArgs) -> Result<(), String> {
                 format!("unknown access {a:?}: two_factor, one_factor, app or public")
             })?),
         };
+        if let Some(name) = &args.vpn_device {
+            if !apps.contains(&crate::vpn::APP) {
+                return Err("--vpn-device goes with dotbox install wg-easy".into());
+            }
+            if !crate::trust::valid_name(name) {
+                return Err(format!(
+                    "--vpn-device {name:?}: lowercase letters, digits and -"
+                ));
+            }
+            if let Some(p) = &args.vpn_policy {
+                if p != "one_factor" && p != "bypass" {
+                    return Err(format!("--vpn-policy {p:?}: one_factor or bypass"));
+                }
+            }
+        }
         if !authelia::apps_rule_present(&domain) {
             return Err(
                 "the Authelia rule for the apps is missing: run sudo dotbox init, then try again"
@@ -236,6 +259,18 @@ pub fn install(args: &InstallArgs) -> Result<(), String> {
                 }
             }
             ready.push(install_one(dir, app, &domain, &user, None, true)?);
+        }
+        // l'appareil de confiance du VPN (D234): créé par dotbox, sa configuration pour toi
+        if let Some(name) = &args.vpn_device {
+            let r = ready
+                .iter_mut()
+                .find(|r| r.app == crate::vpn::APP)
+                .ok_or("--vpn-device goes with dotbox install wg-easy")?;
+            let policy = args
+                .vpn_policy
+                .as_deref()
+                .unwrap_or(crate::trust::DEFAULT_POLICY);
+            r.vpn_device = Some(crate::vpn::add_device(&user, name, policy)?);
         }
         // --auto-update (D228): les apps entrent dans update.apps, sauf si toutes y sont déjà
         if args.auto_update {
@@ -270,6 +305,52 @@ pub fn install(args: &InstallArgs) -> Result<(), String> {
     Ok(())
 }
 
+/// dotbox install wg-easy propose ton appareil VPN de confiance (D234), avant d'envoyer quoi que ce
+/// soit: oui par défaut, son nom, sa politique. Pas de question sans terminal, avec --yes, avec
+/// --vpn-device, ni quand un appareil du VPN est déjà de confiance.
+pub fn ask_vpn_device(args: &mut InstallArgs, yes: bool) -> Result<(), String> {
+    if args.vpn_device.is_some()
+        || yes
+        || !prompt::is_terminal()
+        || !args.apps.iter().any(|a| a == crate::vpn::APP)
+        || Config::load().is_ok_and(|c| crate::vpn::has_trusted_device(&c))
+    {
+        return Ok(());
+    }
+    let create = prompt::select(
+        "Your VPN device",
+        "Dotbox creates it in wg-easy and trusts it: from it, Authelia asks less",
+        &[
+            ("yes", "create it and trust it, its QR code at the end"),
+            ("no", "later: in wg-easy, then sudo dotbox trust add"),
+        ],
+    )?;
+    if create != "yes" {
+        return Ok(());
+    }
+    let name = prompt::input(
+        "Name of the device",
+        "lowercase letters, digits and -",
+        Some("phone"),
+        |s| {
+            crate::trust::valid_name(s)
+                .then_some(())
+                .ok_or("lowercase letters, digits and -".into())
+        },
+    )?;
+    let policy = prompt::select(
+        "Policy",
+        "what Authelia asks from this device",
+        &[
+            ("one_factor", "the password, without the 6-digit code"),
+            ("bypass", "no login: this device is admin"),
+        ],
+    )?;
+    args.vpn_device = Some(name.trim().to_string());
+    args.vpn_policy = Some(policy);
+    Ok(())
+}
+
 /// Le résumé de la fin: l'adresse de chaque app, et ce qu'il reste à faire pour celles qui
 /// attendent leur assistant de premier démarrage.
 pub fn print_ready(ready: &[Ready]) {
@@ -291,6 +372,11 @@ pub fn print_ready(ready: &[Ready]) {
         );
     }
     eprintln!();
+    for r in ready {
+        if let Some(path) = &r.vpn_device {
+            print_vpn_device(path);
+        }
+    }
     for r in ready.iter().filter(|r| r.setup_pending) {
         eprintln!(
             "  {} Open {} and finish its first-run setup (Authelia asks you to log in first).",
@@ -303,6 +389,34 @@ pub fn print_ready(ready: &[Ready]) {
         );
         eprintln!();
     }
+}
+
+/// L'appareil de confiance (D234): son QR code, à scanner dans l'app WireGuard d'un téléphone,
+/// et son fichier, pour un ordinateur. Lu ici, par toi: sa clé privée ne passe jamais par les
+/// logs de dotbox.
+fn print_vpn_device(path: &str) {
+    let name = Path::new(path)
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_default();
+    eprintln!(
+        "  {} Your VPN device {name}, trusted: scan this QR code in the WireGuard app of your phone,",
+        console::style("→").cyan()
+    );
+    eprintln!("    or import {path} on a computer.");
+    match std::fs::read_to_string(path)
+        .map_err(|e| e.to_string())
+        .and_then(|t| crate::vpn::qr(&t))
+    {
+        Ok(q) => {
+            eprintln!();
+            for l in q.lines() {
+                eprintln!("    {l}");
+            }
+        }
+        Err(e) => eprintln!("    (no QR code: {e})"),
+    }
+    eprintln!();
 }
 
 /// Ce que dotbox écrirait pour une app, sans rien écrire ni lancer: le manifest, le contexte et
@@ -340,6 +454,13 @@ pub fn wanted(
 ) -> Result<Wanted, String> {
     let from = crate::add::manifest_dir(dir, app);
     let mut m = catalog::load(&from, app)?;
+    // le réseau du serveur donne le pare-feu du serveur à un container qui a NET_ADMIN:
+    // seulement les apps du catalogue (D233), jamais les tiennes
+    if m.host_network && from != dir {
+        return Err(format!(
+            "{app}: network: host is for catalog apps only, not your own apps"
+        ));
+    }
     if let Some(p) = image {
         if let Some(i) = pinned(p, app) {
             m.image = i.to_string();
@@ -387,6 +508,7 @@ pub fn wanted(
         gid,
         tz: system::timezone(),
         subnet: docker::network_subnet()?,
+        gateway: crate::serve::gateway()?,
     };
     let compose = engine::compose(&m, &ctx);
     Ok(Wanted {
@@ -469,6 +591,7 @@ pub fn install_one(
         say("write", &path);
     }
     remember_compose(app)?;
+    write_route(&m, &ctx)?;
     cfg.set_app(app, &sub, access.as_str());
     if system::write_if_changed(config::PATH, &cfg.render()?, 0o644)? {
         say("write", &format!("{} (apps: {app})", config::PATH));
@@ -493,6 +616,7 @@ pub fn install_one(
             address: format!("https://{sub}.{domain}"),
             access: access.as_str().to_string(),
             setup_pending,
+            vpn_device: None,
         });
     }
     // de nouveaux réglages: write_settings a arrêté l'app, elle repart ici et les relit
@@ -519,6 +643,10 @@ pub fn install_one(
             state = wait_ready(app, m.health.is_some(), Duration::from_secs(180))?;
         }
     }
+    // wg-easy (D234): son assistant rempli par dotbox, ses règles de pare-feu dans ses hooks
+    if app == crate::vpn::APP {
+        crate::vpn::setup(user, &format!("{sub}.{domain}"))?;
+    }
     // l'assistant demandé à l'app (Wizarr): elle ne pouvait pas répondre avant de démarrer.
     // Déjà fait (une réinstallation): elle passe tout de suite au niveau voulu.
     if setup_pending
@@ -528,6 +656,7 @@ pub fn install_one(
         setup_pending = false;
         ctx.access = access;
         say("check", &format!("{app}: first-run setup already done"));
+        write_route(&m, &ctx)?;
         if system::write_if_changed(&path, &engine::compose(&m, &ctx), 0o644)? {
             say("write", &path);
             remember_compose(app)?;
@@ -551,6 +680,7 @@ pub fn install_one(
         address: format!("https://{sub}.{domain}"),
         access: access.as_str().to_string(),
         setup_pending,
+        vpn_device: None,
     })
 }
 
@@ -591,6 +721,21 @@ fn write_secrets(m: &catalog::Manifest, ctx: &Ctx) -> Result<(), String> {
             say("check", &crate::secrets::path(&name));
         }
         crate::secrets::mountable(&name)?;
+    }
+    Ok(())
+}
+
+/// La route Traefik d'une app sur le réseau du serveur (D233), relue seule par Traefik.
+fn write_route(m: &catalog::Manifest, ctx: &Ctx) -> Result<(), String> {
+    if let Some(text) = engine::route(m, ctx) {
+        let path = engine::route_path(&m.name);
+        std::fs::create_dir_all(traefik::DYNAMIC_DIR)
+            .map_err(|e| format!("cannot create {}: {e}", traefik::DYNAMIC_DIR))?;
+        if system::write_if_changed(&path, &text, 0o644)? {
+            say("write", &path);
+        } else {
+            say("check", &path);
+        }
     }
     Ok(())
 }
@@ -671,6 +816,9 @@ pub struct Ready {
     pub access: String,
     /// derrière Authelia tant que son assistant de premier démarrage n'est pas fini (D71)
     pub setup_pending: bool,
+    /// wg-easy: la configuration de l'appareil de confiance que dotbox vient de créer (D234)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vpn_device: Option<String>,
 }
 
 /// Le container tourne (avec ou sans healthcheck).
@@ -856,6 +1004,12 @@ fn remove_steps(app: &str, purge: bool, yes: bool) -> Result<(), String> {
         std::fs::remove_file(&path).map_err(|e| format!("cannot delete {path}: {e}"))?;
         say("delete", &path);
         let _ = std::fs::remove_file(compose_sum_path(app));
+    }
+    // sa route, pour une app sur le réseau du serveur (D233)
+    let route = engine::route_path(app);
+    if Path::new(&route).exists() {
+        std::fs::remove_file(&route).map_err(|e| format!("cannot delete {route}: {e}"))?;
+        say("delete", &route);
     }
     crate::crowdsec::unwatch_app(app)?;
     // le module reste chargé jusqu'au prochain démarrage du serveur: il ne gêne rien

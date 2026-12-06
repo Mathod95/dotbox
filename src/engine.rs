@@ -17,6 +17,8 @@ pub struct Ctx {
     pub tz: String,
     /// le réseau dotbox (« 172.18.0.0/16 »), là où est Traefik
     pub subnet: String,
+    /// sa passerelle (« 172.18.0.1 »): le serveur vu du réseau dotbox (D233)
+    pub gateway: String,
 }
 
 pub fn dir(app: &str) -> String {
@@ -46,6 +48,13 @@ pub fn fill(value: &str, app: &str, c: &Ctx) -> String {
         .replace("{{host}}", &format!("{}.{}", c.subdomain, c.domain))
         .replace("{{app}}", app)
         .replace("{{subnet}}", &c.subnet)
+        .replace("{{gateway}}", &c.gateway)
+}
+
+/// La route Traefik d'une app sur le réseau du serveur (D233): un fichier du dossier dynamic,
+/// puisque Traefik ne lit les labels que des containers du réseau dotbox.
+pub fn route_path(app: &str) -> String {
+    format!("{}/{app}.yml", crate::traefik::DYNAMIC_DIR)
 }
 
 /// Pose des réglages dans un fichier JSON (settings.json de Seerr), en gardant le reste et
@@ -275,11 +284,18 @@ services:
     image: {image}
     container_name: {app}
     restart: unless-stopped
-    networks:
-      - dotbox
 ",
         image = m.image
     );
+    if m.host_network {
+        out.push_str(
+            "    # sur le réseau du serveur (D233): Traefik le joint par la passerelle du réseau dotbox
+    network_mode: host
+",
+        );
+    } else {
+        out.push_str("    networks:\n      - dotbox\n");
+    }
     if !m.services.is_empty() {
         // ses services ne sont que sur le réseau privé de l'app (D159)
         out.push_str("      - private\n    depends_on:\n");
@@ -298,7 +314,7 @@ services:
         let args: Vec<String> = m.command.iter().map(|a| quote(&fill(a, app, c))).collect();
         out.push_str(&format!("    command: [{}]\n", args.join(", ")));
     }
-    if !m.ports.is_empty() {
+    if !m.ports.is_empty() && !m.host_network {
         out.push_str(
             "    # pas du web (D44): publiés sur le serveur, au même numéro\n    ports:\n",
         );
@@ -362,6 +378,10 @@ services:
             port = m.port
         ));
     }
+    if m.host_network {
+        // pas de labels: sa route est dans le dossier dynamic de Traefik (route)
+        return out;
+    }
     out.push_str("    labels:\n");
     if !m.services.is_empty() {
         // deux réseaux: Traefik passe par dotbox, le privé ne lui est pas joignable
@@ -423,6 +443,70 @@ networks:
         out.push_str("  private:\n    internal: true\n");
     }
     out
+}
+
+/// La route Traefik d'une app sur le réseau du serveur (D233), les mêmes règles que les labels:
+/// Authelia devant les niveaux two_factor et one_factor, AppSec devant les autres, et ses
+/// chemins derrière Authelia quand même. None pour une app du réseau dotbox (ses labels).
+pub fn route(m: &Manifest, c: &Ctx) -> Option<String> {
+    if !m.host_network {
+        return None;
+    }
+    let app = &m.name;
+    let host = format!("{}.{}", c.subdomain, c.domain);
+    let router = |name: &str, rule: &str, middleware: &str| {
+        format!(
+            "    {name}:
+      rule: \"{rule}\"
+      entryPoints:
+        - websecure
+      service: {app}
+      middlewares:
+        - {middleware}
+      tls:
+        certResolver: letsencrypt
+"
+        )
+    };
+    let mut out = format!(
+        "# Écrit par dotbox install: la route de {app}, sur le réseau du serveur (D233).
+# Ne pas modifier: il est réécrit à chaque install, et retiré par dotbox remove.
+http:
+  routers:
+"
+    );
+    if c.access.behind_authelia() {
+        out.push_str(&format!(
+            "    # {}: Authelia demande qui se connecte avant de laisser passer\n",
+            c.access.as_str()
+        ));
+        out.push_str(&router(app, &format!("Host(`{host}`)"), "authelia@docker"));
+    } else {
+        out.push_str(&format!(
+            "    # {}: AppSec, le WAF de CrowdSec, bloque les attaques connues\n",
+            c.access.as_str()
+        ));
+        out.push_str(&router(app, &format!("Host(`{host}`)"), "crowdsec@docker"));
+        for p in &m.authelia_paths {
+            let r = format!("{app}{}", p.replace('/', "-"));
+            out.push_str(&router(
+                &r,
+                &format!("Host(`{host}`) && PathPrefix(`{p}`)"),
+                "authelia@docker",
+            ));
+        }
+    }
+    out.push_str(&format!(
+        "  services:
+    {app}:
+      loadBalancer:
+        servers:
+          - url: \"http://{gateway}:{port}\"
+",
+        gateway = c.gateway,
+        port = m.port
+    ));
+    Some(out)
 }
 
 /// Un service à côté de l'app (D159): sur le réseau privé seulement, sans port ni route.
@@ -508,6 +592,7 @@ mod tests {
             gid: 1000,
             tz: "Europe/Paris".into(),
             subnet: "172.18.0.0/16".into(),
+            gateway: "172.18.0.1".into(),
         }
     }
 
@@ -771,6 +856,28 @@ mod tests {
             .replace("<version>", m.version());
             assert_eq!(compose(&m, &c), expected, "{app}");
         }
+    }
+
+    /// wg-easy sur le réseau du serveur (D233): ni réseau, ni ports publiés, ni labels, et sa
+    /// route Traefik dans un fichier, vers la passerelle du réseau dotbox.
+    #[test]
+    fn wg_easy_on_the_server_network() {
+        let m = load("wg-easy");
+        let mut c = ctx(Access::TwoFactor);
+        c.subdomain = "wg-easy".into();
+        let route = route(&m, &c).unwrap();
+        let expected = include_str!("../tests/expected/wg-easy/route.yml");
+        assert_eq!(route, expected);
+        let compose = compose(&m, &c);
+        assert!(compose.contains("    network_mode: host\n"));
+        assert!(!compose.contains("networks:") && !compose.contains("ports:"));
+        assert!(!compose.contains("labels:") && !compose.contains("sysctls:"));
+        assert!(compose.contains("      HOST: '172.18.0.1'\n"));
+        // une app du réseau dotbox n'a pas de fichier de route: ses labels suffisent
+        assert!(super::route(&load("prowlarr"), &ctx(Access::TwoFactor)).is_none());
+        // au niveau app, AppSec devant au lieu d'Authelia
+        let open = super::route(&m, &ctx(Access::App)).unwrap();
+        assert!(open.contains("        - crowdsec@docker\n") && !open.contains("authelia"));
     }
 
     #[test]

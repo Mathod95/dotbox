@@ -559,13 +559,17 @@
     {
       "stage": "core",
       "domain": "access",
-      "status": "planned",
-      "fr": "Accès: Dot Box crée les appareils du VPN (wg-easy installé sans assistant), l'appareil de gestion en réseau de confiance, les autres classiques, leurs fichiers et QR codes dans l'interface web",
-      "en": "Access: Dot Box creates the VPN devices (wg-easy set up without its wizard), the management device as a trusted network, the others regular, their files and QR codes in the web interface",
-      "doc": "accessing-apps",
+      "status": "progress",
+      "fr": "Accès: `dotbox install wg-easy` crée ton appareil VPN et lui fait confiance (wg-easy sur le réseau du serveur, son assistant et ses règles de pare-feu par Dotbox, le QR code à la fin). Codé, reste le test sur le serveur. Les autres appareils restent dans wg-easy (D233)",
+      "en": "Access: `dotbox install wg-easy` creates your VPN device and trusts it (wg-easy on the server's network, its setup and firewall rules by Dotbox, the QR code at the end). Coded, the server test left. The other devices stay in wg-easy (D233)",
+      "doc": "wg-easy",
       "journal": [
         "D186",
-        "20.9-20.11"
+        "D233",
+        "D234",
+        "20.3.1",
+        "20.9-20.14",
+        "J434-J443"
       ]
     },
     {

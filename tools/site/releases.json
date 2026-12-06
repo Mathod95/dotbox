@@ -15,7 +15,10 @@
         {
           "fr": "CLI: `sudo dotbox init` demande s'il faut mettre à jour toutes les apps toutes seules (`update.apps`), `dotbox install <app> --auto-update` en ajoute une à la liste, `dotbox config set update.schedule` change le jour et l'heure",
           "en": "CLI: `sudo dotbox init` asks whether every app updates on its own (`update.apps`), `dotbox install <app> --auto-update` adds one to the list, `dotbox config set update.schedule` changes the day and time"
-        }
+        },
+          { "fr": "wg-easy: sur le réseau du serveur, Traefik voit l'adresse de chaque appareil du VPN. Dotbox remplit son assistant (ton utilisateur, ton mot de passe d'Authelia), écrit sa route Traefik derrière Authelia et pose ses règles de pare-feu: un appareil sort vers Internet par le serveur, ne joint les apps que par Traefik, ni les autres appareils", "en": "wg-easy: on the server's network, Traefik sees the address of each VPN device. Dotbox fills in its setup (your user, your Authelia password), writes its Traefik route behind Authelia and sets its firewall rules: a device reaches the Internet through the server, the apps through Traefik only, and not the other devices" },
+          { "fr": "CLI: `dotbox install wg-easy` propose ton appareil VPN de confiance (`--vpn-device`, `--vpn-policy`): Dotbox le crée dans wg-easy, lui fait confiance et montre son QR code, sa configuration dans `~/wireguard/`", "en": "CLI: `dotbox install wg-easy` offers your trusted VPN device (`--vpn-device`, `--vpn-policy`): Dotbox creates it in wg-easy, trusts it and shows its QR code, its configuration in `~/wireguard/`" },
+          { "fr": "Manifest: `network: host`, une app du catalogue sur le réseau du serveur, sa route Traefik dans un fichier, et `{{gateway}}`", "en": "Manifest: `network: host`, a catalog app on the server's network, its Traefik route in a file, and `{{gateway}}`" }
       ],
       "changed": [
         {

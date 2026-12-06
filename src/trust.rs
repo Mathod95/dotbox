@@ -444,6 +444,12 @@ fn add(
     Ok(())
 }
 
+/// Un appareil du VPN de confiance (D234), ajouté par dotbox install wg-easy: comme trust add,
+/// sans question.
+pub fn add_device(name: &str, address: &str, policy: &str) -> Result<(), String> {
+    add(Some(name), Some(address), Some(policy), true)
+}
+
 fn remove(name: &str) -> Result<(), String> {
     let (mut cfg, domain) = server()?;
     let mut nets = list(&cfg)?;

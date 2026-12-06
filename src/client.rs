@@ -209,6 +209,12 @@ pub fn install(args: &apps::InstallArgs) -> Result<(), String> {
     if args.auto_update {
         body["auto_update"] = json!(true);
     }
+    if let Some(d) = &args.vpn_device {
+        body["vpn_device"] = json!(d);
+    }
+    if let Some(p) = &args.vpn_policy {
+        body["vpn_policy"] = json!(p);
+    }
     let result =
         runtime()?.block_on(job(Method::POST, "/api/v1/apps", Some(body), args.verbose))?;
     if let Some(v) = result {

@@ -60,6 +60,7 @@
 
 <article class="prose" data-l="en">
   <p class="app-links"><a href="https://github.com/wg-easy/wg-easy" target="_blank" rel="noopener">Source code ↗</a> <a href="https://wg-easy.github.io/wg-easy/" target="_blank" rel="noopener">Docs ↗</a> <a href="https://github.com/wg-easy/wg-easy/pkgs/container/wg-easy" target="_blank" rel="noopener">Official image ↗</a></p>
+  <div class="prop-old" data-prop="335">
   <div class="table-scroll"><table>
     <tbody>
       <tr><td>Address</td><td><code>https://wg-easy.example.com</code></td></tr>
@@ -69,22 +70,72 @@
       <tr><td>Install</td><td><code>dotbox install wg-easy</code></td></tr>
     </tbody>
   </table></div>
+  </div>
+  <div class="prop-new" data-prop="335">
+  <div class="table-scroll"><table>
+    <tbody>
+      <tr><td>Address</td><td><code>https://wg-easy.example.com</code></td></tr>
+      <tr><td>Access</td><td>two_factor (Authelia: password, then a 6-digit code), then wg-easy's account: your user and your Authelia password</td></tr>
+      <tr><td>Image</td><td><code>ghcr.io/wg-easy/wg-easy:15.5.0</code></td></tr>
+      <tr><td>Port</td><td><code>51820</code> over UDP, the VPN, which wg-easy listens to on the server itself</td></tr>
+      <tr><td>Install</td><td><code>dotbox install wg-easy</code></td></tr>
+    </tbody>
+  </table></div>
+  </div>
 
   <h2 id="en-what">What wg-easy does</h2>
+  <div class="prop-old" data-prop="336">
   <ul>
     <li>It runs WireGuard, a fast and simple VPN, on your server.</li>
     <li>Its web interface adds a device in one click: a QR code for your phone, a file for your computer.</li>
     <li>A connected device goes through your server: it reaches the Internet, your server itself (SSH included), and the apps of the <code>dotbox</code> network.</li>
   </ul>
+  </div>
+  <div class="prop-new" data-prop="336">
+  <ul>
+    <li>It runs WireGuard, a fast and simple VPN, on your server.</li>
+    <li>Its web interface adds a device in one click: a QR code for your phone, a file for your computer.</li>
+    <li>A connected device goes through your server: it reaches the Internet, your server itself (SSH included), and your apps through Traefik, behind Authelia as from anywhere else.</li>
+  </ul>
+  </div>
+  <div class="prop-old" data-prop="337">
   <p>It is also the planned way to never get banned by CrowdSec: connections that come through the VPN do not go through the Internet.</p>
+  </div>
+  <div class="prop-new" data-prop="337">
+  <p>It is also the way to never get banned by CrowdSec: connections that come through the VPN do not go through the Internet. And Traefik sees the address of each device, like <code>10.8.0.2</code>: your own device can be a trusted network, where Authelia asks for less (see <a href="__DOC_ACCESSING_APPS__#en-trusted"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>).</p>
+  </div>
 
   <h2 id="en-install">What the install does</h2>
+  <div class="prop-old" data-prop="338">
   <ul>
     <li>It loads the kernel's <code>wireguard</code> module, and adds it to <code>/etc/modules-load.d/dotbox-wg-easy.conf</code> for the server's next boots. So the container does not need <code>SYS_MODULE</code>, which would hand it the kernel.</li>
     <li>It checks that port 51820 is free over UDP, creates <code>/opt/wg-easy/config</code>, writes <code>compose.yml</code> and starts wg-easy.</li>
   </ul>
+  </div>
+  <div class="prop-new" data-prop="338">
+  <ul>
+    <li>It loads the kernel's <code>wireguard</code> module, and adds it to <code>/etc/modules-load.d/dotbox-wg-easy.conf</code> for the server's next boots. So the container does not need <code>SYS_MODULE</code>, which would hand it the kernel.</li>
+    <li>It checks that port 51820 is free over UDP, creates <code>/opt/wg-easy/config</code>, writes <code>compose.yml</code> and starts wg-easy on the server's network, not on the <code>dotbox</code> network. That is what lets Traefik see the address of each device.</li>
+    <li>It writes the route of wg-easy for Traefik in <code>/opt/traefik/config/dynamic/wg-easy.yml</code>, behind Authelia. The web interface of wg-easy listens on the gateway of the <code>dotbox</code> network only, never on the public address.</li>
+    <li>It fills in the first-run setup of wg-easy for you: its account is your user, with your Authelia password, and the devices join <code>wg-easy.example.com</code> on port 51820.</li>
+    <li>It sets the firewall rules of the VPN (below).</li>
+    <li>It asks whether to create your VPN device and trust it, Yes by default (see After the install).</li>
+  </ul>
+  </div>
+
+  <div class="prop-new" data-prop="339">
+  <h2 id="en-firewall">The firewall of the VPN</h2>
+  <p>Dotbox writes the rules of the VPN into the hooks of wg-easy (PostUp and PostDown), in the server's firewall, next to the rules of Docker and CrowdSec. wg-easy adds them each time its VPN starts, after a reboot too, and removes them when it stops. Nothing to install.</p>
+  <ul>
+    <li>A device reaches the Internet through the server, with the server's address.</li>
+    <li>It reaches your apps through Traefik only, so behind Authelia: never a container directly, like <code>http://radarr:7878</code>.</li>
+    <li>It cannot open the web interface of wg-easy without Authelia either.</li>
+    <li>It cannot reach the other devices of the VPN.</li>
+  </ul>
+  </div>
 
   <h2 id="en-files">Where the files are</h2>
+  <div class="prop-old" data-prop="342">
   <div class="table-scroll"><table>
     <thead><tr><th>On the server</th><th>In the container</th><th>What it is</th></tr></thead>
     <tbody>
@@ -93,8 +144,23 @@
       <tr><td><code>/opt/wg-easy/config/</code></td><td><code>/etc/wireguard/</code></td><td>Its database: the keys of the server and of each device, and its account.</td></tr>
     </tbody>
   </table></div>
+  </div>
+  <div class="prop-new" data-prop="342">
+  <div class="table-scroll"><table>
+    <thead><tr><th>On the server</th><th>In the container</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>/opt/wg-easy/compose.yml</code></td><td></td><td>Generated by <code>dotbox</code>, rewritten on every install: do not edit it.</td></tr>
+      <tr><td><code>/opt/wg-easy/compose.override.yml</code></td><td></td><td>Yours, optional: your changes to the compose, never touched by <code>dotbox</code>.</td></tr>
+      <tr><td><code>/opt/wg-easy/config/</code></td><td><code>/etc/wireguard/</code></td><td>Its database: the keys of the server and of each device, and its account.</td></tr>
+      <tr><td><code>/opt/traefik/config/dynamic/wg-easy.yml</code></td><td></td><td>Its route for Traefik, written by <code>dotbox</code>, removed by <code>dotbox remove</code>.</td></tr>
+      <tr><td><code>/opt/dotbox/secrets/wg-easy_password</code></td><td></td><td>The password of its account, for Dotbox, readable by root only.</td></tr>
+      <tr><td><code>~/wireguard/&lt;device&gt;.conf</code></td><td></td><td>The configuration of your trusted device, readable by you only: its private key is in it.</td></tr>
+    </tbody>
+  </table></div>
+  </div>
 
   <h2 id="en-settings">What Dot Box sets</h2>
+  <div class="prop-old" data-prop="340">
   <div class="table-scroll"><table>
     <thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead>
     <tbody>
@@ -104,11 +170,38 @@
       <tr><td><code>ports</code></td><td><code>51820/udp</code></td><td>The VPN itself. CrowdSec already blocks banned IPs on this port.</td></tr>
     </tbody>
   </table></div>
+  </div>
+  <div class="prop-new" data-prop="340">
+  <div class="table-scroll"><table>
+    <thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td><code>network</code></td><td><code>host</code></td><td>On the server's network, Traefik sees the address of each device, which can then be trusted. Only catalog apps may ask for it, never your own apps (<code>dotbox add</code>).</td></tr>
+      <tr><td><code>cap_add</code></td><td><code>NET_ADMIN</code></td><td>Create the <code>wg0</code> interface and the firewall rules of the VPN. The engine accepts no other right.</td></tr>
+      <tr><td><code>HOST</code></td><td>The gateway of the <code>dotbox</code> network</td><td>The web interface listens there only: Traefik reaches it, the Internet does not.</td></tr>
+      <tr><td><code>DISABLE_IPV6</code></td><td><code>true</code></td><td>The domain has no IPv6.</td></tr>
+      <tr><td><code>ports</code></td><td><code>51820/udp</code></td><td>The VPN itself, listened to directly on the server. CrowdSec already blocks banned IPs on this port.</td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  <div class="prop-old" data-prop="341">
   <p>wg-easy runs as root in its container: WireGuard requires it. In the compose too: <code>no-new-privileges</code> and an automatic restart. The healthcheck is the image's own.</p>
+  </div>
+  <div class="prop-new" data-prop="341">
+  <p>wg-easy runs as root, on the server's network: WireGuard requires the first, the trusted devices the second. There, <code>NET_ADMIN</code> reaches the server's firewall, which is why Dotbox writes its rules itself. In the compose too: <code>no-new-privileges</code> and an automatic restart. The healthcheck is the image's own.</p>
+  </div>
 
   <h2 id="en-next">After the install</h2>
+  <div class="prop-old" data-prop="343">
   <ul>
     <li>Open its address: Authelia, then wg-easy asks you to create its account and your server's address. Give <code>example.com</code> (your domain) and port <code>51820</code>.</li>
     <li>Add a device, then scan the QR code with the WireGuard app on your phone, or download the file for your computer.</li>
   </ul>
+  </div>
+  <div class="prop-new" data-prop="343">
+  <ul>
+    <li>If you said Yes, the end of the install shows the QR code of your device: scan it with the WireGuard app on your phone. For a computer, import <code>~/wireguard/phone.conf</code>. Your device is trusted, see <code>sudo dotbox trust list</code>.</li>
+    <li>Your other devices, and those of your friends, are added in wg-easy: open its address, then log in with your user and your Authelia password (<code>sudo dotbox authelia password</code> shows it). They are not trusted.</li>
+    <li>To trust one of them later: <code>sudo dotbox trust add</code> with its address, <code>10.8.0.x</code> (see <a href="__DOC_ACCESSING_APPS__#en-trusted"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>).</li>
+  </ul>
+  </div>
 </article>

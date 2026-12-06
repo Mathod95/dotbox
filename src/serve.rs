@@ -714,6 +714,11 @@ struct InstallBody {
     /// les apps entrent dans update.apps (D228)
     #[serde(default)]
     auto_update: bool,
+    /// wg-easy: l'appareil de confiance à créer, et sa politique (D234)
+    #[serde(default)]
+    vpn_device: Option<String>,
+    #[serde(default)]
+    vpn_policy: Option<String>,
 }
 
 async fn install(State(jobs): State<Shared>, Json(body): Json<InstallBody>) -> Response {
@@ -737,6 +742,25 @@ async fn install(State(jobs): State<Shared>, Json(body): Json<InstallBody>) -> R
     if body.auto_update {
         args.push("--auto-update".into());
         what.push_str(" --auto-update");
+    }
+    if let Some(d) = &body.vpn_device {
+        if !crate::trust::valid_name(d) {
+            return problem(
+                StatusCode::BAD_REQUEST,
+                "vpn_device: lowercase letters, digits and -",
+            );
+        }
+        args.push("--vpn-device".into());
+        args.push(d.clone());
+        what.push_str(&format!(" --vpn-device {d}"));
+        if let Some(p) = &body.vpn_policy {
+            if p != "one_factor" && p != "bypass" {
+                return problem(StatusCode::BAD_REQUEST, "vpn_policy: one_factor or bypass");
+            }
+            args.push("--vpn-policy".into());
+            args.push(p.clone());
+            what.push_str(&format!(" --vpn-policy {p}"));
+        }
     }
     start_job(&jobs, what, args)
 }

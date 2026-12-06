@@ -490,38 +490,58 @@ fn app_gaps(
             format!("dotbox install {app}"),
             "",
         )),
-        Ok(w) => match std::fs::read_to_string(&path) {
-            Err(_) => gaps.push(gap(
-                "no compose.yml".into(),
-                "dotbox sync".into(),
-                "written again",
-            )),
-            Ok(now) if now != w.compose => {
-                let kept = std::fs::read_to_string(apps::compose_sum_path(app)).unwrap_or_default();
-                let sum = crowdsec::sha256(&path).unwrap_or_default();
-                let (what, hint) = if kept.trim().is_empty() {
-                    // installée avant 13.7: pas d'empreinte, la cause est inconnue
-                    (
-                        "compose.yml differs from what dotbox writes",
-                        "dotbox sync writes it again: keep your changes in compose.override.yml",
-                    )
-                } else if kept.trim() != sum {
-                    (
-                        "compose.yml changed by hand",
-                        "dotbox sync writes it again: keep your changes in compose.override.yml",
-                    )
-                } else {
-                    (
-                        "compose.yml out of date (dotbox.yml, or a new Dotbox)",
-                        "dotbox sync",
-                    )
-                };
-                // docker compose up -d ne recrée le container que si sa configuration change
-                let sync = "written again";
-                gaps.push(gap(what.into(), hint.into(), sync));
+        Ok(w) => {
+            // sa route Traefik, pour une app sur le réseau du serveur (D233)
+            if let Some(route) = engine::route(&w.m, &w.ctx) {
+                let rp = engine::route_path(app);
+                match std::fs::read_to_string(&rp) {
+                    Err(_) => gaps.push(gap(
+                        format!("no Traefik route ({rp})"),
+                        "dotbox sync".into(),
+                        "written again",
+                    )),
+                    Ok(now) if now != route => gaps.push(gap(
+                        format!("Traefik route out of date ({rp})"),
+                        "dotbox sync".into(),
+                        "written again",
+                    )),
+                    _ => {}
+                }
             }
-            _ => {}
-        },
+            match std::fs::read_to_string(&path) {
+                Err(_) => gaps.push(gap(
+                    "no compose.yml".into(),
+                    "dotbox sync".into(),
+                    "written again",
+                )),
+                Ok(now) if now != w.compose => {
+                    let kept =
+                        std::fs::read_to_string(apps::compose_sum_path(app)).unwrap_or_default();
+                    let sum = crowdsec::sha256(&path).unwrap_or_default();
+                    let (what, hint) = if kept.trim().is_empty() {
+                        // installée avant 13.7: pas d'empreinte, la cause est inconnue
+                        (
+                            "compose.yml differs from what dotbox writes",
+                            "dotbox sync writes it again: keep your changes in compose.override.yml",
+                        )
+                    } else if kept.trim() != sum {
+                        (
+                            "compose.yml changed by hand",
+                            "dotbox sync writes it again: keep your changes in compose.override.yml",
+                        )
+                    } else {
+                        (
+                            "compose.yml out of date (dotbox.yml, or a new Dotbox)",
+                            "dotbox sync",
+                        )
+                    };
+                    // docker compose up -d ne recrée le container que si sa configuration change
+                    let sync = "written again";
+                    gaps.push(gap(what.into(), hint.into(), sync));
+                }
+                _ => {}
+            }
+        }
     }
 
     // l'état voulu (D81)

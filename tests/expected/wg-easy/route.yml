@@ -1,0 +1,19 @@
+# Écrit par dotbox install: la route de wg-easy, sur le réseau du serveur (D233).
+# Ne pas modifier: il est réécrit à chaque install, et retiré par dotbox remove.
+http:
+  routers:
+    # two_factor: Authelia demande qui se connecte avant de laisser passer
+    wg-easy:
+      rule: "Host(`wg-easy.example.com`)"
+      entryPoints:
+        - websecure
+      service: wg-easy
+      middlewares:
+        - authelia@docker
+      tls:
+        certResolver: letsencrypt
+  services:
+    wg-easy:
+      loadBalancer:
+        servers:
+          - url: "http://172.18.0.1:51821"

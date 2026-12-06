@@ -38,6 +38,7 @@ mod trust;
 mod ui;
 mod uninstall;
 mod upgrade;
+mod vpn;
 
 use clap::{Parser, Subcommand};
 use std::process::ExitCode;
@@ -398,8 +399,12 @@ fn main() -> ExitCode {
         Command::Info { app } if local => local_root("info")
             .and_then(|_| manage::info(&app).map(|i| json_or(json, &i, manage::print_info))),
         Command::Info { app } => client::info(&app, json),
-        Command::Install(args) if local => apps::install(&args),
-        Command::Install(args) => client::install(&args),
+        Command::Install(mut args) if local => {
+            apps::ask_vpn_device(&mut args, cli.yes).and_then(|_| apps::install(&args))
+        }
+        Command::Install(mut args) => {
+            apps::ask_vpn_device(&mut args, cli.yes).and_then(|_| client::install(&args))
+        }
         Command::Remove(mut args) if local => {
             args.yes = cli.yes;
             apps::remove(&args)
