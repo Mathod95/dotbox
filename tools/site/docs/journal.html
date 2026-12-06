@@ -6849,7 +6849,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Une page Schedule dans References: ce qui tourne tout seul sur le serveur",
       p: "Mathod95, le 6 décembre 2026, sur la carte V4 d'En vrac: « Tu lui crées une page dédiée dans References, genre auto scheduling, un truc du genre! ».",
       reco: "Une page Schedule (slug schedule), après MOTD dans References, tout son contenu en proposition #331: le calendrier d'une journée, les trois minuteurs de Dotbox (sauvegarde, doctor de nuit, mises à jour des apps, codées et testées en J424 à J433), ce qui tourne en continu, le filet SSH, les outils du core, les minuteurs de Debian. Sans les dates du serveur de test. V4 marquée « rangée dans Schedule » par #332, et des liens vers la page dans #293 (Update) et #295 (dotbox.yml).",
-      refs: "J423, D227, #331, #332, #293, #295" }
+      refs: "J423, D227, #331, #332, #293, #295, D231" },
+    { t: "Un bloc d'En vrac rangé quitte la page, ses propositions vont dans sa page",
+      p: "Mathod95, le 6 décembre 2026, en voyant les propositions #327 à #330 et #332 dans V4: « Maintenant qu'il a sa propre page, retire-le de En vrac vu qu'il est placé, et update les blue/green directement dans sa page, c'est logique!! ».",
+      reco: "V4 retiré d'En vrac le jour même (modification dictée, sans encadrés), avec le CSS de son calendrier. Ses propositions #327 à #330 et #332 sont abandonnées (leurs numéros ne resservent jamais): leur contenu est déjà dans #331, la page Schedule. La règle générale (un bloc rangé quitte En vrac au lieu d'y rester marqué « Filed in ») est proposée dans la note de la page, #333. CLAUDE.md suivra à sa validation.",
+      refs: "D230, D53, #331, #333" }
   ];
 
   var QUESTIONS = [
@@ -7976,7 +7980,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213, 214], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39, 215],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
