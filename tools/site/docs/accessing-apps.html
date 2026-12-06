@@ -109,8 +109,8 @@ apps:
   <h2 id="en-trusted">Trusted networks</h2>
   <p>From a network you trust, like your home, Authelia can ask for less. Off by default, for every app behind Authelia. Apps at the <code>app</code> or <code>public</code> level do not change.</p>
   <ul>
+    <li><b>bypass</b>, the default: no login at all. The Dot Box web interface knows you as the admin.</li>
     <li><b>one_factor</b>: the password, without the 6-digit code.</li>
-    <li><b>bypass</b>: no login at all. The Dot Box web interface knows you as the admin.</li>
   </ul>
   <pre><span class="p">$</span> sudo dotbox trust add home</pre>
   <p><code>trust add</code> proposes the address of your SSH connection, which you can change, then the policy. Coming later: the same question at the end of <code>dotbox init</code>, No by default. See <code>trust</code> in the <a href="__DOC_CLI__"__DOC_CLI_TARGET__>CLI</a> and <code>trusted_networks</code> in <a href="__DOC_DOTBOX_YML__"__DOC_DOTBOX_YML_TARGET__>dotbox.yml</a>.</p>

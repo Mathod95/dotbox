@@ -17,7 +17,9 @@ use crate::{authelia, prompt, system, traefik};
 
 pub const KEY: &str = "trusted_networks";
 pub const POLICIES: &[&str] = &["one_factor", "bypass"];
-pub const DEFAULT_POLICY: &str = "one_factor";
+/// bypass par défaut (D238): depuis un réseau de confiance (le VPN, l'adresse de la maison),
+/// ni mot de passe ni code; one_factor seulement si on le choisit.
+pub const DEFAULT_POLICY: &str = "bypass";
 
 /// Le log d'accès de Traefik, où l'on voit quand une adresse est passée (le fichier du jour et
 /// celui d'avant, tournés par logrotate).
@@ -408,8 +410,8 @@ fn add(
             "Policy",
             "what Authelia asks from this network",
             &[
-                ("one_factor", "the password, without the 6-digit code"),
                 ("bypass", "no login: every device of this network is admin"),
+                ("one_factor", "the password, without the 6-digit code"),
             ],
         )?,
         None => DEFAULT_POLICY.into(),
@@ -582,9 +584,9 @@ mod tests {
     }
 
     #[test]
-    fn policy_defaults_to_one_factor() {
+    fn policy_defaults_to_bypass() {
         let c = cfg("trusted_networks:\n  - name: home\n    address: 198.51.100.7\n");
-        assert_eq!(list(&c).unwrap()[0].policy, "one_factor");
+        assert_eq!(list(&c).unwrap()[0].policy, "bypass");
     }
 
     #[test]

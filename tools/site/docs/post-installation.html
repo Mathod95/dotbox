@@ -269,7 +269,7 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
 
   <div class="prop-new" data-prop="314">
   <h2 id="en-trust">Trust your home network</h2>
-  <p>Optional, and off by default. From a network you trust, like your home, Authelia can ask for less: <code>one_factor</code>, the password without the 6-digit code, or <code>bypass</code>, no login at all.</p>
+  <p>Optional, and off by default. From a network you trust, like your home, Authelia can ask for less: <code>bypass</code>, no login at all (the default), or <code>one_factor</code>, the password without the 6-digit code.</p>
 <pre><span class="p">$</span> sudo dotbox trust add home</pre>
   <p>It proposes the address of your SSH connection, which you can change, then the policy. <code>sudo dotbox trust list</code> shows your networks, and whether your SSH connection is in one. Before choosing <code>bypass</code>, read <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>: a trusted network trusts a place, not a person, and every device on it gets in.</p>
   </div>
