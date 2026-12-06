@@ -612,6 +612,7 @@ fn one(
     dirs: &[String],
     stamp: &str,
     recipient: &age::x25519::Recipient,
+    label: &str,
 ) -> Result<Done, String> {
     let folder = format!("{OPT}/{name}");
     if !Path::new(&folder).is_dir() {
@@ -668,7 +669,7 @@ fn one(
     } else {
         format!("{}, {state}", human(bytes))
     };
-    ui::done(&shown);
+    ui::done(&format!("{label}{shown}"));
     Ok(Done {
         name: name.to_string(),
         file: first.display().to_string(),
@@ -945,7 +946,7 @@ pub fn run(app: Option<&str>, to: Option<&str>, stream: bool, verbose: bool) -> 
             let done = if stream {
                 one_stream(&settings, name, &remotes, &stamp, &recipient)?
             } else {
-                one(&settings, name, &dirs, &stamp, &recipient)?
+                one(&settings, name, &dirs, &stamp, &recipient, "")?
             };
             report.archives.push(done);
         }
@@ -1003,7 +1004,7 @@ pub fn before_update(app: &str) -> Result<Done, String> {
         prepare_dir(d)?;
     }
     let stamp = system::run("date", &["+%Y-%m-%d-%H%M"])?;
-    one(&settings, app, &dirs, &stamp, &recipient)
+    one(&settings, app, &dirs, &stamp, &recipient, "backup ")
 }
 
 /// Le résumé, après les étapes.

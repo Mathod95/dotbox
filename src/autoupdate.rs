@@ -220,6 +220,9 @@ pub struct Outcome {
     pub result: String,
     #[serde(default)]
     pub detail: String,
+    /// ce qui était en retard: « → 1.2 », ses services (« tracearr-redis 8.12.0 → 8.12.1 »)
+    #[serde(default)]
+    pub change: String,
 }
 
 impl Outcome {
@@ -299,6 +302,8 @@ pub fn run(verbose: bool) -> Result<(), String> {
             .into_iter()
             .filter(|v| !v.up_to_date() && settings.wants(&v.app))
             .collect();
+        // l'archive et la mise à jour: deux étapes par app, comptées avant la ligne du catalogue
+        ui::more_steps(2 * targets.len());
         ui::done(&format!(
             "{} of {}, {} behind ({})",
             src.short(),
@@ -306,8 +311,6 @@ pub fn run(verbose: bool) -> Result<(), String> {
             targets.len(),
             settings.apps_text()
         ));
-        // l'archive et la mise à jour: deux étapes par app
-        ui::more_steps(2 * targets.len());
         for t in &targets {
             let start = !cfg.app_stopped(&t.app);
             report.apps.push(one(&dir, t, &domain, &user, start));
@@ -343,6 +346,7 @@ fn one(
         app: t.app.clone(),
         from: t.current.clone(),
         to: t.latest.clone(),
+        change: t.behind(),
         ..Outcome::default()
     };
     if let Err(e) = backup::before_update(&t.app) {
@@ -406,6 +410,9 @@ pub fn print_report(r: &Report) {
             _ => Mark::Warn,
         };
         let text = match o.result.as_str() {
+            "updated" if o.from == o.to && !o.change.is_empty() => {
+                format!("{} {}", o.from, o.change)
+            }
             "updated" => format!("{} → {}", o.from, o.to),
             "rolled back" => format!("rolled back to {}: {}", o.from, o.detail),
             "skipped" => format!("skipped, still {}: {}", o.from, o.detail),

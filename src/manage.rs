@@ -393,7 +393,7 @@ impl Version {
     }
 
     /// Ce qui est en retard: « → 1.2 », et ses services (« jellystat-db 18.1 → 18.2 »).
-    fn behind(&self) -> String {
+    pub fn behind(&self) -> String {
         let mut parts = Vec::new();
         if self.current != self.latest {
             parts.push(format!("→ {}", self.latest));

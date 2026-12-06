@@ -1375,14 +1375,14 @@
     {
       "stage": "updates",
       "domain": "updates",
-      "status": "progress",
+      "status": "done",
       "fr": "Moteur: mises à jour automatiques des apps, activées par défaut le dimanche à 06:00, le jour et l'heure modifiables ou désactivées dans `dotbox.yml` (`update.schedule`), sauvegarde juste avant",
       "en": "Engine: automatic app updates, on by default every Sunday at 06:00, the day and time changed or turned off in `dotbox.yml` (`update.schedule`), backup just before",
       "doc": "update",
       "journal": [
         "Q120",
         "D208",
-        "D209", "D228", "D229", "23.1-23.9"
+        "D209", "D228", "D229", "23.1-23.9", "J424-J433"
       ]
     },
     {
