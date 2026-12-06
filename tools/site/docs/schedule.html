@@ -1,9 +1,8 @@
 <!-- LEDE -->
-<p class="lede"><span class="prop-new" data-prop="334">Schedule<i>●</i>what runs on its own on the server, and when.</span></p>
+<p class="lede">Schedule<i>●</i>what runs on its own on the server, and when.</p>
 
 <!-- CONTENT -->
 <article class="prose">
-  <div class="prop-new" data-prop="331">
   <p>Dotbox never needs you to be there: a few systemd timers back up, check and update the server at night, and the <code>dotbox serve</code> service keeps a few counts up to date during the day. This page lists them all, with the timers of the core's tools and of Debian, which Dotbox does not set. To see the timers on your server: <code>systemctl list-timers 'dotbox-*'</code>.</p>
 
   <h2 id="day">One day</h2>
@@ -67,7 +66,6 @@
       <tr><td>Monday</td><td><code>fstrim.timer</code></td><td>Tells the SSDs which blocks are free.</td></tr>
     </tbody>
   </table></div>
-  </div>
 </article>
 
 <!-- CSS -->
@@ -86,7 +84,6 @@
 .cal-hours span:last-child { transform: translateX(-100%); }
 .cal-legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 13px; color: var(--muted); }
 .cal-key { display: inline-block; width: 10px; height: 10px; margin-right: -10px; border-radius: 2px; }
-.prose .prop-new .cal-name { color: var(--lit); }
 .sched td:nth-child(2) code, .sched td:nth-child(4) code { white-space: nowrap; }
 .sched td:first-child { min-width: 9em; }
 @media (max-width: 640px) { .cal-row { grid-template-columns: 1fr; gap: 4px; } }
