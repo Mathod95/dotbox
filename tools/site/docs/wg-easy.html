@@ -95,14 +95,14 @@
   <ul>
     <li>It runs WireGuard, a fast and simple VPN, on your server.</li>
     <li>Its web interface adds a device in one click: a QR code for your phone, a file for your computer.</li>
-    <li>A connected device goes through your server: it reaches the Internet, your server itself (SSH included), and your apps through Traefik, behind Authelia as from anywhere else.</li>
+    <li>A connected device goes through your server: it reaches the Internet, your server itself (SSH included), and your apps through Traefik, behind Authelia as from anywhere else, unless the device is trusted.</li>
   </ul>
   </div>
   <div class="prop-old" data-prop="337">
   <p>It is also the planned way to never get banned by CrowdSec: connections that come through the VPN do not go through the Internet.</p>
   </div>
   <div class="prop-new" data-prop="337">
-  <p>It is also the way to never get banned by CrowdSec: connections that come through the VPN do not go through the Internet. And Traefik sees the address of each device, like <code>10.8.0.2</code>: your own device can be a trusted network, where Authelia asks for less (see <a href="__DOC_ACCESSING_APPS__#en-trusted"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>).</p>
+  <p>It is also the way to never get banned by CrowdSec: connections that come through the VPN do not go through the Internet. And Traefik sees the address of each device, like <code>10.8.0.2</code>: your own device can be a trusted network, where the apps open without the Authelia login (see <a href="__DOC_ACCESSING_APPS__#en-trusted"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>).</p>
   </div>
 
   <h2 id="en-install">What the install does</h2>
@@ -119,17 +119,17 @@
     <li>It writes the route of wg-easy for Traefik in <code>/opt/traefik/config/dynamic/wg-easy.yml</code>, behind Authelia. The web interface of wg-easy listens on the gateway of the <code>dotbox</code> network only, never on the public address.</li>
     <li>It fills in the first-run setup of wg-easy for you: its account is your user, with your Authelia password, and the devices join <code>wg-easy.example.com</code> on port 51820.</li>
     <li>It sets the firewall rules of the VPN (below).</li>
-    <li>It asks whether to create your VPN device and trust it, Yes by default (see After the install).</li>
+    <li>It asks whether to create your VPN device and trust it, Yes by default, then its name, <code>trust</code> by default, and its policy, <code>bypass</code> by default (see After the install).</li>
   </ul>
   </div>
 
   <div class="prop-new" data-prop="339">
   <h2 id="en-firewall">The firewall of the VPN</h2>
-  <p>Dotbox writes the rules of the VPN into the hooks of wg-easy (PostUp and PostDown), in the server's firewall, next to the rules of Docker and CrowdSec. wg-easy adds them each time its VPN starts, after a reboot too, and removes them when it stops. Nothing to install.</p>
+  <p>Dotbox writes the rules of the VPN into the hooks of wg-easy (PostUp and PostDown), in the server's firewall, next to the rules of Docker and CrowdSec. wg-easy adds them each time its VPN starts, after a reboot too, and removes them when it stops, never twice. Nothing to install.</p>
   <ul>
     <li>A device reaches the Internet through the server, with the server's address.</li>
-    <li>It reaches your apps through Traefik only, so behind Authelia: never a container directly, like <code>http://radarr:7878</code>.</li>
-    <li>It cannot open the web interface of wg-easy without Authelia either.</li>
+    <li>It reaches your apps through Traefik only, never a container directly, like <code>http://radarr:7878</code>. So Authelia always decides: the login, or none for a trusted device.</li>
+    <li>It reaches the web interface of wg-easy through Traefik only too.</li>
     <li>It cannot reach the other devices of the VPN.</li>
   </ul>
   </div>

@@ -541,8 +541,8 @@
       "domain": "access",
       "status": "progress",
       "doc": "accessing-apps",
-      "fr": "Accès: des réseaux de confiance (`dotbox trust`, `trusted_networks`), en `one_factor` ou en `bypass`, désactivés par défaut. La maison marche. Restent le VPN (et l'aide de `trust`, qui en parle déjà), la question de `dotbox init`, l'alerte de `dotbox doctor` et l'adresse dans l'interface web",
-      "en": "Access: trusted networks (`dotbox trust`, `trusted_networks`), at `one_factor` or `bypass`, off by default. Home works. Left: the VPN (and the help of `trust`, which already mentions it), the question of `dotbox init`, the `dotbox doctor` warning and the address in the web interface",
+      "fr": "Accès: des réseaux de confiance (`dotbox trust`, `trusted_networks`), en `bypass` par défaut (D238) ou en `one_factor`, aucun tant qu'on n'en ajoute pas. La maison et le VPN marchent. Restent la question de `dotbox init`, l'alerte de `dotbox doctor` et l'adresse dans l'interface web",
+      "en": "Access: trusted networks (`dotbox trust`, `trusted_networks`), at `bypass` by default (D238) or `one_factor`, none until you add one. Home and the VPN work. Left: the question of `dotbox init`, the `dotbox doctor` warning and the address in the web interface",
       "journal": [
         "Q71",
         "D111",
@@ -553,15 +553,16 @@
         "D184",
         "20.1-20.8",
         "Q113",
-        "Q115"
+        "Q115",
+        "D238"
       ]
     },
     {
       "stage": "core",
       "domain": "access",
-      "status": "progress",
-      "fr": "Accès: `dotbox install wg-easy` crée ton appareil VPN et lui fait confiance (wg-easy sur le réseau du serveur, son assistant et ses règles de pare-feu par Dotbox, le QR code à la fin). Codé, reste le test sur le serveur. Les autres appareils restent dans wg-easy (D233)",
-      "en": "Access: `dotbox install wg-easy` creates your VPN device and trusts it (wg-easy on the server's network, its setup and firewall rules by Dotbox, the QR code at the end). Coded, the server test left. The other devices stay in wg-easy (D233)",
+      "status": "done",
+      "fr": "Accès: `dotbox install wg-easy` crée ton appareil VPN, `trust` par défaut, et lui fait confiance en `bypass`: les apps s'ouvrent sans Authelia (wg-easy sur le réseau du serveur, son assistant et ses règles de pare-feu par Dotbox, le QR code à la fin). Testé sur le serveur. Les autres appareils restent dans wg-easy (D233)",
+      "en": "Access: `dotbox install wg-easy` creates your VPN device, `trust` by default, and trusts it at `bypass`: the apps open without Authelia (wg-easy on the server's network, its setup and firewall rules by Dotbox, the QR code at the end). Tested on the server. The other devices stay in wg-easy (D233)",
       "doc": "wg-easy",
       "journal": [
         "D186",
@@ -569,7 +570,8 @@
         "D234",
         "20.3.1",
         "20.9-20.14",
-        "J434-J443"
+        "J434-J456",
+        "D235-D238"
       ]
     },
     {

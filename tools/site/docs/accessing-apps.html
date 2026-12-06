@@ -107,22 +107,22 @@ apps:
 
   <div class="prop-new" data-prop="213">
   <h2 id="en-trusted">Trusted networks</h2>
-  <p>From a network you trust, like your home, Authelia can ask for less. Off by default, for every app behind Authelia. Apps at the <code>app</code> or <code>public</code> level do not change.</p>
+  <p>From a network you trust, like your home or your own VPN device, the apps open without the Authelia login. No network is trusted until you add one. It counts for every app behind Authelia, apps at the <code>app</code> or <code>public</code> level do not change.</p>
   <ul>
-    <li><b>bypass</b>, the default: no login at all. The Dot Box web interface knows you as the admin.</li>
+    <li><b>bypass</b>, the default: no login at all. The Dotbox web interface knows you as the admin.</li>
     <li><b>one_factor</b>: the password, without the 6-digit code.</li>
   </ul>
   <pre><span class="p">$</span> sudo dotbox trust add home</pre>
   <p><code>trust add</code> proposes the address of your SSH connection, which you can change, then the policy. Coming later: the same question at the end of <code>dotbox init</code>, No by default. See <code>trust</code> in the <a href="__DOC_CLI__"__DOC_CLI_TARGET__>CLI</a> and <code>trusted_networks</code> in <a href="__DOC_DOTBOX_YML__"__DOC_DOTBOX_YML_TARGET__>dotbox.yml</a>.</p>
   <h3 id="en-trusted-which">Which address</h3>
   <ul>
-    <li><b>Home</b>: your fixed IPv4 address. Dot Box cannot tell a fixed address from one that changes, only your provider knows. If it changes, the network trusts whoever gets it next. Coming later: <code>dotbox doctor</code> warns when a trusted address has not been seen for 30 days.</li>
+    <li><b>Home</b>: your fixed IPv4 address. Dotbox cannot tell a fixed address from one that changes, only your provider knows. If it changes, the network trusts whoever gets it next. Coming later: <code>dotbox doctor</code> warns when a trusted address has not been seen for 30 days.</li>
     <li><b>VPN</b>: the address of your own device, like <code>10.8.0.2</code>, never the whole range: the devices you give to friends stay outside. The way to go when your home has no fixed public address. <code>dotbox install wg-easy</code> offers to create it: Dotbox creates the certificate in <a href="__DOC_WG_EASY__"__DOC_WG_EASY_TARGET__>wg-easy</a>, for a computer or a phone, trusts its address and shows its QR code.</li>
   </ul>
   <h3 id="en-trusted-check">Check it</h3>
   <p>The address that counts is the one Traefik sees for your browser. <code>sudo dotbox trust list</code> shows each network, when Traefik last saw its address, and whether your SSH connection is in one. Coming later: the <a href="__DOC_WEB_UI__"__DOC_WEB_UI_TARGET__>web interface</a> shows your browser's address in Settings, with the network it belongs to, or <i>not trusted</i>.</p>
-  <h3 id="en-trusted-bypass">Before choosing bypass</h3>
-  <p>A trusted network trusts a place, not a person. At home, every device on your Wi-Fi gets in, guests included, and with bypass each of them is admin of the web interface and can open the Traefik dashboard and its API, which show its whole configuration. one_factor keeps the password.</p>
+  <h3 id="en-trusted-bypass">What bypass opens</h3>
+  <p>A trusted network trusts a place, not a person. Your VPN device is yours alone. At home, every device on your Wi-Fi gets in, guests included, and with bypass each of them is admin of the web interface and can open the Traefik dashboard and its API, which show its whole configuration. If others share your home network, choose one_factor: it keeps the password.</p>
   <p>Each change restarts Authelia for a few seconds. Signed-in people stay signed in. Trusted networks change with <code>sudo</code> only, never from the web interface.</p>
   </div>
 
