@@ -583,6 +583,9 @@ struct UpdateBody {
     all: bool,
     #[serde(default)]
     rollback: bool,
+    /// la mise à jour automatique (D228): les apps de update.apps, chacune sauvegardée d'abord
+    #[serde(default)]
+    auto: bool,
 }
 
 async fn update(State(jobs): State<Shared>, Json(body): Json<UpdateBody>) -> Response {
@@ -596,6 +599,9 @@ async fn update(State(jobs): State<Shared>, Json(body): Json<UpdateBody>) -> Res
     }
     if body.rollback {
         args.push("--rollback".into());
+    }
+    if body.auto {
+        args.push("--auto".into());
     }
     let what = format!("dotbox {}", args.join(" "));
     start_job(&jobs, what, args)
@@ -705,6 +711,9 @@ struct InstallBody {
     /// le niveau d'accès à la place de celui du manifest (D178)
     #[serde(default)]
     access: Option<String>,
+    /// les apps entrent dans update.apps (D228)
+    #[serde(default)]
+    auto_update: bool,
 }
 
 async fn install(State(jobs): State<Shared>, Json(body): Json<InstallBody>) -> Response {
@@ -724,6 +733,10 @@ async fn install(State(jobs): State<Shared>, Json(body): Json<InstallBody>) -> R
         args.push("--access".into());
         args.push(a.clone());
         what.push_str(&format!(" --access {a}"));
+    }
+    if body.auto_update {
+        args.push("--auto-update".into());
+        what.push_str(" --auto-update");
     }
     start_job(&jobs, what, args)
 }

@@ -202,10 +202,13 @@ pub fn install(args: &apps::InstallArgs) -> Result<(), String> {
     if args.catalog.is_some() {
         return Err("--catalog works with --local only (as root)".into());
     }
-    let body = match &args.access {
-        Some(a) => json!({ "apps": args.apps, "access": a }),
-        None => json!({ "apps": args.apps }),
-    };
+    let mut body = json!({ "apps": args.apps });
+    if let Some(a) = &args.access {
+        body["access"] = json!(a);
+    }
+    if args.auto_update {
+        body["auto_update"] = json!(true);
+    }
     let result =
         runtime()?.block_on(job(Method::POST, "/api/v1/apps", Some(body), args.verbose))?;
     if let Some(v) = result {
@@ -364,14 +367,18 @@ pub fn update(
     apps: &[String],
     all: bool,
     rollback: bool,
+    auto: bool,
     verbose: bool,
     json_out: bool,
 ) -> Result<(), String> {
-    let body = json!({ "apps": apps, "all": all, "rollback": rollback });
+    let body = json!({ "apps": apps, "all": all, "rollback": rollback, "auto": auto });
     let result = runtime()?.block_on(job(Method::POST, "/api/v1/update", Some(body), verbose))?;
     if let Some(v) = result {
         if json_out {
             print_json(&v);
+        } else if auto {
+            let r: crate::autoupdate::Report = serde_json::from_value(v).unwrap_or_default();
+            crate::autoupdate::print_report(&r);
         } else {
             let r: Vec<crate::manage::Version> = serde_json::from_value(v).unwrap_or_default();
             crate::manage::print_versions(&r);

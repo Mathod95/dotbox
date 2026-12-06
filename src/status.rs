@@ -49,6 +49,9 @@ pub struct Status {
     /// la dernière sauvegarde et la prochaine (D97)
     #[serde(default)]
     pub backup: Option<crate::backup::Summary>,
+    /// la dernière mise à jour automatique des apps et la prochaine (D228)
+    #[serde(default)]
+    pub updates: Option<crate::autoupdate::Summary>,
 }
 
 /// Une ligne de `docker ps -a --format '{{.Names}}\t{{.Image}}\t{{.State}}\t{{.Status}}'`.
@@ -203,6 +206,7 @@ pub fn collect() -> Result<Status, String> {
         apps,
         doctor: doctor::last().map(|r| r.summary()),
         backup: crate::backup::summary(),
+        updates: crate::autoupdate::summary(),
     })
 }
 
@@ -312,6 +316,34 @@ fn backup_line(b: &Option<crate::backup::Summary>) -> (Mark, String) {
     }
 }
 
+/// La ligne des mises à jour automatiques: la dernière, ce qu'elle a fait, la prochaine.
+/// None: jamais passée et pas de timer.
+fn updates_line(u: &Option<crate::autoupdate::Summary>) -> Option<(Mark, String)> {
+    let u = u.as_ref()?;
+    let next = if u.next.is_empty() {
+        style(", no schedule").dim().to_string()
+    } else {
+        style(format!(", next {}", u.next)).dim().to_string()
+    };
+    let when = crate::backup::short_date(&u.started);
+    Some(if u.started.is_empty() {
+        (Mark::Ok, format!("none yet{next}"))
+    } else if !u.error.is_empty() {
+        (Mark::Error, format!("{when} stopped: {}{next}", u.error))
+    } else if u.problems > 0 {
+        (
+            Mark::Warn,
+            format!(
+                "{when}, {} {}{next}",
+                u.text(),
+                style("dotbox doctor").dim()
+            ),
+        )
+    } else {
+        (Mark::Ok, format!("{when}, {}{next}", u.text()))
+    })
+}
+
 fn print_fancy(st: &Status) {
     clack::open("dotbox status");
     let width = st
@@ -402,6 +434,9 @@ fn print_fancy(st: &Status) {
     clack::bar();
     let (m, text) = backup_line(&st.backup);
     clack::item(m, "Backup", width, &text);
+    if let Some((m, text)) = updates_line(&st.updates) {
+        clack::item(m, "Updates", width, &text);
+    }
     clack::close(&doctor_line(&st.doctor));
 }
 
@@ -468,6 +503,9 @@ fn print_plain(st: &Status) {
     // la sauvegarde, comme dans la sortie en cadre
     let (m, text) = backup_line(&st.backup);
     crate::clack::put(&format!("  {} backup {text}", m.symbol()));
+    if let Some((m, text)) = updates_line(&st.updates) {
+        crate::clack::put(&format!("  {} updates {text}", m.symbol()));
+    }
     match &st.doctor {
         Some(d) if d.problems == 0 => crate::clack::put(&format!(
             "  {} doctor {}: all good",

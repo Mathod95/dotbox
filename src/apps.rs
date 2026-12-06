@@ -25,6 +25,10 @@ pub struct InstallArgs {
     #[arg(long, value_name = "LEVEL")]
     pub access: Option<String>,
 
+    /// Also update these apps on their own (update.apps), unless all apps already are
+    #[arg(long)]
+    pub auto_update: bool,
+
     /// Show every sub-step as it happens (they are always in the log)
     #[arg(long)]
     pub verbose: bool,
@@ -232,6 +236,26 @@ pub fn install(args: &InstallArgs) -> Result<(), String> {
                 }
             }
             ready.push(install_one(dir, app, &domain, &user, None, true)?);
+        }
+        // --auto-update (D228): les apps entrent dans update.apps, sauf si toutes y sont déjà
+        if args.auto_update {
+            let mut cfg = Config::load()?;
+            let mut added = Vec::new();
+            for app in &apps {
+                if crate::autoupdate::add(&mut cfg, app)? {
+                    added.push(*app);
+                }
+            }
+            if added.is_empty() {
+                say("check", "update.apps: already updated on their own");
+            } else {
+                system::write_if_changed(config::PATH, &cfg.render()?, 0o644)?;
+                say(
+                    "write",
+                    &format!("{} (update.apps: {})", config::PATH, added.join(", ")),
+                );
+                crate::autoupdate::setup_timer(&crate::autoupdate::Settings::of(&cfg)?)?;
+            }
         }
         // une app en one_factor a sa règle dans Authelia: il ne redémarre que si elles changent
         authelia::refresh_rules(&Config::load()?, &domain)?;
@@ -839,6 +863,15 @@ fn remove_steps(app: &str, purge: bool, yes: bool) -> Result<(), String> {
     if Path::new(&modules).exists() {
         std::fs::remove_file(&modules).map_err(|e| format!("cannot delete {modules}: {e}"))?;
         say("delete", &modules);
+    }
+    // plus de mise à jour automatique pour elle (D228); la liste vidée, le timer s'arrête
+    if crate::autoupdate::drop(&mut cfg, app) {
+        say(
+            "write",
+            &format!("{} (update.apps: without {app})", config::PATH),
+        );
+        system::write_if_changed(config::PATH, &cfg.render()?, 0o644)?;
+        crate::autoupdate::setup_timer(&crate::autoupdate::Settings::of(&cfg)?)?;
     }
     if cfg.remove_app(app) {
         system::write_if_changed(config::PATH, &cfg.render()?, 0o644)?;

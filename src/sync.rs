@@ -17,8 +17,8 @@ use crate::config::{self, Config};
 use crate::out::say;
 use crate::status::Container;
 use crate::{
-    apps, authelia, backup, catalog, crowdsec, engine, github, motd, prompt, ssh, status, system,
-    traefik, ui,
+    apps, authelia, autoupdate, backup, catalog, crowdsec, engine, github, motd, prompt, ssh,
+    status, system, traefik, ui,
 };
 
 /// Une ligne du plan.
@@ -313,6 +313,7 @@ pub fn plan() -> Result<Vec<Gap>, String> {
     }
     gaps.extend(web_gaps(&domain));
     gaps.extend(backup_gaps(&cfg));
+    gaps.extend(update_gaps(&cfg));
     gaps.extend(motd_gaps(&cfg));
     gaps.extend(ssh_gaps(&cfg));
     Ok(gaps)
@@ -347,6 +348,22 @@ fn web_gaps(domain: &str) -> Vec<Gap> {
 /// La planification de la sauvegarde (16.6, D97): le timer suit backup.schedule. Sous le nom
 /// dotbox, réservé: aucune app ne peut le prendre.
 fn backup_gaps(cfg: &Config) -> Vec<Gap> {
+    let units = backup::Settings::of(cfg).and_then(|s| backup::units(&s));
+    timer_gaps(units, backup::TIMER, "backup.schedule")
+}
+
+/// Les mises à jour automatiques des apps (D228): le timer suit update.schedule et update.apps.
+fn update_gaps(cfg: &Config) -> Vec<Gap> {
+    let units = autoupdate::Settings::of(cfg).and_then(|s| autoupdate::units(&s));
+    timer_gaps(units, autoupdate::TIMER, "update")
+}
+
+/// Les unités d'un timer de DOTBOX telles qu'elles sont, contre celles voulues.
+fn timer_gaps(
+    units: Result<Vec<(&'static str, Option<String>)>, String>,
+    timer: &str,
+    setting: &str,
+) -> Vec<Gap> {
     let gap = |what: String, hint: &str, sync: &str| Gap {
         app: "dotbox".into(),
         what,
@@ -354,7 +371,7 @@ fn backup_gaps(cfg: &Config) -> Vec<Gap> {
         sync: sync.into(),
         info: false,
     };
-    let units = match backup::Settings::of(cfg).and_then(|s| backup::units(&s)) {
+    let units = match units {
         Ok(u) => u,
         Err(e) => return vec![gap(e, &format!("fix {}", config::PATH), "")],
     };
@@ -367,28 +384,29 @@ fn backup_gaps(cfg: &Config) -> Vec<Gap> {
                 "written again",
             )),
             (Some(text), Ok(now)) if &now != text => gaps.push(gap(
-                format!("{path} out of date (backup.schedule)"),
+                format!("{path} out of date ({setting})"),
                 "dotbox sync",
                 "written again",
             )),
             (None, Ok(_)) => gaps.push(gap(
-                format!("{path} there, backup.schedule is off"),
+                format!("{path} there, not wanted ({setting})"),
                 "dotbox sync",
                 "removed",
             )),
             _ => {}
         }
     }
-    let timer_wanted = units
-        .iter()
-        .any(|(p, c)| *p == backup::TIMER && c.is_some());
+    let name = std::path::Path::new(timer)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or(timer);
+    let timer_wanted = units.iter().any(|(p, c)| *p == timer && c.is_some());
     if timer_wanted
         && gaps.is_empty()
-        && system::run("systemctl", &["is-active", "dotbox-backup.timer"]).as_deref()
-            != Ok("active")
+        && system::run("systemctl", &["is-active", name]).as_deref() != Ok("active")
     {
         gaps.push(gap(
-            "dotbox-backup.timer inactive, wanted active".into(),
+            format!("{name} inactive, wanted active"),
             "dotbox sync",
             "started",
         ));
@@ -749,8 +767,9 @@ fn apply(targets: &[String]) -> Result<(), String> {
     if targets.iter().any(|t| t == "dotbox") {
         ui::step("Dotbox", "the web gate, the timers and the MOTD");
         let done = backup::setup_timer(&backup::Settings::of(&cfg)?)?;
+        let updates = autoupdate::setup_timer(&autoupdate::Settings::of(&cfg)?)?;
         let welcome = motd::setup(&motd::Settings::of(&cfg)?)?;
-        ui::done(&format!("web gate, {done}, {welcome}"));
+        ui::done(&format!("web gate, {done}, {updates}, {welcome}"));
     }
     // SSH en dernier: le reste est en place si la connexion doit être refaite
     if targets.iter().any(|t| t == "ssh") {

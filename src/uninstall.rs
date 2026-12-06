@@ -70,7 +70,10 @@ pub fn plan(apps: &[String], user: Option<&str>, with_docker: bool, others: usiz
     out.push(
         "  Traefik, Authelia, CrowdSec and its firewall bouncer, with their /opt folders".into(),
     );
-    out.push("  the Dotbox service, the backup and night doctor timers, the dotbox network".into());
+    out.push(
+        "  the Dotbox service, the backup, app update and night doctor timers, the dotbox network"
+            .into(),
+    );
     out.push(
         "  the MOTD (Debian's is put back) and the SSH hardening file, if there is one".into(),
     );
@@ -322,9 +325,11 @@ pub fn run(with_docker: bool, yes: bool, verbose: bool) -> Result<(), String> {
         });
 
         // 2. les minuteurs et le MOTD
-        ui::step("Timers", "backup, night doctor, MOTD");
+        ui::step("Timers", "backup, app updates, night doctor, MOTD");
         remove_unit("dotbox-backup.timer", backup::TIMER)?;
         remove_file(backup::SERVICE)?;
+        remove_unit("dotbox-update.timer", crate::autoupdate::TIMER)?;
+        remove_file(crate::autoupdate::SERVICE)?;
         remove_unit("dotbox-doctor.timer", motd::TIMER)?;
         remove_file(motd::SERVICE)?;
         motd::restore_debian()?;

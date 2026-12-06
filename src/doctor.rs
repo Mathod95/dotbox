@@ -228,7 +228,9 @@ pub fn run() -> Result<Report, String> {
     } else {
         add("Apps", setup);
     }
-    add("Updates", update_checks());
+    let mut updates = update_checks();
+    updates.extend(auto_update_checks(&cfg));
+    add("Updates", updates);
     add("SSH", ssh_checks(&cfg));
     add("Disk", disk_checks());
     add("Backup", backup_checks(&cfg));
@@ -610,6 +612,69 @@ fn update_checks() -> Vec<Check> {
     }
     if std::path::Path::new("/var/run/reboot-required").exists() {
         out.push(warn("reboot required", "sudo reboot, when it suits you"));
+    }
+    out
+}
+
+/// Les mises à jour automatiques des apps (D228): la dernière, et son timer.
+fn auto_update_checks(cfg: &crate::config::Config) -> Vec<Check> {
+    use crate::autoupdate;
+    let settings = match autoupdate::Settings::of(cfg) {
+        Ok(s) => s,
+        Err(e) => return vec![error(e, format!("fix {}", crate::config::PATH))],
+    };
+    let mut out = Vec::new();
+    if let Some(r) = autoupdate::last() {
+        let date = crate::backup::short_date(&r.started);
+        if !r.error.is_empty() {
+            out.push(warn(
+                format!(
+                    "the last automatic update stopped ({date}): {}",
+                    r.error.lines().next().unwrap_or_default()
+                ),
+                "its log in /opt/dotbox/logs",
+            ));
+        }
+        for o in r.apps.iter().filter(|o| !o.updated()) {
+            let (text, hint) = match o.result.as_str() {
+                "rolled back" => (
+                    format!(
+                        "{}: {} did not start, back to {} ({date})",
+                        o.app, o.to, o.from
+                    ),
+                    format!("its log in /opt/dotbox/logs, then dotbox update {}", o.app),
+                ),
+                "skipped" => (
+                    format!("{}: not updated, no backup ({date})", o.app),
+                    "dotbox backup, then its log in /opt/dotbox/logs".to_string(),
+                ),
+                _ => (
+                    format!("{}: not running after its update ({date})", o.app),
+                    format!("dotbox logs {}", o.app),
+                ),
+            };
+            out.push(if o.result == "failed" {
+                error(text, hint)
+            } else {
+                warn(text, hint)
+            });
+        }
+    }
+    let wanted = autoupdate::units(&settings).is_ok_and(|u| {
+        u.iter()
+            .any(|(p, c)| *p == autoupdate::TIMER && c.is_some())
+    });
+    if wanted
+        && system::run("systemctl", &["is-active", "dotbox-update.timer"]).as_deref()
+            != Ok("active")
+    {
+        out.push(warn("dotbox-update.timer is not running", "dotbox sync"));
+    } else if wanted && out.is_empty() {
+        out.push(ok(format!(
+            "automatic app updates {}, {}",
+            settings.schedule,
+            settings.apps_text()
+        )));
     }
     out
 }

@@ -7,10 +7,10 @@ use serde::{Deserialize, Serialize};
 use crate::catalog::{self, Access};
 use crate::clack::{self, Mark};
 use crate::config::{self, Config};
-use crate::{backup, motd, ssh, system, traefik};
+use crate::{autoupdate, backup, motd, ssh, system, traefik};
 
 /// Les clés que config sait changer aujourd'hui.
-const KEYS: &str = "domain, ca, backup.schedule, backup.keep, motd.enabled, motd.style, ssh.hardened, ssh.forwarding, apps.<app>.subdomain, apps.<app>.access";
+const KEYS: &str = "domain, ca, backup.schedule, backup.keep, update.schedule, motd.enabled, motd.style, ssh.hardened, ssh.forwarding, apps.<app>.subdomain, apps.<app>.access";
 
 #[derive(Debug, PartialEq)]
 enum Key {
@@ -21,6 +21,8 @@ enum Key {
     /// l'heure de la sauvegarde (D97): daily 04:00 par défaut
     BackupSchedule,
     BackupKeep,
+    /// l'heure des mises à jour automatiques des apps (D228): sunday 06:00 par défaut
+    UpdateSchedule,
     /// le message d'accueil SSH (D86): true par défaut
     MotdEnabled,
     MotdStyle,
@@ -35,6 +37,7 @@ fn parse_key(key: &str) -> Result<Key, String> {
         "ca" => return Ok(Key::Ca),
         "backup.schedule" => return Ok(Key::BackupSchedule),
         "backup.keep" => return Ok(Key::BackupKeep),
+        "update.schedule" => return Ok(Key::UpdateSchedule),
         "motd.enabled" => return Ok(Key::MotdEnabled),
         "motd.style" => return Ok(Key::MotdStyle),
         "ssh.hardened" => return Ok(Key::SshHardened),
@@ -57,6 +60,12 @@ fn parse_key(key: &str) -> Result<Key, String> {
                 }
             }
         }
+    }
+    if key == "update.apps" {
+        return Err(format!(
+            "update.apps is all or a list: dotbox install <app> --auto-update adds one, or write it in {} by hand (sudo), then dotbox sync",
+            config::PATH
+        ));
     }
     if key == "backup.destinations" || key == "backup.exclude" {
         return Err(format!(
@@ -116,6 +125,12 @@ pub fn entries(cfg: &Config) -> Vec<Entry> {
         out.push(Entry {
             key: "backup.keep".into(),
             value: b.keep.to_string(),
+        });
+    }
+    if let Ok(u) = autoupdate::Settings::of(cfg) {
+        out.push(Entry {
+            key: "update.schedule".into(),
+            value: u.schedule,
         });
     }
     if let Ok(m) = motd::Settings::of(cfg) {
@@ -236,6 +251,10 @@ fn check(
             backup::on_calendar(value)?;
             Ok(backup::Settings::of(cfg)?.schedule)
         }
+        Key::UpdateSchedule => {
+            backup::calendar("update.schedule", value)?;
+            Ok(autoupdate::Settings::of(cfg)?.schedule)
+        }
         Key::BackupKeep => {
             match value.parse::<usize>() {
                 Ok(n) if (1..=365).contains(&n) => {}
@@ -302,6 +321,7 @@ fn apply(cfg: &mut Config, key: &Key, value: &str) -> Result<(), String> {
                 .map_err(|_| "backup.keep: a number".to_string())?;
             cfg.set_in("backup", "keep", n.into());
         }
+        Key::UpdateSchedule => cfg.set_in(autoupdate::KEY, "schedule", value.into()),
         Key::MotdEnabled => cfg.set_in("motd", "enabled", (value == "true").into()),
         Key::MotdStyle => cfg.set_in("motd", "style", value.into()),
         Key::SshHardened => cfg.set_in("ssh", "hardened", (value == "true").into()),
@@ -432,6 +452,29 @@ mod tests {
                 .contains("unknown")
         );
         assert!(parse_key("email").unwrap_err().contains("domain, ca"));
+    }
+
+    /// L'heure des mises à jour automatiques (D228); la liste ne se change pas par config.
+    #[test]
+    fn update_schedule() {
+        let mut c = Config::parse(YML).unwrap();
+        let k = parse_key("update.schedule").unwrap();
+        assert_eq!(
+            check(&c, &k, "daily 05:00", &no_dns_problem).unwrap(),
+            "sunday 06:00"
+        );
+        assert!(check(&c, &k, "weekly", &no_dns_problem).is_err());
+        apply(&mut c, &k, "off").unwrap();
+        assert!(
+            entries(&c)
+                .iter()
+                .any(|e| e.key == "update.schedule" && e.value == "off")
+        );
+        assert!(
+            parse_key("update.apps")
+                .unwrap_err()
+                .contains("--auto-update")
+        );
     }
 
     /// L'heure de la sauvegarde se change (D97), sa valeur par défaut n'est pas écrite.

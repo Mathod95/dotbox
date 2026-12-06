@@ -502,6 +502,26 @@ pub fn backup_line(b: &backup::Summary, at: Option<i64>, now: i64) -> Line {
     l
 }
 
+/// La dernière mise à jour automatique des apps (D228), une fois passée.
+pub fn updates_line(u: &crate::autoupdate::Summary, at: Option<i64>, now: i64) -> Line {
+    let mut l = state("Updates", String::new());
+    let when = at
+        .map(|t| ago(now - t))
+        .unwrap_or_else(|| backup::short_date(&u.started));
+    if !u.error.is_empty() {
+        l.level = Level::Warn;
+        l.text = format!("stopped {when}: {}", u.error);
+        l.hint = "dotbox doctor".into();
+    } else {
+        l.text = format!("{when} · {}", u.text());
+        if u.problems > 0 {
+            l.level = Level::Warn;
+            l.hint = "dotbox doctor".into();
+        }
+    }
+    l
+}
+
 pub fn crowdsec_line(cache: &Cache, now: i64) -> Line {
     match &cache.bans {
         None => {
@@ -742,6 +762,10 @@ pub fn collect() -> Result<Motd, String> {
     if let Some(b) = backup::summary() {
         let at = epoch(&b.started);
         lines.push(backup_line(&b, at, t));
+    }
+    if let Some(u) = crate::autoupdate::summary().filter(|u| !u.started.is_empty()) {
+        let at = epoch(&u.started);
+        lines.push(updates_line(&u, at, t));
     }
     lines.push(crowdsec_line(&cache, t));
     alerts.extend(update_lines(
@@ -1402,6 +1426,23 @@ mod tests {
             ..b
         };
         assert_eq!(backup_line(&bad, Some(0), 3600).level, Level::Error);
+
+        let u = crate::autoupdate::Summary {
+            started: "2026-12-06 06:04:12 CET".into(),
+            updated: 2,
+            ..Default::default()
+        };
+        let l = updates_line(&u, Some(0), 7200);
+        assert_eq!(
+            (l.text.as_str(), l.level),
+            ("2 h ago · 2 updated", Level::Ok)
+        );
+        let rolled = crate::autoupdate::Summary { problems: 1, ..u };
+        let l = updates_line(&rolled, Some(0), 7200);
+        assert_eq!(
+            (l.text.as_str(), l.level, l.hint.as_str()),
+            ("2 h ago · 2 updated, 1 not", Level::Warn, "dotbox doctor")
+        );
     }
 
     #[test]

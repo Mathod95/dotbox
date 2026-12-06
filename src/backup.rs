@@ -165,10 +165,14 @@ fn dest_of(v: &Value) -> Result<Dest, String> {
 
 /// backup.schedule en OnCalendar de systemd: None pour off.
 pub fn on_calendar(schedule: &str) -> Result<Option<String>, String> {
+    calendar("backup.schedule", schedule)
+}
+
+/// Un réglage de planification (backup.schedule, update.schedule) en OnCalendar de systemd:
+/// None pour off.
+pub fn calendar(key: &str, schedule: &str) -> Result<Option<String>, String> {
     let bad = || {
-        format!(
-            "backup.schedule {schedule:?}: off, hourly, daily HH:MM, or a day and HH:MM (sunday 05:00)"
-        )
+        format!("{key} {schedule:?}: off, hourly, daily HH:MM, or a day and HH:MM (sunday 05:00)")
     };
     let words: Vec<&str> = schedule.split_whitespace().collect();
     match words.as_slice() {
@@ -975,6 +979,33 @@ pub fn run(app: Option<&str>, to: Option<&str>, stream: bool, verbose: bool) -> 
     Ok(())
 }
 
+/// L'archive d'une app juste avant sa mise à jour automatique (D228): dans les dossiers locaux de
+/// backup.destinations (/backups sinon), keep y fait le ménage. Rien n'est envoyé ailleurs: la
+/// sauvegarde de la nuit s'en charge. Une étape à elle.
+pub fn before_update(app: &str) -> Result<Done, String> {
+    ui::step(&apps::title(app), "backup before the update");
+    let settings = Settings::of(&Config::load()?)?;
+    let mut dirs: Vec<String> = settings
+        .destinations
+        .iter()
+        .filter_map(|d| match d {
+            Dest::Local(p) => Some(p.clone()),
+            Dest::Remote(_) => None,
+        })
+        .collect();
+    if dirs.is_empty() {
+        dirs.push(DEFAULT_LOCAL.to_string());
+    }
+    let created = ensure_key()?;
+    say(if created { "create" } else { "check" }, KEY);
+    let recipient = load_key(KEY)?.to_public();
+    for d in &dirs {
+        prepare_dir(d)?;
+    }
+    let stamp = system::run("date", &["+%Y-%m-%d-%H%M"])?;
+    one(&settings, app, &dirs, &stamp, &recipient)
+}
+
 /// Le résumé, après les étapes.
 pub fn print_report(r: &Report) {
     let total: u64 = r.archives.iter().map(|a| a.bytes).sum();
@@ -1369,13 +1400,27 @@ WantedBy=timers.target
 
 /// Écrit les unités, puis active le timer (ou l'arrête pour off). Rend le résumé.
 pub fn setup_timer(settings: &Settings) -> Result<String, String> {
-    let wanted = units(settings)?;
-    let off = wanted.iter().any(|(p, c)| *p == TIMER && c.is_none());
-    if off && Path::new(TIMER).exists() {
-        let _ = system::run("systemctl", &["disable", "--now", "dotbox-backup.timer"]);
+    if apply_timer(&units(settings)?, TIMER)? {
+        Ok(format!("backup {}", settings.schedule))
+    } else {
+        Ok("backup off (backup.schedule)".into())
+    }
+}
+
+/// Les unités d'un timer de DOTBOX (None: une unité à retirer), écrites, puis le timer activé,
+/// ou arrêté quand il n'est plus voulu. Rend true si le timer tourne.
+pub fn apply_timer(wanted: &[(&str, Option<String>)], timer: &str) -> Result<bool, String> {
+    let name = Path::new(timer)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or(timer)
+        .to_string();
+    let off = wanted.iter().any(|(p, c)| *p == timer && c.is_none());
+    if off && Path::new(timer).exists() {
+        let _ = system::run("systemctl", &["disable", "--now", &name]);
     }
     let mut changed = false;
-    for (path, content) in &wanted {
+    for (path, content) in wanted {
         match content {
             Some(text) => {
                 if system::write_if_changed(path, text, 0o644)? {
@@ -1396,30 +1441,29 @@ pub fn setup_timer(settings: &Settings) -> Result<String, String> {
         system::run("systemctl", &["daemon-reload"])?;
     }
     if off {
-        return Ok("backup off (backup.schedule)".into());
+        return Ok(false);
     }
-    system::run("systemctl", &["enable", "dotbox-backup.timer"])?;
+    system::run("systemctl", &["enable", &name])?;
     if changed {
-        system::run("systemctl", &["restart", "dotbox-backup.timer"])?;
-        say("start", "dotbox-backup.timer");
+        system::run("systemctl", &["restart", &name])?;
+        say("start", &name);
     } else {
-        system::run("systemctl", &["start", "dotbox-backup.timer"])?;
-        say("check", "dotbox-backup.timer");
+        system::run("systemctl", &["start", &name])?;
+        say("check", &name);
     }
-    Ok(format!("backup {}", settings.schedule))
+    Ok(true)
 }
 
 /// La prochaine sauvegarde planifiée, telle que systemd la donne.
 pub fn next_run() -> Option<String> {
+    timer_next("dotbox-backup.timer")
+}
+
+/// Le prochain passage d'un timer, tel que systemd le donne: « Sun 2026-12-07 06:00 ».
+pub fn timer_next(unit: &str) -> Option<String> {
     let v = system::run(
         "systemctl",
-        &[
-            "show",
-            "dotbox-backup.timer",
-            "-p",
-            "NextElapseUSecRealtime",
-            "--value",
-        ],
+        &["show", unit, "-p", "NextElapseUSecRealtime", "--value"],
     )
     .ok()?;
     let v = v.trim();

@@ -3,7 +3,7 @@
 
 use serde_yaml_ng::{Mapping, Value};
 
-use crate::{backup, motd, ssh, trust};
+use crate::{autoupdate, backup, motd, ssh, trust};
 
 pub const PATH: &str = "/opt/dotbox/dotbox.yml";
 
@@ -185,6 +185,13 @@ impl Config {
                 ]),
             ),
             (
+                autoupdate::KEY,
+                section(vec![
+                    ("schedule", autoupdate::DEFAULT_SCHEDULE.into()),
+                    ("apps", autoupdate::ALL.into()),
+                ]),
+            ),
+            (
                 "motd",
                 section(vec![
                     ("enabled", motd::DEFAULT_ENABLED.into()),
@@ -277,7 +284,7 @@ mod tests {
         let text = empty.render().unwrap();
         assert_eq!(
             text.split_once('\n').unwrap().1,
-            "domain: example.com\nca: letsencrypt\nuser: admin\napps: {}\nbackup:\n  schedule: daily 04:00\n  keep: 7\n  exclude: []\n  destinations:\n  - local: /backups\nmotd:\n  enabled: true\n  style: compact\nssh:\n  hardened: false\n  forwarding: true\ntrusted_networks: []\n"
+            "domain: example.com\nca: letsencrypt\nuser: admin\napps: {}\nbackup:\n  schedule: daily 04:00\n  keep: 7\n  exclude: []\n  destinations:\n  - local: /backups\nupdate:\n  schedule: sunday 06:00\n  apps: all\nmotd:\n  enabled: true\n  style: compact\nssh:\n  hardened: false\n  forwarding: true\ntrusted_networks: []\n"
         );
         let full = Config::parse(&text).unwrap();
         assert_eq!(
@@ -294,6 +301,10 @@ mod tests {
             ssh::Settings::of(&full).unwrap(),
         );
         assert_eq!((a.hardened, a.forwarding), (b.hardened, b.forwarding));
+        assert_eq!(
+            autoupdate::Settings::of(&empty).unwrap(),
+            autoupdate::Settings::of(&full).unwrap()
+        );
         assert!(trust::list(&full).unwrap().is_empty());
         assert!(full.app_names().is_empty());
         // réécrit sans rien changer: le même fichier

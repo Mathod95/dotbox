@@ -16,7 +16,7 @@ use crate::out::say;
 use crate::status::{self, CORE};
 use crate::{apps, engine, github, system, ui};
 
-fn catalog_dir() -> PathBuf {
+pub fn catalog_dir() -> PathBuf {
     PathBuf::from(github::DIR)
 }
 
@@ -471,6 +471,27 @@ fn running_images(app: &str, list: &[status::Container]) -> String {
         .collect()
 }
 
+/// --auto se suffit à lui-même: les apps viennent de update.apps (D228).
+pub fn auto_args(apps_wanted: &[String], all: bool, rollback: bool) -> Result<(), String> {
+    if !apps_wanted.is_empty() || all || rollback {
+        return Err(
+            "--auto takes no app, --all nor --rollback: it updates the apps of update.apps".into(),
+        );
+    }
+    Ok(())
+}
+
+/// Garde les images qui tournent avant une mise à jour (pour --rollback, et pour la mise à jour
+/// automatique, qui y revient seule, D228). Rend ces images, vides sans container.
+pub fn keep_previous(app: &str) -> Result<Vec<(String, String)>, String> {
+    let kept = running_images(app, &status::containers()?);
+    if kept.is_empty() {
+        return Ok(Vec::new());
+    }
+    system::write_if_changed(&previous_path(app), &kept, 0o644)?;
+    Ok(parse_previous(app, &kept))
+}
+
 pub fn update(
     apps_wanted: &[String],
     all: bool,
@@ -515,10 +536,7 @@ pub fn update(
         ui::more_steps(targets.len());
         // une app à la fois: la suivante seulement quand la précédente tourne (spec: Update)
         for t in &targets {
-            let kept = running_images(&t.app, &status::containers()?);
-            if !kept.is_empty() {
-                system::write_if_changed(&previous_path(&t.app), &kept, 0o644)?;
-            }
+            keep_previous(&t.app)?;
             // arrêtée exprès: la nouvelle version est prête, l'app reste arrêtée (D81)
             apps::install_one(&dir, &t.app, &domain, &user, None, !cfg.app_stopped(&t.app))?;
         }

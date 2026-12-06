@@ -11,8 +11,8 @@ use crate::catalog::{self, Core};
 use crate::config::{self, Config};
 use crate::out::say;
 use crate::{
-    authelia, backup, crowdsec, docker, github, log, motd, prompt, secrets, serve, system, traefik,
-    ui,
+    authelia, autoupdate, backup, crowdsec, docker, github, log, motd, prompt, secrets, serve,
+    system, traefik, ui,
 };
 
 #[derive(clap::Args)]
@@ -172,7 +172,25 @@ fn steps(args: &Args) -> Result<(), String> {
     );
     let bouncer_version = crowdsec_core.file("firewall-bouncer")?.version.clone();
     let apps = catalog::app_names(&dir).len();
-    ui::done(&format!("{from}, {apps} apps"));
+    // les mises à jour automatiques des apps (D228): demandées une seule fois, toutes par défaut
+    // (et sans terminal); « none » laisse dotbox install <app> --auto-update choisir app par app
+    let updates = if autoupdate::chosen(&cfg) {
+        autoupdate::Settings::of(&cfg)?.apps_text()
+    } else {
+        let all = !prompt::is_terminal() || ui::ask(ask_updates)?;
+        let choice = if all {
+            autoupdate::Apps::All
+        } else {
+            autoupdate::Apps::Only(Vec::new())
+        };
+        autoupdate::set_apps(&mut cfg, &choice);
+        say(
+            "check",
+            &format!("update.apps: {}", if all { autoupdate::ALL } else { "[]" }),
+        );
+        if all { "all apps" } else { "no app" }.to_string()
+    };
+    ui::done(&format!("{from}, {apps} apps, auto-update {updates}"));
 
     // 3. sudo, l'utilisateur qui fait tourner les apps, son mot de passe Authelia
     ui::step("User", "the account that runs the apps");
@@ -296,6 +314,7 @@ fn steps(args: &Args) -> Result<(), String> {
         say("check", backup::KEY);
     }
     let planned = backup::setup_timer(&backup::Settings::of(&cfg)?)?;
+    let updates = autoupdate::setup_timer(&autoupdate::Settings::of(&cfg)?)?;
     // le message d'accueil SSH et le doctor de nuit (étape 17, D86, D89)
     let welcome = motd::setup(&motd::Settings::of(&cfg)?)?;
     // le raccourci db (D143), seulement si aucune commande db n'existe
@@ -304,7 +323,7 @@ fn steps(args: &Args) -> Result<(), String> {
     let completion =
         crate::shortcut::install_completions(|sh| Some(crate::shortcut::completion(sh)));
     ui::done(&format!(
-        "{service}, {planned}, {welcome}, {short}, {completion}"
+        "{service}, {planned}, {updates}, {welcome}, {short}, {completion}"
     ));
 
     // la carte de fin (D26, D32, D37)
@@ -396,6 +415,19 @@ fn ask_domain() -> Result<String, String> {
 /// Ce que system::valid_username accepte, dit à l'utilisateur.
 const USER_RULE: &str =
     "lowercase letters, digits, _ and -, starting with a letter or _, 32 characters at most";
+
+/// Les mises à jour automatiques: toutes les apps, ou aucune (choisies ensuite à l'installation).
+fn ask_updates() -> Result<bool, String> {
+    let choice = prompt::select(
+        "Automatic app updates",
+        "a backup of the app first, its old version back if it does not start",
+        &[
+            ("all", "every app, sunday 06:00"),
+            ("none", "only those installed with --auto-update"),
+        ],
+    )?;
+    Ok(choice == "all")
+}
 
 fn ask_user() -> Result<String, String> {
     if !prompt::is_terminal() {

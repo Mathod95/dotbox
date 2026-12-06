@@ -4,6 +4,7 @@ mod add;
 mod apps;
 mod authelia;
 mod authelia_cmd;
+mod autoupdate;
 mod backup;
 mod card;
 mod catalog;
@@ -172,6 +173,9 @@ enum Command {
         /// Put back the image from before the last update of this app
         #[arg(long)]
         rollback: bool,
+        /// The automatic update of dotbox-update.timer: the apps of update.apps, each backed up first
+        #[arg(long, hide = true)]
+        auto: bool,
         /// Show every sub-step as it happens (they are always in the log)
         #[arg(long)]
         verbose: bool,
@@ -418,14 +422,27 @@ fn main() -> ExitCode {
             apps,
             all,
             rollback,
+            auto,
             verbose,
-        } if local => manage::update(&apps, all, rollback, verbose),
+        } if local => {
+            if auto {
+                manage::auto_args(&apps, all, rollback).and_then(|()| autoupdate::run(verbose))
+            } else {
+                manage::update(&apps, all, rollback, verbose)
+            }
+        }
         Command::Update {
             apps,
             all,
             rollback,
+            auto,
             verbose,
-        } => client::update(&apps, all, rollback, verbose, json),
+        } => (if auto {
+            manage::auto_args(&apps, all, rollback)
+        } else {
+            Ok(())
+        })
+        .and_then(|()| client::update(&apps, all, rollback, auto, verbose, json)),
         Command::Exec { app, command } => rootcmd::exec(&app, &command),
         Command::Edit(a) => rootcmd::edit(&a.app, a.verbose),
         Command::Add { file, name, port } => add::run(&file, &name, port),

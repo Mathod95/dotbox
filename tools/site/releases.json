@@ -4,10 +4,19 @@
     {
       "version": "next",
       "title": {
-        "fr": "Corrections",
-        "en": "Fixes"
+        "fr": "Mises à jour automatiques des apps",
+        "en": "Automatic app updates"
       },
-      "new": [],
+      "new": [
+        {
+          "fr": "Moteur: mises à jour automatiques des apps, par `dotbox-update.timer` (`update.schedule`, le dimanche à 06:00 par défaut). Une app à la fois: sa sauvegarde, sa mise à jour, puis son image d'avant remise si elle ne repart pas. Le résultat dans `dotbox status`, le MOTD et `dotbox doctor`",
+          "en": "Engine: automatic app updates, by `dotbox-update.timer` (`update.schedule`, Sunday at 06:00 by default). One app at a time: its backup, its update, then its previous image back if it does not start. The result in `dotbox status`, the MOTD and `dotbox doctor`"
+        },
+        {
+          "fr": "CLI: `sudo dotbox init` demande s'il faut mettre à jour toutes les apps toutes seules (`update.apps`), `dotbox install <app> --auto-update` en ajoute une à la liste, `dotbox config set update.schedule` change le jour et l'heure",
+          "en": "CLI: `sudo dotbox init` asks whether every app updates on its own (`update.apps`), `dotbox install <app> --auto-update` adds one to the list, `dotbox config set update.schedule` changes the day and time"
+        }
+      ],
       "changed": [
         {
           "fr": "Moteur: le MOTD s'affiche à chaque shell de connexion, une seule fois: une connexion SSH, `su -` ou `sudo -i`. Il passe de `/etc/update-motd.d` à `/etc/profile.d/dotbox-motd.sh`, l'ancien script est retiré",
