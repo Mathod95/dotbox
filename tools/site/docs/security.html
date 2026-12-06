@@ -95,35 +95,6 @@
   <p>A server exposed to the Internet is attacked all the time: on a brand new server, thousands of SSH password attempts arrive every day. Dot Box does not rely on a single protection, it stacks them. A request has to get through all of them before reaching an app.</p>
 
   <h2 id="en-glance">At a glance</h2>
-  <div class="prop-old" data-prop="232">
-  <div class="table-scroll"><table>
-    <thead><tr><th>Layer</th><th>What it does</th><th>Status</th></tr></thead>
-    <tbody>
-      <tr><td>Open ports</td><td>Only 80 and 443 (Traefik) and SSH. No app publishes a web port.</td><td>In place</td></tr>
-      <tr><td>Traefik</td><td>HTTPS everywhere, only declared routes exist, Docker read in read-only mode.</td><td>In place</td></tr>
-      <tr><td>Authelia</td><td>Everything is denied by default. Password, then 6-digit code or passkey.</td><td>In place</td></tr>
-      <tr><td>Apps</td><td>Run as your user, without extra privileges, at a fixed version.</td><td>In place</td></tr>
-      <tr><td>CrowdSec</td><td>Spots attacks in the SSH and Traefik logs, bans the IP for the whole server.</td><td>In place</td></tr>
-      <tr><td>AppSec</td><td>Blocks a known attack request from the first one, on apps without Authelia in front and on Authelia's login page.</td><td>In place</td></tr>
-      <tr><td>SSH</td><td>A hardening option, which you choose to apply.</td><td>Planned</td></tr>
-    </tbody>
-  </table></div>
-  </div>
-  <div class="prop-new" data-prop="232A">
-  <div class="table-scroll"><table>
-    <thead><tr><th>Layer</th><th>What it does</th><th>Status</th></tr></thead>
-    <tbody>
-      <tr><td>Open ports</td><td>Only 80 and 443 (Traefik), SSH, and the non-web port of an app that needs one. No app publishes a web port.</td><td>In place</td></tr>
-      <tr><td>Traefik</td><td>HTTPS everywhere, only declared routes exist, Docker read in read-only mode.</td><td>In place</td></tr>
-      <tr><td>Authelia</td><td>Everything is denied by default. Password, then 6-digit code or passkey, unless you choose less.</td><td>In place</td></tr>
-      <tr><td>Apps</td><td>Run as your user, without extra privileges, at a fixed version.</td><td>In place</td></tr>
-      <tr><td>CrowdSec</td><td>Spots attacks in the SSH and Traefik logs, bans the IP for the whole server.</td><td>In place</td></tr>
-      <tr><td>AppSec</td><td>Blocks a known attack request from the first one, on apps without Authelia in front and on Authelia's login page.</td><td>In place</td></tr>
-      <tr><td>SSH</td><td>Keys only and no root login, once you turn the hardening on.</td><td>Optional</td></tr>
-    </tbody>
-  </table></div>
-  </div>
-  <div class="prop-new" data-prop="232B">
   <div class="table-scroll"><table>
     <thead><tr><th>Layer</th><th>What it does</th><th>Status</th></tr></thead>
     <tbody>
@@ -136,7 +107,6 @@
       <tr><td>SSH</td><td>Keys only and no root login, once you turn the hardening on.</td><td>Optional</td></tr>
     </tbody>
   </table></div>
-  </div>
 
   <h2 id="en-ports">Open ports</h2>
   <ul>
