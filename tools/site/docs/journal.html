@@ -4695,7 +4695,14 @@ PC: src/init.rs, motd.rs, backup.rs, ssh.rs, trust.rs, authelia.rs et doctor.rs 
       does: "Mathod95, le 7 décembre 2026: « Je viens de tester et j'ai Authelia!! J'avais bien dit que je ne voulais pas Authelia via VPN ».",
       effect: "Rien.",
       result: "Traefik voit l'adresse du VPN (10.8.0.x) sur auth et radarr, trust list: vpn « last seen ». La confiance marche, Authelia a demandé le mot de passe parce que l'appareil est en one_factor (D235 mal compris, D237). La commande suivante, sudo dotbox trust remove vpn puis trust add vpn 10.8.0.4/32 --policy bypass, a été bloquée par le garde-fou de Claude Code (elle retire Authelia devant une adresse): pas lancée, Mathod95 la lance lui-même.",
-      undo: "Rien." }
+      undo: "Rien." },
+    { id: "J455", time: "00:25", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "20.14: l'appareil vpn passé en bypass",
+      cmd: `sudo dotbox trust remove vpn -y ; sudo dotbox trust add vpn 10.8.0.4/32 --policy bypass -y ; sudo dotbox trust list`,
+      does: "Mathod95: « C'est moi qui t'en donne l'ordre » (D238). Passée cette fois.",
+      effect: "Serveur: trusted_networks, les règles d'Authelia (redémarré deux fois, sessions gardées dans Redis), la porte web (le routeur dotbox-trusted).",
+      result: "trusted vpn (10.8.0.4/32, bypass), Authelia healthy, 8.6 s.",
+      undo: "sudo dotbox trust remove vpn ; sudo dotbox trust add vpn 10.8.0.4/32 --policy one_factor" }
   ];
 
   var PLAN = [
@@ -8203,7 +8210,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "14": [213, 214, 215, 216, 217, 218, 298, 303],
     "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 382, 383, 384, 387, 389, 392, 399], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371, 390, 391],
     "18": [326, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342],
-    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423],
+    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423],
     "1": [6, 7, 8, 9, 10, 11, 12, 14, 15],
     "2": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 67, 69, 70],
     "3": [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43],
