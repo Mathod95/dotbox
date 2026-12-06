@@ -173,8 +173,8 @@ enum Command {
         /// Put back the image from before the last update of this app
         #[arg(long)]
         rollback: bool,
-        /// The automatic update of dotbox-update.timer: the apps of update.apps, each backed up first
-        #[arg(long, hide = true)]
+        /// What dotbox-update.timer runs: the apps of update.apps that are behind, each backed up first
+        #[arg(long)]
         auto: bool,
         /// Show every sub-step as it happens (they are always in the log)
         #[arg(long)]
