@@ -7700,7 +7700,15 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "Le reste à coder, sans effet sur les guides: doctor et une adresse de confiance pas vue depuis 30 jours, le VPN dans trust (20.9-20.11, D186), l'adresse du navigateur dans l'interface web (#217), paths.data (#266), la Sandbox (#267, #234), le transcodage sur le GPU (Prerequisites), les réglages de Prowlarr comme ceux de Radarr, la sauvegarde sans arrêt et par instantané (Q97, 16.8), celle du core (D210), upgrade qui convertit dotbox.yml, la CI qui démarre l'app, uninstall --docker à tester, Gitea, Backstage, NetBird, Portainer.",
           "Les propositions qui disent « coming later » ou « planned »: #213, #256, #257, #258, #57, #116, #187, #234, #266, #267, #217, #287, et #294 (paths.data seul). Dans le texte déjà validé: Accessing Apps (l'adresse du navigateur dans l'interface), Installation (le câblage), Prerequisites (le GPU), Prowlarr (ses réglages)."],
       reco: "L'avis de Claude: d'abord ce qui change les guides, dans l'ordre de l'installation: la question de confiance dans init, dotbox user, le câblage (Q30 à trancher d'abord), puis le serveur neuf en une commande. Ensuite le passage des guides. Le reste après. À trancher par Mathod95.",
-      refs: "D211, D226, 23.7, Q30, Q115, D186, 16.7" }
+      refs: "D211, D226, 23.7, Q30, Q115, D186, 16.7" },
+    { n: 133, t: "Une barre de recherche dans la doc?",
+      p: "Mathod95, le 6 décembre 2026: « On peut coder une barre de recherche? Ou ça serait trop complexe à entretenir? ».",
+      l: ["L'avis de Claude: rien à entretenir à la main. build_site.py écrit un index à chaque construction (search.json: pour chaque page et chaque titre h2 ou h3, son ancre et son texte en anglais, sans les encadrés bleus), à partir de DOCS et des fichiers des pages. Environ 200 Ko de texte, chargé seulement quand on ouvre la recherche. Une nouvelle page ou un nouveau titre y entre tout seul.",
+          "Le code: un champ en haut de la barre de gauche, la touche / pour l'ouvrir (à côté de n, p, m et ? déjà codés dans layout.html), les résultats au fil de la frappe, groupés par page avec le titre de la section et un extrait, Entrée ou un clic pour y aller. Sans bibliothèque: une recherche par mots, insensible aux accents et à la casse, un titre qui compte plus que le texte, suffit pour une quarantaine de pages.",
+          "Écartés: Pagefind (un binaire de plus à télécharger dans la CI), lunr ou MiniSearch (une dépendance JavaScript pour peu de pages), Algolia DocSearch (un service externe).",
+          "Ce qui reste à choisir: le site public seulement, ou aussi le Journal et les pages de travail en local (--private), et la place du champ (barre de gauche ou bandeau du haut)."],
+      reco: "Pas encore tranchée.",
+      refs: "Q132" }
   ];
 
 
@@ -7992,7 +8000,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "19": [119], "20": [105, 106, 115], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
+    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "19": [119], "20": [105, 106, 115], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
   };
   var NHOME = { "6": [39], "sans": [34], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20] };
   var placed = {};
