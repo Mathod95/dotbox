@@ -269,7 +269,8 @@ pub fn install(args: &InstallArgs) -> Result<(), String> {
             let policy = args
                 .vpn_policy
                 .as_deref()
-                .unwrap_or(crate::trust::DEFAULT_POLICY);
+                // le VPN sans Authelia (D237), one_factor seulement si on le demande
+                .unwrap_or("bypass");
             r.vpn_device = Some(crate::vpn::add_device(&user, name, policy)?);
         }
         // --auto-update (D228): les apps entrent dans update.apps, sauf si toutes y sont déjà
@@ -345,8 +346,8 @@ pub fn ask_vpn_device(args: &mut InstallArgs, yes: bool) -> Result<(), String> {
         "Policy",
         "what Authelia asks from this device",
         &[
-            ("one_factor", "the password, without the 6-digit code"),
             ("bypass", "no login: this device is admin"),
+            ("one_factor", "the password, without the 6-digit code"),
         ],
     )?;
     args.vpn_device = Some(name.trim().to_string());

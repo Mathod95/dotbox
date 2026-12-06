@@ -199,7 +199,7 @@
   </div>
   <div class="prop-new" data-prop="343">
   <ul>
-    <li>If you said Yes, your VPN device is a certificate, for a computer or a phone. On a computer, import <code>~/wireguard/trust.conf</code> in WireGuard. On a phone, scan the QR code shown at the end of the install with the WireGuard app. It is trusted, see <code>sudo dotbox trust list</code>: handy when your home has no fixed public address.</li>
+    <li>If you said Yes, your VPN device is a certificate, for a computer or a phone. On a computer, import <code>~/wireguard/trust.conf</code> in WireGuard. On a phone, scan the QR code shown at the end of the install with the WireGuard app. It is trusted: from it, the apps open without the Authelia login (see <code>sudo dotbox trust list</code>). Handy when your home has no fixed public address.</li>
     <li>Your other devices, and those of your friends, are added in wg-easy: open its address, then log in with your user and your Authelia password (<code>sudo dotbox authelia password</code> shows it). They are not trusted.</li>
     <li>To trust one of them later: <code>sudo dotbox trust add</code> with its address, <code>10.8.0.x</code> (see <a href="__DOC_ACCESSING_APPS__#en-trusted"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>).</li>
   </ul>
