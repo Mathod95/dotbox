@@ -334,7 +334,7 @@ pub fn ask_vpn_device(args: &mut InstallArgs, yes: bool) -> Result<(), String> {
     let name = prompt::input(
         "Name of the device",
         "lowercase letters, digits and -",
-        Some("vpn"),
+        Some("trust"),
         |s| {
             crate::trust::valid_name(s)
                 .then_some(())
