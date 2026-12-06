@@ -39,7 +39,7 @@ motd:
   style: compact</pre>
   </div>
   <div class="prop-new" data-prop="251">
-  <pre><span class="c"># Dot Box settings, explained at https://mathod95.github.io/dotbox/getting-started/dotbox-yml/</span>
+  <pre><span class="c"># Dotbox settings, explained at https://mathod95.github.io/dotbox/getting-started/dotbox-yml/</span>
 domain: example.com
 ca: letsencrypt
 user: admin
@@ -60,6 +60,9 @@ backup:
     - local: /backups
     - sftp: dotbox-backup@nas.example.com:/backups
     - rclone: b2:dotbox-backups
+update:
+  schedule: sunday 06:00
+  apps: [radarr, sonarr]
 motd:
   enabled: true
   style: compact
@@ -133,6 +136,18 @@ trusted_networks:
     </tbody>
   </table></div>
 
+  <div class="prop-new" data-prop="295">
+  <h2 id="update">Automatic updates</h2>
+  <p>Your apps update on their own, one at a time, each backed up just before. All the details: <a href="__DOC_UPDATE__#en-auto"__DOC_UPDATE_TARGET__>Update</a>.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
+    <tbody>
+      <tr><td><code>update.schedule</code></td><td><code>sunday 06:00</code></td><td>When they run: <code>off</code>, <code>hourly</code>, <code>daily HH:MM</code>, or a day and a time (<code>saturday 03:00</code>). Up to 15 minutes late, and caught up at boot if the server was off.</td><td><code>config set</code>, then <code>sync</code>, which rewrites the timer.</td></tr>
+      <tr><td><code>update.apps</code></td><td><code>all</code></td><td>The apps concerned: <code>all</code>, a list (<code>[radarr, sonarr]</code>), or <code>[]</code> for none. <code>dotbox init</code> asks for it once.</td><td><code>dotbox install &lt;app&gt; --auto-update</code> adds an app, <code>dotbox remove</code> takes it off. Or by hand, then <code>sync</code>.</td></tr>
+    </tbody>
+  </table></div>
+  </div>
+
   <h2 id="motd">The welcome message</h2>
   <p><span class="prop-old" data-prop="311">The message shown at each SSH login.</span><span class="prop-new" data-prop="311">The message shown at each login: SSH, <code>su -</code> or <code>sudo -i</code>.</span> All the details: <a href="__DOC_MOTD__"__DOC_MOTD_TARGET__>MOTD</a>.</p>
   <div class="table-scroll"><table>
@@ -148,15 +163,26 @@ trusted_networks:
 </article>
 <article class="prose">
   <h2 id="later">Coming later</h2>
+  <div class="prop-old" data-prop="294">
   <p>These settings are planned but not coded yet: <code>dotbox config set</code> refuses them for now.</p>
   <div class="table-scroll"><table>
     <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
     <tbody>
       <tr><td><code>paths.data</code></td><td><code>/data</code></td><td>Where the media and downloads are on the server. Inside the containers, they stay on <code>/data</code> (see <a href="__DOC_PATHS__"__DOC_PATHS_TARGET__>Paths</a>).</td><td><code>sudo dotbox config set</code>, then <code>sync</code>. Dot Box moves no data: copy it first, keeping the hardlinks.</td></tr>
-      <tr><td><code>update.schedule</code></td><td><span class="prop-old mini" data-prop="294"><code>off</code></span><span class="prop-new mini" data-prop="294"><code>sunday 06:00</code></span></td><td><span class="prop-old" data-prop="294">When apps update on their own, like <code>sunday 05:00</code>. Each app is backed up just before (see <a href="__DOC_UPDATE__"__DOC_UPDATE_TARGET__>Update</a>).</span><span class="prop-new" data-prop="294">When apps update on their own: a day and a time, or <code>off</code> to turn it off. Each app is backed up just before (see <a href="__DOC_UPDATE__"__DOC_UPDATE_TARGET__>Update</a>).</span></td><td><code>config set</code>, then <code>sync</code>.</td></tr>
-      <tr><td><code>update.apps</code></td><td><span class="prop-old mini" data-prop="295">none</span><span class="prop-new mini" data-prop="295"><code>all</code></span></td><td>The apps concerned: a list (<code>[radarr, sonarr]</code>), or <code>all</code>.</td><td>By hand, then <code>sync</code>.</td></tr>
+      <tr><td><code>update.schedule</code></td><td><code>off</code></td><td>When apps update on their own, like <code>sunday 05:00</code>. Each app is backed up just before (see <a href="__DOC_UPDATE__"__DOC_UPDATE_TARGET__>Update</a>).</td><td><code>config set</code>, then <code>sync</code>.</td></tr>
+      <tr><td><code>update.apps</code></td><td>none</td><td>The apps concerned: a list (<code>[radarr, sonarr]</code>), or <code>all</code>.</td><td>By hand, then <code>sync</code>.</td></tr>
     </tbody>
   </table></div>
+  </div>
+  <div class="prop-new" data-prop="294">
+  <p>These settings are planned but not coded yet: <code>dotbox config set</code> refuses them for now.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
+    <tbody>
+      <tr><td><code>paths.data</code></td><td><code>/data</code></td><td>Where the media and downloads are on the server. Inside the containers, they stay on <code>/data</code> (see <a href="__DOC_PATHS__"__DOC_PATHS_TARGET__>Paths</a>).</td><td><code>sudo dotbox config set</code>, then <code>sync</code>. Dot Box moves no data: copy it first, keeping the hardlinks.</td></tr>
+    </tbody>
+  </table></div>
+  </div>
 </article>
 <article class="prose">
   <div class="prop-old" data-prop="225">

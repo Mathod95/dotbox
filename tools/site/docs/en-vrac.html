@@ -137,7 +137,12 @@
       <div class="cal-row"><span class="cal-name">Backup<small>04:00</small></span><span class="cal-lane"><span class="cal-bar cal-dbx " style="left:16.667%;width:1.042%"></span></span></div>
       <div class="cal-row"><span class="cal-name">Night doctor<small>05:00 to 05:15</small></span><span class="cal-lane"><span class="cal-bar cal-dbx " style="left:20.833%;width:1.042%"></span></span></div>
       <div class="cal-row"><span class="cal-name">CrowdSec bans<small>every 10 min</small></span><span class="cal-lane"><span class="cal-bar cal-dbx cal-thin" style="left:0.000%;width:100.000%"></span></span></div>
+      <div class="prop-old" data-prop="327">
       <div class="cal-row"><span class="cal-name">App updates<small>Sunday 06:00, planned</small></span><span class="cal-lane"><span class="cal-bar cal-plan " style="left:25.000%;width:2.083%"></span></span></div>
+      </div>
+      <div class="prop-new" data-prop="327">
+      <div class="cal-row"><span class="cal-name">App updates<small>Sunday 06:00 to 06:15</small></span><span class="cal-lane"><span class="cal-bar cal-dbx " style="left:25.000%;width:1.042%"></span></span></div>
+      </div>
       <div class="cal-row"><span class="cal-name">logrotate, dpkg<small>00:00</small></span><span class="cal-lane"><span class="cal-bar cal-deb " style="left:0.000%;width:1.042%"></span></span></div>
       <div class="cal-row"><span class="cal-name">apt-daily-upgrade<small>06:00 to 07:00</small></span><span class="cal-lane"><span class="cal-bar cal-deb " style="left:25.000%;width:4.167%"></span></span></div>
       <div class="cal-row"><span></span><span class="cal-hours"><span style="left:0.000%">00h</span><span style="left:12.500%">03h</span><span style="left:25.000%">06h</span><span style="left:37.500%">09h</span><span style="left:50.000%">12h</span><span style="left:62.500%">15h</span><span style="left:75.000%">18h</span><span style="left:87.500%">21h</span><span style="left:100.000%">24h</span></span></div>
@@ -150,9 +155,15 @@
       <tbody>
         <tr><td>04:00</td><td><code>dotbox-backup.timer</code></td><td>The backup: <code>/opt/dotbox</code>, then each app, stopped, archived, restarted. The encrypted archives go to <code>/backups</code>, then to the remote destinations. <code>keep</code> cleans up. On the night of 5 December: started at 04:00:28.</td><td><code>backup.schedule</code>, <code>backup.keep</code></td></tr>
         <tr><td>05:00, up to 15 min later</td><td><code>dotbox-doctor.timer</code></td><td><code>dotbox motd --refresh</code>: doctor (<code>doctor.json</code>), the catalog read again from GitHub, the latest Dotbox version, the pending Debian updates (simulated, nothing is installed), the CrowdSec bans, and the biggest folder of a disk over 90 % full. The random delay keeps all servers from reaching GitHub at the same second. On the night of 5 December: at 05:06.</td><td>The time is fixed</td></tr>
+        <tr><td><span class="prop-new" data-prop="328">Sunday 06:00, up to 15 min later</span></td><td><span class="prop-new" data-prop="328"><code>dotbox-update.timer</code></span></td><td><span class="prop-new" data-prop="328"><code>dotbox update --auto</code>: the catalog read again from GitHub, then each app of <code>update.apps</code> that is behind, one at a time: backed up into <code>/backups</code>, updated, waited for, its previous image put back if it does not start. The result in <code>update.json</code>, read by <code>dotbox status</code>, the MOTD and doctor. No timer when <code>update.apps</code> is empty.</span></td><td><span class="prop-new" data-prop="328"><code>update.schedule</code>, <code>update.apps</code></span></td></tr>
       </tbody>
     </table></div>
+    <div class="prop-old" data-prop="329">
     <p>Both timers have <code>Persistent=true</code>: if the server was off at the planned time, they run when it starts.</p>
+    </div>
+    <div class="prop-new" data-prop="329">
+    <p>The three timers have <code>Persistent=true</code>: if the server was off at the planned time, they run when it starts.</p>
+    </div>
 
     <h4>All the time, Dotbox</h4>
     <div class="table-scroll"><table>
@@ -190,10 +201,12 @@
       </tbody>
     </table></div>
 
+    <div class="prop-old" data-prop="330">
     <h4>Planned, not coded yet</h4>
     <ul>
       <li><b>App updates</b>, every Sunday at 06:00, each app backed up just before (D209). Set with <code>update.schedule</code>, or <code>off</code>.</li>
     </ul>
+    </div>
   </section>
 </article>
 

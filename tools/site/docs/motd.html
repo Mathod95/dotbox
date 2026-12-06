@@ -52,6 +52,7 @@ Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
 
   <h3 id="compact">compact (default)</h3>
   <p>What <code>dotbox motd</code> prints, line by line as coded: a line per state, then the yellow lines with their command.</p>
+  <div class="prop-old" data-prop="326">
   <pre><span class="c">┌</span>  Dot Box 0.0.6 · example.com
 <span class="c">│</span>
 <span class="ok">◇</span>  System    Debian 13 · up 3 days · load 0.42
@@ -64,6 +65,22 @@ Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
 <span class="w">▲</span>  <span class="w">2 apps behind: dotbox update --all</span>
 <span class="c">│</span>
 <span class="c">└</span>  <span class="c">dotbox status · dotbox --help · https://dotbox.example.com</span></pre>
+  </div>
+  <div class="prop-new" data-prop="326">
+  <pre><span class="c">┌</span>  Dot Box 0.0.6 · example.com
+<span class="c">│</span>
+<span class="ok">◇</span>  System    Debian 13 · up 3 days · load 0.42
+<span class="ok">◇</span>  Memory    2.1 / 7.8 GiB
+<span class="ok">◇</span>  Disks     / 12 % · /data 61 %
+<span class="ok">◇</span>  Apps      14 running<span class="c"> · 1 stopped (sonarr)</span>
+<span class="ok">◇</span>  Doctor    nothing to report, 2 h ago
+<span class="ok">◇</span>  Backup    1 h ago · 15 archives · 120 MB
+<span class="ok">◇</span>  Updates   2 h ago · 2 updated
+<span class="ok">◇</span>  CrowdSec  37 IPs banned in 24 h, 4 min ago
+<span class="w">▲</span>  <span class="w">2 apps behind: dotbox update --all</span>
+<span class="c">│</span>
+<span class="c">└</span>  <span class="c">dotbox status · dotbox --help · https://dotbox.example.com</span></pre>
+  </div>
 
   <h3 id="fastfetch">fastfetch</h3>
   <p>The 7 × 7 dot pictogram on the left, the lines on the right.</p>
@@ -194,7 +211,7 @@ motd:
       <tr><td>Core</td><td><span class="prop-old" data-prop="200">Traefik, Authelia, CrowdSec, the Dot Box service</span><span class="prop-new" data-prop="200">Traefik, Authelia and its Redis, CrowdSec, the Dot Box service</span></td><td>When one is not running</td><td>Always, with <code>dotbox logs &lt;name&gt;</code></td></tr>
       <tr><td>Apps</td><td>Running, stopped on purpose (<code>dotbox stop</code>, in grey), others</td><td>Always</td><td>An app that should run does not, with <code>dotbox start &lt;app&gt;</code></td></tr>
       <tr><td>Doctor</td><td>The problems of its last run, and its age</td><td>Always</td><td>A problem, or a last run older than 2 days</td></tr>
-      <tr><td>Updates</td><td>Apps behind, a new Dot Box, Debian packages, a reboot asked for</td><td>When there is one</td><td>Always, each with its command</td></tr>
+      <tr><td>Updates</td><td><span class="prop-old" data-prop="325">Apps behind, a new Dot Box, Debian packages, a reboot asked for</span><span class="prop-new" data-prop="325">Apps behind, a new Dotbox, Debian packages, a reboot asked for. And a line of its own for the last automatic app update: its age and how many apps it updated</span></td><td><span class="prop-old" data-prop="325">When there is one</span><span class="prop-new" data-prop="325">When there is one. The automatic update's line once one has run</span></td><td><span class="prop-old" data-prop="325">Always, each with its command</span><span class="prop-new" data-prop="325">Always, each with its command. The automatic update's line when an app was put back on its previous version or left out, with <code>dotbox doctor</code></span></td></tr>
       <tr><td>Certificates</td><td>The closest expiry</td><td>When under 14 days</td><td>Always, with the subdomain</td></tr>
       <tr><td>Backup</td><td>The last backup</td><td>Once backups exist</td><td>Failed, or older than 2 days</td></tr>
       <tr><td>CrowdSec</td><td>IPs banned in the last 24 h</td><td>Always</td><td>Never (its state is in Core)</td></tr>

@@ -98,7 +98,12 @@ apps:
   <p>On a fresh server, the whole install takes about 4 minutes, most of it downloading Docker and the images of the core.</p>
 
   <h2 id="en-step2">Step 2: answer dotbox init</h2>
+  <div class="prop-old" data-prop="319">
   <p><code>init</code> asks for the domain and your user, the one that runs the apps (by default, the account you logged in with before <code>su -</code>), in the terminal or as flags: <code>dotbox init --domain example.com --user admin</code>. Then it:</p>
+  </div>
+  <div class="prop-new" data-prop="319">
+  <p><code>init</code> asks for the domain and your user, the one that runs the apps (by default, the account you logged in with before <code>su -</code>), in the terminal or as flags: <code>dotbox init --domain example.com --user admin</code>. It also asks once whether your apps update on their own: <code>all</code> (the default, and the answer without a terminal), or <code>none</code> to pick them one by one with <code>dotbox install &lt;app&gt; --auto-update</code> (see <a href="__DOC_UPDATE__#en-auto"__DOC_UPDATE_TARGET__>Update</a>). Then it:</p>
+  </div>
   <ol>
     <li><b>Checks the server</b>, before changing anything: the system (see <a href="__DOC_PREREQUISITES__"__DOC_PREREQUISITES_TARGET__>Prerequisites</a>), <code>*.example.com</code> pointing to the server, and ports 80 and 443 free. Disk space is checked by <code>dotbox doctor</code>.</li>
     <li><b>Reads the catalog</b> on GitHub, at an exact commit: the versions of Traefik, Authelia, CrowdSec and the apps. Each file is verified, then stored in <code>/opt/dotbox/catalog/</code>.</li>
@@ -109,12 +114,14 @@ apps:
     <li><b>Adds the <code>db</code> shortcut</b>, a shorter name for <code>dotbox</code>, if no <code>db</code> command exists yet (see <a href="__DOC_CLI__"__DOC_CLI_TARGET__>CLI</a>).</li>
     <li class="prop-new" data-prop="308"><b>Sets up Tab completion</b> for <code>dotbox</code> and <code>db</code> in bash, and in zsh and fish if they are installed. It works at the next Tab, in the session already open. Debian's <code>bash-completion</code> package loads it: Dotbox does not install that package, <code>dotbox doctor</code> says when it is missing.</li>
     <li><b>Schedules the backup</b>, daily at 04:00 into <code>/backups</code>, with the key that encrypts its archives (see <a href="__DOC_BACKUP__"__DOC_BACKUP_TARGET__>Backup</a>).</li>
+    <li class="prop-new" data-prop="320"><b>Schedules the app updates</b>, every Sunday at 06:00, for the apps you chose: each one backed up just before, its previous version put back if the new one does not start (see <a href="__DOC_UPDATE__#en-auto"__DOC_UPDATE_TARGET__>Update</a>).</li>
     <li><b>Sets up the welcome message</b> shown at each login: SSH, <code>su -</code> or <code>sudo -i</code>, and the nightly <code>dotbox doctor</code> it reads, at 05:00 (see <a href="__DOC_MOTD__"__DOC_MOTD_TARGET__>MOTD</a>).</li>
   </ol>
   <p class="note"><b>Traefik does not hold the keys to Docker.</b> It is the only container exposed to the internet: it reads Docker through a socket proxy that only lets the list of containers through. If it were compromised, it could neither start nor stop a container.</p>
   <p>At the end, <code>init</code> shows a card: the state of the core, your account and its web password, shown once, then what is left to do. Root can read the password again with <code>sudo dotbox authelia password</code>. The first thing to do: log in to Authelia and register your two-factor method (see <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>).</p>
   <p><code>init</code> does not update the system and never reboots the server: <code>dotbox doctor</code> reports pending system updates, automatic security updates turned off, and when a reboot is needed (see <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>).</p>
   <p>Your answers are kept in <code>/opt/dotbox/dotbox.yml</code>, and each installed app adds its subdomain and access level to it (and <code>stopped: true</code> when you stop it with <code>dotbox stop</code>). The file has no comments, apart from its first line: Dot Box may rewrite it whole. <code>ca</code> is <code>letsencrypt</code>, or <code>letsencrypt-staging</code> for trials.</p>
+  <div class="prop-old" data-prop="321">
   <pre># Dotbox settings, explained at https://mathod95.github.io/dotbox/getting-started/dotbox-yml/
 domain: example.com
 ca: letsencrypt
@@ -139,9 +146,40 @@ ssh:
   hardened: false
   forwarding: true
 trusted_networks: []</pre>
+  </div>
+  <div class="prop-new" data-prop="321">
+  <pre># Dotbox settings, explained at https://mathod95.github.io/dotbox/getting-started/dotbox-yml/
+domain: example.com
+ca: letsencrypt
+user: admin
+apps:
+  radarr:
+    subdomain: radarr
+    access: two_factor
+  jellyfin:
+    subdomain: jellyfin
+    access: app
+backup:
+  schedule: daily 04:00
+  keep: 7
+  exclude: []
+  destinations:
+  - local: /backups
+update:
+  schedule: sunday 06:00
+  apps: all
+motd:
+  enabled: true
+  style: compact
+ssh:
+  hardened: false
+  forwarding: true
+trusted_networks: []</pre>
+  </div>
   <p>The file holds every setting, even those still at their default:</p>
   <ul>
     <li><b>Backup</b> (<code>backup</code>): on, every day, see <a href="__DOC_BACKUP__"__DOC_BACKUP_TARGET__>Backup</a>.</li>
+    <li class="prop-new" data-prop="322"><b>Automatic updates</b> (<code>update</code>): every Sunday, for the apps chosen at <code>init</code>, see <a href="__DOC_UPDATE__#en-auto"__DOC_UPDATE_TARGET__>Update</a>.</li>
     <li><b>Welcome message</b> (<code>motd</code>): on, see <a href="__DOC_MOTD__"__DOC_MOTD_TARGET__>MOTD</a>.</li>
     <li><b>SSH hardening</b> (<code>ssh</code>): off until you turn it on, see <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>.</li>
     <li><b>Trusted networks</b> (<code>trusted_networks</code>): none until you add one, see <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>.</li>
@@ -178,7 +216,8 @@ trusted_networks: []</pre>
   <pre><span class="p">$</span> sudo dotbox uninstall</pre>
   <p>Removes Dotbox from the server, in the reverse order of the installation. It first shows what goes and what stays, then asks you to type <code>uninstall</code> (<code>-y</code> skips the question).</p>
   <ul>
-    <li><b>Removed.</b> Your apps (their containers, images and <code>/opt/&lt;app&gt;</code>), the backup and night doctor timers, the MOTD (Debian's comes back), the SSH hardening file if you applied it, the Dotbox service, CrowdSec and its firewall rules, Authelia, Traefik, the <code>dotbox</code> network, <code>/opt/dotbox</code>, the <code>dotbox</code> group and the <code>dotbox</code> command.</li>
+    <li class="prop-old" data-prop="323"><b>Removed.</b> Your apps (their containers, images and <code>/opt/&lt;app&gt;</code>), the backup and night doctor timers, the MOTD (Debian's comes back), the SSH hardening file if you applied it, the Dotbox service, CrowdSec and its firewall rules, Authelia, Traefik, the <code>dotbox</code> network, <code>/opt/dotbox</code>, the <code>dotbox</code> group and the <code>dotbox</code> command.</li>
+    <li class="prop-new" data-prop="323"><b>Removed.</b> Your apps (their containers, images and <code>/opt/&lt;app&gt;</code>), the backup, app update and night doctor timers, the MOTD (Debian's comes back), the SSH hardening file if you applied it, the Dotbox service, CrowdSec and its firewall rules, Authelia, Traefik, the <code>dotbox</code> network, <code>/opt/dotbox</code>, the <code>dotbox</code> group and the <code>dotbox</code> command.</li>
     <li><b>Kept.</b> <code>/data</code>, <code>/backups</code>, your user and its groups, <code>sudo</code>, and Docker.</li>
     <li><b>The backup key goes with <code>/opt/dotbox</code>.</b> Copy <code>/opt/dotbox/secrets/backup.key</code> off the server first if you may need the archives in <code>/backups</code> later.</li>
     <li><b><code>--docker</code></b> also removes Docker: its packages, its repository and <code>/var/lib/docker</code>. Containers that are not Dotbox's go with it, and the plan counts them.</li>
