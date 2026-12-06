@@ -108,7 +108,7 @@
   apps: all                <span class="c"># or a list: [radarr, sonarr], or [] for none</span></pre>
   <ul>
     <li><b>Which apps.</b> <code>sudo dotbox init</code> asks once: all of them, or none. With none, <code>dotbox install radarr --auto-update</code> adds Radarr to the list. <code>dotbox remove</code> takes an app off it.</li>
-    <li><b>When.</b> <code>dotbox config set update.schedule "saturday 03:00"</code>, then <code>dotbox sync</code>: the same choices as the backup, <code>off</code> to turn it off. The <code>dotbox-update.timer</code> timer starts up to 15 minutes late, and catches up at boot if the server was off.</li>
+    <li><b>When.</b> <code>dotbox config set update.schedule "saturday 03:00"</code>, then <code>dotbox sync</code>: the same choices as the backup, <code>off</code> to turn it off. The <code>dotbox-update.timer</code> timer starts up to 15 minutes late, and catches up at boot if the server was off. What else runs at night: <a href="__DOC_SCHEDULE__"__DOC_SCHEDULE_TARGET__>Schedule</a>.</li>
     <li><b>One app at a time.</b> Only the apps behind the catalog. Each one is backed up just before, into the local folders of the backup (<code>/backups</code>), then updated and waited for until it runs.</li>
     <li><b>When something goes wrong, the others go on.</b> If the backup fails, the app keeps its version. If the new version does not start, its previous image is put back. Either way, the next app is updated.</li>
     <li><b>The result.</b> <code>dotbox status</code> and the MOTD show the last one and the next one, <code>dotbox doctor</code> says which app was put back or left out. The details are in <code>/opt/dotbox/logs</code>.</li>

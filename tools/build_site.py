@@ -84,6 +84,7 @@ DOCS = [
     {"slug": "web-ui", "name": "Web UI", "dots": "WEB-UI", "section": "References"},
     {"slug": "dotbox-yml", "name": "dotbox.yml", "dots": "DOTBOX.YML", "section": "References"},
     {"slug": "motd", "name": "MOTD", "dots": "MOTD", "section": "References"},
+    {"slug": "schedule", "name": "Schedule", "dots": "SCHEDULE", "section": "References"},
     {"slug": "paths", "name": "Paths", "dots": "PATHS", "section": "References"},
     {"slug": "security", "name": "Security", "dots": "SECURITY", "section": "References"},
     {"slug": "renovate", "name": "Renovate", "dots": "RENOVATE", "section": "References"},

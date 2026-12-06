@@ -142,7 +142,7 @@ trusted_networks:
   <div class="table-scroll"><table>
     <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
     <tbody>
-      <tr><td><code>update.schedule</code></td><td><code>sunday 06:00</code></td><td>When they run: <code>off</code>, <code>hourly</code>, <code>daily HH:MM</code>, or a day and a time (<code>saturday 03:00</code>). Up to 15 minutes late, and caught up at boot if the server was off.</td><td><code>config set</code>, then <code>sync</code>, which rewrites the timer.</td></tr>
+      <tr><td><code>update.schedule</code></td><td><code>sunday 06:00</code></td><td>When they run: <code>off</code>, <code>hourly</code>, <code>daily HH:MM</code>, or a day and a time (<code>saturday 03:00</code>). Up to 15 minutes late, and caught up at boot if the server was off (see <a href="__DOC_SCHEDULE__"__DOC_SCHEDULE_TARGET__>Schedule</a>).</td><td><code>config set</code>, then <code>sync</code>, which rewrites the timer.</td></tr>
       <tr><td><code>update.apps</code></td><td><code>all</code></td><td>The apps concerned: <code>all</code>, a list (<code>[radarr, sonarr]</code>), or <code>[]</code> for none. <code>dotbox init</code> asks for it once.</td><td><code>dotbox install &lt;app&gt; --auto-update</code> adds an app, <code>dotbox remove</code> takes it off. Or by hand, then <code>sync</code>.</td></tr>
     </tbody>
   </table></div>

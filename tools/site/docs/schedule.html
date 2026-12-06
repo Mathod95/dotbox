@@ -1,0 +1,94 @@
+<!-- LEDE -->
+<p class="lede"><span class="prop-new" data-prop="331">Schedule<i>●</i>what runs on its own on the server, and when.</span></p>
+
+<!-- CONTENT -->
+<article class="prose">
+  <div class="prop-new" data-prop="331">
+  <p>Dotbox never needs you to be there: a few systemd timers back up, check and update the server at night, and the <code>dotbox serve</code> service keeps a few counts up to date during the day. This page lists them all, with the timers of the core's tools and of Debian, which Dotbox does not set. To see the timers on your server: <code>systemctl list-timers 'dotbox-*'</code>.</p>
+
+  <h2 id="day">One day</h2>
+  <div class="cal">
+    <div class="cal-row"><span class="cal-name">Backup<small>04:00</small></span><span class="cal-lane"><span class="cal-bar cal-dbx" style="left:16.667%;width:1.042%"></span></span></div>
+    <div class="cal-row"><span class="cal-name">Night doctor<small>05:00 to 05:15</small></span><span class="cal-lane"><span class="cal-bar cal-dbx" style="left:20.833%;width:1.042%"></span></span></div>
+    <div class="cal-row"><span class="cal-name">App updates<small>Sunday, 06:00 to 06:15</small></span><span class="cal-lane"><span class="cal-bar cal-dbx" style="left:25.000%;width:1.042%"></span></span></div>
+    <div class="cal-row"><span class="cal-name">CrowdSec bans<small>every 10 min</small></span><span class="cal-lane"><span class="cal-bar cal-dbx cal-thin" style="left:0.000%;width:100.000%"></span></span></div>
+    <div class="cal-row"><span class="cal-name">logrotate, dpkg<small>00:00</small></span><span class="cal-lane"><span class="cal-bar cal-deb" style="left:0.000%;width:1.042%"></span></span></div>
+    <div class="cal-row"><span class="cal-name">apt-daily-upgrade<small>06:00 to 07:00</small></span><span class="cal-lane"><span class="cal-bar cal-deb" style="left:25.000%;width:4.167%"></span></span></div>
+    <div class="cal-row"><span></span><span class="cal-hours"><span style="left:0.000%">00h</span><span style="left:12.500%">03h</span><span style="left:25.000%">06h</span><span style="left:37.500%">09h</span><span style="left:50.000%">12h</span><span style="left:62.500%">15h</span><span style="left:75.000%">18h</span><span style="left:87.500%">21h</span><span style="left:100.000%">24h</span></span></div>
+    <p class="cal-legend"><span class="cal-key cal-dbx"></span>Dotbox <span class="cal-key cal-deb"></span>Debian, not Dotbox</p>
+  </div>
+  <p>The backup comes first, so that the night doctor and the app updates find a fresh archive. The app updates start once a week, on Sunday by default.</p>
+
+  <h2 id="timers">The timers of Dotbox</h2>
+  <p><code>dotbox init</code> and <code>dotbox sync</code> write them from <code>dotbox.yml</code>, <code>dotbox diff</code> shows one that is missing or out of date, <code>dotbox doctor</code> says when one is not running, <code>sudo dotbox uninstall</code> removes them.</p>
+  <div class="table-scroll"><table class="sched">
+    <thead><tr><th>When</th><th>Timer</th><th>What it does</th><th>Set with</th></tr></thead>
+    <tbody>
+      <tr><td>Every day, 04:00</td><td><code>dotbox-backup.timer</code></td><td><code>dotbox backup</code>: <code>/opt/dotbox</code>, then each app, stopped, archived, started again. The encrypted archives go to <code>/backups</code>, then to the remote destinations. <code>keep</code> cleans up (see <a href="__DOC_BACKUP__"__DOC_BACKUP_TARGET__>Backup</a>).</td><td><code>backup.schedule</code>, <code>backup.keep</code></td></tr>
+      <tr><td>Every day, 05:00, up to 15 min later</td><td><code>dotbox-doctor.timer</code></td><td><code>dotbox motd --refresh</code>: <code>dotbox doctor</code>, the catalog read again from GitHub, the latest Dotbox version, the pending Debian updates (simulated, nothing is installed), the CrowdSec bans, and the biggest folder of a disk over 90 % full. The MOTD reads what it found (see <a href="__DOC_MOTD__"__DOC_MOTD_TARGET__>MOTD</a>).</td><td>The time is fixed. <code>motd.enabled</code> turns it off with the MOTD.</td></tr>
+      <tr><td>Sunday, 06:00, up to 15 min later</td><td><code>dotbox-update.timer</code></td><td><code>dotbox update --auto</code>: the catalog read again from GitHub, then each app of <code>update.apps</code> that is behind, one at a time: backed up into <code>/backups</code>, updated, waited for, its previous image put back if it does not start. <code>dotbox status</code>, the MOTD and <code>dotbox doctor</code> show the result (see <a href="__DOC_UPDATE__#en-auto"__DOC_UPDATE_TARGET__>Update</a>).</td><td><code>update.schedule</code>, <code>update.apps</code>. No timer when <code>update.apps</code> is empty.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The three timers have <code>Persistent=true</code>: if the server was off at the planned time, they run when it starts. The random delay of the night doctor and of the app updates keeps all servers from reaching GitHub at the same second.</p>
+
+  <h2 id="always">All the time</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Every</th><th>What</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>10 min</td><td>The <code>dotbox serve</code> service</td><td>Counts the IPs CrowdSec banned over 24 h, for the MOTD and the web interface.</td></tr>
+      <tr><td>10 s</td><td>CrowdSec's firewall bouncer</td><td>Asks CrowdSec for the new IPs to block, and writes them into the firewall.</td></tr>
+      <tr><td>30 s</td><td>Docker, for each app and the core</td><td>The healthcheck: the <b><i>healthy</i></b> or <b><i>unhealthy</i></b> state in <code>dotbox status</code>. 10 s for the apps' databases.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="asked">Only when asked</h2>
+  <ul>
+    <li><b>The SSH safety net.</b> After <code>dotbox sync ssh</code>, a 5-minute timer (<code>systemd-run</code>). Without <code>sudo dotbox ssh confirm</code> before it ends, it puts SSH back as it was (see <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>).</li>
+  </ul>
+
+  <h2 id="core">The core's tools, in their own way</h2>
+  <p>The tools' own defaults, which Dotbox does not change.</p>
+  <ul>
+    <li><b>Traefik</b> checks its certificates every day and renews those that expire in less than 30 days.</li>
+    <li><b>CrowdSec</b> regularly fetches the community list of malicious IPs.</li>
+    <li><b>Docker</b> starts a container again when it stops by mistake, or after the server restarts (<code>restart: unless-stopped</code>).</li>
+  </ul>
+
+  <h2 id="debian">Debian, not Dotbox</h2>
+  <p>The timers of a fresh Debian 13. Dotbox leaves them as they are.</p>
+  <div class="table-scroll"><table class="sched">
+    <thead><tr><th>When</th><th>Timer</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Twice a day, at random</td><td><code>apt-daily.timer</code></td><td>Downloads the list of updates, installs nothing.</td></tr>
+      <tr><td>06:00, up to 1 h later</td><td><code>apt-daily-upgrade.timer</code></td><td>Installs nothing as long as <code>unattended-upgrades</code> is not installed (<code>dotbox doctor</code> reports it).</td></tr>
+      <tr><td>00:00</td><td><code>logrotate.timer</code>, <code>dpkg-db-backup.timer</code></td><td>Rotates the system logs, keeps a copy of the package database.</td></tr>
+      <tr><td>Every day</td><td><code>man-db.timer</code>, <code>systemd-tmpfiles-clean.timer</code></td><td>The index of the manual pages, the cleanup of <code>/tmp</code>.</td></tr>
+      <tr><td>Sunday, 03:10</td><td><code>e2scrub_all.timer</code></td><td>Checks the ext4 file systems on LVM, when there are some.</td></tr>
+      <tr><td>Monday</td><td><code>fstrim.timer</code></td><td>Tells the SSDs which blocks are free.</td></tr>
+    </tbody>
+  </table></div>
+  </div>
+</article>
+
+<!-- CSS -->
+.cal { display: grid; gap: 4px; padding: 16px; border: 1px solid #2a2a2a; border-radius: 12px; background: var(--bg); }
+.cal-row { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 30px; }
+.cal-name { display: grid; font-size: 14px; color: var(--lit); line-height: 1.2; }
+.cal-name small { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.cal-lane { position: relative; height: 22px; border-radius: 4px; background: repeating-linear-gradient(90deg, #232323 0 1px, transparent 1px calc(100% / 8)), #111; }
+.cal-bar { position: absolute; top: 3px; bottom: 3px; min-width: 6px; border-radius: 3px; }
+.cal-thin { top: 9px; bottom: 9px; opacity: .55; }
+.cal-dbx { background: var(--accent); }
+.cal-deb { background: var(--muted); }
+.cal-hours { position: relative; height: 16px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.cal-hours span { position: absolute; transform: translateX(-50%); }
+.cal-hours span:first-child { transform: none; }
+.cal-hours span:last-child { transform: translateX(-100%); }
+.cal-legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.cal-key { display: inline-block; width: 10px; height: 10px; margin-right: -10px; border-radius: 2px; }
+.prose .prop-new .cal-name { color: var(--lit); }
+.sched td:nth-child(2) code, .sched td:nth-child(4) code { white-space: nowrap; }
+.sched td:first-child { min-width: 9em; }
+@media (max-width: 640px) { .cal-row { grid-template-columns: 1fr; gap: 4px; } }
+
+<!-- JS -->
