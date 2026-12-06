@@ -1668,8 +1668,8 @@
       "stage": "site",
       "domain": "site",
       "status": "done",
-      "fr": "Site: la recherche, un bouton dans la top banner et un champ dans la barre de gauche, la touche `/`, le texte visible des pages publiques, des commandes de la CLI, de Releases et de la Roadmap, jamais le Journal",
-      "en": "Website: search, a button in the top banner and a field in the left menu, the `/` key, over the visible text of the public pages, the CLI commands, Releases and the Roadmap",
+      "fr": "Site: la recherche, un bouton dans la top banner et la touche `/`, sur le texte visible des pages publiques, les commandes de la CLI, Releases et la Roadmap, jamais le Journal",
+      "en": "Website: search, a button in the top banner and the `/` key, over the visible text of the public pages, the CLI commands, Releases and the Roadmap",
       "journal": [
         "Q133",
         "D232"

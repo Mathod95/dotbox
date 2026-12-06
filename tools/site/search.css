@@ -1,13 +1,7 @@
 /* la recherche du site (Q133), avec les variables des pages */
 .srch-btn { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font: inherit; font-family: var(--mono, monospace); font-size: 13px; letter-spacing: .16em; text-transform: uppercase; }
-.srch-btn kbd, .srch-field kbd, .srch kbd { font-family: var(--mono, monospace); font-size: 11px; letter-spacing: 0; text-transform: none; color: var(--muted, #7d7b76); padding: 1px 6px; border: 1px solid var(--line, #1f1f1f); border-radius: 5px; background: var(--panel, #0e0e0e); }
-
-.srch-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 9px 12px; cursor: text; font: inherit; font-size: 14px; color: var(--muted, #7d7b76); text-align: left; border: 1px solid var(--line, #1f1f1f); border-radius: 10px; background: var(--panel, #0e0e0e); }
-.srch-field::before { content: ""; flex: none; width: 13px; height: 13px; margin-right: -2px; background: currentColor; -webkit-mask: var(--srch-icon) center / contain no-repeat; mask: var(--srch-icon) center / contain no-repeat; }
-.srch-field span { flex: 1; }
-.srch-field:hover { color: var(--label, #b8b6b0); border-color: #333; }
-.srch-field, .srch-btn { --srch-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='black' stroke-width='1.8'/%3E%3Cpath d='M11 11l4 4' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); }
-
+.srch-btn kbd, .srch kbd { font-family: var(--mono, monospace); font-size: 11px; letter-spacing: 0; text-transform: none; color: var(--muted, #7d7b76); padding: 1px 6px; border: 1px solid var(--line, #1f1f1f); border-radius: 5px; background: var(--panel, #0e0e0e); }
+.srch-btn { --srch-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='black' stroke-width='1.8'/%3E%3Cpath d='M11 11l4 4' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .srch { width: min(680px, calc(100vw - 32px)); max-height: min(640px, calc(100vh - 80px)); margin: 72px auto auto; padding: 0; color: var(--lit, #f2f0e9); border: 1px solid #2a2a2a; border-radius: 14px; background: var(--bg, #080808); box-shadow: 0 24px 80px rgba(0, 0, 0, .7); overflow: hidden; }
 .srch[open] { display: flex; flex-direction: column; }
 .srch::backdrop { background: rgba(0, 0, 0, .6); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }

@@ -1,5 +1,4 @@
-/* La recherche du site (Q133): un bouton dans la bannière du haut et un champ en haut de la barre de
-   gauche de la doc, qui ouvrent la même fenêtre. L'index (search.json) est écrit par build_site.py,
+/* La recherche du site (Q133, D232): un bouton dans la bannière du haut, qui ouvre la fenêtre. L'index (search.json) est écrit par build_site.py,
    avec le texte visible des pages publiques seulement, et lu une seule fois, à la première ouverture. */
 (function () {
   "use strict";
@@ -155,7 +154,7 @@
     else if (e.key === "Enter" && results[active]) { e.preventDefault(); dlg.close(); location.href = results[active].href; }
   });
 
-  // ---------- les deux entrées: le bouton de la bannière et le champ de la barre de gauche
+  // ---------- l'entrée: le bouton de la bannière
   function kbd(t) { return el("kbd", null, t); }
   var topr = document.querySelector(".top .topr");
   if (topr) {
@@ -165,14 +164,6 @@
     btn.append(el("span", null, "Search"), kbd("/"));
     btn.addEventListener("click", open);
     topr.insertBefore(btn, topr.querySelector(".gh"));
-  }
-  var side = document.getElementById("docSide");
-  if (side) {
-    var field = el("button", "srch-field");
-    field.type = "button";
-    field.append(el("span", null, "Search"), kbd("/"));
-    field.addEventListener("click", open);
-    side.insertBefore(field, side.firstChild);
   }
   document.body.append(dlg);
 
