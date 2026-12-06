@@ -234,7 +234,7 @@ code { font-family: var(--mono); font-size: .88em; color: var(--lit); background
     D.stages.forEach(function (st, i) {
       var list = F_.filter(function (f) { return f.stage === st.id; });
       if (!list.length) return;
-      var sec = el("section", "stage"), head = el("div", "stage-head");
+      var sec = el("section", "stage"), head = el("div", "stage-head"); sec.id = "stage-" + st.id;
       head.appendChild(el("span", "stage-n", (i + 1 < 10 ? "0" : "") + (i + 1)));
       head.appendChild(el("h2", "", tr(st.name)));
       head.appendChild(el("span", "stage-count", list.filter(function (f) { return f.status === "done"; }).length + " / " + list.length));

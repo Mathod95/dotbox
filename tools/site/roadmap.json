@@ -1382,7 +1382,11 @@
       "journal": [
         "Q120",
         "D208",
-        "D209", "D228", "D229", "23.1-23.9", "J424-J433"
+        "D209",
+        "D228",
+        "D229",
+        "23.1-23.9",
+        "J424-J433"
       ]
     },
     {
@@ -1658,6 +1662,17 @@
         "D148",
         "D149",
         "D152"
+      ]
+    },
+    {
+      "stage": "site",
+      "domain": "site",
+      "status": "done",
+      "fr": "Site: la recherche, un bouton dans la top banner et un champ dans la barre de gauche, la touche `/`, le texte visible des pages publiques, des commandes de la CLI, de Releases et de la Roadmap, jamais le Journal",
+      "en": "Website: search, a button in the top banner and a field in the left menu, the `/` key, over the visible text of the public pages, the CLI commands, Releases and the Roadmap",
+      "journal": [
+        "Q133",
+        "D232"
       ]
     }
   ]

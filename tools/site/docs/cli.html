@@ -455,7 +455,7 @@ td:last-child code { color: var(--label); }
     GROUPS.forEach(function (g) {
       var hr = el("tr"), th = el("th", "", tr(g.name)); th.colSpan = 4; th.scope = "colgroup"; hr.appendChild(th); tb.appendChild(hr);
       g.cmds.forEach(function (c) {
-        var tr_ = el("tr");
+        var tr_ = el("tr"); tr_.id = "cmd-" + c.name.replace(/ /g, "-");
         // état: allumé fait, jaune en partie, éteint à faire
         var key = c.state === "done" ? "stDone" : c.state === "partial" ? "stPartial" : "stTodo";
         var sc = el("td", "st-col"), dot = el("span", "st " + (c.state || "todo"));

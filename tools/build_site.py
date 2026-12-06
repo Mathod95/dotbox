@@ -20,6 +20,7 @@ Aperçus en artefacts claude.ai (pages sans en-tête HTML, liens vers les autres
   --docs-fragments DOSSIER     une page par page de documentation (basics.html, cli.html)
 """
 import argparse
+import html.parser
 import json
 import pathlib
 import re
@@ -274,6 +275,109 @@ def artifact_urls():
     return urls
 
 
+# ---------- la recherche (Q133): un index de ce qui est visible sur le site public, écrit à chaque
+# construction. Ni le Journal ni les pages de travail, ni les blocs français masqués, ni les
+# encadrés bleus (le texte qui part à la validation).
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+BLOCK = {"br", "p", "li", "td", "th", "tr", "dt", "dd", "div", "pre", "h1", "h2", "h3", "h4", "h5", "h6",
+         "ul", "ol", "table", "summary", "details", "figcaption", "blockquote", "section", "article"}
+
+
+class _Text(html.parser.HTMLParser):
+    """Le texte visible d'un fragment de page, coupé à chaque titre h2 ou h3 qui a une ancre."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.chunks = [["", "", []]]  # [ancre, titre, morceaux de texte]
+        self.stack = []  # (balise, cachée)
+        self.head = None
+
+    def hidden(self):
+        return any(h for _, h in self.stack)
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        hide = (a.get("data-l") == "fr" or "prop-old" in (a.get("class") or "").split()
+                or tag in ("script", "style", "canvas", "svg"))
+        if tag in ("h2", "h3") and a.get("id") and not self.hidden() and not hide:
+            self.chunks.append([a["id"], "", []])
+            self.head = tag
+        if tag in BLOCK:
+            self.handle_data(" ")
+        if tag not in VOID:
+            self.stack.append((tag, hide))
+
+    def handle_endtag(self, tag):
+        if tag in BLOCK:
+            self.handle_data(" ")
+        if tag == self.head:
+            self.head = None
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                break
+
+    def handle_data(self, data):
+        if self.hidden():
+            return
+        if self.head:
+            self.chunks[-1][1] += data
+        else:
+            self.chunks[-1][2].append(data)
+
+
+def _clean(t):
+    return re.sub(r"\s+", " ", t.replace("`", "")).strip()
+
+
+def _js_str(src, start):
+    """Une chaîne JavaScript entre guillemets doubles, à partir de son premier guillemet."""
+    m = re.compile(r'"((?:[^"\\]|\\.)*)"').match(src, start)
+    return (json.loads('"' + m.group(1).replace("\\'", "'") + '"'), m.end()) if m else ("", start)
+
+
+def search_index():
+    entries = []
+    for d in DOCS:
+        if d["slug"] in PRIVATE:
+            continue
+        part = sections((DOCS_SRC / (d["slug"] + ".html")).read_text(encoding="utf-8"))
+        parser = _Text()
+        parser.feed(part.get("LEDE", "") + "\n" + part.get("CONTENT", ""))
+        url = "getting-started/" + d["slug"] + "/"
+        for anchor, title, text in parser.chunks:
+            text, title = _clean("".join(text)), _clean(title)
+            if text or title:
+                entries.append([d["name"], title, url + ("#" + anchor if anchor else ""), text])
+        if d["slug"] == "cli":
+            # les commandes sont dans les données de la page (GROUPS), pas dans son HTML
+            src = (DOCS_SRC / "cli.html").read_text(encoding="utf-8")
+            for m in re.finditer(r'\{ name: "([^"]+)", h: \[', src):
+                h = re.compile(r'"(?:[^"\\]|\\.)*", "(?:[^"\\]|\\.)*", ').match(src, m.end())
+                summary = _js_str(src, h.end())[0] if h else ""
+                dm = re.compile(r'd: \{ (?:fr: "(?:[^"\\]|\\.)*", )?en: ').search(src, m.end())
+                desc = _js_str(src, dm.end())[0] if dm and dm.start() - m.end() < 4000 else ""
+                entries.append(["CLI", "dotbox " + m.group(1), url + "#cmd-" + m.group(1).replace(" ", "-"),
+                                _clean(summary + ". " + desc)])
+    for r in json.loads(RELEASES_DATA.read_text(encoding="utf-8"))["releases"]:
+        lines = [l["en"] for k in ("new", "changed", "fixed", "removed") for l in r.get(k, [])]
+        name = "next" if r["version"] == "next" else r["version"]
+        entries.append(["Releases", name + " · " + r["title"]["en"], "releases/#" + name, _clean(" ".join(lines))])
+    rm = json.loads(ROADMAP_DATA.read_text(encoding="utf-8"))
+    for st in rm["stages"]:
+        lines = [f["en"] for f in rm["features"] if f["stage"] == st["id"]]
+        entries.append(["Roadmap", st["name"]["en"], "roadmap/#stage-" + st["id"],
+                        _clean(st["desc"]["en"] + " " + " ".join(lines))])
+    return entries
+
+
+def with_search(page, depth):
+    """Le champ et la fenêtre de recherche, sur chaque page du site."""
+    up = "../" * depth
+    return page.replace("\n</body>", '\n<link rel="stylesheet" href="' + up + 'search.css">\n<script src="'
+                        + up + 'search.js"></script>\n</body>', 1)
+
+
 def site():
     if SITE.exists():
         shutil.rmtree(SITE)
@@ -287,7 +391,7 @@ def site():
     for path, html in pages.items():
         out = SITE / path
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(document(html), encoding="utf-8")
+        out.write_text(with_search(document(html), path.count("/")), encoding="utf-8")
     demo = SITE / "ui-demo"
     demo.mkdir(parents=True, exist_ok=True)
     page = (WEB / "index.html").read_text(encoding="utf-8").replace("{version}", latest_version()).replace("{user}", "admin")
@@ -309,6 +413,9 @@ def site():
                 out = SITE / "getting-started" / "pas-a-pas" / f.relative_to(PRIVATE_CASTS)
                 out.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(f, out)
+    (SITE / "search.json").write_text(json.dumps(search_index(), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for f in ("search.js", "search.css"):
+        shutil.copyfile(SITE_SRC / f, SITE / f)
     print(f"{len(pages)} pages -> {SITE}")
 
 
