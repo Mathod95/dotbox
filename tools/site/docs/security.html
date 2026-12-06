@@ -109,7 +109,7 @@
     </tbody>
   </table></div>
   </div>
-  <div class="prop-new" data-prop="232">
+  <div class="prop-new" data-prop="232A">
   <div class="table-scroll"><table>
     <thead><tr><th>Layer</th><th>What it does</th><th>Status</th></tr></thead>
     <tbody>
@@ -119,6 +119,20 @@
       <tr><td>Apps</td><td>Run as your user, without extra privileges, at a fixed version.</td><td>In place</td></tr>
       <tr><td>CrowdSec</td><td>Spots attacks in the SSH and Traefik logs, bans the IP for the whole server.</td><td>In place</td></tr>
       <tr><td>AppSec</td><td>Blocks a known attack request from the first one, on apps without Authelia in front and on Authelia's login page.</td><td>In place</td></tr>
+      <tr><td>SSH</td><td>Keys only and no root login, once you turn the hardening on.</td><td>Optional</td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  <div class="prop-new" data-prop="232B">
+  <div class="table-scroll"><table>
+    <thead><tr><th>Layer</th><th>What it does</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Open ports</td><td>Only 80 and 443 (Traefik), SSH, and the non-web port of an app that needs one. No app publishes a web port.</td><td>In place</td></tr>
+      <tr><td>Traefik</td><td>HTTPS everywhere, only declared routes exist, Docker read in read-only mode.</td><td>In place</td></tr>
+      <tr><td>Authelia</td><td>Everything is denied by default. Password, then 6-digit code or passkey, unless you choose less.</td><td>In place</td></tr>
+      <tr><td>Apps</td><td>Run as your user, without extra privileges, at a fixed version.</td><td>In place</td></tr>
+      <tr><td>CrowdSec</td><td>Spots attacks in the SSH and Traefik logs, bans the IP for the whole server.</td><td>In place</td></tr>
+      <tr><td>CrowdSec AppSec</td><td>The web application firewall of CrowdSec, in the same container. Traefik sends it each request to an app without Authelia in front and to Authelia's login page, and it blocks a known attack from the first request.</td><td>In place</td></tr>
       <tr><td>SSH</td><td>Keys only and no root login, once you turn the hardening on.</td><td>Optional</td></tr>
     </tbody>
   </table></div>
