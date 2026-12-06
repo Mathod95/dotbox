@@ -117,7 +117,7 @@ apps:
   <h3 id="en-trusted-which">Which address</h3>
   <ul>
     <li><b>Home</b>: your fixed IPv4 address. Dot Box cannot tell a fixed address from one that changes, only your provider knows. If it changes, the network trusts whoever gets it next. Coming later: <code>dotbox doctor</code> warns when a trusted address has not been seen for 30 days.</li>
-    <li><b>VPN</b>: the address of your own device, like <code>10.8.0.2</code>, never the whole range: the devices you give to friends stay outside. <code>dotbox install wg-easy</code> offers to create it: Dotbox creates the device in <a href="__DOC_WG_EASY__"__DOC_WG_EASY_TARGET__>wg-easy</a>, trusts its address and shows its QR code.</li>
+    <li><b>VPN</b>: the address of your own device, like <code>10.8.0.2</code>, never the whole range: the devices you give to friends stay outside. The way to go when your home has no fixed public address. <code>dotbox install wg-easy</code> offers to create it: Dotbox creates the certificate in <a href="__DOC_WG_EASY__"__DOC_WG_EASY_TARGET__>wg-easy</a>, for a computer or a phone, trusts its address and shows its QR code.</li>
   </ul>
   <h3 id="en-trusted-check">Check it</h3>
   <p>The address that counts is the one Traefik sees for your browser. <code>sudo dotbox trust list</code> shows each network, when Traefik last saw its address, and whether your SSH connection is in one. Coming later: the <a href="__DOC_WEB_UI__"__DOC_WEB_UI_TARGET__>web interface</a> shows your browser's address in Settings, with the network it belongs to, or <i>not trusted</i>.</p>

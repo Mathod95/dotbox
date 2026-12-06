@@ -4618,7 +4618,77 @@ PC: src/init.rs, motd.rs, backup.rs, ssh.rs, trust.rs, authelia.rs et doctor.rs 
       does: "Tester 20.12 à 20.14 (Mathod95: « Tu peux passer au code etc »).",
       effect: "Serveur: /usr/local/bin/dotbox en 0.0.12 (dotbox.previous reste la v0.0.11), le service relancé, /tmp/dotbox-catalog.",
       result: "dotbox 0.0.12, service active. La commande suivante, sudo dotbox install wg-easy --local --catalog /tmp/dotbox-catalog --vpn-device phone --vpn-policy bypass, a été bloquée par le classifieur de sécurité de Claude Code (elle crée un appareil qui contourne Authelia): pas lancée, l'accord de Mathod95 demandé.",
-      undo: "sudo install -m 755 /usr/local/bin/dotbox.previous /usr/local/bin/dotbox ; systemctl restart dotbox" }
+      undo: "sudo install -m 755 /usr/local/bin/dotbox.previous /usr/local/bin/dotbox ; systemctl restart dotbox" },
+    { id: "J444", time: "23:15", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "20.14: premier essai, en one_factor",
+      cmd: `sudo dotbox install wg-easy --local --catalog /tmp/dotbox-catalog --vpn-device vpn --vpn-policy one_factor --no-color`,
+      does: "Mathod95: « Je t'autorise à faire les commandes dont tu as besoin pour cette partie, oui! Non, tu ne lances pas en bypass, on veut justement éviter ce principe-là! » (D235).",
+      effect: "Serveur: l'assistant de wg-easy rempli par Dotbox (le compte, wg-easy.<domaine>:51820), /opt/dotbox/secrets/wg-easy_password, la route /opt/traefik/config/dynamic/wg-easy.yml, les hooks de wg-easy.",
+      result: "Échec: wg0 ne monte pas. wg-quick lance ses hooks avec set -e, et le premier -D d'une règle qui n'existe pas encore arrête PostUp. Corrigé dans hooks(): chaque retrait finit par || true (le test hooks_with_nftables le vérifie).",
+      undo: "J448 (la suite)." },
+    { id: "J445", time: "23:20", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "20.14: deuxième essai",
+      cmd: `scp du binaire ; sudo install -m 755 /tmp/dotbox-0.0.12 /usr/local/bin/dotbox ; systemctl restart dotbox ; sudo dotbox install wg-easy --local --catalog /tmp/dotbox-catalog --vpn-device vpn --vpn-policy one_factor --no-color`,
+      does: "Les hooks avec || true.",
+      effect: "Serveur: les nouveaux hooks enregistrés dans wg-easy.",
+      result: "Échec: POST /api/admin/hooks répond 500. wg-easy enregistre les hooks puis lance wg syncconf, qui échoue parce que wg0 est tombé à l'essai d'avant. Les hooks sont bien enregistrés malgré l'erreur.",
+      undo: "J448." },
+    { id: "J446", time: "23:25", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "20.14: troisième et quatrième essais",
+      cmd: `sudo dotbox install wg-easy --local --catalog /tmp/dotbox-catalog --vpn-device vpn --vpn-policy one_factor --no-color (deux fois, le binaire inchangé: la correction du code n'avait pas pris)`,
+      does: "Voir si l'essai d'après passe.",
+      effect: "Serveur: deux appareils vpn fantômes dans wg-easy (J452).",
+      result: "Échec: les hooks étant à jour, setup() s'arrête là, sans voir que wg0 manque. POST /api/client répond 500 (wg syncconf, wg0 absent), après avoir écrit l'appareil dans la base de wg-easy. Corrigé dans setup(): les hooks à jour ne suffisent plus, wg0 doit exister; un POST des hooks en erreur est accepté si une relecture les montre enregistrés; wg0 relancé par l'API, sinon docker restart wg-easy, puis vérifié (« wg0 did not come back » sinon).",
+      undo: "J448, J452." },
+    { id: "J447", time: "23:36", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "20.14: cinquième essai, et lectures",
+      cmd: `scp du binaire corrigé ; sudo install ... ; systemctl restart dotbox ; sudo dotbox install wg-easy ... --vpn-device vpn --vpn-policy one_factor ; docker logs wg-easy ; docker inspect wg-easy (healthcheck) ; wget /api/admin/hooks (compte des || true)`,
+      does: "Le code corrigé.",
+      effect: "Rien de nouveau sur le serveur.",
+      result: "Échec avant setup(): le container est unhealthy (son healthcheck: wg show doit montrer une interface), install s'arrête dessus. Les hooks enregistrés sont les bons (10 fois || true). Une commande de Claude sans effet au passage: ssh dotbox-test 'python3 ~/.config/dotbox-test/sudo_run.py true', un outil qui n'existe que sur le PC (fichier introuvable, rien lancé).",
+      undo: "Rien." },
+    { id: "J448", time: "23:38", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "20.14: wg-easy redémarré, l'appareil vpn créé",
+      cmd: `sudo docker restart wg-easy ; ip link show wg0 ; iptables-legacy -S (dans wg-easy) ; sudo dotbox install wg-easy --local --catalog /tmp/dotbox-catalog --vpn-device vpn --vpn-policy one_factor --no-color`,
+      does: "wg0 remonté avec les bons hooks, puis l'installation.",
+      effect: "Serveur: l'appareil vpn dans wg-easy, vpn dans trusted_networks (one_factor), ~/wireguard/vpn.conf (0600, à l'utilisateur), Authelia redémarré.",
+      result: "Réussi, 55 s (le healthcheck de wg-easy passe toutes les 60 s). « Your VPN device vpn, trusted: import ~/wireguard/vpn.conf in WireGuard on a computer, or scan this QR code in the WireGuard app of a phone », puis le QR code. Restent dans les tables legacy les quatre règles par défaut de wg-easy, posées à son premier démarrage.",
+      undo: "sudo dotbox trust remove vpn ; l'appareil supprimé dans wg-easy ; rm ~/wireguard/vpn.conf" },
+    { id: "J449", time: "23:39", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "20.12 à 20.14: l'état du serveur",
+      cmd: `ip -br link show wg0 ; iptables-nft -S DOCKER-USER, INPUT, -t nat POSTROUTING ; iptables-legacy -S (dans wg-easy) ; sudo dotbox trust list ; ls -l ~/wireguard ; sudo dotbox diff`,
+      does: "Vérifier ce que l'installation a posé.",
+      effect: "Rien.",
+      result: "wg0 UP. nftables: les trois règles de DOCKER-USER, celle d'INPUT (la passerelle), le MASQUERADE de 10.8.0.0/24 par enp1s0. Legacy: les quatre règles par défaut encore là. trust: vpn, une /32, one_factor. vpn.conf: 0600, à l'utilisateur. diff: « wg-easy compose.yml out of date », attendu: diff lit le catalogue rangé, lu sur GitHub, où wg-easy n'a pas encore network: host (rien de poussé).",
+      undo: "Rien." },
+    { id: "J450", time: "23:40", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "20.13: les règles legacy retirées à chaque installation",
+      cmd: `scp du binaire ; sudo install ... ; systemctl restart dotbox ; sudo dotbox install wg-easy --local --catalog /tmp/dotbox-catalog -y --no-color ; iptables-legacy -S, -t nat -S (dans wg-easy) ; ip link show wg0 ; dotbox trust list`,
+      does: "Le retrait des règles legacy ne tournait que quand les hooks changeaient. Il tourne maintenant à chaque install (vpn::drop_legacy, sans effet quand elles n'y sont plus).",
+      effect: "Serveur: les quatre règles legacy de wg-easy retirées.",
+      result: "Réussi, 3.2 s, sans question (-y) ni nouvel appareil. Legacy: 0 règle. wg0 UP, un seul vpn dans trust.",
+      undo: "Rien: wg-easy ne s'en sert plus." },
+    { id: "J451", time: "23:41", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "20.13: un redémarrage de wg-easy ne double aucune règle",
+      cmd: `sudo docker restart wg-easy ; ip link show wg0 ; iptables-nft -S (comptes) ; iptables-legacy -S (dans wg-easy)`,
+      does: "PostDown puis PostUp, comme après un arrêt du container.",
+      effect: "Serveur: wg-easy redémarré.",
+      result: "wg0 UP, DOCKER-USER 3 règles, INPUT 1, nat 1, legacy 0: aucun doublon.",
+      undo: "Rien." },
+    { id: "J452", time: "23:43", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "20.14: les deux appareils fantômes effacés",
+      cmd: `ssh: cat ~/wireguard/vpn.conf > ~/.config/dotbox-test/vpn.conf (PC, 0600) ; wget /api/client ; wget --method=DELETE /api/client/1 et /api/client/2`,
+      does: "Les essais J445 et J446 ont laissé deux appareils vpn dans wg-easy (l'erreur 500 venait après l'écriture). Autorisé par Mathod95 pour cette partie.",
+      effect: "Serveur: les appareils 1 et 2 de wg-easy effacés. PC: la configuration de vpn dans ~/.config/dotbox-test (hors repo).",
+      result: "Reste l'appareil 3, vpn, en 10.8.0.4. Corrigé dans add_device(): un nom déjà pris dans wg-easy est refusé (« wg-easy already has a device named vpn: give another name »), le fichier ~/wireguard/<nom>.conf et la ligne de trust en dépendent.",
+      undo: "Rien." },
+    { id: "J453", time: "23:44", status: "fait", where: "PC", kind: "ecriture",
+      title: "20.14: le QR code de vpn montré à Mathod95",
+      cmd: `QR code de ~/.config/dotbox-test/vpn.conf (crate qrcode, dans le scratchpad) ; python3 -m http.server 8001 (localhost)`,
+      does: "Mathod95 importe le certificat sur son appareil et retire l'ancien tunnel test-vpn.",
+      effect: "PC: une page dans le scratchpad, servie sur localhost seulement.",
+      result: "En attente de Mathod95: depuis le VPN, Traefik doit voir 10.8.0.4 et Authelia ne demander que le mot de passe (one_factor); Internet passe par le tunnel; http://172.18.0.2 et la passerelle:51821 refusés en direct.",
+      undo: "La page effacée après l'essai." }
   ];
 
   var PLAN = [
@@ -6032,7 +6102,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           does: "Une règle dans DOCKER-USER: ce qui entre par wg0 vers le réseau dotbox est refusé, sauf ce que Docker a redirigé (conntrack DNAT: Traefik sur 80 et 443, les ports publiés). Posée et retirée avec wg-easy, suivie par diff, sync et doctor. Le device de MASQUERADE réglé sur l'interface publique du serveur. Appris en 20.3.1 (J436): wg-easy écrit ses règles en iptables-legacy, le serveur et Docker sont en nftables, et le FORWARD de Docker (DROP) refuse le tunnel complet vers Internet. Dotbox pose donc lui-même, côté nftables (DOCKER-USER), ce qu'il faut: wg0 vers le réseau dotbox refusé sauf DNAT, wg0 vers l'interface publique accepté et masqué (le profil complet), le device lu par ip route. Les règles legacy de wg-easy deviennent inutiles (ses hooks PostUp vidés par l'API, à voir). Mathod95, le 6 décembre 2026: « Il faut installer un pare-feu en plus? ». Non: le pare-feu est celui du noyau (netfilter), déjà là et déjà utilisé par Docker (ses chaînes) et par le bouncer de CrowdSec (CROWDSEC_CHAIN dans INPUT et DOCKER-USER). La commande iptables est installée avec Docker (docker-ce en dépend, en mode nftables: xtables-nft-multi). Ni ufw ni firewalld, et Dotbox n'en installe pas. Dotbox ajoute seulement quelques règles dans DOCKER-USER, posées à l'installation de wg-easy et retirées avec lui. Codé le 6 décembre 2026 dans les hooks de wg-easy (PostUp, PostDown), réglés par son API (POST /api/admin/hooks puis /api/admin/interface/restart), avec iptables-nft, présent dans l'image (vérifié le 6 décembre 2026): les règles vivent et meurent avec wg0, après un redémarrage du serveur aussi, sans service de Dotbox. DOCKER-USER: -i wg0 -o <interface publique> ACCEPT, -o wg0 RELATED,ESTABLISHED ACCEPT, -i wg0 ! DNAT DROP (ni container en direct, ni autre appareil); INPUT: -i wg0 -d <passerelle> DROP (l'interface de wg-easy sans Authelia); nat: MASQUERADE de 10.8.0.0/24 par l'interface publique (lue dans la route par défaut). PostUp retire chaque règle avant de la poser (pas de doublon après un arrêt brutal). Les quatre règles legacy de wg-easy retirées une fois.",
           effect: "PC: src/." },
         { id: "20.14", kind: "ecriture", where: "PC (code)", title: "La question de dotbox install wg-easy (D234)",
-          does: "Créer ton appareil VPN, de confiance? Oui par défaut. Son nom, sa politique (one_factor ou bypass, comme trust add). Dotbox le crée par l'API de wg-easy, l'ajoute à trusted_networks, montre son QR code et le chemin de son fichier .conf. Une option de install pour le faire sans question. Puis la doc en blue/green (wg-easy, Accessing Apps, CLI), la Roadmap, Releases. Codé le 6 décembre 2026: la question côté CLI, avant d'envoyer quoi que ce soit (apps::ask_vpn_device: « Your VPN device », yes ou no, puis le nom, phone par défaut, puis la politique), pas posée sans terminal, avec -y, avec --vpn-device, ni quand un appareil de 10.8.0.0/24 est déjà de confiance. --vpn-device et --vpn-policy passent par le service. vpn::add_device: POST /api/client, son adresse, trust::add_device (une /32), sa configuration dans ~/wireguard/<nom>.conf (0600, à l'utilisateur), lue par la CLI qui affiche le QR code (crate qrcode, en Rust pur): la clé privée ne passe jamais par les logs ni par le service. Propositions: #335 à #343 (wg-easy), #213 et #194 refaites sous leur numéro (Accessing Apps, CLI). Reste: le test sur le serveur (J443).",
+          does: "Créer ton appareil VPN, de confiance? Oui par défaut. Son nom, sa politique (one_factor ou bypass, comme trust add). Dotbox le crée par l'API de wg-easy, l'ajoute à trusted_networks, montre son QR code et le chemin de son fichier .conf. Une option de install pour le faire sans question. Puis la doc en blue/green (wg-easy, Accessing Apps, CLI), la Roadmap, Releases. Codé le 6 décembre 2026: la question côté CLI, avant d'envoyer quoi que ce soit (apps::ask_vpn_device: « Your VPN device », yes ou no, puis le nom, vpn par défaut depuis D235, puis la politique), pas posée sans terminal, avec -y, avec --vpn-device, ni quand un appareil de 10.8.0.0/24 est déjà de confiance. --vpn-device et --vpn-policy passent par le service. vpn::add_device: POST /api/client, son adresse, trust::add_device (une /32), sa configuration dans ~/wireguard/<nom>.conf (0600, à l'utilisateur), lue par la CLI qui affiche le QR code (crate qrcode, en Rust pur): la clé privée ne passe jamais par les logs ni par le service. Propositions: #335 à #343 (wg-easy), #213 et #194 refaites sous leur numéro (Accessing Apps, CLI). Testé le 6 décembre 2026 en one_factor (J443 à J453, D235): quatre essais ratés puis réussi. Corrigé en route: les retraits des hooks en || true (set -e de wg-quick), wg0 vérifié et relancé (par l'API, sinon docker restart), les règles legacy retirées à chaque installation, un nom d'appareil déjà pris refusé. Le serveur: wg0, les règles nftables sans doublon après un redémarrage, vpn en /32 dans trust, ~/wireguard/vpn.conf en 0600. Reste: l'essai de Mathod95 depuis son appareil (J453), et Q136.",
           effect: "PC: src/apps.rs, src/trust.rs, src/client.rs, src/serve.rs." }
       ] },
     { phase: "21", group: "encours", title: "Le durcissement SSH",
@@ -6947,7 +7017,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "À l'installation de wg-easy, Dotbox propose l'appareil de confiance et le crée lui-même",
       p: "Mathod95, le 6 décembre 2026, sur Q135: « Dotbox par l'API ». Puis: « À l'install de WireGuard, on propose d'ajouter un certificat VPN en mode trusted networks, et c'est Dotbox qui crée le certificat. Le client n'a besoin de rien faire à part récupérer son certificat et l'ajouter à son PC ou à son mobile! Ça me semble honnête comme démarche ».",
       reco: "Choix de Mathod95. (1) wg-easy installé sans assistant (20.9): INIT_ENABLED, INIT_USERNAME, INIT_PASSWORD (un compte de Dotbox, son mot de passe dans /opt/dotbox/secrets), INIT_HOST (wg-easy.<domaine>), INIT_PORT (51820), le groupe 1 de la doc, lu au premier démarrage seulement. Ce compte sert aussi à se connecter à l'interface de wg-easy, derrière Authelia, et le mot de passe se relit comme celui d'Authelia. (2) dotbox install wg-easy pose une question: créer ton appareil VPN, de confiance? Oui par défaut, sans terminal non. Dotbox crée l'appareil par l'API de wg-easy (POST /api/client, en Basic Auth, joint sur la passerelle du réseau dotbox, sans passer par Authelia), lit son adresse 10.8.0.x et l'ajoute à trusted_networks (une /32, la politique demandée comme dans trust add), puis montre le QR code dans le terminal et dit où se trouve le fichier .conf. L'appareil apparaît aussi dans wg-easy, où il se récupère plus tard. Une option de install pour le faire sans question (comme --auto-update). (3) Pas de commande dotbox vpn pour l'instant: les autres appareils se créent dans wg-easy, la confiance se retire par trust remove. Tout dépend de 20.3: le test d'abord.",
-      refs: "Q135, D233, D186, D229, 20.3, 20.9, 20.10, 20.12" }
+      refs: "Q135, D233, D186, D229, 20.3, 20.9, 20.10, 20.12" },
+    { t: "Un certificat VPN, pas un téléphone, et pas de bypass dans les essais",
+      p: "Mathod95, le 6 décembre 2026, sur la question de dotbox install wg-easy: « Ce n'est pas forcément un \"phone\" de confiance, c'est un certificat qui peut très bien être utilisé sur un PC aussi, pour une personne qui n'aurait pas d'IP publique fixe! Je t'autorise à faire les commandes dont tu as besoin pour cette partie, oui! Non, tu ne lances pas en bypass, on veut justement éviter ce principe-là! ».",
+      reco: "Appliqué le jour même. (1) Le nom proposé par défaut devient vpn (plus phone), et la fin de dotbox install le dit: « import ~/wireguard/vpn.conf in WireGuard on a computer, or scan this QR code in the WireGuard app of a phone ». Les propositions #343 (wg-easy) et #213 (Accessing Apps) refaites sous leur numéro: un certificat, pour un ordinateur ou un téléphone, la voie à prendre quand la maison n'a pas d'adresse publique fixe. (2) Les essais sur le serveur de test se font en one_factor (J444 à J453), jamais en bypass. (3) Faut-il encore proposer bypass dans la question? Q136.",
+      refs: "D234, Q136, 20.14, #213, #343, J444-J453" }
   ];
 
   var QUESTIONS = [
@@ -7830,7 +7904,13 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "L'ordre proposé: le test de 20.3 d'abord, à la main (sudo dotbox edit wg-easy, un compose.override.yml en réseau hôte, Mathod95 sur son téléphone en VPN), chaque écriture sur le serveur après son accord. Puis le code, la doc en blue/green, la Roadmap."],
       reco: "Tranchée le 6 décembre 2026: D234.",
       done: "D234",
-      refs: "D233, D186, 20.3, 20.9, 20.10, Q134, D234" }
+      refs: "D233, D186, 20.3, 20.9, 20.10, Q134, D234" },
+    { n: 136, t: "La question de dotbox install wg-easy propose-t-elle encore bypass?",
+      p: "Mathod95, le 6 décembre 2026 (D235): « Non, tu ne lances pas en bypass, on veut justement éviter ce principe-là! ».",
+      l: ["Aujourd'hui, « Your VPN device » demande la politique: one_factor (le mot de passe d'Authelia, sans le code) ou bypass (ni l'un ni l'autre), et --vpn-policy accepte les deux, comme sudo dotbox trust add.",
+          "(A) Garder les deux, one_factor en premier. (B) Ne proposer que one_factor à l'installation de wg-easy: plus de question de politique, --vpn-policy retiré; bypass reste possible ensuite, à la main, par sudo dotbox trust add. (C) Retirer bypass de Dotbox entier, trust compris.",
+          "Avis de Claude: (B). Un certificat volé donnerait sans bypass encore besoin du mot de passe; la question devient plus courte. (C) toucherait la porte web (D113: l'interface reconnaît l'admin en bypass)."],
+      reco: "À trancher par Mathod95." }
   ];
 
 
@@ -8103,7 +8183,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "14": [213, 214, 215, 216, 217, 218, 298, 303],
     "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 382, 383, 384, 387, 389, 392, 399], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371, 390, 391],
     "18": [326, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342],
-    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423],
+    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423],
     "1": [6, 7, 8, 9, 10, 11, 12, 14, 15],
     "2": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 67, 69, 70],
     "3": [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43],
@@ -8118,11 +8198,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213, 214], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39, 215],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "19": [119], "20": [105, 106, 115, 134, 135], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
+    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "19": [119], "20": [105, 106, 115, 134, 135, 136], "21": [107, 108, 111, 112, 113, 114], "18": [96, 98]
   };
   var NHOME = { "6": [39], "sans": [34], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20] };
   var placed = {};

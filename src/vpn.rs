@@ -200,7 +200,8 @@ pub fn hook_rules(device: &str, gateway: &str) -> Vec<(&'static str, String)> {
 /// PostDown: chaque règle retirée.
 pub fn hooks(device: &str, gateway: &str) -> (String, String) {
     let rules = hook_rules(device, gateway);
-    let del = |t: &str, r: &str| format!("iptables-nft -t {t} -D {r} 2>/dev/null");
+    // wg-quick lance ses hooks avec set -e: une règle absente ne doit pas tout arrêter
+    let del = |t: &str, r: &str| format!("iptables-nft -t {t} -D {r} 2>/dev/null || true");
     let up = rules
         .iter()
         .map(|(t, r)| format!("{}; iptables-nft -t {t} -A {r}", del(t, r)))
@@ -222,6 +223,17 @@ const LEGACY_DEFAULTS: &[&str] = &[
     "-t filter -D FORWARD -o wg0 -j ACCEPT",
     "-t nat -D POSTROUTING -s 10.8.0.0/24 -o eth0 -j MASQUERADE",
 ];
+
+/// Les règles par défaut de wg-easy retirées des tables iptables-legacy, si elles y sont encore
+/// (posées à son premier démarrage, avant les hooks de dotbox).
+fn drop_legacy() {
+    for r in LEGACY_DEFAULTS {
+        let r = r.replace("{port}", &VPN_PORT.to_string());
+        let mut args = vec!["exec", APP, "iptables-legacy"];
+        args.extend(r.split_whitespace());
+        let _ = system::run("docker", &args);
+    }
+}
 
 /// Attend que l'interface de wg-easy réponde, et rend sa première réponse.
 fn first_answer(gateway: &str) -> Result<Answer, String> {
@@ -298,32 +310,54 @@ pub fn setup(user: &str, host: &str) -> Result<(), String> {
     let auth = basic(user, &pw);
     let (up, down) = hooks(&public_device()?, &gateway);
     let now = call(&gateway, "GET", "/api/admin/hooks", None, &auth)?;
-    if now["postUp"].as_str() == Some(up.as_str())
-        && now["postDown"].as_str() == Some(down.as_str())
-    {
+    let current = now["postUp"].as_str() == Some(up.as_str())
+        && now["postDown"].as_str() == Some(down.as_str());
+    let wg0 = || system::run("ip", &["link", "show", "wg0"]).is_ok();
+    if current && wg0() {
+        drop_legacy();
         say("check", "wg-easy: its firewall rules (nftables)");
         return Ok(());
     }
-    call(
-        &gateway,
-        "POST",
-        "/api/admin/hooks",
-        Some(&json!({ "preUp": "", "postUp": up, "preDown": "", "postDown": down })),
-        &auth,
-    )?;
-    call(
+    if !current {
+        // wg-easy enregistre les hooks puis relit wg0: une erreur 500 quand wg0 est tombé (un
+        // hook d'avant qui a échoué), alors qu'ils sont bien enregistrés
+        let saved = call(
+            &gateway,
+            "POST",
+            "/api/admin/hooks",
+            Some(&json!({ "preUp": "", "postUp": up, "preDown": "", "postDown": down })),
+            &auth,
+        );
+        if let Err(e) = saved {
+            let now = call(&gateway, "GET", "/api/admin/hooks", None, &auth)?;
+            if now["postUp"].as_str() != Some(up.as_str()) {
+                return Err(e);
+            }
+        }
+    }
+    // wg0 relancé avec ses hooks, sinon le container entier
+    if call(
         &gateway,
         "POST",
         "/api/admin/interface/restart",
         None,
         &auth,
-    )?;
-    for r in LEGACY_DEFAULTS {
-        let r = r.replace("{port}", &VPN_PORT.to_string());
-        let mut args = vec!["exec", APP, "iptables-legacy"];
-        args.extend(r.split_whitespace());
-        let _ = system::run("docker", &args);
+    )
+    .is_err()
+        || !wg0()
+    {
+        system::run("docker", &["restart", APP])?;
+        say("restart", APP);
+        first_answer(&gateway)?;
+        let start = Instant::now();
+        while !wg0() && start.elapsed() < Duration::from_secs(20) {
+            std::thread::sleep(Duration::from_secs(1));
+        }
     }
+    if !wg0() {
+        return Err("wg0 did not come back: see dotbox logs wg-easy".into());
+    }
+    drop_legacy();
     say(
         "write",
         "wg-easy: its firewall rules (nftables), wg0 restarted",
@@ -340,6 +374,16 @@ pub fn add_device(user: &str, name: &str, policy: &str) -> Result<String, String
         "wg-easy has no account for Dotbox: it was set up by hand, create the device in wg-easy",
     )?;
     let auth = basic(user, &pw);
+    // un nom par appareil: le fichier ~/wireguard/<nom>.conf et la ligne de trust en dépendent
+    let all = call(&gateway, "GET", "/api/client", None, &auth)?;
+    if all
+        .as_array()
+        .is_some_and(|l| l.iter().any(|c| c["name"].as_str() == Some(name)))
+    {
+        return Err(format!(
+            "wg-easy already has a device named {name}: give another name"
+        ));
+    }
     let made = call(
         &gateway,
         "POST",
@@ -468,7 +512,7 @@ mod tests {
         let (up, down) = hooks("enp1s0", "172.18.0.1");
         // chaque règle retirée avant d'être posée: pas de doublon après un arrêt brutal
         assert!(up.starts_with(
-            "iptables-nft -t filter -D DOCKER-USER -i {{interface}} -o enp1s0 -j ACCEPT 2>/dev/null; iptables-nft -t filter -A DOCKER-USER -i {{interface}} -o enp1s0 -j ACCEPT;"
+            "iptables-nft -t filter -D DOCKER-USER -i {{interface}} -o enp1s0 -j ACCEPT 2>/dev/null || true; iptables-nft -t filter -A DOCKER-USER -i {{interface}} -o enp1s0 -j ACCEPT;"
         ));
         assert!(
             up.contains("-A DOCKER-USER -i {{interface}} -m conntrack ! --ctstate DNAT -j DROP")
@@ -477,6 +521,7 @@ mod tests {
         assert!(up.contains("-t nat -A POSTROUTING -s {{ipv4Cidr}} -o enp1s0 -j MASQUERADE"));
         assert!(!down.contains(" -A "));
         assert_eq!(down.matches(" -D ").count(), 5);
+        assert_eq!(down.matches("|| true").count(), 5);
         assert!(!up.contains("iptables ") && !up.contains("legacy"));
     }
 

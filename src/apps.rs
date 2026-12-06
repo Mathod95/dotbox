@@ -319,9 +319,12 @@ pub fn ask_vpn_device(args: &mut InstallArgs, yes: bool) -> Result<(), String> {
     }
     let create = prompt::select(
         "Your VPN device",
-        "Dotbox creates it in wg-easy and trusts it: from it, Authelia asks less",
+        "a certificate for a computer or a phone, trusted: through it, Authelia asks less, even without a fixed address at home",
         &[
-            ("yes", "create it and trust it, its QR code at the end"),
+            (
+                "yes",
+                "Dotbox creates it in wg-easy and trusts it, its QR code at the end",
+            ),
             ("no", "later: in wg-easy, then sudo dotbox trust add"),
         ],
     )?;
@@ -331,7 +334,7 @@ pub fn ask_vpn_device(args: &mut InstallArgs, yes: bool) -> Result<(), String> {
     let name = prompt::input(
         "Name of the device",
         "lowercase letters, digits and -",
-        Some("phone"),
+        Some("vpn"),
         |s| {
             crate::trust::valid_name(s)
                 .then_some(())
@@ -400,10 +403,10 @@ fn print_vpn_device(path: &str) {
         .map(|s| s.to_string_lossy().to_string())
         .unwrap_or_default();
     eprintln!(
-        "  {} Your VPN device {name}, trusted: scan this QR code in the WireGuard app of your phone,",
+        "  {} Your VPN device {name}, trusted: import {path} in WireGuard on a computer,",
         console::style("→").cyan()
     );
-    eprintln!("    or import {path} on a computer.");
+    eprintln!("    or scan this QR code in the WireGuard app of a phone.");
     match std::fs::read_to_string(path)
         .map_err(|e| e.to_string())
         .and_then(|t| crate::vpn::qr(&t))
