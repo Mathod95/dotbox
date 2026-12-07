@@ -132,12 +132,7 @@
   <p>In the compose: port 56881 published in TCP and UDP, no web port, <code>/data</code> at the same path as on the server (for hardlinks), your user's <code>PUID</code> and <code>PGID</code>, <code>no-new-privileges</code>, and an automatic restart. The CrowdSec bouncer also blocks banned IPs on port 56881.</p>
 
   <h2 id="en-next">After the install</h2>
-  <div class="prop-old" data-prop="245" data-date="2026-11-30">
   <p>Open its address: Authelia asks you to log in, then qBittorrent opens with no other password. It does not know Radarr or Sonarr yet. In Radarr and Sonarr, add it as a download client (Settings, Download Clients): host <code>qbittorrent</code>, port <code>8080</code>, no username or password, one category per app (<code>radarr</code>, <code>sonarr</code>).</p>
-  </div>
-  <div class="prop-new" data-prop="245" data-date="2026-11-30">
-  <p>Open its address: Authelia asks you to log in, then qBittorrent opens with no other password. It does not know Radarr or Sonarr yet. In Radarr and Sonarr, add it as a download client (Settings, Download Clients): host <code>qbittorrent</code>, port <code>8080</code>, no username or password, one category per app (<code>movies</code> for Radarr, <code>tv</code> for Sonarr), as in <a href="__DOC_PATHS__"__DOC_PATHS_TARGET__>Paths</a>.</p>
-  </div>
   <p>If your host has a firewall in front of the server, open port 56881 there in TCP and UDP: without it, qBittorrent still downloads, but slower.</p>
 
   <h2 id="en-trouble">If something goes wrong</h2>
