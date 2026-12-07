@@ -2,10 +2,12 @@
   "_note": "Source de la page Releases de Dot Box. Une entrée par version, de la plus récente à la plus ancienne. « next » = ce qui est réellement livré sur main sans tag, seulement quand il y en a ; ce qui est prévu vit dans roadmap.json. Chaque ligne en français (fr) et en anglais (en), au format « Composant: description », `code` entre accents graves. « tagged »: true seulement quand le tag est poussé (affiche les liens Changements et Télécharger). Règles complètes dans CLAUDE.md.",
   "releases": [
     {
-      "version": "next",
+      "version": "v0.0.12",
+      "date": "2026-12-07",
+      "tagged": true,
       "title": {
-        "fr": "Mises à jour automatiques des apps",
-        "en": "Automatic app updates"
+        "fr": "VPN de confiance et mises à jour automatiques",
+        "en": "Trusted VPN and automatic app updates"
       },
       "new": [
         {
@@ -16,6 +18,7 @@
           "fr": "CLI: `sudo dotbox init` demande s'il faut mettre à jour toutes les apps toutes seules (`update.apps`), `dotbox install <app> --auto-update` en ajoute une à la liste, `dotbox config set update.schedule` change le jour et l'heure",
           "en": "CLI: `sudo dotbox init` asks whether every app updates on its own (`update.apps`), `dotbox install <app> --auto-update` adds one to the list, `dotbox config set update.schedule` changes the day and time"
         },
+          { "fr": "wg-easy: le VPN de confiance. Ton appareil WireGuard (un ordinateur ou un téléphone) devient un réseau de confiance: depuis lui, les apps s'ouvrent sans Authelia, d'où que tu sois, même sans adresse publique fixe à la maison", "en": "wg-easy: the trusted VPN. Your WireGuard device (a computer or a phone) becomes a trusted network: from it, the apps open without Authelia, wherever you are, even without a fixed public address at home" },
           { "fr": "wg-easy: sur le réseau du serveur, Traefik voit l'adresse de chaque appareil du VPN. Dotbox remplit son assistant (ton utilisateur, ton mot de passe d'Authelia), écrit sa route Traefik derrière Authelia et pose ses règles de pare-feu: un appareil sort vers Internet par le serveur, ne joint les apps que par Traefik, ni les autres appareils", "en": "wg-easy: on the server's network, Traefik sees the address of each VPN device. Dotbox fills in its setup (your user, your Authelia password), writes its Traefik route behind Authelia and sets its firewall rules: a device reaches the Internet through the server, the apps through Traefik only, and not the other devices" },
           { "fr": "CLI: `dotbox install wg-easy` propose ton appareil VPN de confiance, `trust` par défaut (`--vpn-device`, `--vpn-policy`): Dotbox le crée dans wg-easy, lui fait confiance en `bypass` (les apps s'ouvrent sans Authelia depuis le VPN) et montre son QR code, sa configuration dans `~/wireguard/`", "en": "CLI: `dotbox install wg-easy` offers your trusted VPN device, `trust` by default (`--vpn-device`, `--vpn-policy`): Dotbox creates it in wg-easy, trusts it at `bypass` (the apps open without Authelia from the VPN) and shows its QR code, its configuration in `~/wireguard/`" },
           { "fr": "Manifest: `network: host`, une app du catalogue sur le réseau du serveur, sa route Traefik dans un fichier, et `{{gateway}}`", "en": "Manifest: `network: host`, a catalog app on the server's network, its Traefik route in a file, and `{{gateway}}`" }

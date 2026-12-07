@@ -575,6 +575,18 @@
       ]
     },
     {
+      "stage": "core",
+      "domain": "access",
+      "status": "planned",
+      "fr": "Accès: une seule connexion, celle d'Authelia, pour les apps qui parlent OIDC (le fournisseur OIDC d'Authelia dans le core, un client par app créé par `dotbox install`). D'abord wg-easy: sa page de connexion renvoie tout de suite vers Authelia",
+      "en": "Access: a single login, Authelia's, for apps that speak OIDC (Authelia's OIDC provider in the core, one client per app created by `dotbox install`). wg-easy first: its login page goes straight to Authelia",
+      "doc": "accessing-apps",
+      "journal": [
+        "Q137",
+        "D239"
+      ]
+    },
+    {
       "stage": "apps",
       "domain": "engine",
       "status": "planned",
