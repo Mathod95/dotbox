@@ -183,6 +183,8 @@ html[lang="en"] .prop-new[data-date]::before { content: "#" attr(data-prop) " ·
 .prose .prop-new, .prose .prop-new p, .prose .prop-new li, .prose .prop-new b, .prose .prop-new code, .prose .prop-new h3, .prose .prop-new td { color: var(--accent); }
 .prose .prop-new pre { border-color: #134a36; color: var(--accent); }
 .prose .prop-new pre .p { color: var(--accent); }
+/* ce qui change dans une phrase du vert: souligné (D275), <ins> retiré à la validation */
+.prop-new ins { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; color: inherit; }
 span.prop-old, span.prop-new { display: inline-block; padding: 28px 12px 10px; margin: 4px 0; }
 span.prop-old::before, span.prop-new::before { top: 8px; left: 12px; font-size: 10px; }
 /* sur un point de liste: le texte suivi, pas en grille, le numéro ou la puce gardés */
