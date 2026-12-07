@@ -189,6 +189,33 @@ def images(text):
     return re.sub(r"__IMAGE_([a-z0-9-]+)__", one, text)
 
 
+def check_images():
+    """Une page d'app n'écrit jamais son image à la main (Q141): __IMAGE_<app>__ à la place.
+    Seul l'ancien texte d'une proposition (encadré bleu, prop-old) garde sa version."""
+    bad = []
+    for f in sorted(DOCS_SRC.glob("*.html")):
+        manifest = ROOT / "catalog" / (f.stem + ".yml")
+        if not manifest.exists():
+            continue
+        found = re.search(r"^image:\s*(\S+)", manifest.read_text(encoding="utf-8"), re.M)
+        if not found:
+            continue
+        repo = found.group(1).rsplit(":", 1)[0]
+        text, depth, old = f.read_text(encoding="utf-8"), [], []
+        # les div ouverts à chaque position: un passage dans un prop-old est permis
+        for m in re.finditer(r"<div\b[^>]*>|</div>|" + re.escape(repo) + ":", text):
+            t = m.group(0)
+            if t.startswith("</div"):
+                if depth:
+                    depth.pop()
+            elif t.startswith("<div"):
+                depth.append("prop-old" in t)
+            elif not any(depth):
+                bad.append(f.name + ": " + repo + ": write __IMAGE_" + f.stem + "__, the catalog gives the version")
+    if bad:
+        sys.exit("\n".join(bad))
+
+
 def sections(text):
     """Découpe un fichier de page en {LEDE, CONTENT, CSS, JS}."""
     text = images(text)
@@ -393,6 +420,7 @@ def with_search(page, depth):
 
 
 def site():
+    check_images()
     if SITE.exists():
         shutil.rmtree(SITE)
     pages = {
