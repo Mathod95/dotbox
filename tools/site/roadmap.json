@@ -1600,9 +1600,14 @@
     {
       "stage": "updates",
       "domain": "catalog",
-      "status": "planned",
-      "fr": "Manifest: les 19 apps de l'accueil, chacune avec son pictogramme",
-      "en": "Manifest: the 19 apps of the home page, each with its pictogram"
+      "status": "done",
+      "fr": "Manifest: les 19 apps de l'accueil, chacune avec son logo",
+      "en": "Manifest: the 19 apps of the home page, each with its logo",
+      "journal": [
+        "Q144",
+        "D270",
+        "D149"
+      ]
     },
     {
       "stage": "updates",
