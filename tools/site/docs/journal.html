@@ -8206,7 +8206,14 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { n: 146, t: "Syncthing: /data/sync créé par Docker, pas par dotbox install",
       p: "Vu par Claude le 7 décembre 2026, en relisant Paths (D273). catalog/syncthing.yml monte /data/sync mais n'a pas de liste data:. dotbox install (prepare_data) crée donc /data, /data/torrents et /data/media, dont Syncthing n'a pas besoin, mais pas /data/sync: c'est Docker qui le crée au démarrage, en root, puis l'image de Syncthing le donne à PUID et PGID.",
       l: ["(a) Ajouter data: [sync] au manifest: install crée /data/sync à l'utilisateur, comme pour Radarr et Sonarr.", "(b) Laisser comme ça: le résultat est le même une fois Syncthing démarré."],
-      reco: "Avis de Claude: (a), une ligne dans le catalogue, et le dossier ne dépend plus de l'image. Rien n'est changé sans l'accord de Mathod95." }
+      reco: "Avis de Claude: (a), une ligne dans le catalogue, et le dossier ne dépend plus de l'image. Rien n'est changé sans l'accord de Mathod95." },
+    { n: 147, t: "#282: à quoi sert-elle, quel lien avec code-server?",
+      p: "Mathod95, le 7 décembre 2026: « À quoi sert 282? Réponds-moi avec des mots simples, que je comprenne le lien avec code-server ».",
+      l: ["code-server, c'est VS Code dans le navigateur, ouvert sur /opt. Il tourne avec l'utilisateur, pas en root.",
+          "Il peut donc modifier ce qui appartient à l'utilisateur: les dossiers config/ des apps. Il peut lire les compose.override.yml, mais pas les modifier: ils sont à root, écrits par sudo dotbox edit (src/rootcmd.rs), comme /opt/<app>.",
+          "Le texte actuel dit: modifie un compose.override.yml dans code-server, puis lance cd /opt/<app> && docker compose up -d. Les deux ne marchent pas: le fichier est à root, et l'utilisateur n'a pas Docker (pas dans le groupe docker, D33).",
+          "#282 remplace par: un compose.override.yml est à root, il se change sur le serveur par sudo dotbox edit <app>, qui le vérifie et relance l'app."],
+      reco: "Réponse de Claude. #282 attend la décision de Mathod95." }
   ];
 
 
@@ -8510,7 +8517,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
+    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
   };
   var NHOME = { "6": [39], "sans": [34, 40, 41, 42], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20] };
   var placed = {};
