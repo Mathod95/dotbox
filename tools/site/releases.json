@@ -9,7 +9,8 @@
       },
       "new": [],
       "changed": [
-        { "fr": "CLI: `sudo dotbox restart` relance aussi un container du core (`traefik`, `authelia`, `crowdsec`...), sans le service Dotbox, et attend qu'il soit healthy. `start` et `stop` refusent toujours le core et donnent la commande", "en": "CLI: `sudo dotbox restart` also restarts a container of the core (`traefik`, `authelia`, `crowdsec`...), without the Dotbox service, and waits until it is healthy. `start` and `stop` still refuse the core and give the command" }
+        { "fr": "CLI: `sudo dotbox restart` relance aussi un container du core (`traefik`, `authelia`, `crowdsec`...), sans le service Dotbox, et attend qu'il soit healthy. `start` et `stop` refusent toujours le core et donnent la commande", "en": "CLI: `sudo dotbox restart` also restarts a container of the core (`traefik`, `authelia`, `crowdsec`...), without the Dotbox service, and waits until it is healthy. `start` and `stop` still refuse the core and give the command" },
+        { "fr": "MOTD: le style `ascii` écrit Dotbox avec un D majuscule", "en": "MOTD: the `ascii` style writes Dotbox with a capital D" }
       ],
       "fixed": [],
       "removed": []
