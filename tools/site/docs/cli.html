@@ -425,6 +425,7 @@ td .cmd-syn i, td .cmd-opts i { font-style: italic; color: var(--muted); }
       example(cur(c, "ex"), cur(c, "out"), !!cur(c, "sudo"), o);
       example(c.ex, c.out, !!c.sudo, n);
       screen.appendChild(o); screen.appendChild(n);
+      if (window.DotBox.markChanges) window.DotBox.markChanges(screen);
     } else example(c.ex, c.out, !!c.sudo, screen);
     var b = el("button", "back", t("back")); b.type = "button"; b.addEventListener("click", function () { showHelp(); b.blur(); });
     screen.appendChild(b);
@@ -565,6 +566,7 @@ td .cmd-syn i, td .cmd-opts i { font-style: italic; color: var(--muted); }
     document.querySelectorAll(".doc [data-i18n-label]").forEach(function (e) { e.setAttribute("aria-label", t(e.getAttribute("data-i18n-label"))); });
     facts(); table(); flags();
     if (shown) showCmd(shown); else showHelp();
+    if (window.DotBox.markChanges) window.DotBox.markChanges();
   }
   window.DotBox.onLang(applyLang);
 })();

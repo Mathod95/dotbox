@@ -390,6 +390,85 @@ __PN__
     e.preventDefault();
   });
 
+  // Propositions: dans le vert, ce qui change par rapport au bleu est souligné (D275, D276).
+  // Comparaison mot à mot; un vert sans bleu est souligné en entier; un vert qui porte déjà des
+  // <ins> écrits à la main est laissé tel quel.
+  var WORD = /[A-Za-z0-9_À-ɏ'’]+|[^\sA-Za-z0-9_À-ɏ'’]/g;
+  function textNodes(root) {
+    var out = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (var n = w.nextNode(); n; n = w.nextNode()) if (/\S/.test(n.nodeValue)) out.push(n);
+    return out;
+  }
+  function words(root) {
+    var out = [];
+    textNodes(root).forEach(function (n) { (n.nodeValue.match(WORD) || []).forEach(function (x) { out.push(x); }); });
+    return out;
+  }
+  function changed(a, b) {
+    // LCS de a (ancien) et b (nouveau): rend un booléen par mot de b, vrai s'il est nouveau
+    var n = a.length, m = b.length, flags = [];
+    if (!n) { for (var k = 0; k < m; k++) flags.push(true); return flags; }
+    if (n * m > 4e6) { for (k = 0; k < m; k++) flags.push(false); return flags; }
+    var W = m + 1, L = new Uint16Array((n + 1) * W);
+    for (var i = n - 1; i >= 0; i--) for (var j = m - 1; j >= 0; j--)
+      L[i * W + j] = a[i] === b[j] ? L[(i + 1) * W + j + 1] + 1 : Math.max(L[(i + 1) * W + j], L[i * W + j + 1]);
+    i = 0; j = 0;
+    while (j < m) {
+      if (i < n && a[i] === b[j]) { flags.push(false); i++; j++; }
+      else if (i < n && L[(i + 1) * W + j] >= L[i * W + j + 1]) i++;
+      else { flags.push(true); j++; }
+    }
+    // un ou deux mots gardés entre deux changements: soulignés avec eux, pour une seule ligne
+    for (k = 1; k < m; k++) if (!flags[k] && flags[k - 1]) {
+      var e = k; while (e < m && !flags[e] && e - k < 3) e++;
+      if (e < m && flags[e] && e - k <= 2) for (var x = k; x < e; x++) flags[x] = true;
+    }
+    return flags;
+  }
+  function underline(box, oldBox) {
+    var flags = changed(oldBox ? words(oldBox) : [], words(box)), idx = 0;
+    textNodes(box).forEach(function (node) {
+      var parts = node.nodeValue.split(/(\s+)/), frag = document.createDocumentFragment(), ins = null, gap = "";
+      parts.forEach(function (part) {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { if (ins) gap += part; else frag.appendChild(document.createTextNode(part)); return; }
+        (part.match(WORD) || []).forEach(function (wd) {
+          var on = flags[idx++];
+          if (on) {
+            if (!ins) { ins = document.createElement("ins"); frag.appendChild(ins); gap = ""; }
+            ins.appendChild(document.createTextNode(gap + wd)); gap = "";
+          } else {
+            if (ins) { ins = null; if (gap) frag.appendChild(document.createTextNode(gap)); gap = ""; }
+            frag.appendChild(document.createTextNode(wd));
+          }
+        });
+      });
+      if (gap) frag.appendChild(document.createTextNode(gap));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+  function base(el) { return parseInt(el.getAttribute("data-prop"), 10); }
+  function markChanges(root) {
+    (root || document).querySelectorAll(".prop-new[data-prop]").forEach(function (box) {
+      if (box.hasAttribute("data-marked")) return;
+      box.setAttribute("data-marked", "");
+      if (box.querySelector("ins")) return;
+      var num = base(box), old = null;
+      for (var s = box.previousElementSibling; s; s = s.previousElementSibling) {
+        if (s.classList.contains("prop-old") && base(s) === num) { old = s; break; }
+        if (!s.classList.contains("prop-new") || base(s) !== num) break;
+      }
+      if (!old) {
+        // pas de bleu juste avant: celui du même numéro, au même rang dans la page
+        var olds = document.querySelectorAll('.prop-old[data-prop="' + num + '"]');
+        var news = Array.prototype.filter.call(document.querySelectorAll(".prop-new[data-prop]"), function (b) { return base(b) === num && /^\d+$/.test(b.getAttribute("data-prop")); });
+        var i = news.indexOf(box); if (i > -1 && olds[i]) old = olds[i];
+      }
+      underline(box, old);
+    });
+  }
+  window.DotBox.markChanges = markChanges;
+
   drawTitle();
   document.documentElement.lang = lang;
   window.DotBox.apply = apply;
@@ -398,4 +477,4 @@ __PN__
 <script>
 __PAGE_JS__
 </script>
-<script>window.DotBox.apply();</script>
+<script>window.DotBox.apply(); window.DotBox.markChanges();</script>
