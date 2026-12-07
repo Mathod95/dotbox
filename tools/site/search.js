@@ -46,7 +46,7 @@
   keysBox.append(row);
   dlg.append(bar, list, foot, keysBox);
 
-  // la fenêtre des raccourcis, ouverte par ?, au milieu de l'écran
+  // la fenêtre des raccourcis, ouverte par ?, en bas à droite
   var keysDlg = el("dialog", "keys-dlg");
   keysDlg.setAttribute("aria-label", "Keyboard shortcuts");
   keysDlg.tabIndex = -1; // le focus sur la fenêtre, pas sur Close
