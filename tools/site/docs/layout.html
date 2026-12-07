@@ -363,8 +363,8 @@ __PN__
       apply();
     });
   });
-  // raccourcis clavier (Q143): n page suivante, p précédente, m le menu de gauche, ? la fenêtre de
-  // recherche, qui les rappelle (search.js, window.DotBoxKeys). Coupés dans un champ, avec Ctrl, Alt ou
+  // raccourcis clavier (Q143): n page suivante, p précédente, m le menu de gauche. ? et / sont dans
+  // search.js, dont la fenêtre les rappelle (window.DotBoxKeys). Coupés dans un champ, avec Ctrl, Alt ou
   // Cmd, et désactivables (WCAG 2.1.4); les choix restent dans le navigateur.
   function stored(k, dflt) { try { var v = localStorage.getItem(k); return v === null ? dflt : v; } catch (e) { return dflt; } }
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -389,7 +389,6 @@ __PN__
     if (e.key === "n") go("next");
     else if (e.key === "p") go("prev");
     else if (e.key === "m") setWide(!layout.classList.contains("wide"));
-    else if (e.key === "?" && window.DotBoxSearch) window.DotBoxSearch.open();
     else return;
     e.preventDefault();
   });

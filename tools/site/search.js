@@ -31,25 +31,28 @@
   var list = el("div", "srch-list");
   list.setAttribute("role", "listbox");
   var foot = el("p", "srch-foot");
-  foot.innerHTML = "<span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>/</kbd> to search from any page</span>";
-  dlg.append(bar, list, foot);
-  // les raccourcis de la page (ceux de la doc, window.DotBoxKeys de layout.html), et la case pour les couper
+  foot.innerHTML = "<span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span>";
+  // les raccourcis (Q143), sous un séparateur: / et ? sur toutes les pages, ceux de la doc en plus
+  // (window.DotBoxKeys de layout.html), avec la case pour couper ces derniers
+  var keysBox = el("div", "srch-keys");
+  keysBox.append(el("p", "srch-keys-title", "Shortcuts"));
+  var row = el("p", "srch-foot");
   var pageKeys = window.DotBoxKeys;
+  [["/", "search"], ["?", "these shortcuts"]].concat(pageKeys ? pageKeys.list : []).forEach(function (k) {
+    var item = el("span");
+    item.append(el("kbd", null, k[0]), document.createTextNode(" " + k[1]));
+    row.append(item);
+  });
   if (pageKeys) {
-    var row = el("p", "srch-foot srch-keys");
-    pageKeys.list.forEach(function (k) {
-      var item = el("span");
-      item.append(el("kbd", null, k[0]), document.createTextNode(" " + k[1]));
-      row.append(item);
-    });
     var toggle = el("label"), box = el("input");
     box.type = "checkbox";
     box.checked = pageKeys.on();
     box.addEventListener("change", function () { pageKeys.set(box.checked); });
-    toggle.append(box, document.createTextNode("Shortcuts on"));
+    toggle.append(box, document.createTextNode("n, p and m on"));
     row.append(toggle);
-    dlg.append(row);
   }
+  keysBox.append(row);
+  dlg.append(bar, list, foot, keysBox);
   esc.addEventListener("click", function () { dlg.close(); });
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
 
@@ -184,14 +187,21 @@
   }
   document.body.append(dlg);
   window.DotBoxSearch = { open: open };
+  // ? ouvre la fenêtre sur ses raccourcis, le champ vide
+  function openKeys() {
+    open();
+    input.value = "";
+    search();
+    keysBox.scrollIntoView({ block: "nearest" });
+  }
 
   document.addEventListener("keydown", function (e) {
-    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((e.key !== "/" && e.key !== "?") || e.ctrlKey || e.metaKey || e.altKey) return;
     var t = e.target, tag = t && t.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
     if (document.querySelector("dialog[open]")) return;
     e.preventDefault();
-    open();
+    if (e.key === "?") openKeys(); else open();
   });
 
   // ---------- en arrivant d'un résultat: le contenu fait par le script de la page (CLI, Releases,
