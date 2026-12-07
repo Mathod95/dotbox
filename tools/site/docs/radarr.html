@@ -118,7 +118,6 @@
   <h2 id="en-next">After the install</h2>
   <p>Once installed, Radarr does not know qBittorrent, Prowlarr or its movie folder yet. In its interface: add <code>/data/media/movies</code> as the root folder (Settings, Media Management), qBittorrent as the download client (Settings, Download Clients), then Radarr in Prowlarr (Settings, Apps).</p>
 
-  <div class="prop-new" data-prop="348" data-date="2026-12-07">
   <h2 id="en-trouble">If something goes wrong</h2>
   <ul>
     <li><b>The address does not open.</b> <code>dotbox status</code>, then <code>dotbox logs radarr</code>.</li>
@@ -127,7 +126,7 @@
     <li><b>The movie is copied, not hardlinked.</b> <code>/data/torrents</code> and <code>/data/media</code> must be on the same disk: <code>dotbox install radarr</code> checks it.</li>
     <li><b>The database is damaged.</b> <code>sudo dotbox restore latest --app radarr</code>, or one of Radarr's own backups (System, Backup, Restore).</li>
   </ul>
-  </div>
+
 </article>
 
 <!-- CSS -->

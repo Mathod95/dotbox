@@ -153,7 +153,6 @@
 <span class="p">$</span> sudo dotbox restore latest --app sonarr</pre>
   <p>The restore moves the current folder aside and puts it back if Sonarr does not start. See <a href="__DOC_BACKUP__"__DOC_BACKUP_TARGET__>Backup</a> and <a href="__DOC_RESTORE__"__DOC_RESTORE_TARGET__>Restore &amp; Migration</a>.</p>
 
-  <div class="prop-new" data-prop="210" data-date="2026-11-29">
   <h2 id="en-trouble">If something goes wrong</h2>
   <ul>
     <li><b>The address does not open.</b> <code>dotbox status</code>, then <code>dotbox logs sonarr</code>.</li>
@@ -162,7 +161,7 @@
     <li><b>The episode is copied, not hardlinked.</b> <code>/data/torrents</code> and <code>/data/media</code> must be on the same disk: <code>dotbox install sonarr</code> checks it.</li>
     <li><b>The database is damaged.</b> <code>sudo dotbox restore latest --app sonarr</code>, or one of Sonarr's own backups (System, Backup, Restore).</li>
   </ul>
-  </div>
+
 </article>
 
 <!-- CSS -->

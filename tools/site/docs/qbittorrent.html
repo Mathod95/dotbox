@@ -140,7 +140,6 @@
   </div>
   <p>If your host has a firewall in front of the server, open port 56881 there in TCP and UDP: without it, qBittorrent still downloads, but slower.</p>
 
-  <div class="prop-new" data-prop="350" data-date="2026-12-07">
   <h2 id="en-trouble">If something goes wrong</h2>
   <ul>
     <li><b>The address does not open.</b> <code>dotbox status</code>, then <code>dotbox logs qbittorrent</code>.</li>
@@ -149,5 +148,5 @@
     <li><b>A torrent is saved outside <code>/data/torrents</code>.</b> Radarr and Sonarr only see <code>/data</code>: keep the default save path, and categories without a path of their own.</li>
     <li><b>The settings are lost or damaged.</b> <code>sudo dotbox restore latest --app qbittorrent</code>.</li>
   </ul>
-  </div>
+
 </article>
