@@ -56,22 +56,13 @@
 
 <article class="prose" data-l="en">
   <h2 id="en-rules">The rules</h2>
-  <div class="prop-old" data-prop="356" data-date="2026-12-07">
   <ul>
-    <li><b>Two roots</b>: <code>/opt</code> for configs, <code>/data</code> for media and downloads.</li>
+    <li><b>Three roots</b>: <code>/opt</code> for configs, <code>/data</code> for media and downloads, <code>/backups</code> for the local backups (see <a href="__DOC_BACKUP__"__DOC_BACKUP_TARGET__>Backup</a>).</li>
     <li><b>Same paths everywhere</b>: <code>/data</code> stays <code>/data</code> in every container. A file seen by qBittorrent has the same path for Radarr and the media server.</li>
-    <li><b>Lowercase</b>: paths are case sensitive (<code>movies</code> is not <code>Movies</code>), and Dot Box creates them all in lowercase.</li>
+    <li><b>Lowercase</b>: paths are case sensitive (<code>movies</code> is not <code>Movies</code>), and Dotbox creates them all in lowercase.</li>
     <li><b>One owner</b>: your user, the one chosen during <code>init</code>, owns the apps' folders (<code>config/</code> for most) and <code>/data</code>, and almost every app runs as it. The <code>compose.yml</code> files and <code>/opt/dotbox</code> belong to root.</li>
   </ul>
-  </div>
-  <div class="prop-new" data-prop="356" data-date="2026-12-07">
-  <ul>
-    <li><b><ins>Three</ins> roots</b>: <code>/opt</code> for configs, <code>/data</code> for media and downloads<ins>, <code>/backups</code> for the local backups (see <a href="__DOC_BACKUP__"__DOC_BACKUP_TARGET__>Backup</a>)</ins>.</li>
-    <li><b>Same paths everywhere</b>: <code>/data</code> stays <code>/data</code> in every container. A file seen by qBittorrent has the same path for Radarr and the media server.</li>
-    <li><b>Lowercase</b>: paths are case sensitive (<code>movies</code> is not <code>Movies</code>), and <ins>Dotbox</ins> creates them all in lowercase.</li>
-    <li><b>One owner</b>: your user, the one chosen during <code>init</code>, owns the apps' folders (<code>config/</code> for most) and <code>/data</code>, and almost every app runs as it. The <code>compose.yml</code> files and <code>/opt/dotbox</code> belong to root.</li>
-  </ul>
-  </div>
+
 
 
   <h2 id="en-opt">/opt</h2>
