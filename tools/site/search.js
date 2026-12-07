@@ -30,19 +30,21 @@
   bar.append(input, esc);
   var list = el("div", "srch-list");
   list.setAttribute("role", "listbox");
-  var foot = el("p", "srch-foot");
-  foot.innerHTML = "<span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span>";
   // les raccourcis (Q143), sous un séparateur: / et ? sur toutes les pages, ceux de la doc en plus
   // (window.DotBoxKeys de layout.html), avec la case pour couper ces derniers
   var keysBox = el("div", "srch-keys");
   keysBox.append(el("p", "srch-keys-title", "Shortcuts"));
   var row = el("p", "srch-foot");
   var pageKeys = window.DotBoxKeys;
-  [["/", "search"], ["?", "these shortcuts"]].concat(pageKeys ? pageKeys.list : []).forEach(function (k) {
-    var item = el("span");
-    item.append(el("kbd", null, k[0]), document.createTextNode(" " + k[1]));
-    row.append(item);
-  });
+  // tous les raccourcis du site: ceux de la fenêtre, puis ceux de la page
+  [[["/"], "search"], [["?"], "these shortcuts"], [["↑", "↓"], "move in the results"], [["Enter"], "open"], [["Esc"], "close"]]
+    .concat((pageKeys ? pageKeys.list : []).map(function (k) { return [[k[0]], k[1]]; }))
+    .forEach(function (k) {
+      var item = el("span");
+      k[0].forEach(function (key) { item.append(el("kbd", null, key)); });
+      item.append(document.createTextNode(" " + k[1]));
+      row.append(item);
+    });
   if (pageKeys) {
     var toggle = el("label"), box = el("input");
     box.type = "checkbox";
@@ -52,7 +54,7 @@
     row.append(toggle);
   }
   keysBox.append(row);
-  dlg.append(bar, list, foot, keysBox);
+  dlg.append(bar, list, keysBox);
   esc.addEventListener("click", function () { dlg.close(); });
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
 
