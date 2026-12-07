@@ -230,19 +230,6 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
 
   <h3 id="en-ssh-harden">6. Turn on the hardening</h3>
   <p>Dot Box never changes the SSH configuration on its own: a mistake could lock you out of the server. Once step 3 works, turn on the hardening Dot Box brings, on the server. Until then, the card at the end of <code>init</code> points you to this page, and <code>dotbox doctor</code> reminds you that SSH still accepts passwords.</p>
-  <div class="prop-old" data-prop="223">
-  <pre><span class="p">$</span> sudo dotbox config set ssh.hardened true
-<span class="p">$</span> dotbox sync</pre>
-  <ul>
-    <li><b>Checked first</b>: a key in your user's <code>~/.ssh/authorized_keys</code>, and your user in the <code>sudo</code> group, to still become root without root login. Otherwise <code>sync</code> refuses and says how to fix it.</li>
-    <li><b>One file</b>: <code>/etc/ssh/sshd_config.d/00-dotbox.conf</code>, checked with <code>sshd -t</code>, then SSH reloads. Your open session stays open.</li>
-    <li><b>The safety net</b>: open a new SSH connection and type <code>sudo dotbox ssh confirm</code> in it, within 5 minutes. Without it, Dot Box removes the file and SSH goes back to how it was, so nobody stays locked out. Keep your current session open until then: from it you can still undo the change.</li>
-    <li><b>What changes</b>: keys only, no root login, 3 attempts per connection, 30 seconds to log in, a forgotten session closed after 10 minutes, no graphical display or agent forwarding, and the key used written in the logs. The SSH port does not change.</li>
-    <li><b>Tunnels</b>: <code>ssh.forwarding: false</code> also closes the tunnels (<code>ssh -L</code>), which some use to reach an app.</li>
-    <li><b>Going back</b>: <code>sudo dotbox config set ssh.hardened false</code>, then <code>dotbox sync</code>.</li>
-  </ul>
-  </div>
-  <div class="prop-new" data-prop="223">
   <pre><span class="p">$</span> sudo dotbox config set ssh.hardened true
 <span class="p">$</span> dotbox sync ssh</pre>
   <ul>
@@ -253,7 +240,6 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
     <li><b>Tunnels</b>: <code>ssh.forwarding: false</code> also closes the tunnels (<code>ssh -L</code>), which some use to reach an app. Set it with <code>sudo dotbox config set ssh.forwarding false</code>, then <code>dotbox sync ssh</code>, and confirm it too.</li>
     <li><b>Going back</b>: <code>sudo dotbox config set ssh.hardened false</code>, then <code>dotbox sync ssh</code>.</li>
   </ul>
-  </div>
   <p>The setting lives in <code>dotbox.yml</code> (see <a href="__DOC_DOTBOX_YML__"__DOC_DOTBOX_YML_TARGET__>dotbox.yml</a>): a restore on a new server puts it back. <code>dotbox diff</code> and <code>dotbox doctor</code> show when the file was removed or undone, and <code>dotbox sync</code> puts it back. It changes with <code>sudo</code> only, never from the <a href="__DOC_WEB_UI__"__DOC_WEB_UI_TARGET__>web interface</a>: it is the door of the server.</p>
   <h3 id="en-ssh-safe">Keep your key safe</h3>
   <ul>
