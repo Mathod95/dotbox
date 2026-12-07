@@ -33,6 +33,23 @@
   var foot = el("p", "srch-foot");
   foot.innerHTML = "<span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>/</kbd> to search from any page</span>";
   dlg.append(bar, list, foot);
+  // les raccourcis de la page (ceux de la doc, window.DotBoxKeys de layout.html), et la case pour les couper
+  var pageKeys = window.DotBoxKeys;
+  if (pageKeys) {
+    var row = el("p", "srch-foot srch-keys");
+    pageKeys.list.forEach(function (k) {
+      var item = el("span");
+      item.append(el("kbd", null, k[0]), document.createTextNode(" " + k[1]));
+      row.append(item);
+    });
+    var toggle = el("label"), box = el("input");
+    box.type = "checkbox";
+    box.checked = pageKeys.on();
+    box.addEventListener("change", function () { pageKeys.set(box.checked); });
+    toggle.append(box, document.createTextNode("Shortcuts on"));
+    row.append(toggle);
+    dlg.append(row);
+  }
   esc.addEventListener("click", function () { dlg.close(); });
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
 
@@ -166,6 +183,7 @@
     topr.insertBefore(btn, topr.querySelector(".gh"));
   }
   document.body.append(dlg);
+  window.DotBoxSearch = { open: open };
 
   document.addEventListener("keydown", function (e) {
     if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;

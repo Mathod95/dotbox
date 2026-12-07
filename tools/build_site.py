@@ -303,10 +303,10 @@ def doc(slug, urls, target, title):
     pn = []
     if i > 0:
         p = DOCS[i - 1]
-        pn.append('<a class="prev" href="__DOC_' + ukey(p["slug"]) + '__"__DOC_' + ukey(p["slug"]) + '_TARGET__><small><span data-l="fr">← Précédent</span><span data-l="en">← Previous</span></small><b>' + p["name"] .replace("&", "&amp;") + "</b></a>")
+        pn.append('<a class="prev" href="__DOC_' + ukey(p["slug"]) + '__"__DOC_' + ukey(p["slug"]) + '_TARGET__><small><span data-l="fr">← Précédent</span><span data-l="en">← Previous</span> <kbd>p</kbd></small><b>' + p["name"] .replace("&", "&amp;") + "</b></a>")
     if i < len(DOCS) - 1:
         n = DOCS[i + 1]
-        pn.append('<a class="next" href="__DOC_' + ukey(n["slug"]) + '__"__DOC_' + ukey(n["slug"]) + '_TARGET__><small><span data-l="fr">Suivant →</span><span data-l="en">Next →</span></small><b>' + n["name"] .replace("&", "&amp;") + "</b></a>")
+        pn.append('<a class="next" href="__DOC_' + ukey(n["slug"]) + '__"__DOC_' + ukey(n["slug"]) + '_TARGET__><small><kbd>n</kbd> <span data-l="fr">Suivant →</span><span data-l="en">Next →</span></small><b>' + n["name"] .replace("&", "&amp;") + "</b></a>")
     page = (DOCS_LAYOUT.read_text(encoding="utf-8")
             .replace("__TITLE__", title.replace("&", "&amp;"))
             .replace("__H1__", page_def["name"].replace("&", "&amp;"))
