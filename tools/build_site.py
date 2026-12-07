@@ -358,7 +358,7 @@ def search_index():
                 dm = re.compile(r'd: \{ (?:fr: "(?:[^"\\]|\\.)*", )?en: ').search(src, m.end())
                 desc = _js_str(src, dm.end())[0] if dm and dm.start() - m.end() < 4000 else ""
                 entries.append(["CLI", "dotbox " + m.group(1), url + "#cmd-" + m.group(1).replace(" ", "-"),
-                                _clean(summary + ". " + desc)])
+                                _clean(summary + ". " + desc.replace("`", ""))])
     for r in json.loads(RELEASES_DATA.read_text(encoding="utf-8"))["releases"]:
         lines = [l["en"] for k in ("new", "changed", "fixed", "removed") for l in r.get(k, [])]
         name = "next" if r["version"] == "next" else r["version"]
