@@ -49,7 +49,7 @@
   // la fenêtre des raccourcis, ouverte par ?, au milieu de l'écran
   var keysDlg = el("dialog", "keys-dlg");
   keysDlg.setAttribute("aria-label", "Keyboard shortcuts");
-  keysDlg.autofocus = true; // le focus sur la fenêtre, pas sur Close
+  keysDlg.tabIndex = -1; // le focus sur la fenêtre, pas sur Close
   var dl = el("dl");
   shortcuts.forEach(function (k) {
     var dt = el("dt");
@@ -197,7 +197,7 @@
   document.body.append(dlg);
   window.DotBoxSearch = { open: open };
   document.body.append(keysDlg);
-  function openKeys() { if (!keysDlg.open) keysDlg.showModal(); }
+  function openKeys() { if (!keysDlg.open) { keysDlg.showModal(); keysDlg.focus(); } }
 
   document.addEventListener("keydown", function (e) {
     if ((e.key !== "/" && e.key !== "?") || e.ctrlKey || e.metaKey || e.altKey) return;

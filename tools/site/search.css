@@ -32,6 +32,7 @@
 .keys-dlg kbd { font-family: var(--mono, monospace); font-size: 11px; color: var(--lit, #f2f0e9); padding: 1px 6px; border: 1px solid var(--line, #1f1f1f); border-radius: 5px; background: var(--panel, #0e0e0e); }
 .keys-close { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font: inherit; font-family: var(--mono, monospace); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted, #7d7b76); padding: 6px 12px; border: 1px solid var(--line, #1f1f1f); border-radius: 999px; background: transparent; }
 .keys-close:hover { color: var(--lit, #f2f0e9); }
+.keys-dlg:focus { outline: none; }
 
 .srch-target { animation: srch-flash 1.6s ease-out; }
 @keyframes srch-flash { 0%, 30% { background: rgba(16, 185, 129, .18); } 100% { background: transparent; } }
