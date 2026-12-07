@@ -137,7 +137,7 @@
   <div class="prop-new" data-prop="113" data-date="2026-11-20">
   <ol>
     <li><b><code>/opt/dotbox</code> first</b>, without stopping anything: the config, manifests and secrets.</li>
-    <li><b>Then app by app</b>: Dot Box stops an app, archives its folder, restarts it and waits for it to be <i><b>Running</b></i>, then moves to the next one. Each app is down only for its own archive: a few seconds, plus the wait for its healthcheck, up to a minute for some. An app that does not come back stops the series, and Dot Box says so. An app stopped with <code>dotbox stop</code> is archived as it is and stays stopped.</li>
+    <li><b>Then app by app</b>: Dotbox stops an app, archives its folder, restarts it and waits for it to be <i><b>Running</b></i>, then moves to the next one. Each app is down only for its own archive: a few seconds, plus the wait for its healthcheck, up to a minute for some. An app that does not come back stops the series, and Dotbox says so. An app stopped with <code>dotbox stop</code> is archived as it is and stays stopped.</li>
     <li><b>Compressed and encrypted</b> on the fly: nothing is written in clear on the disk, the archive lands already encrypted.</li>
     <li><b>Sent</b> at the end, in one go, to each remote destination. <code>keep</code> cleans up, here and there.</li>
     <li><b>Snapshot</b>: later, when <code>/opt</code> is already on btrfs or LVM, a snapshot will replace the stop.</li>

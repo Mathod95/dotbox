@@ -70,7 +70,7 @@
   </div>
   <div class="prop-new" data-prop="227" data-date="2026-11-30">
   <p>Restores <code>/opt/dotbox</code>, then every app, then runs <code>sync</code> so everything running matches the restored config.</p>
-  <p>The backup also holds the catalog of that day. Once everything is restored, also with <code>--app dotbox</code>, Dot Box reads it again on GitHub, so <code>install</code> does not pick an old version. If GitHub does not answer, the restore is still done. Run <code>dotbox update</code> later: it reads the catalog again and changes nothing else.</p>
+  <p>The backup also holds the catalog of that day. Once everything is restored, also with <code>--app dotbox</code>, Dotbox reads it again on GitHub, so <code>install</code> does not pick an old version. If GitHub does not answer, the restore is still done. Run <code>dotbox update</code> later: it reads the catalog again and changes nothing else.</p>
   </div>
 
   <h2 id="en-migrate">Migrate to a new server</h2>
@@ -86,7 +86,7 @@
   </div>
   <div class="prop-new" data-prop="116" data-date="2026-11-20">
   <ol start="4">
-    <li>Coming later. <b>Restore</b>: <code>sudo dotbox restore rclone:b2:dotbox-backups --key backup.key</code>. Dot Box first installs Docker, which rclone needs to fetch the archive, then reads the config from the backup, reinstalls the core with it (Traefik, Authelia, CrowdSec, certificates) and restores every app. An archive copied to the server by hand (<code>scp</code>) opens too, without going through rclone.</li>
+    <li>Coming later. <b>Restore</b>: <code>sudo dotbox restore rclone:b2:dotbox-backups --key backup.key</code>. Dotbox first installs Docker, which rclone needs to fetch the archive, then reads the config from the backup, reinstalls the core with it (Traefik, Authelia, CrowdSec, certificates) and restores every app. An archive copied to the server by hand (<code>scp</code>) opens too, without going through rclone.</li>
   </ol>
   </div>
   <div class="prop-new" data-prop="187" data-date="2026-11-26">
