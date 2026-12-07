@@ -118,6 +118,8 @@ td .cmd-syn i, td .cmd-opts i { font-style: italic; color: var(--muted); }
 .cmd-ex { display: block; margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #050505; border: 1px solid var(--line); font-family: var(--mono); font-size: 13px; color: var(--label); white-space: pre-wrap; }
 .cmd-ex b { color: var(--accent); font-weight: 500; }
 .cmd-block { display: block; }
+/* 143B: les mots techniques d'une description en italique, plus clairs que le texte */
+.d-tok { font-style: italic; color: var(--lit); white-space: nowrap; }
 
 /* 5 · étapes + note */
 .steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; counter-reset: st; }
@@ -280,7 +282,7 @@ td .cmd-syn i, td .cmd-opts i { font-style: italic; color: var(--muted); }
           out: [["", [["frame", "┌"], ["lit", "  dotbox sync"]]], ["", [["frame", "│"]]], ["", [["ok", "◇"], ["", "  radarr         "], ["", "compose.yml changed by hand"]]], ["", [["frame", "│"], ["dim", "    → written again"]]], ["", [["ok", "◇"], ["", "  sonarr         "], ["", "exited, wanted running"]]], ["", [["frame", "│"], ["dim", "    → started"]]], ["", [["dim", "○"], ["dim", "  prowlarr       runs 3.0.2.5780-ls169, the catalog has 3.0.3.5801-ls170"]]], ["", [["frame", "│"], ["dim", "    → left as it is: dotbox update prowlarr"]]], ["", [["dim", "○"], ["dim", "  qbittorrent    stopped with dotbox stop"]]], ["", [["frame", "│"], ["dim", "    → left as it is"]]], ["", [["frame", "│"]]], ["", [["frame", "└"], ["", "  2 changes to apply "], ["dim", "(◇ applied, ○ left as it is)"]]], ["", [["ok", "◇"], ["", "  Apply this plan?"]]], ["", [["frame", "│"], ["dim", "  Yes"]]], ["ok", "  ✓ [1/2] Radarr        7.0.3.10918-ls328, two_factor                      1.1 s"], ["ok", "  ✓ [2/2] Sonarr        4.0.20.2990-ls329, two_factor                       18 s"]] } },
     ] },
     { id: "backup", name: { fr: "Sauvegarde", en: "Backup" }, cmds: [
-      { name: "backup", h: ["backup", "[--app <a>] [--to <dest>]", "Back up /opt, app by app, encrypted"], state: "done", args: "[--app <app>] [--to <dest>] [--stream]", prop: 143,
+      { name: "backup", h: ["backup", "[--app <a>] [--to <dest>]", "Back up /opt, app by app, encrypted"], state: "done", args: "[--app <app>] [--to <dest>] [--stream]", prop: 143, alt: "143B",
         d: { fr: "Sauvegarde /opt/dotbox puis chaque app, une à la fois: arrêtée, archivée, relancée et attendue Running. Chaque archive est compressée (zstd) et chiffrée (age) au fil de l'eau, dans /backups/<app>-<date>.tar.zst.age. Par défaut, rien ne quitte le serveur. --to l'envoie ailleurs pour cette fois: un autre dossier du serveur, ou une destination distante (sftp:<user>@<host>:<path>, rclone:<remote>:<path>), l'archive écrite d'abord dans /backups. Pour l'envoyer là à chaque sauvegarde, l'ajouter à backup.destinations. keep fait le ménage par app, dans chaque destination. --app pour une seule app, --stream pour envoyer à la destination distante sans rien écrire sur le disque (chaque app reste arrêtée le temps de son envoi). Sans sudo: une tâche du service. La première fois, crée la clé des archives (backup.key)", en: "Back up /opt/dotbox then each app, one at a time: stopped, archived, restarted and waited for Running. Each archive is compressed (zstd) and encrypted (age) on the fly, into /backups/<app>-<date>.tar.zst.age. By default, nothing leaves the server. --to sends it elsewhere this time: another folder of the server, or a remote destination (sftp:<user>@<host>:<path>, rclone:<remote>:<path>), the archive written to /backups first. To send it there at every backup, add it to backup.destinations. keep cleans up per app, in each destination. --app for a single app, --stream to send to the remote destination without writing to the disk (each app stays stopped while its archive is sent). No sudo: a job of the service. The first time, creates the archives' key (backup.key)" },
         ex: "dotbox backup",
         out: [["ok", "  ✓ [1/5] Key           backup.key                                  0.0 s"], ["ok", "  ✓ [2/5] Dotbox        11 kB                                       0.0 s"], ["ok", "  ✓ [3/5] Prowlarr      1 MB, healthy                                19 s"], ["ok", "  ✓ [4/5] Qbittorrent   6 MB, healthy                                16 s"], ["ok", "  ✓ [5/5] Sftp          3 archives sent, keep 7                     5.2 s"], ["", ""], ["", "  3 archives, 7 MB, in /backups and sftp:dotbox-backup@nas.example.com:/backups, keep 7"]],
@@ -459,6 +461,21 @@ td .cmd-syn i, td .cmd-opts i { font-style: italic; color: var(--muted); }
     });
     return into;
   }
+  // 143B: dans une description, les options, valeurs à remplacer, chemins, clés de dotbox.yml et
+  // destinations en italique (comme dans la commande), les états (Running) en gras italique
+  function richText(text) {
+    var box = document.createDocumentFragment(), re = /(<[^>]+>|--[a-z][a-z-]*|\b(?:sftp|rclone):[^\s,)]+|\/[A-Za-z0-9_.\/<>-]+|\b[a-z_]+\.[a-z_]+\b|\bRunning\b)/g, last = 0, m;
+    while ((m = re.exec(text))) {
+      var tok = m[0], tail = "";
+      while (/[.:]$/.test(tok)) { tail = tok.slice(-1) + tail; tok = tok.slice(0, -1); }
+      box.appendChild(document.createTextNode(text.slice(last, m.index)));
+      if (tok === "Running") { var b = el("b"); b.appendChild(el("i", "", tok)); box.appendChild(b); }
+      else box.appendChild(el("i", "d-tok", tok));
+      box.appendChild(document.createTextNode(tail)); last = m.index + m[0].length;
+    }
+    box.appendChild(document.createTextNode(text.slice(last)));
+    return box;
+  }
   function cmdBlock(name, args, ex, sudo) {
     var box = el("span", "cmd-block"), sp = splitArgs(args), code = el("code", "cmd-syn");
     if (sudo) { code.appendChild(el("span", "sudo", "sudo")); code.appendChild(document.createTextNode(" ")); }
@@ -487,7 +504,10 @@ td .cmd-syn i, td .cmd-opts i { font-style: italic; color: var(--muted); }
           tr_.appendChild(pair(cmdBlock(cur(c, "name"), cur(c, "args"), cur(c, "ex"), !!cur(c, "sudo")),
                                cmdBlock(c.name, c.args, c.ex, !!c.sudo), c.prop));
         else { var c1 = el("td"); c1.appendChild(cmdBlock(c.name, c.args, c.ex, !!c.sudo)); tr_.appendChild(c1); }
-        tr_.appendChild(propCell(c, "d", function (d) { return document.createTextNode(tr(d)); }));
+        var dc = propCell(c, "d", function (d) { return document.createTextNode(tr(d)); });
+        // une variante de la description (« alt », ex. 143B): le même texte, les mots techniques en italique
+        if (c.alt) { var v = el("span", "prop-new"); v.setAttribute("data-prop", c.alt); v.appendChild(richText(tr(c.d))); dc.appendChild(v); }
+        tr_.appendChild(dc);
         // commande ajoutée (prop + added): la commande et sa description, chacune dans un encadré vert
         if (c.added) {
           for (var k = 1; k < tr_.children.length; k++) {
