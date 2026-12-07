@@ -98,12 +98,7 @@ apps:
   <p>On a fresh server, the whole install takes about 4 minutes, most of it downloading Docker and the images of the core.</p>
 
   <h2 id="en-step2">Step 2: answer dotbox init</h2>
-  <div class="prop-old" data-prop="319">
-  <p><code>init</code> asks for the domain and your user, the one that runs the apps (by default, the account you logged in with before <code>su -</code>), in the terminal or as flags: <code>dotbox init --domain example.com --user admin</code>. Then it:</p>
-  </div>
-  <div class="prop-new" data-prop="319">
   <p><code>init</code> asks for the domain and your user, the one that runs the apps (by default, the account you logged in with before <code>su -</code>), in the terminal or as flags: <code>dotbox init --domain example.com --user admin</code>. It also asks once whether your apps update on their own: <code>all</code> (the default, and the answer without a terminal), or <code>none</code> to pick them one by one with <code>dotbox install &lt;app&gt; --auto-update</code> (see <a href="__DOC_UPDATE__#en-auto"__DOC_UPDATE_TARGET__>Update</a>). Then it:</p>
-  </div>
   <ol>
     <li><b>Checks the server</b>, before changing anything: the system (see <a href="__DOC_PREREQUISITES__"__DOC_PREREQUISITES_TARGET__>Prerequisites</a>), <code>*.example.com</code> pointing to the server, and ports 80 and 443 free. Disk space is checked by <code>dotbox doctor</code>.</li>
     <li><b>Reads the catalog</b> on GitHub, at an exact commit: the versions of Traefik, Authelia, CrowdSec and the apps. Each file is verified, then stored in <code>/opt/dotbox/catalog/</code>.</li>
