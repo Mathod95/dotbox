@@ -68,7 +68,7 @@ pub const GROUPS: &[(&str, &[Entry])] = &[
             ),
             ("start", "<app>", "Start an app"),
             ("stop", "<app>", "Stop an app"),
-            ("restart", "<app>", "Restart an app"),
+            ("restart", "<app>", "Restart an app, or the core (sudo)"),
             (
                 "logs",
                 "<app> [-f] [--tail <n>]",

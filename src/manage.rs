@@ -261,8 +261,9 @@ pub fn print_info(i: &AppInfo) {
 
 fn installed_app(app: &str) -> Result<(), String> {
     if CORE.contains(&app) {
+        // arrêter le core coupe tout: seulement restart, en root (Q139, D242)
         return Err(format!(
-            "{app} is part of the core: sudo dotbox init manages it"
+            "{app} is part of the core: it is never stopped, sudo dotbox restart {app} restarts it"
         ));
     }
     if !catalog::valid_name(app) {
@@ -317,6 +318,25 @@ pub fn lifecycle(action: &str, app: &str, verbose: bool) -> Result<(), String> {
             let state = apps::wait_ready(app, has_health(app), Duration::from_secs(180))?;
             ui::done(&state);
         }
+        Ok(())
+    })())
+}
+
+/// sudo dotbox restart <core> (Q139, D242): un container du core relancé, en root, sans le
+/// service (c'est souvent lui qu'on dépanne), puis attendu healthy comme une app.
+pub fn restart_core(name: &str, verbose: bool) -> Result<(), String> {
+    if system::effective_uid()? != 0 {
+        return Err(format!(
+            "{name} is part of the core: sudo dotbox restart {name}"
+        ));
+    }
+    apps::begin("restart", name, 1, verbose)?;
+    ui::step(&apps::title(name), "restart");
+    apps::finish((|| {
+        system::run("docker", &["restart", name])?;
+        say("restart", name);
+        let state = apps::wait_ready(name, has_health(name), Duration::from_secs(180))?;
+        ui::done(&state);
         Ok(())
     })())
 }
@@ -706,5 +726,11 @@ mod tests {
         assert!(installed_app("../etc").is_err());
         assert!(installed_app("radarr").is_ok());
         assert!(logs_allowed("traefik").is_ok());
+        // start et stop refusent le core, et disent comment le relancer (D242)
+        assert!(
+            installed_app("authelia")
+                .unwrap_err()
+                .contains("sudo dotbox restart authelia")
+        );
     }
 }

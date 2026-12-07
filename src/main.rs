@@ -120,7 +120,7 @@ enum Command {
     /// Stop an app
     Stop(AppArg),
 
-    /// Restart an app
+    /// Restart an app, or a container of the core (sudo)
     Restart(AppArg),
 
     /// An app's logs, or a core container's (traefik, authelia, crowdsec)
@@ -417,6 +417,9 @@ fn main() -> ExitCode {
         Command::Start(a) => client::lifecycle("start", &a.app, a.verbose),
         Command::Stop(a) if local => manage::lifecycle("stop", &a.app, a.verbose),
         Command::Stop(a) => client::lifecycle("stop", &a.app, a.verbose),
+        Command::Restart(a) if crate::status::CORE.contains(&a.app.as_str()) => {
+            manage::restart_core(&a.app, a.verbose)
+        }
         Command::Restart(a) if local => manage::lifecycle("restart", &a.app, a.verbose),
         Command::Restart(a) => client::lifecycle("restart", &a.app, a.verbose),
         Command::Logs { app, follow, tail } if local => {

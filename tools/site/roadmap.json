@@ -587,6 +587,19 @@
       ]
     },
     {
+      "stage": "core",
+      "domain": "cli",
+      "status": "progress",
+      "fr": "CLI: `sudo dotbox restart` relance un container du core (Traefik, Authelia, CrowdSec), sans le service, et attend qu'il soit healthy. Codé, reste le test sur le serveur",
+      "en": "CLI: `sudo dotbox restart` restarts a container of the core (Traefik, Authelia, CrowdSec), without the service, and waits until it is healthy. Coded, the server test left",
+      "doc": "cli",
+      "journal": [
+        "Q139",
+        "D242",
+        "13.13"
+      ]
+    },
+    {
       "stage": "apps",
       "domain": "engine",
       "status": "planned",

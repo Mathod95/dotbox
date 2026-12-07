@@ -274,16 +274,12 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
   <p>Finished downloads that are not imported yet stay in <code>/data/torrents</code>, as do the ones Radarr or Sonarr could not recognize. <code>doctor</code> warns at 85% usage.</p>
 
   <h2 id="en-rescue">Keep emergency access</h2>
-  <div class="prop-old" data-prop="271">
-  <p class="note"><b>If Authelia or the interface stop responding</b>: over SSH, <code>dotbox --local</code> talks to the engine directly. Write the command down before you need it.</p>
-  </div>
-  <div class="prop-new" data-prop="271">
   <p>If Authelia or the web interface stop responding, the server is still yours over SSH, without them. Write these commands down before you need them.</p>
   <ul>
     <li><b>See what is wrong</b>: <code>sudo dotbox status --local</code> and <code>sudo dotbox doctor --local</code> work without the Dotbox service, and <code>sudo dotbox logs authelia --local</code> shows the last lines of Authelia.</li>
     <li><b>Restart the Dotbox service</b>, behind the <code>dotbox</code> command and the web interface: <code>sudo systemctl restart dotbox</code>.</li>
-    <li><b>Restart Authelia or Traefik</b>: <code>sudo docker restart authelia</code>, or <code>traefik</code>. <code>dotbox restart</code> handles the apps only, not the core.</li>
+    <li class="prop-old" data-prop="345"><b>Restart Authelia or Traefik</b>: <code>sudo docker restart authelia</code>, or <code>traefik</code>. <code>dotbox restart</code> handles the apps only, not the core.</li>
+    <li class="prop-new" data-prop="345"><b>Restart Authelia or Traefik</b>: <code>sudo dotbox restart authelia</code>, or <code>traefik</code>, then it waits until it is healthy again, without the Dotbox service.</li>
     <li><b>Restart an app</b> without the service: <code>sudo dotbox restart &lt;app&gt; --local</code>.</li>
   </ul>
-  </div>
 </article>
