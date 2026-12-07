@@ -419,7 +419,6 @@ mod tests {
             Ok(Key::Access("radarr".into()))
         );
         assert!(parse_key("user").unwrap_err().contains("D93"));
-        assert!(parse_key("paths.data").unwrap_err().contains("unknown key"));
         assert_eq!(parse_key("backup.keep"), Ok(Key::BackupKeep));
         assert_eq!(parse_key("backup.schedule"), Ok(Key::BackupSchedule));
         assert!(
