@@ -78,12 +78,8 @@
     <li>A connected device goes through your server: it reaches the Internet, your server itself (SSH included), and your apps through Traefik, behind Authelia as from anywhere else, unless the device is trusted.</li>
   </ul>
 
-  <div class="prop-old" data-prop="337" data-date="2026-12-06">
-  <p>It is also the planned way to never get banned by CrowdSec: connections that come through the VPN do not go through the Internet.</p>
-  </div>
-  <div class="prop-new" data-prop="337" data-date="2026-12-06">
   <p>It is also the way to never get banned by CrowdSec: connections that come through the VPN do not go through the Internet. And Traefik sees the address of each device, like <code>10.8.0.2</code>: your own device can be a trusted network, where the apps open without the Authelia login (see <a href="__DOC_ACCESSING_APPS__#en-trusted"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>).</p>
-  </div>
+
 
   <h2 id="en-install">What the install does</h2>
   <div class="prop-old" data-prop="338" data-date="2026-12-06">
