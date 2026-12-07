@@ -1670,8 +1670,8 @@
       "stage": "site",
       "domain": "site",
       "status": "progress",
-      "fr": "Getting Started: raccourcis clavier, `n` page suivante, `p` précédente (montrés sur Suivant et Précédent), `m` masque le menu de gauche, `?` les montre sous Shortcuts dans la fenêtre de recherche, avec la case pour les couper",
-      "en": "Getting Started: keyboard shortcuts, `n` next page, `p` previous (shown on Next and Previous), `m` hides the left menu, `?` shows them under Shortcuts in the search window, with the box to turn them off",
+      "fr": "Getting Started: raccourcis clavier, `n` page suivante, `p` précédente (montrés sur Suivant et Précédent), `m` masque le menu de gauche, `/` la recherche, `?` leur fenêtre, toujours actifs, aussi listés sous Shortcuts dans la recherche",
+      "en": "Getting Started: keyboard shortcuts, `n` next page, `p` previous (shown on Next and Previous), `m` hides the left menu, `/` search, `?` their window, always on, also listed under Shortcuts in the search window",
       "journal": [
         "Q143"
       ]

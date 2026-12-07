@@ -32,27 +32,36 @@
   list.setAttribute("role", "listbox");
   var foot = el("p", "srch-foot");
   foot.innerHTML = "<span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span>";
-  // les raccourcis (Q143), sous un séparateur: / et ? sur toutes les pages, ceux de la doc en plus
-  // (window.DotBoxKeys de layout.html), avec la case pour couper ces derniers
+  // les raccourcis du site (Q143), toujours actifs: / et ? sur toutes les pages, ceux de la doc en plus
+  // (window.DotBoxKeys de layout.html). Sous un séparateur dans la recherche, et dans leur fenêtre (?)
+  var shortcuts = [["/", "search"], ["?", "these shortcuts"]].concat(window.DotBoxKeys ? window.DotBoxKeys.list : []);
   var keysBox = el("div", "srch-keys");
   keysBox.append(el("p", "srch-keys-title", "Shortcuts"));
   var row = el("p", "srch-foot");
-  var pageKeys = window.DotBoxKeys;
-  [["/", "search"], ["?", "these shortcuts"]].concat(pageKeys ? pageKeys.list : []).forEach(function (k) {
+  shortcuts.forEach(function (k) {
     var item = el("span");
     item.append(el("kbd", null, k[0]), document.createTextNode(" " + k[1]));
     row.append(item);
   });
-  if (pageKeys) {
-    var toggle = el("label"), box = el("input");
-    box.type = "checkbox";
-    box.checked = pageKeys.on();
-    box.addEventListener("change", function () { pageKeys.set(box.checked); });
-    toggle.append(box, document.createTextNode("n, p and m on"));
-    row.append(toggle);
-  }
   keysBox.append(row);
   dlg.append(bar, list, foot, keysBox);
+
+  // la fenêtre des raccourcis, ouverte par ?, au milieu de l'écran
+  var keysDlg = el("dialog", "keys-dlg");
+  keysDlg.setAttribute("aria-label", "Keyboard shortcuts");
+  keysDlg.autofocus = true; // le focus sur la fenêtre, pas sur Close
+  var dl = el("dl");
+  shortcuts.forEach(function (k) {
+    var dt = el("dt");
+    dt.append(el("kbd", null, k[0]));
+    dl.append(dt, el("dd", null, k[1].charAt(0).toUpperCase() + k[1].slice(1)));
+  });
+  var close = el("button", "keys-close");
+  close.type = "button";
+  close.append(el("kbd", null, "Esc"), document.createTextNode(" Close"));
+  close.addEventListener("click", function () { keysDlg.close(); });
+  keysDlg.append(el("h2", null, "Keyboard shortcuts"), dl, close);
+  keysDlg.addEventListener("click", function (e) { if (e.target === keysDlg) keysDlg.close(); });
   esc.addEventListener("click", function () { dlg.close(); });
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
 
@@ -187,13 +196,8 @@
   }
   document.body.append(dlg);
   window.DotBoxSearch = { open: open };
-  // ? ouvre la fenêtre sur ses raccourcis, le champ vide
-  function openKeys() {
-    open();
-    input.value = "";
-    search();
-    keysBox.scrollIntoView({ block: "nearest" });
-  }
+  document.body.append(keysDlg);
+  function openKeys() { if (!keysDlg.open) keysDlg.showModal(); }
 
   document.addEventListener("keydown", function (e) {
     if ((e.key !== "/" && e.key !== "?") || e.ctrlKey || e.metaKey || e.altKey) return;

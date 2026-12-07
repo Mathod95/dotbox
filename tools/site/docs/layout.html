@@ -363,9 +363,9 @@ __PN__
       apply();
     });
   });
-  // raccourcis clavier (Q143): n page suivante, p précédente, m le menu de gauche. ? et / sont dans
-  // search.js, dont la fenêtre les rappelle (window.DotBoxKeys). Coupés dans un champ, avec Ctrl, Alt ou
-  // Cmd, et désactivables (WCAG 2.1.4); les choix restent dans le navigateur.
+  // raccourcis clavier (Q143), toujours actifs: n page suivante, p précédente, m le menu de gauche.
+  // / et ? sont dans search.js, qui les liste (window.DotBoxKeys). Coupés dans un champ et avec Ctrl,
+  // Alt ou Cmd. Le menu masqué reste dans le navigateur.
   function stored(k, dflt) { try { var v = localStorage.getItem(k); return v === null ? dflt : v; } catch (e) { return dflt; } }
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   var layout = document.querySelector(".layout");
@@ -374,15 +374,10 @@ __PN__
     store("dotbox-wide", wide ? "1" : "0");
   }
   setWide(stored("dotbox-wide", "0") === "1");
-  var keysOn = stored("dotbox-keys", "1") === "1";
-  window.DotBoxKeys = {
-    list: [["n", "next page"], ["p", "previous page"], ["m", "hide the menu"]],
-    on: function () { return keysOn; },
-    set: function (v) { keysOn = !!v; store("dotbox-keys", keysOn ? "1" : "0"); }
-  };
+  window.DotBoxKeys = { list: [["n", "next page"], ["p", "previous page"], ["m", "hide or show the menu"]] };
   function go(cls) { var a = document.querySelector(".pn a." + cls); if (a) location.href = a.href; }
   document.addEventListener("keydown", function (e) {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !keysOn) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     var t = e.target, tag = t && t.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
     if (document.querySelector("dialog[open]")) return;
