@@ -7293,7 +7293,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "init propose de faire confiance à l'adresse de la connexion SSH: voulu, pas encore codé",
       p: "Mathod95, le 7 décembre 2026: « Stop! On n'avait pas dit que par défaut on proposait d'activer le trust sur l'adresse IPv4 qui se connecte au serveur pendant l'init, avec un choix d'activer ou non? Je suis sûr qu'on en a parlé et qu'on voulait ce comportement! ».",
       reco: "Oui, c'est voulu: proposé par Claude en Q105 (29 novembre, une question à la fin de dotbox init, l'adresse SSH proposée et modifiable, la politique), repris par Mathod95 en Q134 (6 décembre: « pendant l'init [...] le SSH, lui, sera présent et proposé »), prévu dans le plan de 20.5. Mais pas codé: init.rs ne pose pas la question, et la feature de la Roadmap la donne comme reste à faire. #213 le dit (« Coming later: the same question at the end of dotbox init, No by default »). « No by default » (la réponse présélectionnée) vient de la proposition de Claude en Q105, jamais tranchée par Mathod95: à lui de dire Yes ou No par défaut, et quand la coder.",
-      refs: "Q105, Q134, 20.5, #213" }
+      refs: "Q105, Q134, 20.5, #213" },
+    { t: "La question de confiance de init: proposée, No par défaut",
+      p: "Mathod95, le 7 décembre 2026, sur D290: « On le propose! L'user décide si oui ou non! Par défaut non, car l'IP n'est peut-être pas fixe. Ça me semble logique: s'il y a un doute, on n'active pas un truc qui ne marchera pas, alors qu'un truc qui peut marcher, si on dit non, on peut toujours l'activer plus tard! ».",
+      reco: "Tranché: à la fin de dotbox init, la question propose de faire confiance à l'adresse de la connexion SSH (modifiable), la réponse présélectionnée est No. Une adresse qui n'est pas fixe ferait confiance à qui la reçoit ensuite. Plus tard: sudo dotbox trust add. #213 le dit déjà. À coder après les propositions (D286), la feature de la Roadmap la garde comme reste à faire.",
+      refs: "D290, Q105, D286" }
   ];
 
   var QUESTIONS = [
@@ -8546,7 +8550,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var HOME = {
     "23": [424, 425, 426, 427, 428, 429, 430, 431, 432, 433],
     "0": [1, 2, 3, 4, 5, 13, 28, 29, 44, 72, 114, 194, 195, 254, 299],
-    "11": [197, 198, 201, 202, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290],
+    "11": [197, 198, 201, 202, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291],
     "17": [291, 292, 293, 294, 295, 296, 297, 305, 306, 307, 308],
     "12": [196, 199, 200, 203, 204],
     "13": [205, 206, 207, 208, 209, 210, 211, 212, 219, 316, 458, 459],
