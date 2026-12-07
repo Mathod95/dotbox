@@ -60,18 +60,6 @@
 
 <article class="prose" data-l="en">
   <p class="app-links"><a href="https://github.com/wg-easy/wg-easy" target="_blank" rel="noopener">Source code ↗</a> <a href="https://wg-easy.github.io/wg-easy/" target="_blank" rel="noopener">Docs ↗</a> <a href="https://github.com/wg-easy/wg-easy/pkgs/container/wg-easy" target="_blank" rel="noopener">Official image ↗</a></p>
-  <div class="prop-old" data-prop="335" data-date="2026-12-06">
-  <div class="table-scroll"><table>
-    <tbody>
-      <tr><td>Address</td><td><code>https://wg-easy.example.com</code></td></tr>
-      <tr><td>Access</td><td>two_factor (Authelia: password, then a 6-digit code), then wg-easy's account</td></tr>
-      <tr><td>Image</td><td><code>ghcr.io/wg-easy/wg-easy:15.5.0</code></td></tr>
-      <tr><td>Published port</td><td><code>51820</code> over UDP, the VPN</td></tr>
-      <tr><td>Install</td><td><code>dotbox install wg-easy</code></td></tr>
-    </tbody>
-  </table></div>
-  </div>
-  <div class="prop-new" data-prop="335" data-date="2026-12-06">
   <div class="table-scroll"><table>
     <tbody>
       <tr><td>Address</td><td><code>https://wg-easy.example.com</code></td></tr>
@@ -81,23 +69,15 @@
       <tr><td>Install</td><td><code>dotbox install wg-easy</code></td></tr>
     </tbody>
   </table></div>
-  </div>
+
 
   <h2 id="en-what">What wg-easy does</h2>
-  <div class="prop-old" data-prop="336" data-date="2026-12-06">
-  <ul>
-    <li>It runs WireGuard, a fast and simple VPN, on your server.</li>
-    <li>Its web interface adds a device in one click: a QR code for your phone, a file for your computer.</li>
-    <li>A connected device goes through your server: it reaches the Internet, your server itself (SSH included), and the apps of the <code>dotbox</code> network.</li>
-  </ul>
-  </div>
-  <div class="prop-new" data-prop="336" data-date="2026-12-06">
   <ul>
     <li>It runs WireGuard, a fast and simple VPN, on your server.</li>
     <li>Its web interface adds a device in one click: a QR code for your phone, a file for your computer.</li>
     <li>A connected device goes through your server: it reaches the Internet, your server itself (SSH included), and your apps through Traefik, behind Authelia as from anywhere else, unless the device is trusted.</li>
   </ul>
-  </div>
+
   <div class="prop-old" data-prop="337" data-date="2026-12-06">
   <p>It is also the planned way to never get banned by CrowdSec: connections that come through the VPN do not go through the Internet.</p>
   </div>
