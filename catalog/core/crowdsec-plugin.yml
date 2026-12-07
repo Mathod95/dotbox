@@ -7,7 +7,7 @@ files:
   # La source du tag sur GitHub: le projet ne publie pas d'archive. L'adresse, l'empreinte et le
   # dossier suivent la version (tools/core_hashes.sh, catalog-hashes.yml).
   traefik-plugin:
-    version: v1.8.2
-    url: https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin/archive/refs/tags/v1.8.2.tar.gz
-    sha256: 8553b722bcd15f0c08bbf5aa1485660686b32033469b1f7c262b02358f3538cf
-    dir: crowdsec-bouncer-traefik-plugin-1.8.2
+    version: v1.8.3
+    url: https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin/archive/refs/tags/v1.8.3.tar.gz
+    sha256: 631db35b98e15944e1d49de07bbcbefb9dc000b1f2cdf2607d014344f51f9f09
+    dir: crowdsec-bouncer-traefik-plugin-1.8.3
