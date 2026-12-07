@@ -100,7 +100,9 @@ td:nth-child(2) { white-space: nowrap; }
 td:nth-child(2) code { color: var(--lit); }
 /* état de la commande: un point allumé (fait), jaune (en partie) ou éteint (à faire) */
 .st-col { width: 1%; padding-right: 0; }
-td.st-col { padding-top: 21px; }
+/* le point au milieu de la ligne de la commande, plus bas quand elle est dans un encadré bleu ou vert */
+td.st-col { padding-top: 14px; }
+tr.cmd-boxed td.st-col { padding-top: 47px; }
 .st { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #2a2a2a; }
 .st.done { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 .st.partial { background: var(--wip); box-shadow: 0 0 8px var(--wip); }
@@ -504,6 +506,7 @@ td .cmd-syn i, td .cmd-opts i { font-style: italic; color: var(--muted); }
           first.appendChild(box);
           for (var k = 2; k < tr_.children.length; k++) tr_.children[k].classList.add("prop-col");
         }
+        if (tr_.children[1].querySelector(".prop-old, .prop-new")) tr_.classList.add("cmd-boxed");
         tb.appendChild(tr_);
       });
     });
