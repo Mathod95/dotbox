@@ -249,7 +249,8 @@ def check_images():
 
 def sections(text):
     """Découpe un fichier de page en {LEDE, CONTENT, CSS, JS}."""
-    text = images(text)
+    # __DOTBOX_VERSION__: la dernière version publiée, pour les exemples (le MOTD, D257)
+    text = images(text).replace("__DOTBOX_VERSION__", latest_version())
     parts = re.split(r"<!-- (LEDE|CONTENT|CSS|JS) -->\n", text)
     return {parts[i]: parts[i + 1].strip("\n") for i in range(1, len(parts), 2)}
 

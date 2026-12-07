@@ -31,21 +31,13 @@ Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
   <p>Dot Box keeps a copy of what it changes, so turning the MOTD off puts Debian's message back.</p>
 
   <h2 id="how">How it works on Debian</h2>
-  <div class="prop-old" data-prop="306" data-date="2026-12-04">
-  <ul>
-    <li>At each SSH login, <code>pam_motd</code> runs the scripts in <code>/etc/update-motd.d/</code>, one after the other, as root. It does not run for <code>su</code>.</li>
-    <li>The login waits for them: a slow MOTD slows down every login. That is why some lines may come from a cache (see <a href="#live">Live or cached</a>).</li>
-    <li>Dot Box adds one script there, which runs <code>dotbox motd</code>.</li>
-  </ul>
-  </div>
-  <div class="prop-new" data-prop="306" data-date="2026-12-04">
   <ul>
     <li>Each login shell reads the scripts in <code>/etc/profile.d/</code>: an SSH login, <code>su -</code> and <code>sudo -i</code> alike. Dotbox adds one there, <code>dotbox-motd.sh</code>, so the message shows once per login, right after <code>su - &lt;user&gt;</code> too, without logging out.</li>
     <li>It only runs in an interactive terminal: <code>scp</code>, <code>rsync</code> and <code>ssh host command</code> never see it.</li>
     <li>The login waits for it: a slow MOTD slows down every login. That is why some lines may come from a cache (see <a href="#live">Live or cached</a>).</li>
     <li>Debian's own way, <code>pam_motd</code> and <code>/etc/update-motd.d/</code>, only runs at an SSH login, not for <code>su</code>. Dotbox no longer uses it.</li>
   </ul>
-  </div>
+
 
   <h2 id="styles">Styles</h2>
   <p>Four styles, with the same lines. <b>compact</b> is the default. The others are picked in <code>dotbox.yml</code>, or tried once with <code>dotbox motd --style &lt;style&gt;</code>. The colors and symbols are the ones of the rest of the CLI, the cliclack frame of <code>dotbox status</code> and <code>dotbox doctor</code>.</p>
@@ -67,7 +59,7 @@ Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
 <span class="c">└</span>  <span class="c">dotbox status · dotbox --help · https://dotbox.example.com</span></pre>
   </div>
   <div class="prop-new" data-prop="326" data-date="2026-12-06">
-  <pre><span class="c">┌</span>  Dot Box 0.0.6 · example.com
+  <pre><span class="c">┌</span>  Dotbox __DOTBOX_VERSION__ · example.com
 <span class="c">│</span>
 <span class="ok">◇</span>  System    Debian 13 · up 3 days · load 0.42
 <span class="ok">◇</span>  Memory    2.1 / 7.8 GiB
@@ -84,6 +76,7 @@ Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
 
   <h3 id="fastfetch">fastfetch</h3>
   <p>The 7 × 7 dot pictogram on the left, the lines on the right.</p>
+  <div class="prop-old" data-prop="351" data-date="2026-12-07">
   <pre><span class="ok">● ● ● ● ● ● ●</span>   Dot Box 0.0.6 · example.com
 <span class="ok">●           ●</span>   System    Debian 13 · up 3 days · load 0.42
 <span class="ok">●   ● ● ●   ●</span>   Memory    2.1 / 7.8 GiB
@@ -94,9 +87,24 @@ Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
                 CrowdSec  37 IPs banned in 24 h, 4 min ago
                 <span class="w">▲ 2 apps behind: dotbox update --all</span>
                 <span class="c">dotbox status · dotbox --help · https://dotbox.example.com</span></pre>
+  </div>
+  <div class="prop-new" data-prop="351" data-date="2026-12-07">
+  <pre><span class="ok">● ● ● ● ● ● ●</span>   Dotbox __DOTBOX_VERSION__ · example.com
+<span class="ok">●           ●</span>   System    Debian 13 · up 3 days · load 0.42
+<span class="ok">●   ● ● ●   ●</span>   Memory    2.1 / 7.8 GiB
+<span class="ok">●   ●   ●   ●</span>   Disks     / 12 % · /data 61 %
+<span class="ok">●   ● ● ●   ●</span>   Apps      14 running · 1 stopped (sonarr)
+<span class="ok">●           ●</span>   Doctor    nothing to report, 2 h ago
+<span class="ok">● ● ● ● ● ● ●</span>   Backup    1 h ago · 15 archives · 120 MB
+                Updates   2 h ago · 2 updated
+                CrowdSec  37 IPs banned in 24 h, 4 min ago
+                <span class="w">▲ 2 apps behind: dotbox update --all</span>
+                <span class="c">dotbox status · dotbox --help · https://dotbox.example.com</span></pre>
+  </div>
 
   <h3 id="banner">banner</h3>
   <p>« DOT BOX » in dot letters, the 5 × 7 font of the site's page titles, above the lines.</p>
+  <div class="prop-old" data-prop="352" data-date="2026-12-07">
   <pre><span class="ok">●●●●   ●●●  ●●●●●   ●●●●   ●●●  ●   ●
 ●   ● ●   ●   ●     ●   ● ●   ● ●   ●
 ●   ● ●   ●   ●     ●   ● ●   ●  ● ●
@@ -116,9 +124,33 @@ Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
 <span class="w">▲</span>  <span class="w">2 apps behind: dotbox update --all</span>
 
 <span class="c">dotbox status · dotbox --help · https://dotbox.example.com</span></pre>
+  </div>
+  <div class="prop-new" data-prop="352" data-date="2026-12-07">
+  <pre><span class="ok">●●●●   ●●●  ●●●●●   ●●●●   ●●●  ●   ●
+●   ● ●   ●   ●     ●   ● ●   ● ●   ●
+●   ● ●   ●   ●     ●   ● ●   ●  ● ●
+●   ● ●   ●   ●     ●●●●  ●   ●   ●
+●   ● ●   ●   ●     ●   ● ●   ●  ● ●
+●   ● ●   ●   ●     ●   ● ●   ● ●   ●
+●●●●   ●●●    ●     ●●●●   ●●●  ●   ●</span>
+__DOTBOX_VERSION__ · example.com
+
+<span class="ok">◇</span>  System    Debian 13 · up 3 days · load 0.42
+<span class="ok">◇</span>  Memory    2.1 / 7.8 GiB
+<span class="ok">◇</span>  Disks     / 12 % · /data 61 %
+<span class="ok">◇</span>  Apps      14 running · 1 stopped (sonarr)
+<span class="ok">◇</span>  Doctor    nothing to report, 2 h ago
+<span class="ok">◇</span>  Backup    1 h ago · 15 archives · 120 MB
+<span class="ok">◇</span>  Updates   2 h ago · 2 updated
+<span class="ok">◇</span>  CrowdSec  37 IPs banned in 24 h, 4 min ago
+<span class="w">▲</span>  <span class="w">2 apps behind: dotbox update --all</span>
+
+<span class="c">dotbox status · dotbox --help · https://dotbox.example.com</span></pre>
+  </div>
 
   <h3 id="ascii">ascii</h3>
   <p>The lines of <b>banner</b>, under « dotbox » in the <a href="https://patorjk.com/software/taag/#p=display&amp;f=Standard&amp;t=dotbox">Standard</a> figlet font. Only the logo changes: for a terminal whose font lacks the dots of <b>banner</b>.</p>
+  <div class="prop-old" data-prop="353" data-date="2026-12-07">
   <pre><span class="ok">     _       _   _
   __| | ___ | |_| |__   _____  __
  / _` |/ _ \| __| '_ \ / _ \ \/ /
@@ -136,6 +168,27 @@ Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
 <span class="w">▲</span>  <span class="w">2 apps behind: dotbox update --all</span>
 
 <span class="c">dotbox status · dotbox --help · https://dotbox.example.com</span></pre>
+  </div>
+  <div class="prop-new" data-prop="353" data-date="2026-12-07">
+  <pre><span class="ok">     _       _   _
+  __| | ___ | |_| |__   _____  __
+ / _` |/ _ \| __| '_ \ / _ \ \/ /
+| (_| | (_) | |_| |_) | (_) &gt;  &lt;
+ \__,_|\___/ \__|_.__/ \___/_/\_\</span>
+__DOTBOX_VERSION__ · example.com
+
+<span class="ok">◇</span>  System    Debian 13 · up 3 days · load 0.42
+<span class="ok">◇</span>  Memory    2.1 / 7.8 GiB
+<span class="ok">◇</span>  Disks     / 12 % · /data 61 %
+<span class="ok">◇</span>  Apps      14 running · 1 stopped (sonarr)
+<span class="ok">◇</span>  Doctor    nothing to report, 2 h ago
+<span class="ok">◇</span>  Backup    1 h ago · 15 archives · 120 MB
+<span class="ok">◇</span>  Updates   2 h ago · 2 updated
+<span class="ok">◇</span>  CrowdSec  37 IPs banned in 24 h, 4 min ago
+<span class="w">▲</span>  <span class="w">2 apps behind: dotbox update --all</span>
+
+<span class="c">dotbox status · dotbox --help · https://dotbox.example.com</span></pre>
+  </div>
 
 
   <h2 id="command">The command</h2>
@@ -153,18 +206,11 @@ Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
   <div class="prop-new" data-prop="250" data-date="2026-11-30">
   <p>It goes in the SERVER group of <code>dotbox --help</code>. The settings:</p>
   </div>
-  <div class="prop-old" data-prop="283" data-date="2026-11-30">
-  <pre><span class="c"># /opt/dotbox/dotbox.yml</span>
-motd:
-  enabled: true      <span class="c"># false: Debian's message comes back</span>
-  style: compact     <span class="c"># compact, fastfetch, banner or ascii (#148)</span></pre>
-  </div>
-  <div class="prop-new" data-prop="283" data-date="2026-11-30">
   <pre><span class="c"># /opt/dotbox/dotbox.yml</span>
 motd:
   enabled: true      <span class="c"># false: Debian's message comes back</span>
   style: compact     <span class="c"># compact, fastfetch, banner or ascii</span></pre>
-  </div>
+
 
   <h2 id="live">Live or cached</h2>
   <p>Some lines cost nothing to compute. Others take seconds, or need the Internet, and would slow down every login.</p>
@@ -182,20 +228,12 @@ motd:
     </tbody>
   </table></div>
   <p>Everything that is not cached is read at each login, without the network. The cached lines come from jobs that run elsewhere:</p>
-  <div class="prop-old" data-prop="284" data-date="2026-11-30">
-  <ul>
-    <li>Every night at 05:00, after the 04:00 backup, <code>dotbox-doctor.timer</code> runs <code>dotbox motd --refresh</code>: doctor, the catalog read again from GitHub, the latest release of Dot Box, the pending Debian updates, the CrowdSec bans, and the biggest folder of a disk above 90 %. It may start up to 15 minutes late, so that servers do not all reach GitHub at the same second.</li>
-    <li>The catalog is also read again by <code>dotbox update</code>, so the apps behind follow the last of the two.</li>
-    <li>The Dot Box service counts the CrowdSec bans every 10 minutes.</li>
-  </ul>
-  </div>
-  <div class="prop-new" data-prop="284" data-date="2026-11-30">
   <ul>
     <li>Every night at 05:00, after the 04:00 backup, <code>dotbox-doctor.timer</code> runs <code>dotbox motd --refresh</code>: doctor, the catalog read again from GitHub, the latest release of Dot Box, the pending Debian updates, the CrowdSec bans, and the biggest folder of a disk above 90 %. It may start up to 15 minutes late, so that servers do not all reach GitHub at the same second.</li>
     <li>The catalog is also read again by <code>dotbox update</code>, by <code>sudo dotbox init</code> and after a restore of <code>/opt/dotbox</code>. The apps behind follow the last reading.</li>
     <li>The Dot Box service counts the CrowdSec bans every 10 minutes.</li>
   </ul>
-  </div>
+
   <p>Each cached line says how old it is (« 2 h ago »), so old news never looks fresh. <code>dotbox motd --refresh</code> runs the cached checks now. A check that fails keeps its last value and its age.</p>
   <p>At login, the script gives <code>dotbox motd</code> 5 seconds: a Docker that no longer answers never blocks the connection. As root, <code>dotbox motd</code> works without the Dot Box service. Without <code>sudo</code>, it asks the service.</p>
 
@@ -208,10 +246,10 @@ motd:
       <tr><td>System</td><td>Debian's version, uptime, load</td><td>Always</td><td>The 5-minute load is above the number of CPUs</td></tr>
       <tr><td>Memory</td><td>Used and total, and swap when it is used</td><td>Always</td><td>Above 90 %</td></tr>
       <tr><td>Disks</td><td>Each file system once (often <code>/</code> and <code>/data</code>, <code>/opt</code> being on <code>/</code>)</td><td>Always</td><td>Above 90 %, with the biggest folder (cached)</td></tr>
-      <tr><td>Core</td><td><span class="prop-old" data-prop="200" data-date="2026-11-29">Traefik, Authelia, CrowdSec, the Dot Box service</span><span class="prop-new" data-prop="200" data-date="2026-11-29">Traefik, Authelia and its Redis, CrowdSec, the Dot Box service</span></td><td>When one is not running</td><td>Always, with <code>dotbox logs &lt;name&gt;</code></td></tr>
+      <tr><td>Core</td><td>Traefik, Authelia and its Redis, CrowdSec, the Dot Box service</td><td>When one is not running</td><td>Always, with <code>dotbox logs &lt;name&gt;</code></td></tr>
       <tr><td>Apps</td><td>Running, stopped on purpose (<code>dotbox stop</code>, in grey), others</td><td>Always</td><td>An app that should run does not, with <code>dotbox start &lt;app&gt;</code></td></tr>
       <tr><td>Doctor</td><td>The problems of its last run, and its age</td><td>Always</td><td>A problem, or a last run older than 2 days</td></tr>
-      <tr><td>Updates</td><td><span class="prop-old" data-prop="325" data-date="2026-12-06">Apps behind, a new Dot Box, Debian packages, a reboot asked for</span><span class="prop-new" data-prop="325" data-date="2026-12-06">Apps behind, a new Dotbox, Debian packages, a reboot asked for. And a line of its own for the last automatic app update: its age and how many apps it updated</span></td><td><span class="prop-old" data-prop="325" data-date="2026-12-06">When there is one</span><span class="prop-new" data-prop="325" data-date="2026-12-06">When there is one. The automatic update's line once one has run</span></td><td><span class="prop-old" data-prop="325" data-date="2026-12-06">Always, each with its command</span><span class="prop-new" data-prop="325" data-date="2026-12-06">Always, each with its command. The automatic update's line when an app was put back on its previous version or left out, with <code>dotbox doctor</code></span></td></tr>
+      <tr><td>Updates</td><td>Apps behind, a new Dotbox, Debian packages, a reboot asked for. And a line of its own for the last automatic app update: its age and how many apps it updated</td><td>When there is one. The automatic update's line once one has run</td><td>Always, each with its command. The automatic update's line when an app was put back on its previous version or left out, with <code>dotbox doctor</code></td></tr>
       <tr><td>Certificates</td><td>The closest expiry</td><td>When under 14 days</td><td>Always, with the subdomain</td></tr>
       <tr><td>Backup</td><td>The last backup</td><td>Once backups exist</td><td>Failed, or older than 2 days</td></tr>
       <tr><td>CrowdSec</td><td>IPs banned in the last 24 h</td><td>Always</td><td>Never (its state is in Core)</td></tr>
@@ -222,7 +260,7 @@ motd:
   <p>The <code>Last login</code> line printed by sshd stays as it is, under the message: Dot Box does not touch the SSH configuration on its own. The SSH hardening option may bring it into the message later.</p>
   </div>
   <div class="prop-new" data-prop="313" data-date="2026-12-04">
-  <p>The <code>Last login</code> line printed by sshd stays as it is, just above the message: Dotbox does not touch the SSH configuration on its own. The SSH hardening option may bring it into the message later.</p>
+  <p>The <code>Last login</code> line printed by sshd stays as it is, just above the message: Dotbox does not change it, not even with the SSH hardening (<code>ssh.hardened</code>).</p>
   </div>
 
   <div class="prop-old" data-prop="285" data-date="2026-11-30">
@@ -231,7 +269,7 @@ motd:
   </div>
   <div class="prop-new" data-prop="285" data-date="2026-11-30">
   <h2 id="never-shown">What it never shows</h2>
-  <p>Every account that logs in over SSH sees it. Passwords, keys and tokens never appear. It does show the versions of Dot Box and Debian, the domain, and the names of the apps that are stopped.</p>
+  <p>Only root and the members of the <code>dotbox</code> group see it, at each login shell (an SSH connection, <code>su -</code>, <code>sudo -i</code>): for any other account, the service refuses and nothing shows. Passwords, keys and tokens never appear. It does show the versions of Dotbox and Debian, the domain, and the names of the apps that are stopped.</p>
   </div>
 
   <h2 id="look">Look and width</h2>
