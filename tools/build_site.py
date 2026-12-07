@@ -25,6 +25,7 @@ import json
 import pathlib
 import re
 import shutil
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -176,8 +177,21 @@ def ukey(slug):
     return slug.upper().replace("-", "_")
 
 
+def images(text):
+    """__IMAGE_<app>__ devient l'image de catalog/<app>.yml (Q141): une page d'app suit son
+    manifest, que Renovate met à jour, sans qu'on réécrive la version à la main."""
+    def one(m):
+        f = ROOT / "catalog" / (m.group(1) + ".yml")
+        found = re.search(r"^image:\s*(\S+)", f.read_text(encoding="utf-8"), re.M) if f.exists() else None
+        if not found:
+            sys.exit("__IMAGE_" + m.group(1) + "__: no image: line in catalog/" + m.group(1) + ".yml")
+        return found.group(1)
+    return re.sub(r"__IMAGE_([a-z0-9-]+)__", one, text)
+
+
 def sections(text):
     """Découpe un fichier de page en {LEDE, CONTENT, CSS, JS}."""
+    text = images(text)
     parts = re.split(r"<!-- (LEDE|CONTENT|CSS|JS) -->\n", text)
     return {parts[i]: parts[i + 1].strip("\n") for i in range(1, len(parts), 2)}
 
