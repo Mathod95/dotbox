@@ -452,15 +452,21 @@ fn add(
 
 /// La question de la fin de dotbox init (D290, D291): faire confiance à l'adresse de la connexion
 /// SSH? No par défaut, l'adresse n'étant peut-être pas fixe. Oui: l'adresse proposée, modifiable,
-/// puis la politique, comme trust add. Rien sans terminal ni connexion SSH, ni quand un réseau est
-/// déjà de confiance. Rend l'adresse et la politique, à poser ensuite par add_home.
+/// puis la politique, comme trust add. Rien sans terminal ni connexion SSH, ni quand le réseau home
+/// existe déjà ou que l'adresse est déjà dans un réseau de confiance (une connexion depuis
+/// l'appareil VPN). Les autres réseaux, comme l'appareil VPN de wg-easy (D234), n'empêchent rien:
+/// les deux vont ensemble (D293). Rend l'adresse et la politique, à poser ensuite par add_home.
 pub fn ask_ssh(cfg: &Config) -> Result<Option<(String, String)>, String> {
-    if !prompt::is_terminal() || !list(cfg)?.is_empty() {
+    if !prompt::is_terminal() {
         return Ok(None);
     }
     let Some(ip) = ssh_address() else {
         return Ok(None);
     };
+    let nets = list(cfg)?;
+    if !should_offer(&nets, &ip) {
+        return Ok(None);
+    }
     let question = format!("Trust {ip}, the address you are connected from?");
     let hint = "the apps open without the Authelia login from it. No if this address can change: sudo dotbox trust add later";
     if !prompt::confirm(&question, hint)? {
@@ -478,6 +484,14 @@ pub fn ask_ssh(cfg: &Config) -> Result<Option<(String, String)>, String> {
         POLICY_CHOICES,
     )?;
     Ok(Some((address, policy)))
+}
+
+/// La question de init a-t-elle lieu d'être: pas de réseau home, et l'adresse dans aucun réseau.
+fn should_offer(nets: &[Network], ip: &str) -> bool {
+    !nets.iter().any(|n| n.name == HOME)
+        && !ip
+            .parse()
+            .is_ok_and(|a| nets.iter().any(|n| contains(&n.address, a)))
 }
 
 /// Le réseau de la maison, choisi à la fin de dotbox init: comme trust add, sans question.
@@ -660,6 +674,27 @@ mod tests {
         ));
         assert!(r.contains("- '10.8.0.2'\n      policy: 'bypass'"));
         assert_eq!(bypass_addresses(&nets), vec!["10.8.0.2".to_string()]);
+    }
+
+    #[test]
+    fn init_offers_home_next_to_the_vpn() {
+        let net = |name: &str, address: &str| Network {
+            name: name.into(),
+            address: address.into(),
+            policy: "bypass".into(),
+        };
+        let vpn = vec![net("trust", "10.8.0.2/32")];
+        // l'appareil VPN n'empêche pas la maison (D293)
+        assert!(should_offer(&[], "198.51.100.7"));
+        assert!(should_offer(&vpn, "198.51.100.7"));
+        // connecté depuis l'appareil VPN: déjà de confiance
+        assert!(!should_offer(&vpn, "10.8.0.2"));
+        // la maison existe déjà, ou l'adresse est dans une plage de confiance
+        assert!(!should_offer(&[net("home", "203.0.113.9")], "198.51.100.7"));
+        assert!(!should_offer(
+            &[net("office", "198.51.100.0/24")],
+            "198.51.100.7"
+        ));
     }
 
     #[test]
