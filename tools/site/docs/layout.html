@@ -179,6 +179,8 @@ html[lang="en"] .prop-new::before { content: "#" attr(data-prop) " · Added once
 .prose .prop-new pre .p { color: var(--accent); }
 span.prop-old, span.prop-new { display: inline-block; padding: 28px 12px 10px; margin: 4px 0; }
 span.prop-old::before, span.prop-new::before { top: 8px; left: 12px; font-size: 10px; }
+/* sur un point de liste: le texte suivi, pas en grille, le numéro ou la puce gardés */
+li.prop-old, li.prop-new { display: list-item; list-style-position: inside; margin: 8px 0; }
 /* dans un bloc de code: le bleu au-dessus du vert, les longues lignes à la ligne, la suite du bloc dessous */
 pre > span.prop-old, pre > span.prop-new { display: block; margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 /* dans une case étroite (une valeur par défaut): seulement le numéro, pour ne pas cacher la valeur */
