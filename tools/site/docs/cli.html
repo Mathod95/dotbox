@@ -47,15 +47,15 @@
 </tbody></table></div>
     </div>
     <div class="prop-new" data-prop="346FINAL">
-    <p class="m346-cap">FINAL: today's table, the changes chosen from A to D coming in one at a time. So far: the example in a small terminal line under the command, as in B, so no Example column.</p>
+    <p class="m346-cap">FINAL: today's table, the changes chosen from A to D coming in one at a time. So far: the example in a small terminal line under the command, as in B, so no Example column. The placeholders in italics, as in C.</p>
     <div class="m346-wrap"><table class="m346">
 <thead><tr><th class="st-col"></th><th>Command</th><th>What it does</th></tr></thead><tbody>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code><span class="sudo">sudo</span> dotbox init [--domain &lt;domain&gt;] [--user &lt;name&gt;] [--ca &lt;ca&gt;] [--verbose]</code><span class="m346-term"><b>$</b> sudo dotbox init --domain example.com</span></td><td>Prepare the server: checks, catalog, your user, Docker, Traefik, Authelia, CrowdSec and the Dotbox service.</td></tr>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code>dotbox install &lt;app&gt;... [--access &lt;level&gt;] [--auto-update] [--vpn-device &lt;name&gt; [--vpn-policy &lt;policy&gt;]] [--verbose]</code><span class="m346-term"><b>$</b> dotbox install sonarr</span></td><td>Install apps from the catalog, behind Traefik and Authelia.</td></tr>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code>dotbox restart &lt;app&gt;</code><span class="m346-term"><b>$</b> dotbox restart radarr</span></td><td>Restart an app, and remove the mark left by stop. With sudo, also a container of the core.</td></tr>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code>dotbox logs &lt;app&gt; [-f] [--tail &lt;n&gt;]</code><span class="m346-term"><b>$</b> dotbox logs radarr --tail 3</span></td><td>An app's logs, or those of traefik, authelia, crowdsec.</td></tr>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code><span class="sudo">sudo</span> dotbox exec &lt;app&gt; -- &lt;command&gt;</code><span class="m346-term"><b>$</b> sudo dotbox exec radarr -- ls /data/media</span></td><td>Run a command in an app's container, or a shell without a command.</td></tr>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code><span class="sudo">sudo</span> dotbox trust add|list|remove [&lt;name&gt;] [&lt;address&gt;] [--policy bypass|one_factor]</code><span class="m346-term"><b>$</b> sudo dotbox trust add home</span></td><td>Trusted networks, from where the apps open without Authelia.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code class="m346-it"><span class="sudo">sudo</span> dotbox init [--domain <i>&lt;domain&gt;</i>] [--user <i>&lt;name&gt;</i>] [--ca <i>&lt;ca&gt;</i>] [--verbose]</code><span class="m346-term"><b>$</b> sudo dotbox init --domain example.com</span></td><td>Prepare the server: checks, catalog, your user, Docker, Traefik, Authelia, CrowdSec and the Dotbox service.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code class="m346-it">dotbox install <i>&lt;app&gt;</i>... [--access <i>&lt;level&gt;</i>] [--auto-update] [--vpn-device <i>&lt;name&gt;</i> [--vpn-policy <i>&lt;policy&gt;</i>]] [--verbose]</code><span class="m346-term"><b>$</b> dotbox install sonarr</span></td><td>Install apps from the catalog, behind Traefik and Authelia.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code class="m346-it">dotbox restart <i>&lt;app&gt;</i></code><span class="m346-term"><b>$</b> dotbox restart radarr</span></td><td>Restart an app, and remove the mark left by stop. With sudo, also a container of the core.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code class="m346-it">dotbox logs <i>&lt;app&gt;</i> [-f] [--tail <i>&lt;n&gt;</i>]</code><span class="m346-term"><b>$</b> dotbox logs radarr --tail 3</span></td><td>An app's logs, or those of traefik, authelia, crowdsec.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code class="m346-it"><span class="sudo">sudo</span> dotbox exec <i>&lt;app&gt;</i> -- <i>&lt;command&gt;</i></code><span class="m346-term"><b>$</b> sudo dotbox exec radarr -- ls /data/media</span></td><td>Run a command in an app's container, or a shell without a command.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code class="m346-it"><span class="sudo">sudo</span> dotbox trust add|list|remove [<i>&lt;name&gt;</i>] [<i>&lt;address&gt;</i>] [--policy bypass|one_factor]</code><span class="m346-term"><b>$</b> sudo dotbox trust add home</span></td><td>Trusted networks, from where the apps open without Authelia.</td></tr>
 </tbody></table></div>
     </div>
     <div class="table-scroll">
@@ -171,6 +171,7 @@ table.m346 td.m346-cmd.m346-nowrap { max-width: none; }
 .m346-term b { color: var(--accent); font-weight: 500; }
 .m346-syn { display: block; font-family: var(--mono); font-size: 14px; color: var(--lit); }
 .m346-syn i { color: var(--muted); }
+code.m346-it i, td:nth-child(2) code.m346-it i { font-style: italic; color: var(--muted); }
 .m346-run { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); font-family: var(--mono); font-size: 13px; color: var(--accent); }
 .m346-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .m346-opts code { font-size: 12px; color: var(--label) !important; }
