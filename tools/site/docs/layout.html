@@ -208,6 +208,16 @@ li > span.prop-old, td > span.prop-old { margin-bottom: 8px; }
 .keys dd { margin: 0; font-size: 15px; }
 .keys label { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
 .keys .close { margin-top: 18px; }
+/* #355: le bouton des raccourcis, quatre places à comparer (A en haut, B dans le menu, C près de Suivant, D flottant) */
+.keys-btn { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font: inherit; font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--label); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; }
+.keys-btn:hover { color: var(--lit); border-color: var(--accent); }
+.keys-btn kbd { font-family: var(--mono); font-size: 11px; letter-spacing: 0; text-transform: none; color: var(--muted); padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); }
+.top .keys-btn { border-color: transparent; }
+.keys-side { justify-self: start; }
+.pn .keys-mid { align-self: center; margin: 0 auto; }
+.keys-float { position: fixed; right: 24px; bottom: 24px; z-index: 20; }
+.keys-float .keys-btn { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; background: var(--panel); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+.keys-float .keys-btn kbd { border: 0; background: transparent; color: var(--lit); font-size: 15px; padding: 0; }
 
 @media (max-width: 900px) {
   .layout.wide { grid-template-columns: minmax(0, 1fr); }
@@ -232,6 +242,7 @@ __PAGE_CSS__
       <a class="ext" href="__GS__"__GS_TARGET__ aria-current="page">Docs</a>
       <a class="ext" href="__ROADMAP__"__ROADMAP_TARGET__>Roadmap</a>
       <a class="ext" href="__RELEASES__"__RELEASES_TARGET__>Releases</a>
+      <span class="prop-new mini" data-prop="355A" data-date="2026-12-07"><button class="keys-btn" type="button" aria-label="Keyboard shortcuts"><span>Shortcuts</span><kbd>?</kbd></button></span>
       <a class="ext gh github" href="https://github.com/Mathod95/dotbox" target="_blank" rel="noopener" aria-label="GitHub" title="github.com/Mathod95/dotbox"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
       <a class="ext gh discord" href="https://discord.gg/U6WVx2cRqM" target="_blank" rel="noopener" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a>
     </div>
@@ -239,6 +250,7 @@ __PAGE_CSS__
 
   <div class="layout">
     <nav class="side" id="docSide" aria-label="Documentation">
+      <span class="prop-new mini keys-side" data-prop="355B" data-date="2026-12-07"><button class="keys-btn" type="button" aria-label="Keyboard shortcuts"><span>Shortcuts</span><kbd>?</kbd></button></span>
 __NAV__
     </nav>
 
@@ -253,8 +265,10 @@ __LEDE__
 __CONTENT__
 
 __PN__
+      <span class="prop-new mini keys-mid" data-prop="355C" data-date="2026-12-07" id="keysMid"><button class="keys-btn" type="button" aria-label="Keyboard shortcuts"><kbd>n</kbd><kbd>p</kbd><span>Shortcuts</span><kbd>?</kbd></button></span>
     </main>
   </div>
+  <span class="prop-new mini keys-float" data-prop="355D" data-date="2026-12-07"><button class="keys-btn" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><kbd>?</kbd></button></span>
 
   <dialog class="keys" id="keys" aria-labelledby="keysTitle">
     <h2 id="keysTitle"><span data-l="fr">Raccourcis clavier</span><span data-l="en">Keyboard shortcuts</span></h2>
@@ -396,6 +410,10 @@ __PN__
   keysOn.checked = stored("dotbox-keys", "1") === "1";
   keysOn.addEventListener("change", function () { store("dotbox-keys", keysOn.checked ? "1" : "0"); });
   function openKeys() { if (keys.showModal) keys.showModal(); else keys.setAttribute("open", ""); }
+  document.querySelectorAll(".keys-btn").forEach(function (b) { b.addEventListener("click", openKeys); });
+  // #355C: entre Précédent et Suivant
+  var mid = document.getElementById("keysMid"), pn = document.querySelector(".pn");
+  if (mid && pn) pn.insertBefore(mid, pn.querySelector("a.next"));
   function go(cls) { var a = document.querySelector(".pn a." + cls); if (a) location.href = a.href; }
   document.addEventListener("keydown", function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !keysOn.checked) return;
