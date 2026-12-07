@@ -102,48 +102,23 @@
 │   ├── movies/               <span class="c"># Radarr: Movie Name (2024)/</span>
 │   └── tv/                   <span class="c"># Sonarr: Show Name/Season 01/</span>
 └── sync/                     <span class="c"># Syncthing's files</span></pre>
-  <div class="prop-old" data-prop="359" data-date="2026-12-07">
-  <p>Each folder is created by the install of the app that uses it, owned by your user.</p>
-  </div>
-  <div class="prop-new" data-prop="359" data-date="2026-12-07">
-  <p><ins><code>dotbox install</code> creates <code>/data</code>, <code>torrents</code> and <code>media</code> for the first app that uses <code>/data</code>, then the folder each app asks for (<code>media/movies</code> for Radarr)</ins>, owned by your user.</p>
-  </div>
+  <p><code>dotbox install</code> creates <code>/data</code>, <code>torrents</code> and <code>media</code> for the first app that uses <code>/data</code>, then the folder each app asks for (<code>media/movies</code> for Radarr), owned by your user.</p>
 
-  <div class="prop-old" data-prop="360" data-date="2026-12-07">
-  <p><code>torrents</code> and <code>media</code> are on the same filesystem: Radarr and Sonarr import with hardlinks, so the file keeps seeding without taking twice the space.</p>
-  </div>
-  <div class="prop-new" data-prop="360" data-date="2026-12-07">
-  <p><code>torrents</code> and <code>media</code> <ins>must be</ins> on the same filesystem: Radarr and Sonarr import with hardlinks, so the file keeps seeding without taking twice the space. <ins><code>dotbox install</code> checks it, and stops if they are not.</ins></p>
-  </div>
-  <div class="prop-old" data-prop="361" data-date="2026-12-07">
-  <p class="note"><b>A separate disk for /data</b>: mount the whole disk on <code>/data</code>, never <code>torrents</code> and <code>media</code> on two different disks, or every import becomes a copy.</p>
-  </div>
+
+  <p><code>torrents</code> and <code>media</code> must be on the same filesystem: Radarr and Sonarr import with hardlinks, so the file keeps seeding without taking twice the space. <code>dotbox install</code> checks it, and stops if they are not.</p>
+
 
   <h2 id="en-containers">Inside containers</h2>
-  <div class="prop-old" data-prop="362" data-date="2026-12-07">
   <div class="table-scroll"><table>
-    <thead><tr><th>App</th><th>Paths</th><th>Role</th></tr></thead>
+    <thead><tr><th>App</th><th>Mounted</th><th>Role</th></tr></thead>
     <tbody>
-      <tr><td>qBittorrent</td><td><code>/data/torrents</code></td><td>Downloads, one folder per category</td></tr>
-      <tr><td>Radarr</td><td><code>/data/torrents/movies</code> → <code>/data/media/movies</code></td><td>Movie imports</td></tr>
-      <tr><td>Sonarr</td><td><code>/data/torrents/tv</code> → <code>/data/media/tv</code></td><td>TV imports</td></tr>
-      <tr><td>Jellyfin, Plex</td><td><code>/data/media</code></td><td>Libraries</td></tr>
+      <tr><td>qBittorrent</td><td><code>/data</code></td><td>Downloads in <code>/data/torrents</code></td></tr>
+      <tr><td>Radarr</td><td><code>/data</code></td><td>Movies in <code>/data/media/movies</code></td></tr>
+      <tr><td>Sonarr</td><td><code>/data</code></td><td>TV shows in <code>/data/media/tv</code></td></tr>
+      <tr><td>Jellyfin, Plex</td><td><code>/data/media</code>, read-only</td><td>Libraries</td></tr>
       <tr><td>Syncthing</td><td><code>/data/sync</code></td><td>Synchronized files</td></tr>
       <tr><td>Most apps</td><td><code>/opt/&lt;app&gt;/config</code> → <code>/config</code></td><td>Its configuration. Each app's page gives its exact folders</td></tr>
     </tbody>
   </table></div>
-  </div>
-  <div class="prop-new" data-prop="362" data-date="2026-12-07">
-  <div class="table-scroll"><table>
-    <thead><tr><th>App</th><th><ins>Mounted</ins></th><th>Role</th></tr></thead>
-    <tbody>
-      <tr><td>qBittorrent</td><td><ins><code>/data</code></ins></td><td>Downloads<ins> in <code>/data/torrents</code></ins></td></tr>
-      <tr><td>Radarr</td><td><ins><code>/data</code></ins></td><td><ins>Movies in <code>/data/media/movies</code></ins></td></tr>
-      <tr><td>Sonarr</td><td><ins><code>/data</code></ins></td><td><ins>TV shows in <code>/data/media/tv</code></ins></td></tr>
-      <tr><td>Jellyfin, Plex</td><td><code>/data/media</code><ins>, read-only</ins></td><td>Libraries</td></tr>
-      <tr><td>Syncthing</td><td><code>/data/sync</code></td><td>Synchronized files</td></tr>
-      <tr><td>Most apps</td><td><code>/opt/&lt;app&gt;/config</code> → <code>/config</code></td><td>Its configuration. Each app's page gives its exact folders</td></tr>
-    </tbody>
-  </table></div>
-  </div>
+
 </article>
