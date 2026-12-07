@@ -18,37 +18,9 @@
 
   <section class="sec" aria-labelledby="cli-cmds">
     <h2 id="cli-cmds" data-i18n="allCmds"></h2>
-    <div class="prop-old" data-prop="346">
-    <p class="m346-cap">Today: four columns, the command never wraps. The long line of <code>install</code> widens the Command column, and the other two end up squeezed on the right.</p>
-    <div class="m346-wrap"><table class="m346"><thead><tr><th class="st-col"></th><th>Command</th><th>What it does</th><th>Example</th></tr></thead><tbody><tr><td class="st-col"><span class="st done"></span></td><td class="m346-nowrap"><code><span class="sudo">sudo</span> dotbox init [--domain &lt;domain&gt;] [--user &lt;name&gt;] [--ca &lt;ca&gt;] [--verbose]</code></td><td>Prepare the server: checks, catalog, your user, Docker, Traefik, Authelia, CrowdSec and the Dotbox service.</td><td><code><span class="sudo">sudo</span> dotbox init --domain example.com</code></td></tr><tr><td class="st-col"><span class="st done"></span></td><td class="m346-nowrap"><code>dotbox install &lt;app&gt;... [--access &lt;level&gt;] [--auto-update] [--vpn-device &lt;name&gt; [--vpn-policy &lt;policy&gt;]] [--verbose]</code></td><td>Install apps from the catalog, behind Traefik and Authelia.</td><td><code>dotbox install sonarr</code></td></tr><tr><td class="st-col"><span class="st done"></span></td><td class="m346-nowrap"><code>dotbox restart &lt;app&gt;</code></td><td>Restart an app, and remove the mark left by stop. With sudo, also a container of the core.</td><td><code>dotbox restart radarr</code></td></tr><tr><td class="st-col"><span class="st done"></span></td><td class="m346-nowrap"><code>dotbox logs &lt;app&gt; [-f] [--tail &lt;n&gt;]</code></td><td>An app's logs, or those of traefik, authelia, crowdsec.</td><td><code>dotbox logs radarr --tail 3</code></td></tr><tr><td class="st-col"><span class="st done"></span></td><td class="m346-nowrap"><code><span class="sudo">sudo</span> dotbox exec &lt;app&gt; -- &lt;command&gt;</code></td><td>Run a command in an app's container, or a shell without a command.</td><td><code><span class="sudo">sudo</span> dotbox exec radarr -- ls /data/media</code></td></tr><tr><td class="st-col"><span class="st done"></span></td><td class="m346-nowrap"><code><span class="sudo">sudo</span> dotbox trust add|list|remove [&lt;name&gt;] [&lt;address&gt;] [--policy bypass|one_factor]</code></td><td>Trusted networks, from where the apps open without Authelia.</td><td><code><span class="sudo">sudo</span> dotbox trust add home</code></td></tr></tbody></table></div>
-    </div>
-    <div class="prop-new" data-prop="346D">
-    <p class="m346-cap">D: the options folded: the command stays short, its options as small chips underneath, then the example after a small <small>e.g.</small>.</p>
-    <div class="m346-wrap"><table class="m346">
-<thead><tr><th class="st-col"></th><th>Command</th><th>What it does</th></tr></thead><tbody>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="sudo">sudo</span> <span class="nw">dotbox</span> <span class="nw">init</span> <span class="nw">[options]</span></code><span class="m346-opts"><code>--domain &lt;domain&gt;</code><code>--user &lt;name&gt;</code><code>--ca &lt;ca&gt;</code><code>--verbose</code></span><span class="m346-eg"><small>e.g.</small> <code class="m346-ex"><span class="sudo">sudo</span> dotbox init --domain example.com</code></span></td><td>Prepare the server: checks, catalog, your user, Docker, Traefik, Authelia, CrowdSec and the Dotbox service.</td></tr>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="nw">dotbox</span> <span class="nw">install</span> <span class="nw">&lt;app&gt;...</span> <span class="nw">[options]</span></code><span class="m346-opts"><code>--access &lt;level&gt;</code><code>--auto-update</code><code>--vpn-device &lt;name&gt;</code><code>--vpn-policy &lt;policy&gt;</code><code>--verbose</code></span><span class="m346-eg"><small>e.g.</small> <code class="m346-ex">dotbox install sonarr</code></span></td><td>Install apps from the catalog, behind Traefik and Authelia.</td></tr>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="nw">dotbox</span> <span class="nw">restart</span> <span class="nw">&lt;app&gt;</span></code><span class="m346-eg"><small>e.g.</small> <code class="m346-ex">dotbox restart radarr</code></span></td><td>Restart an app, and remove the mark left by stop. With sudo, also a container of the core.</td></tr>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="nw">dotbox</span> <span class="nw">logs</span> <span class="nw">&lt;app&gt;</span> <span class="nw">[options]</span></code><span class="m346-opts"><code>-f</code><code>--tail &lt;n&gt;</code></span><span class="m346-eg"><small>e.g.</small> <code class="m346-ex">dotbox logs radarr --tail 3</code></span></td><td>An app's logs, or those of traefik, authelia, crowdsec.</td></tr>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="sudo">sudo</span> <span class="nw">dotbox</span> <span class="nw">exec</span> <span class="nw">&lt;app&gt;</span> <span class="nw">--</span> <span class="nw">&lt;command&gt;</span></code><span class="m346-eg"><small>e.g.</small> <code class="m346-ex"><span class="sudo">sudo</span> dotbox exec radarr -- ls /data/media</code></span></td><td>Run a command in an app's container, or a shell without a command.</td></tr>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="sudo">sudo</span> <span class="nw">dotbox</span> <span class="nw">trust</span> <span class="nw">add|list|remove</span> <span class="nw">[&lt;name&gt;]</span> <span class="nw">[options]</span></code><span class="m346-opts"><code>&lt;address&gt;</code><code>--policy bypass|one_factor</code></span><span class="m346-eg"><small>e.g.</small> <code class="m346-ex"><span class="sudo">sudo</span> dotbox trust add home</code></span></td><td>Trusted networks, from where the apps open without Authelia.</td></tr>
-</tbody></table></div>
-    </div>
-    <div class="prop-new" data-prop="346FINAL">
-    <p class="m346-cap">FINAL: today's table, the changes chosen from A to D coming in one at a time. So far: the example in a small terminal line under the command, as in B, so no Example column. The placeholders in italics. The options folded, as in D: the command stays short, its options as small chips underneath, then the example.</p>
-    <div class="m346-wrap"><table class="m346">
-<thead><tr><th class="st-col"></th><th>Command</th><th>What it does</th></tr></thead><tbody>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code class="m346-it"><span class="sudo">sudo</span> dotbox init [options]</code><span class="m346-opts"><code class="m346-it">--domain <i>&lt;domain&gt;</i></code><code class="m346-it">--user <i>&lt;name&gt;</i></code><code class="m346-it">--ca <i>&lt;ca&gt;</i></code><code class="m346-it">--verbose</code></span><span class="m346-term"><b>$</b> sudo dotbox init --domain example.com</span></td><td>Prepare the server: checks, catalog, your user, Docker, Traefik, Authelia, CrowdSec and the Dotbox service.</td></tr>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code class="m346-it">dotbox install <i>&lt;app&gt;</i>... [options]</code><span class="m346-opts"><code class="m346-it">--access <i>&lt;level&gt;</i></code><code class="m346-it">--auto-update</code><code class="m346-it">--vpn-device <i>&lt;name&gt;</i></code><code class="m346-it">--vpn-policy <i>&lt;policy&gt;</i></code><code class="m346-it">--verbose</code></span><span class="m346-term"><b>$</b> dotbox install sonarr</span></td><td>Install apps from the catalog, behind Traefik and Authelia.</td></tr>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code class="m346-it">dotbox restart <i>&lt;app&gt;</i></code><span class="m346-term"><b>$</b> dotbox restart radarr</span></td><td>Restart an app, and remove the mark left by stop. With sudo, also a container of the core.</td></tr>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code class="m346-it">dotbox logs <i>&lt;app&gt;</i> [options]</code><span class="m346-opts"><code class="m346-it">-f</code><code class="m346-it">--tail <i>&lt;n&gt;</i></code></span><span class="m346-term"><b>$</b> dotbox logs radarr --tail 3</span></td><td>An app's logs, or those of traefik, authelia, crowdsec.</td></tr>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code class="m346-it"><span class="sudo">sudo</span> dotbox exec <i>&lt;app&gt;</i> -- <i>&lt;command&gt;</i></code><span class="m346-term"><b>$</b> sudo dotbox exec radarr -- ls /data/media</span></td><td>Run a command in an app's container, or a shell without a command.</td></tr>
-<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd m346-nowrap"><code class="m346-it"><span class="sudo">sudo</span> dotbox trust add|list|remove [<i>&lt;name&gt;</i>] [options]</code><span class="m346-opts"><code class="m346-it"><i>&lt;address&gt;</i></code><code class="m346-it">--policy bypass|one_factor</code></span><span class="m346-term"><b>$</b> sudo dotbox trust add home</span></td><td>Trusted networks, from where the apps open without Authelia.</td></tr>
-</tbody></table></div>
-    </div>
     <div class="table-scroll">
       <table>
-        <thead><tr><th scope="col" class="st-col"><span class="sr" data-i18n="colState"></span></th><th scope="col" data-i18n="colCmd"></th><th scope="col" data-i18n="colWhat"></th><th scope="col" data-i18n="colEx"></th></tr></thead>
+        <thead><tr><th scope="col" class="st-col"><span class="sr" data-i18n="colState"></span></th><th scope="col" data-i18n="colCmd"></th><th scope="col" data-i18n="colWhat"></th></tr></thead>
         <tbody id="cmdTable"></tbody>
       </table>
     </div>
@@ -137,32 +109,14 @@ td.st-col { padding-top: 21px; }
 .term-prop { margin-bottom: 14px; }
 .term-prop .prompt { margin-bottom: 10px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-td:last-child code { color: var(--label); }
 
-/* #346: les variantes du tableau, montrées sur 5 lignes */
-.m346-cap { margin: 0; color: var(--label); font-size: 14px; }
-.m346-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-table.m346 { min-width: 0; }
-table.m346 td, table.m346 th { padding: 12px 14px; }
-table.m346 td:nth-child(2) { white-space: normal; }
-table.m346 td.m346-nowrap { white-space: nowrap; }
-.m346-cmd { min-width: 300px; max-width: 520px; }
-table.m346 td.m346-cmd.m346-nowrap { max-width: none; }
-.m346-cmd.m346-nowrap > code:first-child { white-space: nowrap; }
-.m346-cmd > code:first-child { white-space: normal; }
-.m346-cmd .nw { white-space: nowrap; }
-.m346-syn .sudo { color: var(--accent); font-weight: 600; }
-.m346-eg { display: block; margin-top: 8px; }
-.m346-eg small { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
-.m346-eg code.m346-ex, td:nth-child(2) .m346-eg code.m346-ex { color: var(--accent); background: transparent; border: 1px dashed #134a36; }
-.m346-term { display: block; margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #050505; border: 1px solid var(--line); font-family: var(--mono); font-size: 13px; color: var(--label); white-space: pre-wrap; }
-.m346-term b { color: var(--accent); font-weight: 500; }
-.m346-syn { display: block; font-family: var(--mono); font-size: 14px; color: var(--lit); }
-.m346-syn i { color: var(--muted); }
-code.m346-it i, td:nth-child(2) code.m346-it i { font-style: italic; color: var(--muted); }
-.m346-run { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); font-family: var(--mono); font-size: 13px; color: var(--accent); }
-.m346-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.m346-opts code { font-size: 12px; color: var(--label) !important; }
+/* #346: la commande courte, ses options repliées en puces, les valeurs à remplacer en italique, l'exemple dans une ligne de terminal sous la commande (plus de colonne Example) */
+td .cmd-syn i, td .cmd-opts i { font-style: italic; color: var(--muted); }
+.cmd-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; white-space: normal; }
+.cmd-opts code { font-size: 12px; color: var(--label) !important; }
+.cmd-ex { display: block; margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #050505; border: 1px solid var(--line); font-family: var(--mono); font-size: 13px; color: var(--label); white-space: pre-wrap; }
+.cmd-ex b { color: var(--accent); font-weight: 500; }
+.cmd-block { display: block; }
 
 /* 5 · étapes + note */
 .steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; counter-reset: st; }
@@ -401,23 +355,6 @@ code.m346-it i, td:nth-child(2) code.m346-it i { font-style: italic; color: var(
   // Propositions (blue/green, comme les autres pages): une commande qui porte « prop » (numéro) et
   // « was » (anciennes valeurs) s'affiche dans le tableau avec l'ancien texte en bleu et le nouveau
   // en vert. Le terminal garde l'ancien texte tant que la proposition n'est pas validée.
-  // « sudo » en vert devant les commandes qui en ont besoin. Proposition #45: tant que SUDO_PROP vaut 45,
-  // le tableau montre l'ancien texte (sans sudo) en bleu et le nouveau en vert, le terminal garde l'ancien.
-  var SUDO_PROP = null;   // numéro de la proposition en cours sur le sudo, null quand il n'y en a pas
-  function sudoCode(text, withSudo) {
-    var code = el("code");
-    if (withSudo) { code.appendChild(el("span", "sudo", "sudo")); code.appendChild(document.createTextNode(" ")); }
-    code.appendChild(document.createTextNode(text)); return code;
-  }
-  function sudoCell(c, text) {
-    var td = el("td");
-    if (!c.sudo) { td.appendChild(sudoCode(text, false)); return td; }
-    if (!SUDO_PROP || c.added) { td.appendChild(sudoCode(text, true)); return td; }
-    var o = el("span", "prop-old"), n = el("span", "prop-new");
-    o.setAttribute("data-prop", SUDO_PROP); n.setAttribute("data-prop", SUDO_PROP);
-    o.appendChild(sudoCode(text, false)); n.appendChild(sudoCode(text, true));
-    td.appendChild(o); td.appendChild(n); return td;
-  }
   function cur(c, k) { return c.was && k in c.was ? c.was[k] : c[k]; }
   // une cellule avec l'ancien contenu en bleu et le nouveau en vert
   function pair(oldNode, newNode, num) {
@@ -479,7 +416,7 @@ code.m346-it i, td:nth-child(2) code.m346-it i { font-style: italic; color: var(
     screen.appendChild(ul);
   }
   function example(ex, out, sudo, into) {
-    into.appendChild(prompt((sudo && !SUDO_PROP ? "sudo " : "") + ex));
+    into.appendChild(prompt((sudo ? "sudo " : "") + ex));
     var ul = el("ul", "out");
     out.forEach(function (l) {
       if (!Array.isArray(l[1])) { ul.appendChild(el("li", l[0], l[1])); return; }
@@ -504,10 +441,49 @@ code.m346-it i, td:nth-child(2) code.m346-it i { font-style: italic; color: var(
   }
 
   // ---------- 4 · tableau : un groupe par bloc, une ligne par commande
+  // #346: les groupes entre crochets qui commencent par « - » (les options) sortent de la commande,
+  // qui garde « [options] », et deviennent des puces dessous; un groupe dans un groupe donne sa propre puce
+  function splitArgs(args) {
+    var keep = [], opts = [], depth = 0, tok = "";
+    function flush() { if (!tok.trim()) { tok = ""; return; } var x = tok.trim(); tok = "";
+      if (x.charAt(0) === "[" && x.slice(1).trim().charAt(0) === "-") unfold(x.slice(1, -1).trim()); else keep.push(x); }
+    function unfold(inner) {
+      var i = inner.indexOf("["); if (i < 0) { opts.push(inner); return; }
+      opts.push(inner.slice(0, i).trim()); unfold(inner.slice(i + 1, inner.lastIndexOf("]")).trim());
+    }
+    for (var k = 0; k < (args || "").length; k++) {
+      var ch = args.charAt(k);
+      if (ch === "[") depth++; else if (ch === "]") depth--;
+      if (ch === " " && depth === 0) flush(); else tok += ch;
+    }
+    flush();
+    if (opts.length) keep.push("[options]");
+    return { cmd: keep.join(" "), opts: opts };
+  }
+  // les valeurs à remplacer (<app>, <name>...) en italique
+  function italic(text, into) {
+    text.split(/(<[^>]+>)/).forEach(function (part) {
+      if (!part) return;
+      if (part.charAt(0) === "<") into.appendChild(el("i", "", part)); else into.appendChild(document.createTextNode(part));
+    });
+    return into;
+  }
+  function cmdBlock(name, args, ex, sudo) {
+    var box = el("span", "cmd-block"), sp = splitArgs(args), code = el("code", "cmd-syn");
+    if (sudo) { code.appendChild(el("span", "sudo", "sudo")); code.appendChild(document.createTextNode(" ")); }
+    italic("dotbox " + name + (sp.cmd ? " " + sp.cmd : ""), code); box.appendChild(code);
+    if (sp.opts.length) {
+      var o = el("span", "cmd-opts");
+      sp.opts.forEach(function (x) { o.appendChild(italic(x, el("code"))); });
+      box.appendChild(o);
+    }
+    if (ex) { var e = el("span", "cmd-ex"); e.appendChild(el("b", "", "$")); e.appendChild(document.createTextNode(" " + (sudo ? "sudo " : "") + ex)); box.appendChild(e); }
+    return box;
+  }
   function table() {
     var tb = document.getElementById("cmdTable"); tb.innerHTML = "";
     GROUPS.forEach(function (g) {
-      var hr = el("tr"), th = el("th", "", tr(g.name)); th.colSpan = 4; th.scope = "colgroup"; hr.appendChild(th); tb.appendChild(hr);
+      var hr = el("tr"), th = el("th", "", tr(g.name)); th.colSpan = 3; th.scope = "colgroup"; hr.appendChild(th); tb.appendChild(hr);
       g.cmds.forEach(function (c) {
         var tr_ = el("tr"); tr_.id = "cmd-" + c.name.replace(/ /g, "-");
         // état: allumé fait, jaune en partie, éteint à faire
@@ -515,16 +491,12 @@ code.m346-it i, td:nth-child(2) code.m346-it i { font-style: italic; color: var(
         var sc = el("td", "st-col"), dot = el("span", "st " + (c.state || "todo"));
         dot.title = t(key); dot.setAttribute("role", "img"); dot.setAttribute("aria-label", t(key));
         sc.appendChild(dot); tr_.appendChild(sc);
-        tr_.appendChild(c.was && ("args" in c.was || "name" in c.was || "sudo" in c.was)
-          ? pair(sudoCode("dotbox " + cur(c, "name") + (cur(c, "args") ? " " + cur(c, "args") : ""), !!cur(c, "sudo")),
-                 sudoCode("dotbox " + c.name + (c.args ? " " + c.args : ""), !!c.sudo), c.prop)
-          : sudoCell(c, "dotbox " + c.name + (c.args ? " " + c.args : "")));
+        // la commande, ses options et son exemple dans la même cellule (#346)
+        if (c.was && ("args" in c.was || "name" in c.was || "sudo" in c.was || "ex" in c.was))
+          tr_.appendChild(pair(cmdBlock(cur(c, "name"), cur(c, "args"), cur(c, "ex"), !!cur(c, "sudo")),
+                               cmdBlock(c.name, c.args, c.ex, !!c.sudo), c.prop));
+        else { var c1 = el("td"); c1.appendChild(cmdBlock(c.name, c.args, c.ex, !!c.sudo)); tr_.appendChild(c1); }
         tr_.appendChild(propCell(c, "d", function (d) { return document.createTextNode(tr(d)); }));
-        // exemple: trop étroit pour un encadré, le nouveau texte s'affiche en vert tant que #45 n'est pas validée
-        var c3;
-        if (c.was && ("ex" in c.was || "sudo" in c.was)) c3 = pair(sudoCode(cur(c, "ex"), !!cur(c, "sudo")), sudoCode(c.ex, !!c.sudo), c.prop);
-        else { c3 = el("td", c.sudo && SUDO_PROP && !c.added ? "prop-col" : ""); c3.appendChild(sudoCode(c.ex, !!c.sudo)); }
-        tr_.appendChild(c3);
         // commande ajoutée (prop + added): encadré vert sur la première cellule, le reste en vert
         if (c.added) {
           var first = tr_.children[1], box = el("span", "prop-new"); box.setAttribute("data-prop", c.prop);
