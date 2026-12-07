@@ -30,9 +30,7 @@ pub const UNAME_MARK: &str = "/opt/dotbox/motd/10-uname-was-executable";
 pub const CACHE: &str = "/opt/dotbox/motd.json";
 pub const TIMER: &str = "/etc/systemd/system/dotbox-doctor.timer";
 pub const SERVICE: &str = "/etc/systemd/system/dotbox-doctor.service";
-pub const STYLES: &[&str] = &["compact", "fastfetch", "banner", "ascii"];
 pub const DEFAULT_ENABLED: bool = true;
-pub const DEFAULT_STYLE: &str = "compact";
 const WARN_PCT: u64 = 90;
 const CERT_WARN_DAYS: i64 = 14;
 const OLD: i64 = 2 * 86_400;
@@ -56,14 +54,12 @@ fi
 #[derive(Debug, Clone, PartialEq)]
 pub struct Settings {
     pub enabled: bool,
-    pub style: String,
 }
 
 impl Settings {
     pub fn of(cfg: &Config) -> Result<Settings, String> {
         let mut s = Settings {
             enabled: DEFAULT_ENABLED,
-            style: DEFAULT_STYLE.into(),
         };
         let Some(m) = cfg.section("motd") else {
             return Ok(s);
@@ -71,20 +67,7 @@ impl Settings {
         if let Some(v) = m.get("enabled") {
             s.enabled = v.as_bool().ok_or("motd.enabled: true or false")?;
         }
-        if let Some(v) = m.get("style") {
-            let text = v.as_str().unwrap_or_default();
-            check_style(text)?;
-            s.style = text.into();
-        }
         Ok(s)
-    }
-}
-
-pub fn check_style(s: &str) -> Result<(), String> {
-    if STYLES.contains(&s) {
-        Ok(())
-    } else {
-        Err(format!("motd.style {s:?}: {}", STYLES.join(", ")))
     }
 }
 
@@ -283,8 +266,6 @@ pub struct Line {
 pub struct Motd {
     pub version: String,
     pub domain: String,
-    /// motd.style de dotbox.yml
-    pub style: String,
     pub lines: Vec<Line>,
 }
 
@@ -727,7 +708,7 @@ fn short_os() -> String {
 /// Tout ce que montre le message, en root: rien n'attend le réseau.
 pub fn collect() -> Result<Motd, String> {
     let cfg = Config::load()?;
-    let settings = Settings::of(&cfg)?;
+    Settings::of(&cfg)?;
     let domain = cfg.get("domain").unwrap_or_default();
     let t = now();
     let cache = load_cache();
@@ -806,41 +787,11 @@ pub fn collect() -> Result<Motd, String> {
     Ok(Motd {
         version: env!("CARGO_PKG_VERSION").into(),
         domain,
-        style: settings.style,
         lines,
     })
 }
 
 // ---------- le dessin (D86, D107)
-
-const PICTO: [&str; 7] = [
-    "● ● ● ● ● ● ●",
-    "●           ●",
-    "●   ● ● ●   ●",
-    "●   ●   ●   ●",
-    "●   ● ● ●   ●",
-    "●           ●",
-    "● ● ● ● ● ● ●",
-];
-
-const BANNER: [&str; 7] = [
-    "●●●●   ●●●  ●●●●●   ●●●●   ●●●  ●   ●",
-    "●   ● ●   ●   ●     ●   ● ●   ● ●   ●",
-    "●   ● ●   ●   ●     ●   ● ●   ●  ● ●",
-    "●   ● ●   ●   ●     ●●●●  ●   ●   ●",
-    "●   ● ●   ●   ●     ●   ● ●   ●  ● ●",
-    "●   ● ●   ●   ●     ●   ● ●   ● ●   ●",
-    "●●●●   ●●●    ●     ●●●●   ●●●  ●   ●",
-];
-
-/// « Dotbox » dans la police Standard de figlet, le D en majuscule (Mathod95, 7 décembre 2026).
-const FIGLET: [&str; 5] = [
-    r" ____        _   _",
-    r"|  _ \  ___ | |_| |__   _____  __",
-    r"| | | |/ _ \| __| '_ \ / _ \ \/ /",
-    r"| |_| | (_) | |_| |_) | (_) >  <",
-    r"|____/ \___/ \__|_.__/ \___/_/\_\",
-];
 
 const WIDTH: usize = 10;
 
@@ -884,19 +835,6 @@ fn marked(l: &Line) -> String {
     }
 }
 
-/// La ligne de fastfetch, sans symbole devant les lignes qui vont bien.
-fn bare(l: &Line) -> String {
-    let mark = match l.level {
-        Level::Ok => String::new(),
-        lv => format!("{} ", symbol(lv)),
-    };
-    if l.name.is_empty() {
-        format!("{mark}{}", body(l))
-    } else {
-        format!("{:<WIDTH$}{mark}{}", l.name, body(l))
-    }
-}
-
 fn footer(m: &Motd) -> String {
     let mut f = "dotbox status · dotbox --help".to_string();
     if !m.domain.is_empty() {
@@ -905,54 +843,22 @@ fn footer(m: &Motd) -> String {
     f
 }
 
-pub fn render(m: &Motd, style_name: &str) -> Vec<String> {
+/// Le message, façon cliclack (D261: un seul style, l'ancien compact).
+pub fn render(m: &Motd) -> Vec<String> {
     let bar = |c: &str| style(c).dim().to_string();
     let title = format!("{} · {}", m.version, m.domain);
-    let title = title.trim_end_matches(" · ").to_string();
-    let mut out = Vec::new();
-    match style_name {
-        "fastfetch" => {
-            let mut right = vec![format!("{} {title}", style("Dotbox").bold())];
-            right.extend(m.lines.iter().map(bare));
-            right.push(style(footer(m)).dim().to_string());
-            for i in 0..right.len().max(PICTO.len()) {
-                let left = PICTO
-                    .get(i)
-                    .map(|p| style(*p).green().to_string())
-                    .unwrap_or_else(|| " ".repeat(13));
-                let r = right.get(i).cloned().unwrap_or_default();
-                out.push(format!("{left}   {r}").trim_end().to_string());
-            }
-        }
-        // banner et ascii: les mêmes lignes, façon cliclack; seul le logo change (en points, ou
-        // en ASCII, la police Standard de figlet)
-        "banner" | "ascii" => {
-            let logo: &[&str] = if style_name == "ascii" {
-                &FIGLET
-            } else {
-                &BANNER
-            };
-            out.extend(logo.iter().map(|l| style(*l).green().to_string()));
-            out.push(title);
-            out.push(String::new());
-            out.extend(m.lines.iter().map(marked));
-            out.push(String::new());
-            out.push(style(footer(m)).dim().to_string());
-        }
-        _ => {
-            out.push(format!("{}  {} {title}", bar("┌"), style("Dotbox").bold()));
-            out.push(bar("│"));
-            out.extend(m.lines.iter().map(marked));
-            out.push(bar("│"));
-            out.push(format!("{}  {}", bar("└"), style(footer(m)).dim()));
-        }
-    }
+    let title = title.trim_end_matches(" · ");
+    let mut out = vec![format!("{}  {} {title}", bar("┌"), style("Dotbox").bold())];
+    out.push(bar("│"));
+    out.extend(m.lines.iter().map(marked));
+    out.push(bar("│"));
+    out.push(format!("{}  {}", bar("└"), style(footer(m)).dim()));
     out
 }
 
 /// Imprime le message. pam_motd n'est pas un terminal: --login force les couleurs.
-pub fn print(m: &Motd, style_name: &str) {
-    for l in render(m, style_name) {
+pub fn print(m: &Motd) {
+    for l in render(m) {
         crate::clack::put(&l);
     }
 }
@@ -1120,7 +1026,7 @@ pub fn setup(s: &Settings) -> Result<String, String> {
             std::fs::write(ETC_MOTD, "").map_err(|e| format!("cannot empty {ETC_MOTD}: {e}"))?;
             say("empty", &format!("{ETC_MOTD} (Debian's license text)"));
         }
-        Ok(format!("MOTD {}", s.style))
+        Ok("MOTD on".into())
     } else {
         restore_debian()?;
         Ok("MOTD off (Debian's)".into())
@@ -1153,7 +1059,7 @@ pub fn restore_debian() -> Result<(), String> {
 // ---------- la commande
 
 /// dotbox motd en root: le travail ici, sans le service (la connexion SSH n'en dépend pas).
-pub fn local(refresh_first: bool, style_name: Option<&str>, json: bool) -> Result<(), String> {
+pub fn local(refresh_first: bool, json: bool) -> Result<(), String> {
     if refresh_first {
         // un morceau qui échoue n'empêche pas d'afficher le reste
         if let Err(e) =
@@ -1163,17 +1069,15 @@ pub fn local(refresh_first: bool, style_name: Option<&str>, json: bool) -> Resul
         }
     }
     let m = collect()?;
-    show(&m, style_name, json)
+    show(&m, json)
 }
 
-pub fn show(m: &Motd, style_name: Option<&str>, json: bool) -> Result<(), String> {
+pub fn show(m: &Motd, json: bool) -> Result<(), String> {
     if json {
         crate::clack::put(&serde_json::to_string_pretty(m).unwrap_or_default());
         return Ok(());
     }
-    let s = style_name.unwrap_or(&m.style);
-    check_style(s)?;
-    print(m, s);
+    print(m);
     Ok(())
 }
 
@@ -1191,14 +1095,7 @@ pub fn login() {
         return;
     }
     match collect() {
-        Ok(m) => {
-            let s = if STYLES.contains(&m.style.as_str()) {
-                m.style.clone()
-            } else {
-                DEFAULT_STYLE.into()
-            };
-            print(&m, &s);
-        }
+        Ok(m) => print(&m),
         Err(e) => crate::clack::put(&format!("Dotbox: {e}")),
     }
 }
@@ -1211,7 +1108,6 @@ mod tests {
         Motd {
             version: "0.0.6".into(),
             domain: "example.com".into(),
-            style: "compact".into(),
             lines,
         }
     }
@@ -1219,19 +1115,10 @@ mod tests {
     #[test]
     fn settings() {
         let cfg = Config::parse("domain: example.com\n").unwrap();
-        assert_eq!(
-            Settings::of(&cfg).unwrap(),
-            Settings {
-                enabled: true,
-                style: "compact".into()
-            }
-        );
+        assert_eq!(Settings::of(&cfg).unwrap(), Settings { enabled: true });
+        // motd.style n'existe plus (D261): un ancien dotbox.yml qui l'a encore reste lisible
         let cfg = Config::parse("motd:\n  enabled: false\n  style: ascii\n").unwrap();
-        let s = Settings::of(&cfg).unwrap();
-        assert!(!s.enabled);
-        assert_eq!(s.style, "ascii");
-        let cfg = Config::parse("motd:\n  style: fancy\n").unwrap();
-        assert!(Settings::of(&cfg).is_err());
+        assert!(!Settings::of(&cfg).unwrap().enabled);
         let cfg = Config::parse("motd:\n  enabled: yes please\n").unwrap();
         assert!(Settings::of(&cfg).is_err());
     }
@@ -1474,7 +1361,7 @@ mod tests {
     }
 
     #[test]
-    fn the_four_styles() {
+    fn the_message() {
         console::set_colors_enabled(false);
         let motd = m(vec![
             state("System", "Debian 13 · up 3 days · load 0.42".into()),
@@ -1484,9 +1371,9 @@ mod tests {
             },
             alert(Level::Warn, "2 apps behind".into(), "dotbox update --all"),
         ]);
-        let compact = render(&motd, "compact").join("\n");
+        let text = render(&motd).join("\n");
         assert_eq!(
-            compact,
+            text,
             "┌  Dotbox 0.0.6 · example.com
 │
 ◇  System    Debian 13 · up 3 days · load 0.42
@@ -1495,25 +1382,6 @@ mod tests {
 │
 └  dotbox status · dotbox --help · https://dotbox.example.com"
         );
-        let ff = render(&motd, "fastfetch");
-        assert_eq!(ff.len(), 7);
-        assert_eq!(ff[0], "● ● ● ● ● ● ●   Dotbox 0.0.6 · example.com");
-        assert_eq!(
-            ff[1],
-            "●           ●   System    Debian 13 · up 3 days · load 0.42"
-        );
-        assert_eq!(
-            ff[3],
-            "●   ●   ●   ●   ▲ 2 apps behind: dotbox update --all"
-        );
-        assert_eq!(ff[5], "●           ●");
-        let banner = render(&motd, "banner");
-        assert_eq!(banner[7], "0.0.6 · example.com");
-        assert_eq!(banner[9], "◇  System    Debian 13 · up 3 days · load 0.42");
-        // ascii: le logo en ASCII, puis les mêmes lignes que banner
-        let ascii = render(&motd, "ascii");
-        assert_eq!(ascii[..5].join("\n"), FIGLET.join("\n"));
-        assert_eq!(ascii[5..], banner[7..]);
     }
 
     #[test]

@@ -10,7 +10,7 @@ use crate::config::{self, Config};
 use crate::{autoupdate, backup, motd, ssh, system, traefik};
 
 /// Les clés que config sait changer aujourd'hui.
-const KEYS: &str = "domain, ca, backup.schedule, backup.keep, update.schedule, motd.enabled, motd.style, ssh.hardened, ssh.forwarding, apps.<app>.subdomain, apps.<app>.access";
+const KEYS: &str = "domain, ca, backup.schedule, backup.keep, update.schedule, motd.enabled, ssh.hardened, ssh.forwarding, apps.<app>.subdomain, apps.<app>.access";
 
 #[derive(Debug, PartialEq)]
 enum Key {
@@ -25,7 +25,6 @@ enum Key {
     UpdateSchedule,
     /// le message d'accueil SSH (D86): true par défaut
     MotdEnabled,
-    MotdStyle,
     /// le durcissement SSH (D142): avec sudo seulement, jamais par le service
     SshHardened,
     SshForwarding,
@@ -39,7 +38,6 @@ fn parse_key(key: &str) -> Result<Key, String> {
         "backup.keep" => return Ok(Key::BackupKeep),
         "update.schedule" => return Ok(Key::UpdateSchedule),
         "motd.enabled" => return Ok(Key::MotdEnabled),
-        "motd.style" => return Ok(Key::MotdStyle),
         "ssh.hardened" => return Ok(Key::SshHardened),
         "ssh.forwarding" => return Ok(Key::SshForwarding),
         "user" => {
@@ -137,10 +135,6 @@ pub fn entries(cfg: &Config) -> Vec<Entry> {
         out.push(Entry {
             key: "motd.enabled".into(),
             value: m.enabled.to_string(),
-        });
-        out.push(Entry {
-            key: "motd.style".into(),
-            value: m.style,
         });
     }
     if let Ok(s) = ssh::Settings::of(cfg) {
@@ -268,10 +262,6 @@ fn check(
             }
             Ok(motd::Settings::of(cfg)?.enabled.to_string())
         }
-        Key::MotdStyle => {
-            motd::check_style(value)?;
-            Ok(motd::Settings::of(cfg)?.style)
-        }
         Key::SshHardened | Key::SshForwarding => {
             let name = if *key == Key::SshHardened {
                 "hardened"
@@ -323,7 +313,6 @@ fn apply(cfg: &mut Config, key: &Key, value: &str) -> Result<(), String> {
         }
         Key::UpdateSchedule => cfg.set_in(autoupdate::KEY, "schedule", value.into()),
         Key::MotdEnabled => cfg.set_in("motd", "enabled", (value == "true").into()),
-        Key::MotdStyle => cfg.set_in("motd", "style", value.into()),
         Key::SshHardened => cfg.set_in("ssh", "hardened", (value == "true").into()),
         Key::SshForwarding => cfg.set_in("ssh", "forwarding", (value == "true").into()),
     }
@@ -397,8 +386,6 @@ pub fn print_set(c: &Change) {
     // keep n'a rien à appliquer: la prochaine sauvegarde le lit
     let then = if c.key == "backup.keep" {
         "it counts from the next backup"
-    } else if c.key == "motd.style" {
-        "it shows from the next login: dotbox motd to see it now"
     } else {
         "then: dotbox diff to see the plan, dotbox sync to apply it"
     };
@@ -521,19 +508,12 @@ mod tests {
                 .unwrap_or_default()
         };
         assert_eq!(get(&c, "motd.enabled"), "true");
-        assert_eq!(get(&c, "motd.style"), "compact");
-        let k = parse_key("motd.style").unwrap();
-        assert!(check(&c, &k, "fancy", &no_dns_problem).is_err());
-        assert_eq!(check(&c, &k, "ascii", &no_dns_problem).unwrap(), "compact");
-        apply(&mut c, &k, "ascii").unwrap();
+        assert!(get(&c, "motd.style").is_empty());
+        assert!(parse_key("motd.style").is_err());
         let k = parse_key("motd.enabled").unwrap();
         assert!(check(&c, &k, "no", &no_dns_problem).is_err());
         apply(&mut c, &k, "false").unwrap();
-        assert!(
-            c.render()
-                .unwrap()
-                .contains("motd:\n  style: ascii\n  enabled: false\n")
-        );
+        assert!(c.render().unwrap().contains("motd:\n  enabled: false\n"));
         assert_eq!(get(&c, "motd.enabled"), "false");
     }
 

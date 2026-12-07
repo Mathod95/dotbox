@@ -35,8 +35,7 @@ backup:
     - sftp: dotbox-backup@nas.example.com:/backups
     - rclone: b2:dotbox-backups
 motd:
-  enabled: true
-  style: compact</pre>
+  enabled: true</pre>
   </div>
   <div class="prop-new" data-prop="251" data-date="2026-11-30">
   <pre><span class="c"># Dotbox settings, explained at https://mathod95.github.io/dotbox/getting-started/dotbox-yml/</span>
@@ -65,7 +64,6 @@ update:
   apps: [radarr, sonarr]
 motd:
   enabled: true
-  style: compact
 ssh:
   hardened: true
   forwarding: true
@@ -154,7 +152,6 @@ trusted_networks:
     <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
     <tbody>
       <tr><td><code>motd.enabled</code></td><td><code>true</code></td><td>Show the message, or not: <code>true</code> or <code>false</code>.</td><td><code>config set</code>, then <code>sync</code>.</td></tr>
-      <tr><td><code>motd.style</code></td><td><code>compact</code></td><td>Its look: <code>compact</code>, <code>fastfetch</code>, <code>banner</code> or <code>ascii</code>.</td><td><code>config set</code>, shown from the next login. <code>dotbox motd</code> shows it right away.</td></tr>
     </tbody>
   </table></div>
 

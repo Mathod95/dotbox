@@ -193,10 +193,7 @@ impl Config {
             ),
             (
                 "motd",
-                section(vec![
-                    ("enabled", motd::DEFAULT_ENABLED.into()),
-                    ("style", motd::DEFAULT_STYLE.into()),
-                ]),
+                section(vec![("enabled", motd::DEFAULT_ENABLED.into())]),
             ),
             (
                 "ssh",
@@ -208,6 +205,10 @@ impl Config {
             (trust::KEY, Value::Sequence(Vec::new())),
         ];
         let mut map = self.map.clone();
+        // les réglages retirés: motd.style (D261, un seul message)
+        if let Some(Value::Mapping(m)) = map.get_mut("motd") {
+            m.remove("style");
+        }
         for (key, default) in defaults {
             match (map.get_mut(key), default) {
                 // absente, ou une clé sans rien derrière
@@ -284,7 +285,7 @@ mod tests {
         let text = empty.render().unwrap();
         assert_eq!(
             text.split_once('\n').unwrap().1,
-            "domain: example.com\nca: letsencrypt\nuser: admin\napps: {}\nbackup:\n  schedule: daily 04:00\n  keep: 7\n  exclude: []\n  destinations:\n  - local: /backups\nupdate:\n  schedule: sunday 06:00\n  apps: all\nmotd:\n  enabled: true\n  style: compact\nssh:\n  hardened: false\n  forwarding: true\ntrusted_networks: []\n"
+            "domain: example.com\nca: letsencrypt\nuser: admin\napps: {}\nbackup:\n  schedule: daily 04:00\n  keep: 7\n  exclude: []\n  destinations:\n  - local: /backups\nupdate:\n  schedule: sunday 06:00\n  apps: all\nmotd:\n  enabled: true\nssh:\n  hardened: false\n  forwarding: true\ntrusted_networks: []\n"
         );
         let full = Config::parse(&text).unwrap();
         assert_eq!(
@@ -295,7 +296,7 @@ mod tests {
             motd::Settings::of(&empty).unwrap(),
             motd::Settings::of(&full).unwrap(),
         );
-        assert_eq!((a.enabled, a.style), (b.enabled, b.style));
+        assert_eq!(a, b);
         let (a, b) = (
             ssh::Settings::of(&empty).unwrap(),
             ssh::Settings::of(&full).unwrap(),
@@ -313,13 +314,15 @@ mod tests {
 
     #[test]
     fn what_is_written_never_changes() {
-        let text = "domain: example.com\nbackup:\n  schedule: 'off'\n  destinations:\n  - local: /srv/backups\nmotd:\n  enabled: false\nssh:\n  hardened: true\ntrusted_networks:\n- name: home\n  address: 198.51.100.7\n  policy: bypass\nfuture: [1]\n";
+        let text = "domain: example.com\nbackup:\n  schedule: 'off'\n  destinations:\n  - local: /srv/backups\nmotd:\n  enabled: false\n  style: ascii\nssh:\n  hardened: true\ntrusted_networks:\n- name: home\n  address: 198.51.100.7\n  policy: bypass\nfuture: [1]\n";
         let c = Config::parse(text).unwrap();
         let again = Config::parse(&c.render().unwrap()).unwrap();
         let b = backup::Settings::of(&again).unwrap();
         assert_eq!((b.schedule.as_str(), b.keep), ("off", backup::DEFAULT_KEEP));
         assert_eq!(b, backup::Settings::of(&c).unwrap());
         assert!(!motd::Settings::of(&again).unwrap().enabled);
+        // motd.style, retiré (D261), disparaît du fichier
+        assert!(again.section("motd").is_some_and(|m| m.len() == 1));
         let s = ssh::Settings::of(&again).unwrap();
         assert!(s.hardened && s.forwarding);
         assert_eq!(trust::list(&again).unwrap().len(), 1);

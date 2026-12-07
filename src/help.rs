@@ -29,7 +29,7 @@ pub const GROUPS: &[(&str, &[Entry])] = &[
             ("doctor", "", "Check the server and say what to do"),
             (
                 "motd",
-                "[--refresh] [--style <s>]",
+                "[--refresh]",
                 "The SSH welcome message, as at login",
             ),
             ("upgrade", "", "Update Dotbox itself (sudo)"),

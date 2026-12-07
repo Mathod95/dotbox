@@ -38,7 +38,7 @@
     qbittorrent: { state: "running", health: "healthy" },
     seerr: { state: "running", health: "healthy" }
   };
-  var config = { domain: DOMAIN, user: "admin", ca: "letsencrypt", "backup.schedule": "daily 04:00", "backup.keep": "7", "motd.enabled": "true", "motd.style": "compact" };
+  var config = { domain: DOMAIN, user: "admin", ca: "letsencrypt", "backup.schedule": "daily 04:00", "backup.keep": "7", "motd.enabled": "true" };
   Object.keys(installed).forEach(function (n) { config["apps." + n + ".subdomain"] = n; config["apps." + n + ".access"] = cat(n)[3]; });
   var plan = [];
   var backup = { ok: true, started: "Nov 24, 04:00", archives: 7, bytes: 48 * 1024 * 1024, next: "Tue 2026-11-25 04:00" };

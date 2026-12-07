@@ -88,9 +88,6 @@ enum Command {
         /// Run the cached checks again now: doctor, the catalog, the latest release, CrowdSec
         #[arg(long)]
         refresh: bool,
-        /// Show another style once: compact, fastfetch, banner or ascii
-        #[arg(long, value_name = "STYLE")]
-        style: Option<String>,
         /// Called at each login shell by /etc/profile.d/dotbox-motd.sh, as root
         #[arg(long, hide = true)]
         login: bool,
@@ -285,12 +282,12 @@ enum Command {
 enum ConfigAction {
     /// Every key and its value, or one key's value
     Get {
-        /// domain, ca, backup.schedule, backup.keep, motd.enabled, motd.style, ssh.hardened, ssh.forwarding, apps.<app>.subdomain, apps.<app>.access
+        /// domain, ca, backup.schedule, backup.keep, motd.enabled, ssh.hardened, ssh.forwarding, apps.<app>.subdomain, apps.<app>.access
         key: Option<String>,
     },
     /// Check a value, then write it to dotbox.yml (applies nothing)
     Set {
-        /// domain, ca, backup.schedule, backup.keep, motd.enabled, motd.style, ssh.hardened, ssh.forwarding, apps.<app>.subdomain, apps.<app>.access
+        /// domain, ca, backup.schedule, backup.keep, motd.enabled, ssh.hardened, ssh.forwarding, apps.<app>.subdomain, apps.<app>.access
         key: String,
         value: String,
     },
@@ -387,10 +384,10 @@ fn main() -> ExitCode {
             Ok(())
         }
         // en root, sans le service: la connexion SSH ne dépend pas de lui
-        Command::Motd { refresh, style, .. } if system::effective_uid() == Ok(0) => {
-            motd::local(refresh, style.as_deref(), json)
+        Command::Motd { refresh, .. } if system::effective_uid() == Ok(0) => {
+            motd::local(refresh, json)
         }
-        Command::Motd { refresh, style, .. } => client::motd(refresh, style.as_deref(), json),
+        Command::Motd { refresh, .. } => client::motd(refresh, json),
         Command::List { search } if local => local_root("list").and_then(|_| {
             manage::list(search.as_deref().unwrap_or_default())
                 .map(|l| json_or(json, &l, |l| manage::print_list(l)))

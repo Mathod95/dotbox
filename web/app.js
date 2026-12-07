@@ -420,7 +420,6 @@
       add(gen, cfgRow("backup.keep", cfg["backup.keep"], "text", "archives kept per app and per destination"));
       if ("motd.enabled" in cfg) {
         add(gen, cfgRow("motd.enabled", cfg["motd.enabled"], ["true", "false"], "the SSH welcome message, false puts Debian's back"));
-        add(gen, cfgRow("motd.style", cfg["motd.style"], ["compact", "fastfetch", "banner", "ascii"], "from the next SSH login"));
       }
       add(m, gen);
 

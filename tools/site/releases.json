@@ -9,11 +9,12 @@
       },
       "new": [],
       "changed": [
-        { "fr": "CLI: `sudo dotbox restart` relance aussi un container du core (`traefik`, `authelia`, `crowdsec`...), sans le service Dotbox, et attend qu'il soit healthy. `start` et `stop` refusent toujours le core et donnent la commande", "en": "CLI: `sudo dotbox restart` also restarts a container of the core (`traefik`, `authelia`, `crowdsec`...), without the Dotbox service, and waits until it is healthy. `start` and `stop` still refuse the core and give the command" },
-        { "fr": "MOTD: le style `ascii` écrit Dotbox avec un D majuscule", "en": "MOTD: the `ascii` style writes Dotbox with a capital D" }
+        { "fr": "CLI: `sudo dotbox restart` relance aussi un container du core (`traefik`, `authelia`, `crowdsec`...), sans le service Dotbox, et attend qu'il soit healthy. `start` et `stop` refusent toujours le core et donnent la commande", "en": "CLI: `sudo dotbox restart` also restarts a container of the core (`traefik`, `authelia`, `crowdsec`...), without the Dotbox service, and waits until it is healthy. `start` and `stop` still refuse the core and give the command" }
       ],
       "fixed": [],
-      "removed": []
+      "removed": [
+        { "fr": "MOTD: les styles `fastfetch`, `banner` et `ascii`, le réglage `motd.style` et `dotbox motd --style`. Un seul message d'accueil, l'ancien `compact`. Un `motd.style` resté dans `dotbox.yml` en est retiré à sa prochaine écriture", "en": "MOTD: the `fastfetch`, `banner` and `ascii` styles, the `motd.style` setting and `dotbox motd --style`. One welcome message, the former `compact`. A `motd.style` left in `dotbox.yml` is removed from it the next time it is written" }
+      ]
     },
     {
       "version": "v0.0.12",
