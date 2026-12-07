@@ -86,16 +86,6 @@ apps:
   <p>Each manifest declares its default level. You can change it per app.</p>
 
   <h2 id="en-change">Change a subdomain or an access level</h2>
-  <div class="prop-old" data-prop="191" data-date="2026-11-28">
-  <pre><span class="c"># /opt/dotbox/dotbox.yml</span>
-apps:
-  radarr:
-    subdomain: films
-    access: two_factor</pre>
-  <pre><span class="p">$</span> dotbox sync</pre>
-  <p><code>sync</code> regenerates the Traefik labels and the Authelia rules. The old address stops answering.</p>
-  </div>
-  <div class="prop-new" data-prop="191" data-date="2026-11-28">
   <p>At install, <code>--access</code> picks the level instead of the manifest's:</p>
   <pre><span class="p">$</span> dotbox install radarr --access one_factor</pre>
   <p>Later, <code>dotbox config set</code> writes <code>dotbox.yml</code>, <code>dotbox sync</code> applies it:</p>
@@ -103,7 +93,7 @@ apps:
 <span class="p">$</span> dotbox config set apps.radarr.access one_factor
 <span class="p">$</span> dotbox sync</pre>
   <p><code>sync</code> regenerates the Traefik labels and the Authelia rules. When the rules change, Authelia restarts for a few seconds. Signed-in people stay signed in. The old address stops answering.</p>
-  </div>
+
 
   <div class="prop-new" data-prop="213" data-date="2026-11-29">
   <h2 id="en-trusted">Trusted networks</h2>

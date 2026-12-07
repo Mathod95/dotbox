@@ -1702,6 +1702,16 @@
       "journal": [
         "D267"
       ]
+    },
+    {
+      "stage": "site",
+      "domain": "site",
+      "status": "planned",
+      "fr": "Site: une passe sur toutes les questions ouvertes du Journal (Q), chacune tranchée, notée pour plus tard ou fermée",
+      "en": "Website: a pass over every open question of the Journal (Q), each one settled, kept for later or closed",
+      "journal": [
+        "D289"
+      ]
     }
   ]
 }
