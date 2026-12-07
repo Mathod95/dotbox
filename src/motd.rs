@@ -833,13 +833,13 @@ const BANNER: [&str; 7] = [
     "●●●●   ●●●    ●     ●●●●   ●●●  ●   ●",
 ];
 
-/// « dotbox » dans la police Standard de figlet.
+/// « Dotbox » dans la police Standard de figlet, le D en majuscule (Mathod95, 7 décembre 2026).
 const FIGLET: [&str; 5] = [
-    r"     _       _   _",
-    r"  __| | ___ | |_| |__   _____  __",
-    r" / _` |/ _ \| __| '_ \ / _ \ \/ /",
-    r"| (_| | (_) | |_| |_) | (_) >  <",
-    r" \__,_|\___/ \__|_.__/ \___/_/\_\",
+    r" ____        _   _",
+    r"|  _ \  ___ | |_| |__   _____  __",
+    r"| | | |/ _ \| __| '_ \ / _ \ \/ /",
+    r"| |_| | (_) | |_| |_) | (_) >  <",
+    r"|____/ \___/ \__|_.__/ \___/_/\_\",
 ];
 
 const WIDTH: usize = 10;
