@@ -1095,18 +1095,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "planned",
-      "fr": "NetBird: un réseau privé entre tes appareils et le serveur (port UDP, droits réseau)",
-      "en": "NetBird: a private network between your devices and the server (UDP port, network privileges)",
-      "journal": [
-        "8.22",
-        "D44",
-        "D75"
-      ]
-    },
-    {
-      "stage": "apps",
-      "domain": "catalog",
-      "status": "planned",
       "fr": "Portainer: voir et piloter les containers (plus tard)",
       "en": "Portainer: see and manage the containers (later)",
       "journal": [
