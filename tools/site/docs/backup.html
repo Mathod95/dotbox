@@ -196,12 +196,8 @@
     - local: /backups              <span class="c"># on the server</span>
     - sftp: dotbox-backup@nas.example.com:/backups
     - rclone: b2:dotbox-backups    <span class="c"># a remote from rclone.conf</span></pre>
-  <div class="prop-old" data-prop="292" data-date="2026-12-01">
-  <p>Without a <code>backup</code> section, the defaults: <code>daily 04:00</code>, <code>keep: 7</code>, to <code>/backups</code>. They are not written in the file, <code>dotbox config get</code> shows them.</p>
-  </div>
-  <div class="prop-new" data-prop="292" data-date="2026-12-01">
   <p>By default: <code>daily 04:00</code>, <code>keep: 7</code>, nothing excluded on top of the logs, to <code>/backups</code>. These settings are in the file, and <code>dotbox config get</code> shows <code>schedule</code> and <code>keep</code>.</p>
-  </div>
+
   <ul>
     <li><b>The time</b>: <code>dotbox config set backup.schedule "daily 02:30"</code>, then <code>dotbox sync</code>, which rewrites the systemd timer (<code>dotbox-backup.timer</code>). A backup missed while the server was off runs at boot.</li>
     <li><b><code>keep</code></b>: <code>dotbox config set backup.keep 14</code>, used from the next backup.</li>

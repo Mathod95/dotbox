@@ -81,38 +81,6 @@
 
   <h2 id="en-images">Where the images come from</h2>
   <p>Dot Box uses <b>the project's official image</b>, when it publishes and maintains one. Otherwise, the <b>linuxserver.io</b> one. Always at a <b>precise version</b>, never <code>latest</code>: an update is a deliberate, tested change, never a surprise on restart.</p>
-  <div class="prop-old" data-prop="240" data-date="2026-11-30">
-  <div class="table-scroll"><table>
-    <thead><tr><th>Component</th><th>Image</th><th>Source</th></tr></thead>
-    <tbody>
-      <tr><td>Traefik</td><td><code>traefik</code></td><td>official</td></tr>
-      <tr><td>Authelia</td><td><code>authelia/authelia</code></td><td>official</td></tr>
-      <tr><td>Authelia's Redis</td><td><code>redis</code></td><td>official</td></tr>
-      <tr><td>CrowdSec</td><td><code>crowdsecurity/crowdsec</code></td><td>official</td></tr>
-      <tr><td>rclone</td><td><code>rclone/rclone</code></td><td>official</td></tr>
-      <tr><td>Socket proxy</td><td><code>lscr.io/linuxserver/socket-proxy</code></td><td>linuxserver</td></tr>
-      <tr><td>autobrr</td><td><code>ghcr.io/autobrr/autobrr</code></td><td>official</td></tr>
-      <tr><td>code-server</td><td><code>codercom/code-server</code></td><td>official</td></tr>
-      <tr><td>Homarr</td><td><code>ghcr.io/homarr-labs/homarr</code></td><td>official</td></tr>
-      <tr><td>Jellyfin</td><td><code>jellyfin/jellyfin</code></td><td>official</td></tr>
-      <tr><td>Maintainerr</td><td><code>ghcr.io/maintainerr/maintainerr</code></td><td>official</td></tr>
-      <tr><td>Plex</td><td><code>plexinc/pms-docker</code></td><td>official</td></tr>
-      <tr><td>Prowlarr</td><td><code>lscr.io/linuxserver/prowlarr</code></td><td>linuxserver</td></tr>
-      <tr><td>qBittorrent</td><td><code>qbittorrentofficial/qbittorrent-nox</code></td><td>official</td></tr>
-      <tr><td>qui</td><td><code>ghcr.io/autobrr/qui</code></td><td>official</td></tr>
-      <tr><td>Radarr</td><td><code>lscr.io/linuxserver/radarr</code></td><td>linuxserver</td></tr>
-      <tr><td>Seerr</td><td><code>ghcr.io/seerr-team/seerr</code></td><td>official</td></tr>
-      <tr><td>Sonarr</td><td><code>lscr.io/linuxserver/sonarr</code></td><td>linuxserver</td></tr>
-      <tr><td>Syncthing</td><td><code>syncthing/syncthing</code></td><td>official</td></tr>
-      <tr><td>Tautulli</td><td><code>ghcr.io/tautulli/tautulli</code></td><td>official</td></tr>
-      <tr><td>Uptime Kuma</td><td><code>louislam/uptime-kuma</code></td><td>official</td></tr>
-      <tr><td>Vaultwarden</td><td><code>vaultwarden/server</code></td><td>official</td></tr>
-      <tr><td>wg-easy</td><td><code>ghcr.io/wg-easy/wg-easy</code></td><td>official</td></tr>
-      <tr><td>Wizarr</td><td><code>ghcr.io/wizarrrr/wizarr</code></td><td>official</td></tr>
-    </tbody>
-  </table></div>
-  </div>
-  <div class="prop-new" data-prop="240" data-date="2026-11-30">
   <div class="table-scroll"><table>
     <thead><tr><th>Component</th><th>Image</th><th>Source</th></tr></thead>
     <tbody>
@@ -147,7 +115,7 @@
       <tr><td>Wizarr</td><td><code>ghcr.io/wizarrrr/wizarr</code></td><td>official</td></tr>
     </tbody>
   </table></div>
-  </div>
+
   <div class="note"><b>Only two cases use linuxserver:</b>
     <ul>
       <li>Prowlarr, Radarr and Sonarr: the Servarr project does not publish an official image, and its wiki points to linuxserver and hotio.</li>
@@ -157,32 +125,6 @@
   <p>Between linuxserver and hotio, Dot Box picks linuxserver for consistency: a single family of images with the same conventions (<code>PUID</code>, <code>PGID</code>, <code>TZ</code>, <code>/config</code>), precise versions rebuilt regularly with security fixes (<code>7.0.3.10918-ls328</code>: the app's version, then the rebuild number), and the most used image. The downside: after a new release, you wait for linuxserver to rebuild the image, usually a few hours.</p>
 
   <h2 id="en-catalog">Apps in the catalog</h2>
-  <div class="prop-old" data-prop="275" data-date="2026-11-30">
-  <div class="table-scroll"><table>
-    <thead><tr><th>App</th><th>Role</th><th>Access</th></tr></thead>
-    <tbody>
-      <tr><td><a href="__DOC_AUTOBRR__"__DOC_AUTOBRR_TARGET__>autobrr</a></td><td>New releases, as soon as announced</td><td>two_factor</td></tr>
-      <tr><td><a href="__DOC_HOMARR__"__DOC_HOMARR_TARGET__>Homarr</a></td><td>A dashboard for your apps</td><td>two_factor</td></tr>
-      <tr><td><a href="__DOC_JELLYFIN__"__DOC_JELLYFIN_TARGET__>Jellyfin</a></td><td>The media server</td><td>app</td></tr>
-      <tr><td><a href="__DOC_MAINTAINERR__"__DOC_MAINTAINERR_TARGET__>Maintainerr</a></td><td>Library cleanup</td><td>two_factor</td></tr>
-      <tr><td><a href="__DOC_PLEX__"__DOC_PLEX_TARGET__>Plex</a></td><td>The media server</td><td>app</td></tr>
-      <tr><td><a href="__DOC_PROWLARR__"__DOC_PROWLARR_TARGET__>Prowlarr</a></td><td>Indexers, for Radarr and Sonarr</td><td>two_factor</td></tr>
-      <tr><td><a href="__DOC_QBITTORRENT__"__DOC_QBITTORRENT_TARGET__>qBittorrent</a></td><td>The BitTorrent client, for Radarr and Sonarr</td><td>two_factor</td></tr>
-      <tr><td><a href="__DOC_QUI__"__DOC_QUI_TARGET__>qui</a></td><td>A web interface for qBittorrent</td><td>two_factor</td></tr>
-      <tr><td><a href="__DOC_RADARR__"__DOC_RADARR_TARGET__>Radarr</a></td><td>Movies</td><td>two_factor</td></tr>
-      <tr><td><a href="__DOC_SEERR__"__DOC_SEERR_TARGET__>Seerr</a></td><td>Movie and show requests</td><td>app</td></tr>
-      <tr><td><a href="__DOC_SONARR__"__DOC_SONARR_TARGET__>Sonarr</a></td><td>TV shows</td><td>two_factor</td></tr>
-      <tr><td><a href="__DOC_SYNCTHING__"__DOC_SYNCTHING_TARGET__>Syncthing</a></td><td>The same folders on all your devices</td><td>two_factor</td></tr>
-      <tr><td><a href="__DOC_TAUTULLI__"__DOC_TAUTULLI_TARGET__>Tautulli</a></td><td>Plex statistics</td><td>two_factor</td></tr>
-      <tr><td><a href="__DOC_UPTIME_KUMA__"__DOC_UPTIME_KUMA_TARGET__>Uptime Kuma</a></td><td>Checks that apps answer</td><td>two_factor</td></tr>
-      <tr><td><a href="__DOC_VAULTWARDEN__"__DOC_VAULTWARDEN_TARGET__>Vaultwarden</a></td><td>The password manager</td><td>app</td></tr>
-      <tr><td><a href="__DOC_WG_EASY__"__DOC_WG_EASY_TARGET__>wg-easy</a></td><td>A WireGuard VPN to the server</td><td>two_factor</td></tr>
-      <tr><td><a href="__DOC_WIZARR__"__DOC_WIZARR_TARGET__>Wizarr</a></td><td>Media server invitations</td><td>public</td></tr>
-      <tr><td><a href="__DOC_CODE_SERVER__"__DOC_CODE_SERVER_TARGET__>code-server</a></td><td>VS Code in the browser, on <code>/opt</code></td><td>two_factor</td></tr>
-    </tbody>
-  </table></div>
-  </div>
-  <div class="prop-new" data-prop="275" data-date="2026-11-30">
   <div class="table-scroll"><table>
     <thead><tr><th>App</th><th>Role</th><th>Access</th></tr></thead>
     <tbody>
@@ -208,7 +150,7 @@
       <tr><td><a href="__DOC_CODE_SERVER__"__DOC_CODE_SERVER_TARGET__>code-server</a></td><td>VS Code in the browser, on <code>/opt</code></td><td>two_factor</td></tr>
     </tbody>
   </table></div>
-  </div>
+
   <p>An app gets its page when it joins the catalog. Those coming next are in the <a href="__ROADMAP__">Roadmap</a>.</p>
 
 </article>
@@ -405,10 +347,10 @@
       <tr><td><a href="https://github.com/alien4u/travelarr">travelarr</a></td><td>Plex &amp; Jellyfin extras</td><td>Copy original files from your home Plex server to a travel NAS (Unraid)</td><td></td></tr>
       <tr><td><a href="https://github.com/SEC844/Analysarr">Analysarr</a></td><td>Statistics</td><td>Self-hosted health dashboard for your media stack (Emby/Jellyfin, Sonarr, Radarr, qBittorrent, Seer): duplicates, orphan torrents, hardlinks, watch activity and safe...</td><td></td></tr>
       <tr><td><a href="https://github.com/Chaphasilor/jellyfin-rewind">Jellyfin-Rewind</a></td><td>Statistics</td><td>Review Your Music of 2025. A "Spotify Wrapped"-like app made for people who use Jellyfin for listening to music!</td><td></td></tr>
-      <tr><td><span class="prop-old" data-prop="276" data-date="2026-11-30"><a href="https://github.com/CyferShepard/Jellystat">Jellystat</a></span></td><td><span class="prop-old" data-prop="276" data-date="2026-11-30">Statistics</span></td><td><span class="prop-old" data-prop="276" data-date="2026-11-30">Jellystat is a free and open source Statistics App for Jellyfin</span></td><td><span class="prop-old" data-prop="276" data-date="2026-11-30">Planned (Roadmap)</span></td></tr>
+      <tr><td></td><td></td><td></td><td></td></tr>
       <tr><td><a href="https://github.com/edbfi/obzorarr">Obzorarr</a></td><td>Statistics</td><td>Obzorarr is a "Wrapped for Plex" application that syncs viewing history from your Plex Media Server and generates yearly statistics with an animated slideshow...</td><td></td></tr>
       <tr><td><a href="https://github.com/RaunoT/rewindarr">rewindarr</a></td><td>Statistics</td><td>Present Plex/Jellyfin user statistics and habits in a beautiful and organized manner</td><td></td></tr>
-      <tr><td><span class="prop-old" data-prop="277" data-date="2026-11-30"><a href="https://github.com/connorgallopo/Tracearr">tracearr</a></span></td><td><span class="prop-old" data-prop="277" data-date="2026-11-30">Statistics</span></td><td><span class="prop-old" data-prop="277" data-date="2026-11-30">Real-time monitoring for Plex, Jellyfin, and Emby servers. Track streams, analyze playback, and detect account sharing from a single dashboard</span></td><td><span class="prop-old" data-prop="277" data-date="2026-11-30">Planned (Roadmap)</span></td></tr>
+      <tr><td></td><td></td><td></td><td></td></tr>
       <tr><td><a href="https://github.com/aunefyren/wrapperr">wrapperr</a></td><td>Statistics</td><td>Website based application that summarizes Plex statistics from a given period and displays it in a nice format. Similar to the Spotify Wrapped concept</td><td></td></tr>
       <tr><td><a href="https://github.com/caronc/apprise">apprise</a></td><td>Notifications</td><td>Apprise - Push Notifications that work with just about every platform!</td><td></td></tr>
       <tr><td>noti</td><td>Notifications</td><td>No repository found</td><td></td></tr>
