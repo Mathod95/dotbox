@@ -7,7 +7,9 @@
         "fr": "Relancer le core",
         "en": "Restart the core"
       },
-      "new": [],
+      "new": [
+        { "fr": "CLI: à la fin de `dotbox init`, une question propose de faire confiance à l'adresse de ta connexion SSH (`trusted_networks`), l'adresse modifiable puis la politique, No par défaut", "en": "CLI: at the end of `dotbox init`, a question proposes to trust the address of your SSH connection (`trusted_networks`), the address editable then the policy, No by default" }
+      ],
       "changed": [
         { "fr": "CLI: `sudo dotbox restart` relance aussi un container du core (`traefik`, `authelia`, `crowdsec`...), sans le service Dotbox, et attend qu'il soit healthy. `start` et `stop` refusent toujours le core et donnent la commande", "en": "CLI: `sudo dotbox restart` also restarts a container of the core (`traefik`, `authelia`, `crowdsec`...), without the Dotbox service, and waits until it is healthy. `start` and `stop` still refuse the core and give the command" }
       ],

@@ -103,7 +103,7 @@ apps:
     <li><b>one_factor</b>: the password, without the 6-digit code.</li>
   </ul>
   <pre><span class="p">$</span> sudo dotbox trust add home</pre>
-  <p><code>trust add</code> proposes the address of your SSH connection, which you can change, then the policy. Coming later: the same question at the end of <code>dotbox init</code>, No by default. See <code>trust</code> in the <a href="__DOC_CLI__"__DOC_CLI_TARGET__>CLI</a> and <code>trusted_networks</code> in <a href="__DOC_DOTBOX_YML__"__DOC_DOTBOX_YML_TARGET__>dotbox.yml</a>.</p>
+  <p><code>trust add</code> proposes the address of your SSH connection, which you can change, then the policy. <code>dotbox init</code> asks the same question at its end, No by default. See <code>trust</code> in the <a href="__DOC_CLI__"__DOC_CLI_TARGET__>CLI</a> and <code>trusted_networks</code> in <a href="__DOC_DOTBOX_YML__"__DOC_DOTBOX_YML_TARGET__>dotbox.yml</a>.</p>
   <h3 id="en-trusted-which">Which address</h3>
   <ul>
     <li><b>Home</b>: your fixed IPv4 address. Dotbox cannot tell a fixed address from one that changes, only your provider knows. If it changes, the network trusts whoever gets it next. Coming later: <code>dotbox doctor</code> warns when a trusted address has not been seen for 30 days.</li>

@@ -542,8 +542,8 @@
       "domain": "access",
       "status": "progress",
       "doc": "accessing-apps",
-      "fr": "Accès: des réseaux de confiance (`dotbox trust`, `trusted_networks`), en `bypass` par défaut (D238) ou en `one_factor`, aucun tant qu'on n'en ajoute pas. La maison et le VPN marchent. Restent la question de `dotbox init`, l'alerte de `dotbox doctor` et l'adresse dans l'interface web",
-      "en": "Access: trusted networks (`dotbox trust`, `trusted_networks`), at `bypass` by default (D238) or `one_factor`, none until you add one. Home and the VPN work. Left: the question of `dotbox init`, the `dotbox doctor` warning and the address in the web interface",
+      "fr": "Accès: des réseaux de confiance (`dotbox trust`, `trusted_networks`), en `bypass` par défaut (D238) ou en `one_factor`, aucun tant qu'on n'en ajoute pas. La maison et le VPN marchent. La question de `dotbox init` aussi (No par défaut, D291). Restent l'alerte de `dotbox doctor` et l'adresse dans l'interface web",
+      "en": "Access: trusted networks (`dotbox trust`, `trusted_networks`), at `bypass` by default (D238) or `one_factor`, none until you add one. Home and the VPN work. The question of `dotbox init` too (No by default, D291). Left: the `dotbox doctor` warning and the address in the web interface",
       "journal": [
         "Q71",
         "D111",
@@ -555,7 +555,8 @@
         "20.1-20.8",
         "Q113",
         "Q115",
-        "D238"
+        "D238",
+        "D291"
       ]
     },
     {

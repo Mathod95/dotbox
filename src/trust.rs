@@ -20,6 +20,13 @@ pub const POLICIES: &[&str] = &["one_factor", "bypass"];
 /// bypass par défaut (D238): depuis un réseau de confiance (le VPN, l'adresse de la maison),
 /// ni mot de passe ni code; one_factor seulement si on le choisit.
 pub const DEFAULT_POLICY: &str = "bypass";
+/// Le nom du réseau que dotbox init propose.
+pub const HOME: &str = "home";
+/// Les politiques, telles que trust add et dotbox init les proposent.
+const POLICY_CHOICES: &[(&str, &str)] = &[
+    ("bypass", "no login: every device of this network is admin"),
+    ("one_factor", "the password, without the 6-digit code"),
+];
 
 /// Le log d'accès de Traefik, où l'on voit quand une adresse est passée (le fichier du jour et
 /// celui d'avant, tournés par logrotate).
@@ -409,10 +416,7 @@ fn add(
         None if ask => prompt::select(
             "Policy",
             "what Authelia asks from this network",
-            &[
-                ("bypass", "no login: every device of this network is admin"),
-                ("one_factor", "the password, without the 6-digit code"),
-            ],
+            POLICY_CHOICES,
         )?,
         None => DEFAULT_POLICY.into(),
     };
@@ -444,6 +448,41 @@ fn add(
         ),
     );
     Ok(())
+}
+
+/// La question de la fin de dotbox init (D290, D291): faire confiance à l'adresse de la connexion
+/// SSH? No par défaut, l'adresse n'étant peut-être pas fixe. Oui: l'adresse proposée, modifiable,
+/// puis la politique, comme trust add. Rien sans terminal ni connexion SSH, ni quand un réseau est
+/// déjà de confiance. Rend l'adresse et la politique, à poser ensuite par add_home.
+pub fn ask_ssh(cfg: &Config) -> Result<Option<(String, String)>, String> {
+    if !prompt::is_terminal() || !list(cfg)?.is_empty() {
+        return Ok(None);
+    }
+    let Some(ip) = ssh_address() else {
+        return Ok(None);
+    };
+    let question = format!("Trust {ip}, the address you are connected from?");
+    let hint = "the apps open without the Authelia login from it. No if this address can change: sudo dotbox trust add later";
+    if !prompt::confirm(&question, hint)? {
+        return Ok(None);
+    }
+    let address = prompt::input(
+        "Address",
+        "your SSH connection, or a range",
+        Some(&ip),
+        check_allowed,
+    )?;
+    let policy = prompt::select(
+        "Policy",
+        "what Authelia asks from this network",
+        POLICY_CHOICES,
+    )?;
+    Ok(Some((address, policy)))
+}
+
+/// Le réseau de la maison, choisi à la fin de dotbox init: comme trust add, sans question.
+pub fn add_home(address: &str, policy: &str) -> Result<(), String> {
+    add(Some(HOME), Some(address), Some(policy), true)
 }
 
 /// Un appareil du VPN de confiance (D234), ajouté par dotbox install wg-easy: comme trust add,

@@ -111,6 +111,7 @@ apps:
     <li><b>Schedules the backup</b>, daily at 04:00 into <code>/backups</code>, with the key that encrypts its archives (see <a href="__DOC_BACKUP__"__DOC_BACKUP_TARGET__>Backup</a>).</li>
     <li><b>Schedules the app updates</b>, every Sunday at 06:00, for the apps you chose: each one backed up just before, its previous version put back if the new one does not start (see <a href="__DOC_UPDATE__#en-auto"__DOC_UPDATE_TARGET__>Update</a>).</li>
     <li><b>Sets up the welcome message</b> shown at each login: SSH, <code>su -</code> or <code>sudo -i</code>, and the nightly <code>dotbox doctor</code> it reads, at 05:00 (see <a href="__DOC_MOTD__"__DOC_MOTD_TARGET__>MOTD</a>).</li>
+    <li class="prop-new" data-prop="363" data-date="2026-12-07"><b>Asks whether to trust your network</b>: the address of your SSH connection, which you can change, then the policy. No by default: an address that changes would trust whoever gets it next (see <a href="__DOC_ACCESSING_APPS__#en-trusted"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>).</li>
   </ol>
   <p class="note"><b>Traefik does not hold the keys to Docker.</b> It is the only container exposed to the internet: it reads Docker through a socket proxy that only lets the list of containers through. If it were compromised, it could neither start nor stop a container.</p>
   <p>At the end, <code>init</code> shows a card: the state of the core, your account and its web password, shown once, then what is left to do. Root can read the password again with <code>sudo dotbox authelia password</code>. The first thing to do: log in to Authelia and register your two-factor method (see <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>).</p>
@@ -149,7 +150,8 @@ trusted_networks: []</pre>
     <li><b>Automatic updates</b> (<code>update</code>): every Sunday, for the apps chosen at <code>init</code>, see <a href="__DOC_UPDATE__#en-auto"__DOC_UPDATE_TARGET__>Update</a>.</li>
     <li><b>Welcome message</b> (<code>motd</code>): on, see <a href="__DOC_MOTD__"__DOC_MOTD_TARGET__>MOTD</a>.</li>
     <li><b>SSH hardening</b> (<code>ssh</code>): off until you turn it on, see <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>.</li>
-    <li><b>Trusted networks</b> (<code>trusted_networks</code>): none until you add one, see <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>.</li>
+    <li class="prop-old" data-prop="364" data-date="2026-12-07"><b>Trusted networks</b> (<code>trusted_networks</code>): none until you add one, see <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>.</li>
+    <li class="prop-new" data-prop="364" data-date="2026-12-07"><b>Trusted networks</b> (<code>trusted_networks</code>): none, unless you said Yes at the end of <code>init</code>, see <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>.</li>
   </ul>
   <p>Reading and changing it:</p>
   <ul>

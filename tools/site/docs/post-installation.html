@@ -255,7 +255,7 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
 
   <div class="prop-new" data-prop="314" data-date="2026-12-04">
   <h2 id="en-trust">Trust your home network</h2>
-  <p>Optional: no network is trusted until you add one. From a network you trust, like your home, the apps open without the Authelia login (<code>bypass</code>, the default), or with the password only, without the 6-digit code (<code>one_factor</code>).</p>
+  <p>Optional: no network is trusted until you add one. <code>dotbox init</code> asked at its end, No by default. Later: From a network you trust, like your home, the apps open without the Authelia login (<code>bypass</code>, the default), or with the password only, without the 6-digit code (<code>one_factor</code>).</p>
 <pre><span class="p">$</span> sudo dotbox trust add home</pre>
   <p>It proposes the address of your SSH connection, which you can change, then the policy. <code>sudo dotbox trust list</code> shows your networks, and whether your SSH connection is in one. If others share your home network, read <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a> first: a trusted network trusts a place, not a person, and every device on it gets in. No fixed public address at home? Your own VPN device, created by <code>dotbox install wg-easy</code>, is trusted the same way (see <a href="__DOC_WG_EASY__"__DOC_WG_EASY_TARGET__>wg-easy</a>).</p>
   </div>

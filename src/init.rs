@@ -12,7 +12,7 @@ use crate::config::{self, Config};
 use crate::out::say;
 use crate::{
     authelia, autoupdate, backup, crowdsec, docker, github, log, motd, prompt, secrets, serve,
-    system, traefik, ui,
+    system, traefik, trust, ui,
 };
 
 #[derive(clap::Args)]
@@ -322,8 +322,17 @@ fn steps(args: &Args) -> Result<(), String> {
     // l'autocomplétion (D225): active dès le premier Tab, sans se reconnecter
     let completion =
         crate::shortcut::install_completions(|sh| Some(crate::shortcut::completion(sh)));
+    // le réseau de la connexion SSH (D290, D291): proposé, No par défaut. Authelia tourne déjà,
+    // ses règles sont réécrites tout de suite
+    let trusted = match ui::ask(|| trust::ask_ssh(&Config::load()?))? {
+        Some((address, policy)) => {
+            trust::add_home(&address, &policy)?;
+            format!(", {} trusted", trust::HOME)
+        }
+        None => String::new(),
+    };
     ui::done(&format!(
-        "{service}, {planned}, {updates}, {welcome}, {short}, {completion}"
+        "{service}, {planned}, {updates}, {welcome}, {short}, {completion}{trusted}"
     ));
 
     // la carte de fin (D26, D32, D37)
