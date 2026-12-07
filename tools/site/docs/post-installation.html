@@ -278,8 +278,7 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
   <ul>
     <li><b>See what is wrong</b>: <code>sudo dotbox status --local</code> and <code>sudo dotbox doctor --local</code> work without the Dotbox service, and <code>sudo dotbox logs authelia --local</code> shows the last lines of Authelia.</li>
     <li><b>Restart the Dotbox service</b>, behind the <code>dotbox</code> command and the web interface: <code>sudo systemctl restart dotbox</code>.</li>
-    <li class="prop-old" data-prop="345"><b>Restart Authelia or Traefik</b>: <code>sudo docker restart authelia</code>, or <code>traefik</code>. <code>dotbox restart</code> handles the apps only, not the core.</li>
-    <li class="prop-new" data-prop="345"><b>Restart Authelia or Traefik</b>: <code>sudo dotbox restart authelia</code>, or <code>traefik</code>, then it waits until it is healthy again, without the Dotbox service.</li>
+    <li><b>Restart Authelia or Traefik</b>: <code>sudo dotbox restart authelia</code>, or <code>traefik</code>, then it waits until it is healthy again, without the Dotbox service.</li>
     <li><b>Restart an app</b> without the service: <code>sudo dotbox restart &lt;app&gt; --local</code>.</li>
   </ul>
 </article>

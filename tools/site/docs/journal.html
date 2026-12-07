@@ -7093,7 +7093,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       refs: "#270, #271, D95, Q139" },
     { t: "sudo dotbox restart relance aussi le core",
       p: "Mathod95, le 7 décembre 2026: « 271 OK, et oui pour Q139 ».",
-      reco: "#271 appliquée (Post-installation, Keep emergency access). Q139: sudo dotbox restart <core> codé le jour même (13.13), stop et start refusent toujours le core. #345 remplace sudo docker restart authelia par sudo dotbox restart authelia dans #271 appliquée, #344 la ligne restart de la page CLI. Testé le même jour, réussi (J458, J459).",
+      reco: "#271 appliquée (Post-installation, Keep emergency access). Q139: sudo dotbox restart <core> codé le jour même (13.13), stop et start refusent toujours le core. #345 remplace sudo docker restart authelia par sudo dotbox restart authelia dans #271 appliquée, #344 la ligne restart de la page CLI. Testé le même jour, réussi (J458, J459). #345 validée par Mathod95 le 7 décembre 2026.",
       refs: "Q139, D241, 13.13, #271, #344, #345" }
   ];
 
@@ -8003,7 +8003,13 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       l: ["Aujourd'hui, dotbox start, stop et restart refusent le core (Traefik, Authelia, CrowdSec, le socket proxy, le Redis d'Authelia): « is part of the core: sudo dotbox init manages it ». Pour relancer Authelia, il faut sudo docker restart authelia.",
           "Proposé par Claude: sudo dotbox restart <core> (et --local), en root seulement, qui relance le container et attend qu'il soit healthy, comme pour une app. stop resterait refusé pour le core (arrêter Traefik ou Authelia coupe tout). #271 donnerait alors sudo dotbox restart authelia au lieu de docker."],
       reco: "Tranchée le 7 décembre 2026: D242.",
-      done: "D242" }
+      done: "D242" },
+    { n: 140, t: "Le tableau de la page CLI: l'exemple dans la colonne Command?",
+      p: "Mathod95, le 7 décembre 2026: « Le tableau de CLI est un peu illisible en ce moment!! Ne change rien pour l'instant, mais je me demandais si on pouvait sauter la catégorie Example et la basculer dans Command, mais j'aimerais que tu me proposes! Ça ferait une colonne en moins, mais je veux qu'on puisse distinguer l'exemple de la commande! Tu peux me proposer des variantes du tableau? (Pas besoin de refaire tout le tableau, juste 4/5 lignes, histoire d'avoir un aperçu!) ».",
+      l: ["Pourquoi illisible (mesuré dans le navigateur, 1440 px): la colonne Command ne passe jamais à la ligne (white-space: nowrap). Depuis #194, la ligne de install fait plus de 110 caractères ([--access <level>] [--auto-update] [--vpn-device <name> [--vpn-policy <policy>]] [--verbose]): la colonne s'élargit à 1004 px, What it does tombe à 223 px et Example à 97 px, un mot par ligne.",
+          "Les variantes, montrées dans la page CLI sur 5 lignes (install, restart, logs, exec, trust), sous #346: le tableau d'aujourd'hui en bleu, puis (A) l'exemple sous la commande après un petit « e.g. », dans une puce plus claire en pointillés verts; (B) l'exemple dans une petite ligne de terminal avec son $; (C) sans puces, la syntaxe en blanc avec ses valeurs à remplacer en italique, l'exemple en vert après ▸; (D) comme A, les options repliées: la commande courte ([options]), ses options en petites puces dessous, puis l'exemple. Dans toutes: trois colonnes, la commande passe à la ligne entre deux mots, jamais au milieu d'une option.",
+          "Avis de Claude: (D), parce qu'il règle aussi la longueur (install, update, backup s'allongent à chaque option); sinon (A). Le terminal dotbox --help de la page ne change pas."],
+      reco: "À trancher par Mathod95. Rien n'est changé dans le vrai tableau." }
   ];
 
 
@@ -8303,7 +8309,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
+    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
   };
   var NHOME = { "6": [39], "sans": [34, 40, 41], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20] };
   var placed = {};

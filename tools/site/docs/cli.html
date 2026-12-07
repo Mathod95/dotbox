@@ -18,6 +18,54 @@
 
   <section class="sec" aria-labelledby="cli-cmds">
     <h2 id="cli-cmds" data-i18n="allCmds"></h2>
+    <div class="prop-old" data-prop="346">
+    <p class="m346-cap">Today: four columns, the command never wraps. The long line of <code>install</code> widens the Command column, and the other two end up squeezed on the right.</p>
+    <div class="m346-wrap"><table class="m346"><thead><tr><th class="st-col"></th><th>Command</th><th>What it does</th><th>Example</th></tr></thead><tbody><tr><td class="st-col"><span class="st done"></span></td><td class="m346-nowrap"><code>dotbox install &lt;app&gt;... [--access &lt;level&gt;] [--auto-update] [--vpn-device &lt;name&gt; [--vpn-policy &lt;policy&gt;]] [--verbose]</code></td><td>Install apps from the catalog, behind Traefik and Authelia.</td><td><code>dotbox install sonarr</code></td></tr><tr><td class="st-col"><span class="st done"></span></td><td class="m346-nowrap"><code>dotbox restart &lt;app&gt;</code></td><td>Restart an app, and remove the mark left by stop. With sudo, also a container of the core.</td><td><code>dotbox restart radarr</code></td></tr><tr><td class="st-col"><span class="st done"></span></td><td class="m346-nowrap"><code>dotbox logs &lt;app&gt; [-f] [--tail &lt;n&gt;]</code></td><td>An app's logs, or those of traefik, authelia, crowdsec.</td><td><code>dotbox logs radarr --tail 3</code></td></tr><tr><td class="st-col"><span class="st done"></span></td><td class="m346-nowrap"><code><span class="sudo">sudo</span> dotbox exec &lt;app&gt; -- &lt;command&gt;</code></td><td>Run a command in an app's container, or a shell without a command.</td><td><code><span class="sudo">sudo</span> dotbox exec radarr -- ls /data/media</code></td></tr><tr><td class="st-col"><span class="st done"></span></td><td class="m346-nowrap"><code><span class="sudo">sudo</span> dotbox trust add|list|remove [&lt;name&gt;] [&lt;address&gt;] [--policy bypass|one_factor]</code></td><td>Trusted networks, from where the apps open without Authelia.</td><td><code><span class="sudo">sudo</span> dotbox trust add home</code></td></tr></tbody></table></div>
+    </div>
+    <div class="prop-new" data-prop="346A">
+    <p class="m346-cap">A: the example under the command, after a small <small>e.g.</small>, in a lighter chip. The command wraps between words.</p>
+    <div class="m346-wrap"><table class="m346">
+<thead><tr><th class="st-col"></th><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="nw">dotbox</span> <span class="nw">install</span> <span class="nw">&lt;app&gt;...</span> <span class="nw">[--access</span> <span class="nw">&lt;level&gt;]</span> <span class="nw">[--auto-update]</span> <span class="nw">[--vpn-device</span> <span class="nw">&lt;name&gt;</span> <span class="nw">[--vpn-policy</span> <span class="nw">&lt;policy&gt;]]</span> <span class="nw">[--verbose]</span></code><span class="m346-eg"><small>e.g.</small> <code class="m346-ex">dotbox install sonarr</code></span></td><td>Install apps from the catalog, behind Traefik and Authelia.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="nw">dotbox</span> <span class="nw">restart</span> <span class="nw">&lt;app&gt;</span></code><span class="m346-eg"><small>e.g.</small> <code class="m346-ex">dotbox restart radarr</code></span></td><td>Restart an app, and remove the mark left by stop. With sudo, also a container of the core.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="nw">dotbox</span> <span class="nw">logs</span> <span class="nw">&lt;app&gt;</span> <span class="nw">[-f]</span> <span class="nw">[--tail</span> <span class="nw">&lt;n&gt;]</span></code><span class="m346-eg"><small>e.g.</small> <code class="m346-ex">dotbox logs radarr --tail 3</code></span></td><td>An app's logs, or those of traefik, authelia, crowdsec.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="sudo">sudo</span> <span class="nw">dotbox</span> <span class="nw">exec</span> <span class="nw">&lt;app&gt;</span> <span class="nw">--</span> <span class="nw">&lt;command&gt;</span></code><span class="m346-eg"><small>e.g.</small> <code class="m346-ex"><span class="sudo">sudo</span> dotbox exec radarr -- ls /data/media</code></span></td><td>Run a command in an app's container, or a shell without a command.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="sudo">sudo</span> <span class="nw">dotbox</span> <span class="nw">trust</span> <span class="nw">add|list|remove</span> <span class="nw">[&lt;name&gt;]</span> <span class="nw">[&lt;address&gt;]</span> <span class="nw">[--policy</span> <span class="nw">bypass|one_factor]</span></code><span class="m346-eg"><small>e.g.</small> <code class="m346-ex"><span class="sudo">sudo</span> dotbox trust add home</code></span></td><td>Trusted networks, from where the apps open without Authelia.</td></tr>
+</tbody></table></div>
+    </div>
+    <div class="prop-new" data-prop="346B">
+    <p class="m346-cap">B: the example in a small terminal line under the command, with its <code>$</code> prompt.</p>
+    <div class="m346-wrap"><table class="m346">
+<thead><tr><th class="st-col"></th><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="nw">dotbox</span> <span class="nw">install</span> <span class="nw">&lt;app&gt;...</span> <span class="nw">[--access</span> <span class="nw">&lt;level&gt;]</span> <span class="nw">[--auto-update]</span> <span class="nw">[--vpn-device</span> <span class="nw">&lt;name&gt;</span> <span class="nw">[--vpn-policy</span> <span class="nw">&lt;policy&gt;]]</span> <span class="nw">[--verbose]</span></code><span class="m346-term"><b>$</b> dotbox install sonarr</span></td><td>Install apps from the catalog, behind Traefik and Authelia.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="nw">dotbox</span> <span class="nw">restart</span> <span class="nw">&lt;app&gt;</span></code><span class="m346-term"><b>$</b> dotbox restart radarr</span></td><td>Restart an app, and remove the mark left by stop. With sudo, also a container of the core.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="nw">dotbox</span> <span class="nw">logs</span> <span class="nw">&lt;app&gt;</span> <span class="nw">[-f]</span> <span class="nw">[--tail</span> <span class="nw">&lt;n&gt;]</span></code><span class="m346-term"><b>$</b> dotbox logs radarr --tail 3</span></td><td>An app's logs, or those of traefik, authelia, crowdsec.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="sudo">sudo</span> <span class="nw">dotbox</span> <span class="nw">exec</span> <span class="nw">&lt;app&gt;</span> <span class="nw">--</span> <span class="nw">&lt;command&gt;</span></code><span class="m346-term"><b>$</b> sudo dotbox exec radarr -- ls /data/media</span></td><td>Run a command in an app's container, or a shell without a command.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="sudo">sudo</span> <span class="nw">dotbox</span> <span class="nw">trust</span> <span class="nw">add|list|remove</span> <span class="nw">[&lt;name&gt;]</span> <span class="nw">[&lt;address&gt;]</span> <span class="nw">[--policy</span> <span class="nw">bypass|one_factor]</span></code><span class="m346-term"><b>$</b> sudo dotbox trust add home</span></td><td>Trusted networks, from where the apps open without Authelia.</td></tr>
+</tbody></table></div>
+    </div>
+    <div class="prop-new" data-prop="346C">
+    <p class="m346-cap">C: no chips. The syntax in white, its placeholders in italics, the example in green after <code>▸</code>, like something you type.</p>
+    <div class="m346-wrap"><table class="m346">
+<thead><tr><th class="st-col"></th><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><span class="m346-syn"><span class="nw">dotbox</span> <span class="nw">install</span> <span class="nw"><i>&lt;app&gt;</i>...</span> <span class="nw">[--access</span> <span class="nw"><i>&lt;level&gt;</i>]</span> <span class="nw">[--auto-update]</span> <span class="nw">[--vpn-device</span> <span class="nw"><i>&lt;name&gt;</i></span> <span class="nw">[--vpn-policy</span> <span class="nw"><i>&lt;policy&gt;</i>]]</span> <span class="nw">[--verbose]</span></span><span class="m346-run">▸ dotbox install sonarr</span></td><td>Install apps from the catalog, behind Traefik and Authelia.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><span class="m346-syn"><span class="nw">dotbox</span> <span class="nw">restart</span> <span class="nw"><i>&lt;app&gt;</i></span></span><span class="m346-run">▸ dotbox restart radarr</span></td><td>Restart an app, and remove the mark left by stop. With sudo, also a container of the core.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><span class="m346-syn"><span class="nw">dotbox</span> <span class="nw">logs</span> <span class="nw"><i>&lt;app&gt;</i></span> <span class="nw">[-f]</span> <span class="nw">[--tail</span> <span class="nw"><i>&lt;n&gt;</i>]</span></span><span class="m346-run">▸ dotbox logs radarr --tail 3</span></td><td>An app's logs, or those of traefik, authelia, crowdsec.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><span class="m346-syn"><span class="sudo">sudo</span> <span class="nw">dotbox</span> <span class="nw">exec</span> <span class="nw"><i>&lt;app&gt;</i></span> <span class="nw">--</span> <span class="nw"><i>&lt;command&gt;</i></span></span><span class="m346-run">▸ sudo dotbox exec radarr -- ls /data/media</span></td><td>Run a command in an app's container, or a shell without a command.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><span class="m346-syn"><span class="sudo">sudo</span> <span class="nw">dotbox</span> <span class="nw">trust</span> <span class="nw">add|list|remove</span> <span class="nw">[<i>&lt;name&gt;</i>]</span> <span class="nw">[<i>&lt;address&gt;</i>]</span> <span class="nw">[--policy</span> <span class="nw">bypass|one_factor]</span></span><span class="m346-run">▸ sudo dotbox trust add home</span></td><td>Trusted networks, from where the apps open without Authelia.</td></tr>
+</tbody></table></div>
+    </div>
+    <div class="prop-new" data-prop="346D">
+    <p class="m346-cap">D: A, with the options folded: the command stays short, its options as small chips underneath, then the example.</p>
+    <div class="m346-wrap"><table class="m346">
+<thead><tr><th class="st-col"></th><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="nw">dotbox</span> <span class="nw">install</span> <span class="nw">&lt;app&gt;...</span> <span class="nw">[options]</span></code><span class="m346-opts"><code>--access &lt;level&gt;</code><code>--auto-update</code><code>--vpn-device &lt;name&gt;</code><code>--vpn-policy &lt;policy&gt;</code><code>--verbose</code></span><span class="m346-eg"><small>e.g.</small> <code class="m346-ex">dotbox install sonarr</code></span></td><td>Install apps from the catalog, behind Traefik and Authelia.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="nw">dotbox</span> <span class="nw">restart</span> <span class="nw">&lt;app&gt;</span></code><span class="m346-eg"><small>e.g.</small> <code class="m346-ex">dotbox restart radarr</code></span></td><td>Restart an app, and remove the mark left by stop. With sudo, also a container of the core.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="nw">dotbox</span> <span class="nw">logs</span> <span class="nw">&lt;app&gt;</span> <span class="nw">[options]</span></code><span class="m346-opts"><code>-f</code><code>--tail &lt;n&gt;</code></span><span class="m346-eg"><small>e.g.</small> <code class="m346-ex">dotbox logs radarr --tail 3</code></span></td><td>An app's logs, or those of traefik, authelia, crowdsec.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="sudo">sudo</span> <span class="nw">dotbox</span> <span class="nw">exec</span> <span class="nw">&lt;app&gt;</span> <span class="nw">--</span> <span class="nw">&lt;command&gt;</span></code><span class="m346-eg"><small>e.g.</small> <code class="m346-ex"><span class="sudo">sudo</span> dotbox exec radarr -- ls /data/media</code></span></td><td>Run a command in an app's container, or a shell without a command.</td></tr>
+<tr><td class="st-col"><span class="st done"></span></td><td class="m346-cmd"><code><span class="sudo">sudo</span> <span class="nw">dotbox</span> <span class="nw">trust</span> <span class="nw">add|list|remove</span> <span class="nw">[&lt;name&gt;]</span> <span class="nw">[options]</span></code><span class="m346-opts"><code>&lt;address&gt;</code><code>--policy bypass|one_factor</code></span><span class="m346-eg"><small>e.g.</small> <code class="m346-ex"><span class="sudo">sudo</span> dotbox trust add home</code></span></td><td>Trusted networks, from where the apps open without Authelia.</td></tr>
+</tbody></table></div>
+    </div>
     <div class="table-scroll">
       <table>
         <thead><tr><th scope="col" class="st-col"><span class="sr" data-i18n="colState"></span></th><th scope="col" data-i18n="colCmd"></th><th scope="col" data-i18n="colWhat"></th><th scope="col" data-i18n="colEx"></th></tr></thead>
@@ -110,6 +158,28 @@ td.st-col { padding-top: 21px; }
 .term-prop .prompt { margin-bottom: 10px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 td:last-child code { color: var(--label); }
+
+/* #346: les variantes du tableau, montrées sur 5 lignes */
+.m346-cap { margin: 0; color: var(--label); font-size: 14px; }
+.m346-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+table.m346 { min-width: 0; }
+table.m346 td, table.m346 th { padding: 12px 14px; }
+table.m346 td:nth-child(2) { white-space: normal; }
+table.m346 td.m346-nowrap { white-space: nowrap; }
+.m346-cmd { min-width: 300px; max-width: 520px; }
+.m346-cmd > code:first-child { white-space: normal; }
+.m346-cmd .nw { white-space: nowrap; }
+.m346-syn .sudo { color: var(--accent); font-weight: 600; }
+.m346-eg { display: block; margin-top: 8px; }
+.m346-eg small { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+.m346-eg code.m346-ex, td:nth-child(2) .m346-eg code.m346-ex { color: var(--accent); background: transparent; border: 1px dashed #134a36; }
+.m346-term { display: block; margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #050505; border: 1px solid var(--line); font-family: var(--mono); font-size: 13px; color: var(--label); white-space: pre-wrap; }
+.m346-term b { color: var(--accent); font-weight: 500; }
+.m346-syn { display: block; font-family: var(--mono); font-size: 14px; color: var(--lit); }
+.m346-syn i { color: var(--muted); }
+.m346-run { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); font-family: var(--mono); font-size: 13px; color: var(--accent); }
+.m346-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.m346-opts code { font-size: 12px; color: var(--label) !important; }
 
 /* 5 · étapes + note */
 .steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; counter-reset: st; }
