@@ -91,6 +91,16 @@
 
   <h2 id="en-next">After the install</h2>
   <p>In its interface: add your indexers (Indexers), then Radarr and Sonarr (Settings, Apps) so that it sends them over.</p>
+
+  <div class="prop-new" data-prop="349" data-date="2026-12-07">
+  <h2 id="en-trouble">If something goes wrong</h2>
+  <ul>
+    <li><b>The address does not open.</b> <code>dotbox status</code>, then <code>dotbox logs prowlarr</code>.</li>
+    <li><b>An indexer fails.</b> Indexers, the Test button. After repeated failures, Prowlarr leaves an indexer aside for a while: System, Status says which one and why.</li>
+    <li><b>Radarr or Sonarr get no indexers.</b> Settings, Apps, the Test button of each. Prowlarr Server <code>http://prowlarr:9696</code>, and the app by its name on the <code>dotbox</code> network: <code>http://radarr:7878</code>, <code>http://sonarr:8989</code>.</li>
+    <li><b>The database is damaged.</b> <code>sudo dotbox restore latest --app prowlarr</code>, or one of Prowlarr's own backups (System, Backup, Restore).</li>
+  </ul>
+  </div>
 </article>
 
 <!-- CSS -->

@@ -117,7 +117,7 @@
   <p>CrowdSec's API only listens on <code>127.0.0.1</code>, never on the Internet. Dot Box neither installs nor enables any system firewall (ufw, firewalld), and does not manage one that would already be active.</p>
 
   <h2 id="en-traefik">Traefik</h2>
-  <div class="prop-old" data-prop="259">
+  <div class="prop-old" data-prop="259" data-date="2026-11-30">
   <ul>
     <li>HTTPS everywhere: a Let's Encrypt certificate per subdomain, and HTTP redirected to HTTPS.</li>
     <li>Only the apps installed by Dot Box are routed: a container is exposed only if it asks to be (<code>exposedByDefault: false</code>).</li>
@@ -128,7 +128,7 @@
     <li>An access log, read by CrowdSec.</li>
   </ul>
   </div>
-  <div class="prop-new" data-prop="259">
+  <div class="prop-new" data-prop="259" data-date="2026-11-30">
   <ul>
     <li>HTTPS everywhere: a Let's Encrypt certificate per subdomain, and HTTP redirected to HTTPS.</li>
     <li>Only the apps installed by Dot Box are routed: a container is exposed only if it asks to be (<code>exposedByDefault: false</code>).</li>
@@ -141,7 +141,7 @@
   </div>
 
   <h2 id="en-authelia">Authelia</h2>
-  <div class="prop-old" data-prop="260">
+  <div class="prop-old" data-prop="260" data-date="2026-11-30">
   <ul>
     <li>Everything is denied by default. Only the rules written by Dot Box open access.</li>
     <li>For apps behind Authelia, two-factor authentication: your password, then a 6-digit code or a passkey.</li>
@@ -150,7 +150,7 @@
     <li>Your password is stored hashed (argon2id), and its secrets are in <code>/opt/dotbox/secrets</code>, readable by root only.</li>
   </ul>
   </div>
-  <div class="prop-new" data-prop="260">
+  <div class="prop-new" data-prop="260" data-date="2026-11-30">
   <ul>
     <li>Everything is denied by default. Only the rules written by Dot Box open access.</li>
     <li>For apps behind Authelia, two-factor authentication by default: your password, then a 6-digit code or a passkey. An app at <code>one_factor</code>, or a trusted network, asks for less (see <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>).</li>
@@ -159,7 +159,7 @@
     <li>Your password is stored hashed (argon2id), and its secrets are in <code>/opt/dotbox/secrets</code>, readable by root only.</li>
   </ul>
   </div>
-  <div class="prop-new" data-prop="192">
+  <div class="prop-new" data-prop="192" data-date="2026-11-28">
   <ul>
     <li>Sessions are kept in Authelia's own Redis: a restart of Authelia signs nobody out. Redis has a password, and sits on a network it shares with Authelia only, without Internet access.</li>
   </ul>
@@ -167,7 +167,7 @@
   <p>Access levels, app by app, are described in <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>.</p>
 
   <h2 id="en-apps">Apps</h2>
-  <div class="prop-old" data-prop="261">
+  <div class="prop-old" data-prop="261" data-date="2026-11-30">
   <ul>
     <li>None publishes a web port: they are only reachable through Traefik, behind Authelia according to their level.</li>
     <li>They run as your user, never as root, and cannot gain privileges (<code>no-new-privileges</code>).</li>
@@ -175,7 +175,7 @@
     <li>The settings Dot Box adds harden the app when useful: for example, Radarr and Sonarr only answer to their own address, and their configuration file, which holds their API key, is readable by your user only.</li>
   </ul>
   </div>
-  <div class="prop-new" data-prop="261">
+  <div class="prop-new" data-prop="261" data-date="2026-11-30">
   <ul>
     <li>None publishes a web port: they are only reachable through Traefik, behind Authelia according to their level.</li>
     <li>They run as your user, and cannot gain privileges (<code>no-new-privileges</code>). Some images start as root, then switch to your user. Only wg-easy stays root in its container: WireGuard requires it.</li>
@@ -207,11 +207,11 @@
     <li>If CrowdSec does not answer, these requests are refused rather than let through unchecked. That is the case for about thirty seconds when CrowdSec restarts.</li>
   </ul>
 
-  <div class="prop-old" data-prop="262">
+  <div class="prop-old" data-prop="262" data-date="2026-11-30">
   <h2 id="en-ssh">SSH <small>(planned)</small></h2>
   <p>Dotbox never changes the SSH configuration on its own: it is your access to the server. You turn the hardening on yourself, once your SSH key works: keys only, no root login, 3 attempts per connection, a forgotten session closed after 10 minutes, no agent forwarding. A safety net puts SSH back as it was if you do not confirm from a new connection within 5 minutes (see <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>). Meanwhile, CrowdSec bans the IPs that try passwords.</p>
   </div>
-  <div class="prop-new" data-prop="262">
+  <div class="prop-new" data-prop="262" data-date="2026-11-30">
   <h2 id="en-ssh-hardening">SSH</h2>
   <p>Dotbox never changes the SSH configuration on its own: it is your access to the server. You turn the hardening on yourself, once your SSH key works: keys only, no root login, 3 attempts per connection, a forgotten session closed after 10 minutes, no agent forwarding. A safety net puts SSH back to its last confirmed settings if you do not confirm from a new connection within 5 minutes (see <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>). In all cases, CrowdSec bans the IPs that try passwords.</p>
   </div>

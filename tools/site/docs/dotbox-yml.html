@@ -3,16 +3,16 @@
 
 <!-- CONTENT -->
 <article class="prose">
-  <div class="prop-old" data-prop="290">
+  <div class="prop-old" data-prop="290" data-date="2026-12-01">
   <p>Dot Box keeps its settings in a single file, <code>/opt/dotbox/dotbox.yml</code>. <code>dotbox init</code> writes it with your answers, <code>dotbox install</code> adds each app to it. A setting that is not in the file uses its default value. The file has no comments, apart from its first line: Dot Box may rewrite it whole.</p>
   </div>
-  <div class="prop-new" data-prop="290">
+  <div class="prop-new" data-prop="290" data-date="2026-12-01">
   <p>Dot Box keeps its settings in a single file, <code>/opt/dotbox/dotbox.yml</code>. <code>dotbox init</code> writes it with your answers, <code>dotbox install</code> adds each app to it. Every setting is in the file, even those still at their default. If you delete one, Dot Box uses its default and puts it back the next time it writes the file. The file has no comments, apart from its first line: Dot Box may rewrite it whole.</p>
   </div>
 
   <h2 id="file">The whole file</h2>
   <p>Every possible setting, with an example value:</p>
-  <div class="prop-old" data-prop="251">
+  <div class="prop-old" data-prop="251" data-date="2026-11-30">
   <pre><span class="c"># Dot Box settings, explained at https://mathod95.github.io/dotbox/getting-started/dotbox-yml/</span>
 domain: example.com
 ca: letsencrypt
@@ -38,7 +38,7 @@ motd:
   enabled: true
   style: compact</pre>
   </div>
-  <div class="prop-new" data-prop="251">
+  <div class="prop-new" data-prop="251" data-date="2026-11-30">
   <pre><span class="c"># Dotbox settings, explained at https://mathod95.github.io/dotbox/getting-started/dotbox-yml/</span>
 domain: example.com
 ca: letsencrypt
@@ -80,7 +80,7 @@ trusted_networks:
 <span class="p">$</span> dotbox config set backup.schedule "daily 02:30"
 <span class="p">$</span> dotbox diff
 <span class="p">$</span> dotbox sync</pre>
-  <div class="prop-old" data-prop="224">
+  <div class="prop-old" data-prop="224" data-date="2026-11-30">
   <ul>
     <li><b><code>dotbox config set</code></b> checks the key and the value, then only writes the file. Nothing changes on the server yet.</li>
     <li><b><code>dotbox diff</code></b> shows what would change, <b><code>dotbox sync</code></b> shows it again, asks for a confirmation, then applies it.</li>
@@ -88,7 +88,7 @@ trusted_networks:
     <li>The <a href="__DOC_WEB_UI__"__DOC_WEB_UI_TARGET__>web interface</a> does the same in its Settings view. See also <code>config</code>, <code>diff</code> and <code>sync</code> in the <a href="__DOC_CLI__"__DOC_CLI_TARGET__>CLI</a>.</li>
   </ul>
   </div>
-  <div class="prop-new" data-prop="224">
+  <div class="prop-new" data-prop="224" data-date="2026-11-30">
   <ul>
     <li><b><code>dotbox config set</code></b> checks the key and the value, then only writes the file. Nothing changes on the server yet.</li>
     <li><b><code>dotbox diff</code></b> shows what would change, <b><code>dotbox sync</code></b> shows it again, asks for a confirmation, then applies it.</li>
@@ -114,16 +114,16 @@ trusted_networks:
     <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
     <tbody>
       <tr><td><code>apps.&lt;app&gt;.subdomain</code></td><td>the app's name</td><td>The address of the app: <code>radarr</code> gives <code>radarr.example.com</code>. Lowercase letters, digits and <code>-</code>, never a name Dot Box keeps for itself (<code>auth</code>, <code>dotbox</code>...).</td><td><code>config set</code>, then <code>sync</code>.</td></tr>
-      <tr><td><code>apps.&lt;app&gt;.access</code></td><td>set by the app's manifest</td><td><span class="prop-old" data-prop="196">Who gets in: <code>two_factor</code>, <code>app</code> or <code>public</code></span><span class="prop-new" data-prop="196">Who gets in: <code>two_factor</code>, <code>one_factor</code>, <code>app</code> or <code>public</code></span> (see <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>).</td><td><code>config set</code>, then <code>sync</code>.</td></tr>
+      <tr><td><code>apps.&lt;app&gt;.access</code></td><td>set by the app's manifest</td><td><span class="prop-old" data-prop="196" data-date="2026-11-28">Who gets in: <code>two_factor</code>, <code>app</code> or <code>public</code></span><span class="prop-new" data-prop="196" data-date="2026-11-28">Who gets in: <code>two_factor</code>, <code>one_factor</code>, <code>app</code> or <code>public</code></span> (see <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>).</td><td><code>config set</code>, then <code>sync</code>.</td></tr>
       <tr><td><code>apps.&lt;app&gt;.stopped</code></td><td>absent</td><td><code>true</code> when you stopped the app with <code>dotbox stop</code>: <code>sync</code> and a reboot leave it stopped.</td><td><code>dotbox stop</code> and <code>dotbox start</code>.</td></tr>
     </tbody>
   </table></div>
 
   <h2 id="backup">The backup</h2>
-  <div class="prop-old" data-prop="291">
+  <div class="prop-old" data-prop="291" data-date="2026-12-01">
   <p>Without a <code>backup</code> section, a daily backup at 04:00 into <code>/backups</code>, 7 kept. All the details: <a href="__DOC_BACKUP__"__DOC_BACKUP_TARGET__>Backup</a>.</p>
   </div>
-  <div class="prop-new" data-prop="291">
+  <div class="prop-new" data-prop="291" data-date="2026-12-01">
   <p>By default, a daily backup at 04:00 into <code>/backups</code>, 7 kept. All the details: <a href="__DOC_BACKUP__"__DOC_BACKUP_TARGET__>Backup</a>.</p>
   </div>
   <div class="table-scroll"><table>
@@ -136,7 +136,7 @@ trusted_networks:
     </tbody>
   </table></div>
 
-  <div class="prop-new" data-prop="295">
+  <div class="prop-new" data-prop="295" data-date="2026-12-03">
   <h2 id="update">Automatic updates</h2>
   <p>Your apps update on their own, one at a time, each backed up just before. All the details: <a href="__DOC_UPDATE__#en-auto"__DOC_UPDATE_TARGET__>Update</a>.</p>
   <div class="table-scroll"><table>
@@ -149,7 +149,7 @@ trusted_networks:
   </div>
 
   <h2 id="motd">The welcome message</h2>
-  <p><span class="prop-old" data-prop="311">The message shown at each SSH login.</span><span class="prop-new" data-prop="311">The message shown at each login: SSH, <code>su -</code> or <code>sudo -i</code>.</span> All the details: <a href="__DOC_MOTD__"__DOC_MOTD_TARGET__>MOTD</a>.</p>
+  <p><span class="prop-old" data-prop="311" data-date="2026-12-04">The message shown at each SSH login.</span><span class="prop-new" data-prop="311" data-date="2026-12-04">The message shown at each login: SSH, <code>su -</code> or <code>sudo -i</code>.</span> All the details: <a href="__DOC_MOTD__"__DOC_MOTD_TARGET__>MOTD</a>.</p>
   <div class="table-scroll"><table>
     <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
     <tbody>
@@ -163,7 +163,7 @@ trusted_networks:
 </article>
 <article class="prose">
   <h2 id="later">Coming later</h2>
-  <div class="prop-old" data-prop="294">
+  <div class="prop-old" data-prop="294" data-date="2026-12-01">
   <p>These settings are planned but not coded yet: <code>dotbox config set</code> refuses them for now.</p>
   <div class="table-scroll"><table>
     <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
@@ -174,7 +174,7 @@ trusted_networks:
     </tbody>
   </table></div>
   </div>
-  <div class="prop-new" data-prop="294">
+  <div class="prop-new" data-prop="294" data-date="2026-12-01">
   <p>These settings are planned but not coded yet: <code>dotbox config set</code> refuses them for now.</p>
   <div class="table-scroll"><table>
     <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
@@ -185,7 +185,7 @@ trusted_networks:
   </div>
 </article>
 <article class="prose">
-  <div class="prop-old" data-prop="225">
+  <div class="prop-old" data-prop="225" data-date="2026-11-30">
   <h3 id="later-ssh">SSH, coming later</h3>
   <div class="table-scroll"><table>
     <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
@@ -195,7 +195,7 @@ trusted_networks:
     </tbody>
   </table></div>
   </div>
-  <div class="prop-new" data-prop="225">
+  <div class="prop-new" data-prop="225" data-date="2026-11-30">
   <h2 id="ssh">SSH</h2>
   <div class="table-scroll"><table>
     <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
@@ -207,7 +207,7 @@ trusted_networks:
   </div>
 </article>
 <article class="prose">
-  <div class="prop-new" data-prop="214">
+  <div class="prop-new" data-prop="214" data-date="2026-11-29">
   <h2 id="trusted">Trusted networks</h2>
   <p>The networks where the apps open without the Authelia login, or with the password only, one entry each (see <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>):</p>
   <pre>trusted_networks:

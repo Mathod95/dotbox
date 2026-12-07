@@ -174,6 +174,11 @@ div.note { display: grid; gap: 8px; }
 .prop-new::before { content: "#" attr(data-prop) " · Sera ajouté à la validation"; color: var(--accent); }
 html[lang="en"] .prop-old::before { content: "#" attr(data-prop) " · Removed once approved"; }
 html[lang="en"] .prop-new::before { content: "#" attr(data-prop) " · Added once approved"; }
+/* la date de la proposition (data-date, celle du commit qui l'a créée), après le numéro: on voit si elle est vieille */
+.prop-old[data-date]::before { content: "#" attr(data-prop) " · " attr(data-date) " · Sera retiré à la validation"; }
+.prop-new[data-date]::before { content: "#" attr(data-prop) " · " attr(data-date) " · Sera ajouté à la validation"; }
+html[lang="en"] .prop-old[data-date]::before { content: "#" attr(data-prop) " · " attr(data-date) " · Removed once approved"; }
+html[lang="en"] .prop-new[data-date]::before { content: "#" attr(data-prop) " · " attr(data-date) " · Added once approved"; }
 .prose .prop-new, .prose .prop-new p, .prose .prop-new li, .prose .prop-new b, .prose .prop-new code, .prose .prop-new h3, .prose .prop-new td { color: var(--accent); }
 .prose .prop-new pre { border-color: #134a36; color: var(--accent); }
 .prose .prop-new pre .p { color: var(--accent); }
@@ -186,7 +191,7 @@ li.prop-old, li.prop-new { display: list-item; list-style-position: inside; marg
 pre > span.prop-old, pre > span.prop-new { display: block; margin: 6px 0; white-space: pre; width: max-content; min-width: 100%; box-sizing: border-box; }
 /* dans une case étroite (une valeur par défaut): seulement le numéro, pour ne pas cacher la valeur */
 span.prop-old.mini, span.prop-new.mini { padding: 22px 10px 8px; }
-span.prop-old.mini::before, span.prop-new.mini::before { content: "#" attr(data-prop); top: 6px; left: 10px; }
+span.prop-old.mini::before, span.prop-new.mini::before, html[lang="en"] span.prop-old.mini[data-date]::before, html[lang="en"] span.prop-new.mini[data-date]::before { content: "#" attr(data-prop); top: 6px; left: 10px; }
 li > span.prop-old, li > span.prop-new, td > span.prop-old, td > span.prop-new { display: block; }
 li > span.prop-old, td > span.prop-old { margin-bottom: 8px; }
 

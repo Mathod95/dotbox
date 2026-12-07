@@ -85,10 +85,10 @@
   <p><code>init</code> programme une sauvegarde chaque jour à 04:00, dans <code>/backups</code>, sur le serveur: un disque qui lâche l'emporte avec lui. Ajoute une destination distante (<code>sftp</code> ou <code>rclone</code>), voir <a href="__DOC_BACKUP__"__DOC_BACKUP_TARGET__>Backup</a>. D'ici là, <code>dotbox doctor</code> te le rappelle.</p>
 
   <h2 id="fr-users">Créer les comptes</h2>
-  <div class="prop-old" data-prop="57">
+  <div class="prop-old" data-prop="57" data-date="2026-11-20">
   <p>Ton compte existe déjà: <code>init</code> l'a créé dans le groupe <code>admins</code>. Son mot de passe se relit avec <code>sudo dotbox authelia password</code>. Pour les autres:</p>
   </div>
-  <div class="prop-new" data-prop="57">
+  <div class="prop-new" data-prop="57" data-date="2026-11-20">
   <p>Ton compte existe déjà (Te connecter à Authelia, plus haut). Pour les autres, à venir:</p>
   </div>
   <pre><span class="p">$</span> dotbox user add lea --group family</pre>
@@ -149,10 +149,10 @@
 <span class="c">│    → sudo reboot, when it suits you</span>
 <span class="w">▲</span>  SSH            2 to look at
 <span class="c">│</span><span class="w">    accepts passwords</span>
-<span class="prop-old" data-prop="237"><span class="c">│    → see https://mathod95.github.io/dotbox/getting-started/post-installation/</span>
+<span class="prop-old" data-prop="237" data-date="2026-11-30"><span class="c">│    → see https://mathod95.github.io/dotbox/getting-started/post-installation/</span>
 <span class="c">│</span><span class="w">    allows root login</span>
 <span class="c">│    → see https://mathod95.github.io/dotbox/getting-started/post-installation/</span>
-</span><span class="prop-new" data-prop="237"><span class="c">│    → sudo dotbox config set ssh.hardened true, then dotbox sync, see https://mathod95.github.io/dotbox/getting-started/post-installation/</span>
+</span><span class="prop-new" data-prop="237" data-date="2026-11-30"><span class="c">│    → sudo dotbox config set ssh.hardened true, then dotbox sync, see https://mathod95.github.io/dotbox/getting-started/post-installation/</span>
 <span class="c">│</span><span class="w">    allows root login</span>
 <span class="c">│    → sudo dotbox config set ssh.hardened true, then dotbox sync, see https://mathod95.github.io/dotbox/getting-started/post-installation/</span>
 </span><span class="ok">◇</span>  Disk           / 11% used
@@ -253,7 +253,7 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
   <h2 id="en-backup">Move backups off the server</h2>
   <p><code>init</code> schedules a backup every day at 04:00, into <code>/backups</code>, on the server: a failing disk takes it with it. Add a remote destination (<code>sftp</code> or <code>rclone</code>), see <a href="__DOC_BACKUP__"__DOC_BACKUP_TARGET__>Backup</a>. Until then, <code>dotbox doctor</code> reminds you.</p>
 
-  <div class="prop-new" data-prop="314">
+  <div class="prop-new" data-prop="314" data-date="2026-12-04">
   <h2 id="en-trust">Trust your home network</h2>
   <p>Optional: no network is trusted until you add one. From a network you trust, like your home, the apps open without the Authelia login (<code>bypass</code>, the default), or with the password only, without the 6-digit code (<code>one_factor</code>).</p>
 <pre><span class="p">$</span> sudo dotbox trust add home</pre>
@@ -261,10 +261,10 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
   </div>
 
   <h2 id="en-users">Create accounts</h2>
-  <div class="prop-old" data-prop="57">
+  <div class="prop-old" data-prop="57" data-date="2026-11-20">
   <p>Your account already exists: <code>init</code> created it in the <code>admins</code> group. Its password can be read again with <code>sudo dotbox authelia password</code>. For the others:</p>
   </div>
-  <div class="prop-new" data-prop="57">
+  <div class="prop-new" data-prop="57" data-date="2026-11-20">
   <p>Your account already exists (Log in to Authelia, above). For the others, coming later:</p>
   </div>
   <pre><span class="p">$</span> dotbox user add lea --group family</pre>

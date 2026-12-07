@@ -177,16 +177,38 @@ def ukey(slug):
     return slug.upper().replace("-", "_")
 
 
+def manifest_image(app, service=None):
+    """La ligne image: de catalog/<app>.yml, ou celle d'un de ses services (services: <service>:)."""
+    f = ROOT / "catalog" / (app + ".yml")
+    if not f.exists():
+        return None
+    lines = f.read_text(encoding="utf-8").splitlines()
+    if service is None:
+        found = [l.split(":", 1)[1].strip() for l in lines if l.startswith("image:")]
+        return found[0] if found else None
+    inside = block = False
+    for l in lines:
+        if l.startswith("services:"):
+            inside = True
+        elif inside and l and not l.startswith(" ") and not l.startswith("#"):
+            inside = False
+        elif inside and l.startswith("  ") and not l.startswith("   "):
+            block = l.strip() == service + ":"
+        elif inside and block and l.strip().startswith("image:"):
+            return l.split(":", 1)[1].strip()
+    return None
+
+
 def images(text):
-    """__IMAGE_<app>__ devient l'image de catalog/<app>.yml (Q141): une page d'app suit son
-    manifest, que Renovate met à jour, sans qu'on réécrive la version à la main."""
+    """__IMAGE_<app>__ devient l'image de catalog/<app>.yml, __IMAGE_<app>:<service>__ celle d'un de
+    ses services (Q141, D254): une page d'app suit son manifest, que Renovate met à jour, sans qu'on
+    réécrive la version à la main."""
     def one(m):
-        f = ROOT / "catalog" / (m.group(1) + ".yml")
-        found = re.search(r"^image:\s*(\S+)", f.read_text(encoding="utf-8"), re.M) if f.exists() else None
-        if not found:
-            sys.exit("__IMAGE_" + m.group(1) + "__: no image: line in catalog/" + m.group(1) + ".yml")
-        return found.group(1)
-    return re.sub(r"__IMAGE_([a-z0-9-]+)__", one, text)
+        image = manifest_image(m.group(1), m.group(2))
+        if not image:
+            sys.exit(m.group(0) + ": no image in catalog/" + m.group(1) + ".yml")
+        return image
+    return re.sub(r"__IMAGE_([a-z0-9-]+)(?::([a-z0-9-]+))?__", one, text)
 
 
 def check_images():
@@ -197,13 +219,22 @@ def check_images():
         manifest = ROOT / "catalog" / (f.stem + ".yml")
         if not manifest.exists():
             continue
-        found = re.search(r"^image:\s*(\S+)", manifest.read_text(encoding="utf-8"), re.M)
-        if not found:
+        body = manifest.read_text(encoding="utf-8")
+        wanted = {}
+        main = manifest_image(f.stem)
+        if not main:
             continue
-        repo = found.group(1).rsplit(":", 1)[0]
-        text, depth, old = f.read_text(encoding="utf-8"), [], []
-        # les div ouverts à chaque position: un passage dans un prop-old est permis
-        for m in re.finditer(r"<div\b[^>]*>|</div>|" + re.escape(repo) + ":", text):
+        wanted[main] = "__IMAGE_" + f.stem + "__"
+        for svc in re.findall(r"^  ([a-z0-9-]+):\n(?:    .*\n)*?    image:", body.split("\nservices:", 1)[1] if "\nservices:" in body else "", re.M):
+            img = manifest_image(f.stem, svc)
+            if img:
+                wanted[img] = "__IMAGE_" + f.stem + ":" + svc + "__"
+        text, depth = f.read_text(encoding="utf-8"), []
+        # une image du manifest écrite en dur, à n'importe quelle version (une page en retard aussi),
+        # hors d'un encadré bleu (prop-old)
+        repos = {i.rsplit(":", 1)[0]: w for i, w in wanted.items()}
+        alts = "|".join(re.escape(r) for r in repos)
+        for m in re.finditer(r"<div\b[^>]*>|</div>|(?<![\w/.-])(?:" + alts + r"):[A-Za-z0-9][\w.-]*", text):
             t = m.group(0)
             if t.startswith("</div"):
                 if depth:
@@ -211,7 +242,7 @@ def check_images():
             elif t.startswith("<div"):
                 depth.append("prop-old" in t)
             elif not any(depth):
-                bad.append(f.name + ": " + repo + ": write __IMAGE_" + f.stem + "__, the catalog gives the version")
+                bad.append(f.name + ": " + t + ": write " + repos[t.rsplit(":", 1)[0]] + ", the catalog gives the version")
     if bad:
         sys.exit("\n".join(bad))
 

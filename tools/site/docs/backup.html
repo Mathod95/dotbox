@@ -13,7 +13,7 @@
   <p>Les logs sont laissés de côté d'office: les dossiers <code>logs</code> (vidés, pas retirés) et les fichiers <code>*.log</code>. Chaque app peut en écarter davantage dans son manifest, comme les caches et les transcodes de Jellyfin et de Plex, qui se refont seuls. <code>backup.exclude</code> ajoute tes propres motifs.</p>
 
   <h2 id="fr-how">Comment ça se passe</h2>
-  <div class="prop-old" data-prop="113">
+  <div class="prop-old" data-prop="113" data-date="2026-11-20">
   <ol>
     <li><b>App par app</b>: Dot Box arrête une app, archive son dossier, la redémarre, puis passe à la suivante. Chaque app n'est coupée que le temps de sa propre archive, quelques secondes pour la plupart.</li>
     <li><b>Instantané</b>: sur btrfs ou ZFS, un instantané remplace l'arrêt.</li>
@@ -21,7 +21,7 @@
     <li><b>Envoyée</b> à chaque destination, puis les plus anciennes sont supprimées selon <code>keep</code>.</li>
   </ol>
   </div>
-  <div class="prop-new" data-prop="113">
+  <div class="prop-new" data-prop="113" data-date="2026-11-20">
   <ol>
     <li><b><code>/opt/dotbox</code> d'abord</b>, sans rien arrêter: la config, les manifests, les secrets.</li>
     <li><b>Puis app par app</b>: Dot Box arrête une app, archive son dossier, la redémarre et attend qu'elle soit <i><b>Running</b></i>, puis passe à la suivante. Chaque app n'est coupée que le temps de sa propre archive: quelques secondes, plus l'attente de son healthcheck, jusqu'à une minute pour certaines. Une app qui ne repart pas arrête la série, et Dot Box le dit. Une app arrêtée avec <code>dotbox stop</code> est archivée telle quelle et reste arrêtée.</li>
@@ -126,7 +126,7 @@
   <p>Logs are always left out: <code>logs</code> folders (emptied, not removed) and <code>*.log</code> files. Each app can leave out more in its manifest, like the caches and transcodes of Jellyfin and Plex, which rebuild themselves. <code>backup.exclude</code> adds your own patterns.</p>
 
   <h2 id="en-how">How it works</h2>
-  <div class="prop-old" data-prop="113">
+  <div class="prop-old" data-prop="113" data-date="2026-11-20">
   <ol>
     <li><b>App by app</b>: Dot Box stops an app, archives its folder, restarts it, then moves to the next one. Each app is down only for its own archive, a few seconds for most.</li>
     <li><b>Snapshot</b>: on btrfs or ZFS, a snapshot replaces the stop.</li>
@@ -134,7 +134,7 @@
     <li><b>Sent</b> to each destination, then the oldest are deleted according to <code>keep</code>.</li>
   </ol>
   </div>
-  <div class="prop-new" data-prop="113">
+  <div class="prop-new" data-prop="113" data-date="2026-11-20">
   <ol>
     <li><b><code>/opt/dotbox</code> first</b>, without stopping anything: the config, manifests and secrets.</li>
     <li><b>Then app by app</b>: Dot Box stops an app, archives its folder, restarts it and waits for it to be <i><b>Running</b></i>, then moves to the next one. Each app is down only for its own archive: a few seconds, plus the wait for its healthcheck, up to a minute for some. An app that does not come back stops the series, and Dot Box says so. An app stopped with <code>dotbox stop</code> is archived as it is and stays stopped.</li>
@@ -196,10 +196,10 @@
     - local: /backups              <span class="c"># on the server</span>
     - sftp: dotbox-backup@nas.example.com:/backups
     - rclone: b2:dotbox-backups    <span class="c"># a remote from rclone.conf</span></pre>
-  <div class="prop-old" data-prop="292">
+  <div class="prop-old" data-prop="292" data-date="2026-12-01">
   <p>Without a <code>backup</code> section, the defaults: <code>daily 04:00</code>, <code>keep: 7</code>, to <code>/backups</code>. They are not written in the file, <code>dotbox config get</code> shows them.</p>
   </div>
-  <div class="prop-new" data-prop="292">
+  <div class="prop-new" data-prop="292" data-date="2026-12-01">
   <p>By default: <code>daily 04:00</code>, <code>keep: 7</code>, nothing excluded on top of the logs, to <code>/backups</code>. These settings are in the file, and <code>dotbox config get</code> shows <code>schedule</code> and <code>keep</code>.</p>
   </div>
   <ul>

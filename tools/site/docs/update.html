@@ -1,6 +1,6 @@
 <!-- LEDE -->
 <p class="lede" data-l="fr">Les mises à jour<i>●</i>Dot Box et tes apps, séparément, et seulement quand tu le décides.</p>
-<p class="lede" data-l="en"><span class="prop-old" data-prop="296">Updates<i>●</i>Dot Box and your apps, separately, and only when you decide.</span><span class="prop-new" data-prop="296">Updates<i>●</i>Dot Box and your apps, separately. Your apps every Sunday, unless you change it.</span></p>
+<p class="lede" data-l="en"><span class="prop-old" data-prop="296" data-date="2026-12-03">Updates<i>●</i>Dot Box and your apps, separately, and only when you decide.</span><span class="prop-new" data-prop="296" data-date="2026-12-03">Updates<i>●</i>Dot Box and your apps, separately. Your apps every Sunday, unless you change it.</span></p>
 
 <!-- CONTENT -->
 <article class="prose" data-l="fr">
@@ -66,10 +66,10 @@
   <pre><span class="p">$</span> dotbox update radarr
 <span class="p">$</span> dotbox update --all</pre>
   <p>No <code>sudo</code>: the command goes through the service. Each manifest pins an image version (<code>lscr.io/linuxserver/radarr:7.0.3.10918-ls328</code>), never <code>latest</code>, so what runs is always known. <code>update</code> first reads the catalog on GitHub again, moves each app to the catalog's version, recreates its container and waits for it to be <i><b>Running</b></i> before moving to the next app. An app that fails to restart stops the run. An app stopped with <code>dotbox stop</code> gets its new version and stays stopped. The core does not go through <code>update</code>: <code>sudo dotbox init</code> brings it to the catalog versions.</p>
-  <div class="prop-old" data-prop="228">
+  <div class="prop-old" data-prop="228" data-date="2026-11-30">
   <p>New versions come from the catalog, the <code>catalog/</code> folder of the <code>Mathod95/dotbox</code> repository: <a href="__DOC_RENOVATE__"__DOC_RENOVATE_TARGET__>Renovate</a> proposes each new version there and CI tests it. A patch merges into <code>main</code> on its own when CI passes, a bigger version waits for a review. Dot Box reads the catalog again on every <code>dotbox update</code> and every <code>sudo dotbox init</code>, without changing its binary. <code>dotbox diff</code> and <code>dotbox sync</code> stick to the catalog already stored on the server, without going to GitHub.</p>
   </div>
-  <div class="prop-new" data-prop="228">
+  <div class="prop-new" data-prop="228" data-date="2026-11-30">
   <p>New versions come from the catalog, the <code>catalog/</code> folder of the <code>Mathod95/dotbox</code> repository: <a href="__DOC_RENOVATE__"__DOC_RENOVATE_TARGET__>Renovate</a> proposes each new version there and CI tests it. A patch merges into <code>main</code> on its own when CI passes, a bigger version waits for a review. Dot Box reads the catalog again on every <code>dotbox update</code>, every <code>sudo dotbox init</code>, every night and after a restore of <code>/opt/dotbox</code>, without changing its binary. <code>dotbox diff</code> and <code>dotbox sync</code> stick to the catalog already stored on the server, without going to GitHub.</p>
   </div>
 
@@ -86,22 +86,22 @@
 <span class="w">▲</span>  sonarr     4.0.20.3014-ls329     → 4.0.21.3030-ls330
 
 <span class="w">  2 apps to update: dotbox update --all, or dotbox update &lt;app&gt;</span></pre>
-  <div class="prop-old" data-prop="255">
+  <div class="prop-old" data-prop="255" data-date="2026-11-30">
   <p><code>dotbox update</code> without an app reads the catalog again and only says what is behind, changing nothing. <code>dotbox diff</code> shows a version that is behind too (“runs …, the catalog has …”), but against the catalog already stored on the server.</p>
   </div>
-  <div class="prop-new" data-prop="255">
+  <div class="prop-new" data-prop="255" data-date="2026-11-30">
   <p><code>dotbox update</code> without an app reads the catalog again and only says what is behind, changing nothing. <code>dotbox diff</code> shows a version that is behind too (“runs …, the catalog has …”), but against the catalog already stored on the server. Its <code>Catalog</code> line says how old that one is.</p>
   </div>
 
   <h2 id="en-auto">Automatic updates</h2>
-  <div class="prop-old" data-prop="293">
+  <div class="prop-old" data-prop="293" data-date="2026-12-01">
   <p>Coming later. Off by default: an update happens when you run it. To schedule them, one section in <code>dotbox.yml</code>, no Watchtower needed:</p>
   <pre>update:
   schedule: sunday 05:00
   apps: [radarr, sonarr, prowlarr]   <span class="c"># or all</span></pre>
   <p>Each app concerned is backed up just before.</p>
   </div>
-  <div class="prop-new" data-prop="293">
+  <div class="prop-new" data-prop="293" data-date="2026-12-01">
   <p>On by default: your apps update on their own every Sunday at 06:00, no Watchtower needed. Two settings in <code>dotbox.yml</code>:</p>
   <pre>update:
   schedule: sunday 06:00   <span class="c"># another day and time, or off</span>

@@ -27,12 +27,12 @@
     <li><b>Le DNS</b>: change l'enregistrement <code>*.example.com</code> pour l'IP du nouveau serveur. Les certificats ne peuvent être obtenus qu'une fois le DNS pointé vers lui.</li>
     <li><b>Sur le nouveau</b>, installe Dot Box sans lancer <code>init</code>: en root (<code>su -</code>), <code>wget -qO- https://github.com/Mathod95/dotbox/releases/latest/download/install.sh | bash -s -- --no-init</code>.</li>
 </ol>
-  <div class="prop-old" data-prop="116">
+  <div class="prop-old" data-prop="116" data-date="2026-11-20">
   <ol start="4">
     <li><b>Restaure</b>: <code>dotbox restore rclone:b2:dotbox-backups --key backup.key</code>. Dot Box relit la config de la sauvegarde, refait l'installation du core avec elle (Docker, Traefik, Authelia, CrowdSec, certificats), puis restaure toutes les apps.</li>
   </ol>
   </div>
-  <div class="prop-new" data-prop="116">
+  <div class="prop-new" data-prop="116" data-date="2026-11-20">
   <ol start="4">
     <li>À venir. <b>Restaure</b>: <code>sudo dotbox restore rclone:b2:dotbox-backups --key backup.key</code>. Dot Box installe d'abord Docker, dont rclone a besoin pour aller chercher l'archive, puis relit la config de la sauvegarde, refait l'installation du core avec elle (Traefik, Authelia, CrowdSec, certificats) et restaure toutes les apps. Une archive copiée à la main sur le serveur (<code>scp</code>) s'ouvre aussi, sans passer par rclone.</li>
   </ol>
@@ -65,10 +65,10 @@
 
   <h2 id="en-all">Restore the whole server</h2>
   <pre><span class="p">$</span> sudo dotbox restore latest</pre>
-  <div class="prop-old" data-prop="227">
+  <div class="prop-old" data-prop="227" data-date="2026-11-30">
   <p>Restores <code>/opt/dotbox</code>, then every app, then runs <code>sync</code> so everything running matches the restored config.</p>
   </div>
-  <div class="prop-new" data-prop="227">
+  <div class="prop-new" data-prop="227" data-date="2026-11-30">
   <p>Restores <code>/opt/dotbox</code>, then every app, then runs <code>sync</code> so everything running matches the restored config.</p>
   <p>The backup also holds the catalog of that day. Once everything is restored, also with <code>--app dotbox</code>, Dot Box reads it again on GitHub, so <code>install</code> does not pick an old version. If GitHub does not answer, the restore is still done. Run <code>dotbox update</code> later: it reads the catalog again and changes nothing else.</p>
   </div>
@@ -79,17 +79,17 @@
     <li><b>DNS</b>: change the <code>*.example.com</code> record to the new server's IP. Certificates can only be obtained once DNS points to it.</li>
     <li><b>On the new one</b>, install Dot Box without running <code>init</code>: as root (<code>su -</code>), <code>wget -qO- https://github.com/Mathod95/dotbox/releases/latest/download/install.sh | bash -s -- --no-init</code>.</li>
 </ol>
-  <div class="prop-old" data-prop="116">
+  <div class="prop-old" data-prop="116" data-date="2026-11-20">
   <ol start="4">
     <li><b>Restore</b>: <code>dotbox restore rclone:b2:dotbox-backups --key backup.key</code>. Dot Box reads the config from the backup, reinstalls the core with it (Docker, Traefik, Authelia, CrowdSec, certificates), then restores every app.</li>
   </ol>
   </div>
-  <div class="prop-new" data-prop="116">
+  <div class="prop-new" data-prop="116" data-date="2026-11-20">
   <ol start="4">
     <li>Coming later. <b>Restore</b>: <code>sudo dotbox restore rclone:b2:dotbox-backups --key backup.key</code>. Dot Box first installs Docker, which rclone needs to fetch the archive, then reads the config from the backup, reinstalls the core with it (Traefik, Authelia, CrowdSec, certificates) and restores every app. An archive copied to the server by hand (<code>scp</code>) opens too, without going through rclone.</li>
   </ol>
   </div>
-  <div class="prop-new" data-prop="187">
+  <div class="prop-new" data-prop="187" data-date="2026-11-26">
   <p>Until then, on a server where <code>dotbox init</code> has not run, <code>restore</code> stops right away and says what to do:</p>
   <pre><span class="p">$</span> sudo dotbox restore latest
   error    no /opt/dotbox/dotbox.yml: restoring a new server is coming later. For now: sudo dotbox init, then sudo dotbox restore again</pre>
@@ -97,10 +97,10 @@
   <ol start="5">
     <li><b>Media</b>: copy <code>/data</code> with rsync if it should come along.</li>
   </ol>
-  <div class="prop-old" data-prop="234">
+  <div class="prop-old" data-prop="234" data-date="2026-11-30">
   <p>Apps added with <code>dotbox add</code> and those from the Sandbox are in the backup: they come back with everything else, nothing to reinstall by hand.</p>
   </div>
-  <div class="prop-new" data-prop="234">
+  <div class="prop-new" data-prop="234" data-date="2026-11-30">
   <p>Apps added with <code>dotbox add</code> are in the backup, and so will be those from the Sandbox, coming later: they come back with everything else, nothing to reinstall by hand.</p>
   </div>
 

@@ -3,15 +3,15 @@
 
 <!-- CONTENT -->
 <article class="prose">
-  <div class="prop-new" data-prop="242">
+  <div class="prop-new" data-prop="242" data-date="2026-11-30">
   <p class="app-links"><a href="https://github.com/connorgallopo/Tracearr" target="_blank" rel="noopener">Source code ↗</a> <a href="https://github.com/connorgallopo/Tracearr/pkgs/container/tracearr" target="_blank" rel="noopener">Official image ↗</a></p>
   <div class="table-scroll"><table>
     <tbody>
       <tr><td>Address</td><td><code>https://tracearr.example.com</code></td></tr>
       <tr><td>Access</td><td>two_factor (Authelia: password, then a 6-digit code), then Tracearr's own account.</td></tr>
       <tr><td>Image</td><td><code>__IMAGE_tracearr__</code></td></tr>
-      <tr><td>Database</td><td><code>timescale/timescaledb-ha:pg18.7-ts2.32.2</code></td></tr>
-      <tr><td>Cache</td><td><code>redis:8.12.0-alpine</code></td></tr>
+      <tr><td>Database</td><td><code>__IMAGE_tracearr:db__</code></td></tr>
+      <tr><td>Cache</td><td><code>__IMAGE_tracearr:redis__</code></td></tr>
       <tr><td>Install</td><td><code>dotbox install tracearr</code></td></tr>
     </tbody>
   </table></div>

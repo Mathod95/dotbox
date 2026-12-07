@@ -3,7 +3,7 @@
 
 <!-- CONTENT -->
 <article class="prose">
-  <div class="prop-old" data-prop="150">
+  <div class="prop-old" data-prop="150" data-date="2026-11-22">
   <p class="note"><b>Being defined.</b> This page gathers what has been decided about the MOTD and what is still open (<a href="__DOC_JOURNAL__#d86"__DOC_JOURNAL_TARGET__>Journal, D86</a> , D89 and D90, Q55 still open). It comes after the Backup step, which it needs. It is the specification for the code, which is not written yet. Debian only for now (D87).</p>
   </div>
 
@@ -31,14 +31,14 @@ Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
   <p>Dot Box keeps a copy of what it changes, so turning the MOTD off puts Debian's message back.</p>
 
   <h2 id="how">How it works on Debian</h2>
-  <div class="prop-old" data-prop="306">
+  <div class="prop-old" data-prop="306" data-date="2026-12-04">
   <ul>
     <li>At each SSH login, <code>pam_motd</code> runs the scripts in <code>/etc/update-motd.d/</code>, one after the other, as root. It does not run for <code>su</code>.</li>
     <li>The login waits for them: a slow MOTD slows down every login. That is why some lines may come from a cache (see <a href="#live">Live or cached</a>).</li>
     <li>Dot Box adds one script there, which runs <code>dotbox motd</code>.</li>
   </ul>
   </div>
-  <div class="prop-new" data-prop="306">
+  <div class="prop-new" data-prop="306" data-date="2026-12-04">
   <ul>
     <li>Each login shell reads the scripts in <code>/etc/profile.d/</code>: an SSH login, <code>su -</code> and <code>sudo -i</code> alike. Dotbox adds one there, <code>dotbox-motd.sh</code>, so the message shows once per login, right after <code>su - &lt;user&gt;</code> too, without logging out.</li>
     <li>It only runs in an interactive terminal: <code>scp</code>, <code>rsync</code> and <code>ssh host command</code> never see it.</li>
@@ -52,7 +52,7 @@ Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
 
   <h3 id="compact">compact (default)</h3>
   <p>What <code>dotbox motd</code> prints, line by line as coded: a line per state, then the yellow lines with their command.</p>
-  <div class="prop-old" data-prop="326">
+  <div class="prop-old" data-prop="326" data-date="2026-12-06">
   <pre><span class="c">┌</span>  Dot Box 0.0.6 · example.com
 <span class="c">│</span>
 <span class="ok">◇</span>  System    Debian 13 · up 3 days · load 0.42
@@ -66,7 +66,7 @@ Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
 <span class="c">│</span>
 <span class="c">└</span>  <span class="c">dotbox status · dotbox --help · https://dotbox.example.com</span></pre>
   </div>
-  <div class="prop-new" data-prop="326">
+  <div class="prop-new" data-prop="326" data-date="2026-12-06">
   <pre><span class="c">┌</span>  Dot Box 0.0.6 · example.com
 <span class="c">│</span>
 <span class="ok">◇</span>  System    Debian 13 · up 3 days · load 0.42
@@ -147,19 +147,19 @@ Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
       <tr><td><code>dotbox motd --style &lt;style&gt;</code></td><td>Shows another style once (<code>compact</code>, <code>fastfetch</code>, <code>banner</code> or <code>ascii</code>), without changing <code>dotbox.yml</code>.</td></tr>
     </tbody>
   </table></div>
-  <div class="prop-old" data-prop="250">
+  <div class="prop-old" data-prop="250" data-date="2026-11-30">
   <p>It goes in the SERVER group of <code>dotbox --help</code>. The settings, as proposed:</p>
   </div>
-  <div class="prop-new" data-prop="250">
+  <div class="prop-new" data-prop="250" data-date="2026-11-30">
   <p>It goes in the SERVER group of <code>dotbox --help</code>. The settings:</p>
   </div>
-  <div class="prop-old" data-prop="283">
+  <div class="prop-old" data-prop="283" data-date="2026-11-30">
   <pre><span class="c"># /opt/dotbox/dotbox.yml</span>
 motd:
   enabled: true      <span class="c"># false: Debian's message comes back</span>
   style: compact     <span class="c"># compact, fastfetch, banner or ascii (#148)</span></pre>
   </div>
-  <div class="prop-new" data-prop="283">
+  <div class="prop-new" data-prop="283" data-date="2026-11-30">
   <pre><span class="c"># /opt/dotbox/dotbox.yml</span>
 motd:
   enabled: true      <span class="c"># false: Debian's message comes back</span>
@@ -182,14 +182,14 @@ motd:
     </tbody>
   </table></div>
   <p>Everything that is not cached is read at each login, without the network. The cached lines come from jobs that run elsewhere:</p>
-  <div class="prop-old" data-prop="284">
+  <div class="prop-old" data-prop="284" data-date="2026-11-30">
   <ul>
     <li>Every night at 05:00, after the 04:00 backup, <code>dotbox-doctor.timer</code> runs <code>dotbox motd --refresh</code>: doctor, the catalog read again from GitHub, the latest release of Dot Box, the pending Debian updates, the CrowdSec bans, and the biggest folder of a disk above 90 %. It may start up to 15 minutes late, so that servers do not all reach GitHub at the same second.</li>
     <li>The catalog is also read again by <code>dotbox update</code>, so the apps behind follow the last of the two.</li>
     <li>The Dot Box service counts the CrowdSec bans every 10 minutes.</li>
   </ul>
   </div>
-  <div class="prop-new" data-prop="284">
+  <div class="prop-new" data-prop="284" data-date="2026-11-30">
   <ul>
     <li>Every night at 05:00, after the 04:00 backup, <code>dotbox-doctor.timer</code> runs <code>dotbox motd --refresh</code>: doctor, the catalog read again from GitHub, the latest release of Dot Box, the pending Debian updates, the CrowdSec bans, and the biggest folder of a disk above 90 %. It may start up to 15 minutes late, so that servers do not all reach GitHub at the same second.</li>
     <li>The catalog is also read again by <code>dotbox update</code>, by <code>sudo dotbox init</code> and after a restore of <code>/opt/dotbox</code>. The apps behind follow the last reading.</li>
@@ -208,28 +208,28 @@ motd:
       <tr><td>System</td><td>Debian's version, uptime, load</td><td>Always</td><td>The 5-minute load is above the number of CPUs</td></tr>
       <tr><td>Memory</td><td>Used and total, and swap when it is used</td><td>Always</td><td>Above 90 %</td></tr>
       <tr><td>Disks</td><td>Each file system once (often <code>/</code> and <code>/data</code>, <code>/opt</code> being on <code>/</code>)</td><td>Always</td><td>Above 90 %, with the biggest folder (cached)</td></tr>
-      <tr><td>Core</td><td><span class="prop-old" data-prop="200">Traefik, Authelia, CrowdSec, the Dot Box service</span><span class="prop-new" data-prop="200">Traefik, Authelia and its Redis, CrowdSec, the Dot Box service</span></td><td>When one is not running</td><td>Always, with <code>dotbox logs &lt;name&gt;</code></td></tr>
+      <tr><td>Core</td><td><span class="prop-old" data-prop="200" data-date="2026-11-29">Traefik, Authelia, CrowdSec, the Dot Box service</span><span class="prop-new" data-prop="200" data-date="2026-11-29">Traefik, Authelia and its Redis, CrowdSec, the Dot Box service</span></td><td>When one is not running</td><td>Always, with <code>dotbox logs &lt;name&gt;</code></td></tr>
       <tr><td>Apps</td><td>Running, stopped on purpose (<code>dotbox stop</code>, in grey), others</td><td>Always</td><td>An app that should run does not, with <code>dotbox start &lt;app&gt;</code></td></tr>
       <tr><td>Doctor</td><td>The problems of its last run, and its age</td><td>Always</td><td>A problem, or a last run older than 2 days</td></tr>
-      <tr><td>Updates</td><td><span class="prop-old" data-prop="325">Apps behind, a new Dot Box, Debian packages, a reboot asked for</span><span class="prop-new" data-prop="325">Apps behind, a new Dotbox, Debian packages, a reboot asked for. And a line of its own for the last automatic app update: its age and how many apps it updated</span></td><td><span class="prop-old" data-prop="325">When there is one</span><span class="prop-new" data-prop="325">When there is one. The automatic update's line once one has run</span></td><td><span class="prop-old" data-prop="325">Always, each with its command</span><span class="prop-new" data-prop="325">Always, each with its command. The automatic update's line when an app was put back on its previous version or left out, with <code>dotbox doctor</code></span></td></tr>
+      <tr><td>Updates</td><td><span class="prop-old" data-prop="325" data-date="2026-12-06">Apps behind, a new Dot Box, Debian packages, a reboot asked for</span><span class="prop-new" data-prop="325" data-date="2026-12-06">Apps behind, a new Dotbox, Debian packages, a reboot asked for. And a line of its own for the last automatic app update: its age and how many apps it updated</span></td><td><span class="prop-old" data-prop="325" data-date="2026-12-06">When there is one</span><span class="prop-new" data-prop="325" data-date="2026-12-06">When there is one. The automatic update's line once one has run</span></td><td><span class="prop-old" data-prop="325" data-date="2026-12-06">Always, each with its command</span><span class="prop-new" data-prop="325" data-date="2026-12-06">Always, each with its command. The automatic update's line when an app was put back on its previous version or left out, with <code>dotbox doctor</code></span></td></tr>
       <tr><td>Certificates</td><td>The closest expiry</td><td>When under 14 days</td><td>Always, with the subdomain</td></tr>
       <tr><td>Backup</td><td>The last backup</td><td>Once backups exist</td><td>Failed, or older than 2 days</td></tr>
       <tr><td>CrowdSec</td><td>IPs banned in the last 24 h</td><td>Always</td><td>Never (its state is in Core)</td></tr>
       <tr><td>Footer</td><td><code>dotbox status · dotbox --help</code> and the web interface's address, <code>https://dotbox.example.com</code></td><td>Always</td><td>Never</td></tr>
     </tbody>
   </table></div>
-  <div class="prop-old" data-prop="313">
+  <div class="prop-old" data-prop="313" data-date="2026-12-04">
   <p>The <code>Last login</code> line printed by sshd stays as it is, under the message: Dot Box does not touch the SSH configuration on its own. The SSH hardening option may bring it into the message later.</p>
   </div>
-  <div class="prop-new" data-prop="313">
+  <div class="prop-new" data-prop="313" data-date="2026-12-04">
   <p>The <code>Last login</code> line printed by sshd stays as it is, just above the message: Dotbox does not touch the SSH configuration on its own. The SSH hardening option may bring it into the message later.</p>
   </div>
 
-  <div class="prop-old" data-prop="285">
+  <div class="prop-old" data-prop="285" data-date="2026-11-30">
   <h2 id="never">What it never shows (open, Q55)</h2>
   <p>Every account that logs in over SSH sees it. Passwords, keys and tokens never appear. The rest is still to discuss: the versions (useful to an attacker who already has an account?), the IP addresses of logins, the names of the apps.</p>
   </div>
-  <div class="prop-new" data-prop="285">
+  <div class="prop-new" data-prop="285" data-date="2026-11-30">
   <h2 id="never-shown">What it never shows</h2>
   <p>Every account that logs in over SSH sees it. Passwords, keys and tokens never appear. It does show the versions of Dot Box and Debian, the domain, and the names of the apps that are stopped.</p>
   </div>
