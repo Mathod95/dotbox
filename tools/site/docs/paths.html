@@ -52,11 +52,6 @@
     </tbody>
   </table></div>
 
-  <h2 id="fr-move">Changer l'emplacement des données</h2>
-  <pre><span class="p">$</span> sudo dotbox config set paths.data /mnt/disk1
-<span class="p">$</span> dotbox diff
-<span class="p">$</span> dotbox sync</pre>
-  <p>Dot Box ne déplace aucune donnée: copie d'abord le contenu de <code>/data</code> vers <code>/mnt/disk1</code>, en gardant les hardlinks (<code>rsync -aH</code>). Le changement demande <code>sudo</code>: un chemin mal choisi, monté dans les containers, donnerait accès à tout le serveur. <code>diff</code> montre le plan, <code>sync</code> le remontre, demande une confirmation, puis applique. Seul le chemin sur le serveur change: dans les containers, les données restent sur <code>/data</code>, rien à modifier dans les apps.</p>
 </article>
 
 <article class="prose" data-l="en">
@@ -110,21 +105,4 @@
       <tr><td>Most apps</td><td><code>/opt/&lt;app&gt;/config</code> → <code>/config</code></td><td>Its configuration. Each app's page gives its exact folders</td></tr>
     </tbody>
   </table></div>
-
-
-  <h2 id="en-move">Move the data</h2>
-  <div class="prop-old" data-prop="266" data-date="2026-11-30">
-  <pre><span class="p">$</span> sudo dotbox config set paths.data /mnt/disk1
-<span class="p">$</span> dotbox diff
-<span class="p">$</span> dotbox sync</pre>
-  <p>Dot Box moves no data: first copy the content of <code>/data</code> to <code>/mnt/disk1</code>, keeping the hardlinks (<code>rsync -aH</code>). The change needs <code>sudo</code>: a badly chosen path, mounted in the containers, would give access to the whole server. <code>diff</code> shows the plan, <code>sync</code> shows it again, asks for a confirmation, then applies. Only the path on the server changes: inside containers the data stays on <code>/data</code>, nothing to change in the apps.</p>
-  </div>
-  <div class="prop-new" data-prop="266" data-date="2026-11-30">
-  <p>Coming later. For now the data always lives in <code>/data</code>: the key <code>paths.data</code> is not in <code>dotbox.yml</code>, and <code>dotbox config set</code> refuses it.</p>
-  <p>Once coded, the change will go through <code>sudo</code>, then <code>diff</code> and <code>sync</code>:</p>
-  <pre><span class="p">$</span> sudo dotbox config set paths.data /mnt/disk1
-<span class="p">$</span> dotbox diff
-<span class="p">$</span> dotbox sync</pre>
-  <p>Dotbox will move no data: copy the content of <code>/data</code> to the new folder first, keeping the hardlinks (<code>rsync -aH</code>). It will need <code>sudo</code> because a badly chosen path, mounted in the containers, would give access to the whole server. Only the path on the server will change: inside the containers the data stays on <code>/data</code>, nothing to change in the apps.</p>
-  </div>
 </article>

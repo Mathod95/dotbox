@@ -631,17 +631,6 @@
     {
       "stage": "apps",
       "domain": "engine",
-      "status": "planned",
-      "fr": "Moteur: `paths.data`, le dossier des médias et des téléchargements sur le serveur, toujours `/data` dans les containers",
-      "en": "Engine: `paths.data`, the folder of the media and downloads on the server, always `/data` inside the containers",
-      "doc": "paths",
-      "journal": [
-        "Q120"
-      ]
-    },
-    {
-      "stage": "apps",
-      "domain": "engine",
       "status": "done",
       "fr": "Moteur: l'état voulu dans `dotbox.yml`, `dotbox diff` et `dotbox sync`",
       "en": "Engine: the desired state in `dotbox.yml`, `dotbox diff` and `dotbox sync`",

@@ -72,7 +72,7 @@ fn parse_key(key: &str) -> Result<Key, String> {
         ));
     }
     let first = key.split('.').next().unwrap_or_default();
-    if matches!(first, "paths" | "backup" | "update") {
+    if matches!(first, "backup" | "update") {
         return Err(format!("{key}: not yet, it comes with its step"));
     }
     Err(format!("unknown key {key:?}: {KEYS}"))
@@ -419,7 +419,7 @@ mod tests {
             Ok(Key::Access("radarr".into()))
         );
         assert!(parse_key("user").unwrap_err().contains("D93"));
-        assert!(parse_key("paths.data").unwrap_err().contains("not yet"));
+        assert!(parse_key("paths.data").unwrap_err().contains("unknown key"));
         assert_eq!(parse_key("backup.keep"), Ok(Key::BackupKeep));
         assert_eq!(parse_key("backup.schedule"), Ok(Key::BackupSchedule));
         assert!(
