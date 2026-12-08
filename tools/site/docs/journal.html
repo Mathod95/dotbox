@@ -4779,7 +4779,14 @@ PC: src/init.rs, motd.rs, backup.rs, ssh.rs, trust.rs, authelia.rs et doctor.rs 
       does: "Le 8 décembre 2026, en lisant D295: origin/main a deux commits de Renovate en plus (radarr ls330, le plugin v1.8.3), le catalogue du PC est donc en retard, et non l'inverse comme le disait le plan de 20.15. Vérifier que les init lancés avec le catalogue du PC n'ont rien fait reculer.",
       effect: "Aucun (lecture).",
       result: "Rien n'a reculé. L'init précédent (catalogue de GitHub au commit 0ae3044) avait posé le plugin v1.8.2. Les init de 20.15 l'ont seulement vérifié (« check ... (v1.8.2) »). Le catalogue rangé dans /opt/dotbox/catalog date de cette nuit (05:06, sa relecture automatique) et porte le plugin v1.8.3. Traefik garde donc la v1.8.2 jusqu'à la prochaine mise à jour du core. init n'installe aucune app: radarr n'est pas touché.",
-      undo: "Rien." }
+      undo: "Rien." },
+    { id: "J467", time: "08:59", status: "fait", where: "PC → GitHub", kind: "ecriture",
+      title: "Push de main, sans tag",
+      cmd: `git pull --rebase origin main ; cargo fmt --check ; cargo clippy --all-targets -- -D warnings ; cargo test ; git push origin main`,
+      does: "Mathod95, le 8 décembre 2026: « tu peux faire le push par la suite avec ce qu'on vient de se dire », pour ne rien perdre de ce qui est codé (D299, D300).",
+      effect: "GitHub: main de 492eec0 à c6c5233, 106 commits par-dessus les deux de Renovate (radarr ls330, le plugin du bouncer v1.8.3), repris sans conflit. Le site public republié par pages.yml. Pas de tag: pas de release, install.sh installe toujours la v0.0.12.",
+      result: "Poussé. Après le rebase: fmt, clippy et les 223 tests passent. L'état du workflow pages.yml n'est pas vérifié (gh n'est pas connecté sur le PC).",
+      undo: "Rien à annuler: un push se corrige par un nouveau commit." }
   ];
 
   var PLAN = [
@@ -8678,7 +8685,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "14": [213, 214, 215, 216, 217, 218, 298, 303],
     "15": [220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 382, 383, 384, 387, 389, 392, 399], "16": [238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 309, 310, 311, 312, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 364, 365, 366, 367, 368, 369, 370, 371, 390, 391],
     "18": [326, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342],
-    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 460, 461, 462, 463, 464, 465, 466], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423],
+    "19": [343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353], "20": [354, 355, 356, 357, 358, 359, 360, 361, 362, 375, 376, 386, 388, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 460, 461, 462, 463, 464, 465, 466, 467], "21": [363, 372, 373, 374, 377, 378, 379, 380, 381, 394, 395, 396, 397, 398, 400], "22": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423],
     "1": [6, 7, 8, 9, 10, 11, 12, 14, 15],
     "2": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 67, 69, 70],
     "3": [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43],
