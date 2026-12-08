@@ -1605,20 +1605,12 @@
       "status": "done",
       "fr": "CLI: `dotbox add`, un fichier compose devient un manifest dans `/opt/dotbox/apps/`",
       "en": "CLI: `dotbox add`, a compose file becomes a manifest in `/opt/dotbox/apps/`",
-      "doc": "sandbox",
+      "doc": "your-own-apps",
       "journal": [
         "14.3",
         "J216",
         "Q118"
       ]
-    },
-    {
-      "stage": "updates",
-      "domain": "catalog",
-      "status": "planned",
-      "fr": "Manifest: Sandbox communautaire `Mathod95/dotbox-sandbox`, `dotbox install sandbox/<app>`",
-      "en": "Manifest: community Sandbox `Mathod95/dotbox-sandbox`, `dotbox install sandbox/<app>`",
-      "doc": "sandbox"
     },
     {
       "stage": "site",
