@@ -8403,10 +8403,10 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       reco: "Gardés dans le repo pour l'instant (D299)." },
     { n: 155, t: "Le français qui reste dans le site",
       p: "Mathod95, le 8 décembre 2026: « On a encore des pages traduites en français? Si c'est le cas on peut les retirer, tout le site visible reste en anglais, seule la partie travail (Journal, CLI Output, En vrac et Pas à pas) reste en français pour le moment ». Inventaire de Claude (grep):",
-      l: ["31 pages de la doc ont encore leur copie française complète, masquée (D123): un bloc data-l=\"fr\" pour l'accroche et un pour le contenu. Ce sont toutes les pages, sauf CLI, Web UI, dotbox.yml, Your own apps, MOTD, Schedule et les pages d'app les plus récentes.",
+      l: ["29 pages de la doc ont encore leur copie française complète, masquée (D123): un bloc data-l=\"fr\" pour l'accroche et un pour le contenu. Toutes sauf CLI, dotbox.yml, Web UI, Your own apps, MOTD, Schedule, Homarr, Jellystat, Syncthing et Tracearr, déjà en anglais seul. Le Journal et CLI Output en ont un, ce sont des pages de travail en français.",
           "Dans les données: la page CLI (le champ fr de chaque commande et option, 44, et 16 clés data-i18n), Web UI (4 clés data-i18n), l'accueil, Releases et la Roadmap (leurs dictionnaires data-i18n), releases.json (166 lignes fr) et roadmap.json (141). Rien n'est affiché: le site n'a plus de choix de langue.",
           "layout.html garde le code du choix de langue (data-l, onLang)."],
-      reco: "Avis de Claude: retirer les blocs français des 31 pages d'un coup, sans encadrés (rien de visible ne change). Le français des données (CLI, releases.json, roadmap.json, dictionnaires) et le code de langue de layout.html: à trancher, la règle de CLAUDE.md (chaque ligne de Releases en français et en anglais) changerait." }
+      reco: "Avis de Claude: retirer les blocs français des 29 pages d'un coup, sans encadrés (rien de visible ne change). Le français des données (CLI, releases.json, roadmap.json, dictionnaires) et le code de langue de layout.html: à trancher, la règle de CLAUDE.md (chaque ligne de Releases en français et en anglais) changerait." }
   ];
 
 
