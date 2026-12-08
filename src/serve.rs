@@ -572,7 +572,20 @@ async fn lifecycle(
     if !crate::catalog::valid_name(&app) {
         return problem(StatusCode::BAD_REQUEST, "not an app name");
     }
+    if let Some(no) = core_refused(&app) {
+        return problem(StatusCode::FORBIDDEN, &no);
+    }
     start_job(&jobs, format!("dotbox {action} {app}"), vec![action, app])
+}
+
+/// Un container du core ne se relance qu'avec sudo, jamais par le service (D242, Q151): la tâche
+/// tourne en root, restart_core passerait.
+fn core_refused(app: &str) -> Option<String> {
+    crate::status::CORE.contains(&app).then(|| {
+        format!(
+            "{app} is part of the core: it is never stopped, sudo dotbox restart {app} restarts it"
+        )
+    })
 }
 
 #[derive(Deserialize)]
@@ -1053,6 +1066,16 @@ mod tests {
         // sans secret sur le serveur, rien ne passe
         assert!(web_allowed("", Some(""), Some("admins"), false, None, "example.com").is_err());
         assert!(same(b"abc", b"abc") && !same(b"abc", b"abd") && !same(b"abc", b"ab"));
+    }
+
+    /// start, stop et restart d'un container du core: refusés par l'API, sudo seulement (Q151).
+    #[test]
+    fn the_core_is_not_restarted_by_the_api() {
+        for core in crate::status::CORE {
+            let no = core_refused(core).expect("refused");
+            assert!(no.contains(&format!("sudo dotbox restart {core}")));
+        }
+        assert!(core_refused("radarr").is_none());
     }
 
     /// Le front (11.19): l'utilisateur échappé, la version, les fichiers que la page appelle.
