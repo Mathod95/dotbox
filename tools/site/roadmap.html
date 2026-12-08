@@ -164,10 +164,6 @@ code { font-family: var(--mono); font-size: .88em; color: var(--lit); background
   var BLANK = __DOCBLANK__;
 
   var STR = {
-    fr: {
-      lede: "Ce qui est prévu pour Dot Box<i>●</i>coché au fur et à mesure, les versions sont dans Releases.",
-      done: "Fait", progress: "En cours", planned: "À faire", of: "faites sur", spec: "Spec ↗", journal: "Journal du serveur de test"
-    },
     en: {
       lede: "What is planned for Dot Box<i>●</i>checked off as it ships, versions are in Releases.",
       done: "Done", progress: "In progress", planned: "To do", of: "done out of", spec: "Spec ↗", journal: "Test server journal (in French)"
@@ -178,7 +174,7 @@ code { font-family: var(--mono); font-size: .88em; color: var(--lit); background
   // le site en anglais seulement, sans choix de langue (D103, D123)
   if (!STR[lang]) lang = "en";
   function t(k) { return STR[lang][k]; }
-  function tr(o) { return o && (o[lang] || o.fr) || ""; }
+  function tr(o) { return o && (o[lang]) || ""; }
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function inline(s) { return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>"); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }

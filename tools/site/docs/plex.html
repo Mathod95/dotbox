@@ -1,86 +1,9 @@
 <!-- LEDE -->
-<p class="lede" data-l="fr">Plex<i>●</i>le serveur média: tes films et tes séries, à regarder depuis n'importe quel appareil, avec les apps Plex.</p>
-<p class="lede" data-l="en">Plex<i>●</i>the media server: your movies and shows, to watch from any device, with the Plex apps.</p>
+<p class="lede">Plex<i>●</i>the media server: your movies and shows, to watch from any device, with the Plex apps.</p>
 
 <!-- CONTENT -->
-<article class="prose" data-l="fr">
-  <p class="app-links"><a href="https://www.plex.tv" target="_blank" rel="noopener">Site ↗</a> <a href="https://support.plex.tv" target="_blank" rel="noopener">Doc ↗</a> <a href="https://github.com/plexinc/pms-docker" target="_blank" rel="noopener">Image officielle ↗</a></p>
-  <div class="table-scroll"><table>
-    <tbody>
-      <tr><td>Adresse</td><td><code>https://plex.example.com</code></td></tr>
-      <tr><td>Accès</td><td>app: la connexion par ton compte Plex (plex.tv), avec AppSec devant. Derrière Authelia jusqu'à ce que ton compte réclame le serveur.</td></tr>
-      <tr><td>Image</td><td><code>__IMAGE_plex__</code></td></tr>
-      <tr><td>Installer</td><td><code>dotbox install plex</code></td></tr>
-    </tbody>
-  </table></div>
 
-  <h2 id="fr-what">Ce que fait Plex</h2>
-  <ul>
-    <li>Il lit les films et les séries que Radarr et Sonarr rangent dans <code>/data/media</code>, et les présente avec leurs affiches et leurs résumés.</li>
-    <li>Tu les regardes dans ses apps (TV, téléphone, console) ou sur <code>app.plex.tv</code>. Les comptes passent par plex.tv: tu partages ton serveur avec un proche par son compte Plex.</li>
-    <li>Quand un appareil ne lit pas un format, Plex convertit la vidéo à la volée.</li>
-  </ul>
-  <p>Jellyfin et Plex font le même travail: Dot Box n'en préfère aucun. Tu peux installer l'un, l'autre, ou les deux.</p>
-
-  <h2 id="fr-install">L'installation, pas à pas</h2>
-  <p>Un serveur Plex neuf appartient au premier compte Plex qui le réclame. Plex reste donc derrière Authelia jusque-là.</p>
-  <h3 id="fr-step1">1. Installer</h3>
-  <pre><span class="p">$</span> dotbox install plex
-<span class="ok">✓</span> [1/1] Plex          1.43.5.11079-b3b13e506, two_factor until set up
-
-  plex          https://plex.example.com  two_factor for now
-
-  → Open https://plex.example.com and finish its first-run setup (Authelia asks you to log in first).
-    Then run dotbox install plex again: Authelia steps aside (app).</pre>
-  <ul>
-    <li>Elle crée <code>/opt/plex/config</code> et <code>/opt/plex/transcode</code> à ton utilisateur, et prépare <code>/data/media</code> s'il n'existe pas encore.</li>
-    <li>Elle démarre Plex derrière Authelia. Au premier démarrage, l'image écrit l'adresse que Plex annonce à ses apps: <code>https://plex.example.com:443</code>.</li>
-  </ul>
-  <h3 id="fr-step2">2. Réclamer le serveur</h3>
-  <ul>
-    <li>Ouvre <code>https://plex.example.com/web</code>. Authelia te demande de te connecter, puis Plex te demande ton compte Plex.</li>
-    <li>Plex propose de réclamer ce serveur: il devient le tien. Donne-lui un nom.</li>
-    <li>Ajoute les bibliothèques: Films sur <code>/data/media/movies</code>, Séries sur <code>/data/media/tv</code>.</li>
-  </ul>
-  <h3 id="fr-step3">3. Ouvrir Plex à ses apps</h3>
-  <pre><span class="p">$</span> dotbox install plex
-<span class="ok">✓</span> [1/1] Plex          1.43.5.11079-b3b13e506, app
-
-  plex          https://plex.example.com  app</pre>
-  <p>dotbox voit que le serveur est réclamé (Plex écrit son jeton, <code>PlexOnlineToken</code>, dans <code>Preferences.xml</code>) et passe Plex au niveau app: plus d'Authelia devant, AppSec reste. Tes apps Plex trouvent ton serveur par ton compte.</p>
-
-  <h2 id="fr-security">Ce qui le protège</h2>
-  <ul>
-    <li>Pendant la réclamation: Authelia, avec la double authentification.</li>
-    <li>Ensuite: les comptes Plex, vérifiés par plex.tv, et AppSec, qui bloque les attaques connues (Security).</li>
-    <li>Les mots de passe se tapent sur plex.tv, pas sur ton serveur: CrowdSec n'a rien à lire ici.</li>
-  </ul>
-
-  <h2 id="fr-files">Où sont les fichiers</h2>
-  <div class="table-scroll"><table>
-    <thead><tr><th>Sur le serveur</th><th>Dans le container</th><th>Ce que c'est</th></tr></thead>
-    <tbody>
-      <tr><td><code>/opt/plex/compose.yml</code></td><td></td><td>Généré par <code>dotbox</code>, réécrit à chaque install: ne pas le modifier.</td></tr>
-      <tr><td><code>/opt/plex/compose.override.yml</code></td><td></td><td>Le tien, facultatif: tes changements au compose, jamais touchés par <code>dotbox</code>.</td></tr>
-      <tr><td><code>/opt/plex/config/Library/Application Support/Plex Media Server/</code></td><td><code>/config/Library/…</code></td><td>Les réglages (<code>Preferences.xml</code>), la base, les images, les logs.</td></tr>
-      <tr><td><code>/opt/plex/transcode/</code></td><td><code>/transcode/</code></td><td>Les transcodages en cours. Peut être vidé.</td></tr>
-      <tr><td><code>/data/media/</code></td><td><code>/data/media/</code></td><td>Tes médias, en lecture seule.</td></tr>
-    </tbody>
-  </table></div>
-
-  <h2 id="fr-settings">Ce que Dot Box règle</h2>
-  <div class="table-scroll"><table>
-    <thead><tr><th>Réglage</th><th>Valeur</th><th>Pourquoi</th></tr></thead>
-    <tbody>
-      <tr><td><code>ADVERTISE_IP</code></td><td><code>https://plex.example.com:443</code></td><td>L'adresse que Plex annonce à ses apps (<code>customConnections</code>): par Traefik, en HTTPS. Aucun port de Plex n'est publié.</td></tr>
-      <tr><td><code>PLEX_UID</code>, <code>PLEX_GID</code></td><td>ton utilisateur</td><td>L'image démarre en root, puis fait tourner Plex avec cet utilisateur.</td></tr>
-      <tr><td><code>/data/media</code></td><td>lecture seule</td><td>Plex lit les médias, il ne peut ni les effacer ni écrire à côté.</td></tr>
-    </tbody>
-  </table></div>
-  <p>Dans le compose aussi: <code>no-new-privileges</code> et un redémarrage automatique. Le healthcheck est celui de l'image. Le transcodage se fait avec le processeur: l'accélération par la carte graphique n'est pas encore réglée par Dot Box.</p>
-</article>
-
-<article class="prose" data-l="en">
+<article class="prose">
   <p class="app-links"><a href="https://www.plex.tv" target="_blank" rel="noopener">Website ↗</a> <a href="https://support.plex.tv" target="_blank" rel="noopener">Docs ↗</a> <a href="https://github.com/plexinc/pms-docker" target="_blank" rel="noopener">Official image ↗</a></p>
   <div class="table-scroll"><table>
     <tbody>

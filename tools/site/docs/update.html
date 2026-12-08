@@ -1,53 +1,9 @@
 <!-- LEDE -->
-<p class="lede" data-l="fr">Les mises à jour<i>●</i>Dot Box et tes apps, séparément, et seulement quand tu le décides.</p>
-<p class="lede" data-l="en">Updates<i>●</i>Dot Box and your apps, separately. Your apps every Sunday, unless you change it.</p>
+<p class="lede">Updates<i>●</i>Dot Box and your apps, separately. Your apps every Sunday, unless you change it.</p>
 
 <!-- CONTENT -->
-<article class="prose" data-l="fr">
-  <h2 id="fr-today">Qui met à jour quoi</h2>
-  <div class="table-scroll"><table>
-    <thead><tr><th>Quoi</th><th>Comment</th></tr></thead>
-    <tbody>
-      <tr><td>Le binaire <code>dotbox</code></td><td><code>sudo dotbox upgrade</code>, plus bas.</td></tr>
-      <tr><td>Les apps</td><td><code>dotbox update</code>, plus bas.</td></tr>
-      <tr><td>Le core (Traefik, Authelia, CrowdSec)</td><td><code>sudo dotbox init</code> relit le catalogue sur GitHub et ne recrée que ce dont la version a changé.</td></tr>
-    </tbody>
-  </table></div>
-  <p>Une app qui demande une version plus récente de Dot Box refuse de s'installer ou de se mettre à jour, et le dit: mets d'abord le binaire à jour.</p>
-  <h2 id="fr-dotbox">Mettre à jour Dot Box</h2>
-  <pre><span class="p">$</span> sudo dotbox upgrade</pre>
-  <p>Remplace le binaire par la dernière release de GitHub, après avoir vérifié son SHA-256, garde l'ancien dans <code>/usr/local/bin/dotbox.previous</code> et redémarre le service. Ne touche ni aux apps ni au core. Pour revenir à l'ancien binaire: <code>sudo install -m 755 /usr/local/bin/dotbox.previous /usr/local/bin/dotbox</code>. Plus tard, si une nouvelle version change le format des manifests ou de <code>dotbox.yml</code>, <code>upgrade</code> convertira les fichiers et l'indiquera dans son résumé.</p>
 
-  <h2 id="fr-apps">Mettre à jour une app</h2>
-  <pre><span class="p">$</span> dotbox update radarr
-<span class="p">$</span> dotbox update --all</pre>
-  <p>Sans <code>sudo</code>: la commande passe par le service. Chaque manifest fixe une version d'image (<code>lscr.io/linuxserver/radarr:7.0.3.10918-ls328</code>), jamais <code>latest</code>: ce qui tourne est toujours connu. <code>update</code> relit d'abord le catalogue sur GitHub, passe chaque app à la version du catalogue, recrée son container et attend qu'il soit <i><b>Running</b></i> avant de passer à l'app suivante. Une app qui ne repart pas arrête la série. Une app arrêtée avec <code>dotbox stop</code> reçoit sa nouvelle version et reste arrêtée. Le core ne passe pas par <code>update</code>: <code>sudo dotbox init</code> le met aux versions du catalogue.</p>
-  <p>Les nouvelles versions viennent du catalogue, le dossier <code>catalog/</code> du repo <code>Mathod95/dotbox</code>: <a href="__DOC_RENOVATE__"__DOC_RENOVATE_TARGET__>Renovate</a> y propose chaque nouvelle version et la CI la teste. Un correctif fusionne seul sur <code>main</code> quand la CI passe, une version plus grande attend d'être relue. Dot Box relit le catalogue à chaque <code>dotbox update</code> et à chaque <code>sudo dotbox init</code>, sans changer de binaire. <code>dotbox diff</code> et <code>dotbox sync</code> s'en tiennent au catalogue déjà rangé sur le serveur, sans aller sur GitHub.</p>
-
-  <h2 id="fr-rollback">Revenir en arrière</h2>
-  <pre><span class="p">$</span> dotbox update radarr --rollback</pre>
-  <p>Avant chaque mise à jour, <code>update</code> note l'image qui tournait dans <code>/opt/&lt;app&gt;/.dotbox-previous</code>: <code>--rollback</code> la remet en place si la nouvelle version pose problème. Une seule marche en arrière: la note est effacée après usage. Une app arrêtée avec <code>dotbox stop</code> reste arrêtée.</p>
-
-  <h2 id="fr-diff">Voir ce qui est disponible</h2>
-  <pre><span class="p">$</span> dotbox update
-<span class="ok">  ✓ [1/1] Catalog       90161a8 of 2026-11-19          2.4 s</span>
-
-<span class="ok">◇</span>  prowlarr   3.0.2.5780-ls169      up to date
-<span class="w">▲</span>  radarr     7.0.3.10918-ls328     → 7.0.4.10950-ls329
-<span class="w">▲</span>  sonarr     4.0.20.3014-ls329     → 4.0.21.3030-ls330
-
-<span class="w">  2 apps to update: dotbox update --all, or dotbox update &lt;app&gt;</span></pre>
-  <p><code>dotbox update</code> sans app relit le catalogue et dit seulement ce qui est en retard, sans rien changer. <code>dotbox diff</code> montre aussi une version en retard (« runs …, the catalog has … »), mais par rapport au catalogue déjà rangé sur le serveur.</p>
-
-  <h2 id="fr-auto">Mises à jour automatiques</h2>
-  <p>À venir. Désactivées par défaut: une mise à jour se fait quand tu la lances. Pour les programmer, une section dans <code>dotbox.yml</code>, sans Watchtower:</p>
-  <pre>update:
-  schedule: sunday 05:00
-  apps: [radarr, sonarr, prowlarr]   <span class="c"># ou all</span></pre>
-  <p>Une sauvegarde de chaque app concernée est faite juste avant.</p>
-</article>
-
-<article class="prose" data-l="en">
+<article class="prose">
   <h2 id="en-today">What updates what</h2>
   <div class="table-scroll"><table>
     <thead><tr><th>What</th><th>How</th></tr></thead>

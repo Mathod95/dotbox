@@ -1,54 +1,9 @@
 <!-- LEDE -->
-<p class="lede" data-l="fr">Prowlarr<i>●</i>tes indexeurs à un seul endroit, pour Radarr et Sonarr.</p>
-<p class="lede" data-l="en">Prowlarr<i>●</i>your indexers in one place, for Radarr and Sonarr.</p>
+<p class="lede">Prowlarr<i>●</i>your indexers in one place, for Radarr and Sonarr.</p>
 
 <!-- CONTENT -->
-<article class="prose" data-l="fr">
-  <p class="app-links"><a href="https://github.com/Prowlarr/Prowlarr" target="_blank" rel="noopener">Code source ↗</a> <a href="https://prowlarr.com" target="_blank" rel="noopener">Site ↗</a> <a href="https://wiki.servarr.com/prowlarr" target="_blank" rel="noopener">Wiki ↗</a> <a href="https://github.com/linuxserver/docker-prowlarr" target="_blank" rel="noopener">Image linuxserver ↗</a></p>
-  <div class="table-scroll"><table>
-    <tbody>
-      <tr><td>Adresse</td><td><code>https://prowlarr.example.com</code></td></tr>
-      <tr><td>Accès</td><td>two_factor (Authelia: mot de passe, puis code à 6 chiffres)</td></tr>
-      <tr><td>Image</td><td><code>__IMAGE_prowlarr__</code></td></tr>
-      <tr><td>Installer</td><td><code>dotbox install prowlarr</code></td></tr>
-    </tbody>
-  </table></div>
 
-  <h2 id="fr-what">Ce que fait Prowlarr</h2>
-  <ul>
-    <li>Un indexeur est un site qui répertorie des torrents (ou des fichiers Usenet). Tu les ajoutes une seule fois, dans Prowlarr.</li>
-    <li>Prowlarr les envoie à <a href="__DOC_RADARR__"__DOC_RADARR_TARGET__>Radarr</a> et à <a href="__DOC_SONARR__"__DOC_SONARR_TARGET__>Sonarr</a>, et les tient à jour: un indexeur ajouté ou retiré l'est partout.</li>
-    <li>Il connaît des centaines d'indexeurs: leurs définitions sont fournies et mises à jour avec lui.</li>
-    <li>Il ne télécharge rien et ne touche pas à <code>/data</code>: il cherche, les autres apps font le reste.</li>
-  </ul>
-
-  <h2 id="fr-install">Ce que fait l'installation</h2>
-  <ul>
-    <li>Elle crée <code>/opt/prowlarr/config</code>, à ton utilisateur.</li>
-    <li>Elle écrit <code>/opt/prowlarr/compose.yml</code>, démarre Prowlarr et attend qu'il réponde.</li>
-  </ul>
-
-  <h2 id="fr-files">Où sont les fichiers</h2>
-  <div class="table-scroll"><table>
-    <thead><tr><th>Sur le serveur</th><th>Dans le container</th><th>Ce que c'est</th></tr></thead>
-    <tbody>
-      <tr><td><code>/opt/prowlarr/compose.yml</code></td><td></td><td>Généré par <code>dotbox</code>, réécrit à chaque install: ne pas le modifier.</td></tr>
-      <tr><td><code>/opt/prowlarr/compose.override.yml</code></td><td></td><td>Le tien, facultatif, jamais touché par <code>dotbox</code>.</td></tr>
-      <tr><td><code>/opt/prowlarr/config/config.xml</code></td><td><code>/config/config.xml</code></td><td>Les réglages de démarrage et la clé d'API de Prowlarr.</td></tr>
-      <tr><td><code>/opt/prowlarr/config/prowlarr.db</code></td><td><code>/config/prowlarr.db</code></td><td>La base: tes indexeurs, les apps reliées, l'historique des recherches.</td></tr>
-      <tr><td><code>/opt/prowlarr/config/Definitions/</code></td><td><code>/config/Definitions/</code></td><td>Les définitions des indexeurs connus.</td></tr>
-      <tr><td><code>/opt/prowlarr/config/logs/</code></td><td><code>/config/logs/</code></td><td>Les logs.</td></tr>
-    </tbody>
-  </table></div>
-
-  <h2 id="fr-settings">Les réglages que Dot Box ajoute</h2>
-  <p>Aucun pour l'instant. À la première visite, derrière Authelia, Prowlarr demande donc de créer son propre compte. Les mêmes réglages que pour <a href="__DOC_RADARR__#fr-settings"__DOC_RADARR_TARGET__>Radarr</a> sont prévus.</p>
-
-  <h2 id="fr-next">Après l'installation</h2>
-  <p>Dans son interface: ajoute tes indexeurs (Indexers), puis Radarr et Sonarr (Settings, Apps) pour qu'il leur envoie.</p>
-</article>
-
-<article class="prose" data-l="en">
+<article class="prose">
   <p class="app-links"><a href="https://github.com/Prowlarr/Prowlarr" target="_blank" rel="noopener">Source code ↗</a> <a href="https://prowlarr.com" target="_blank" rel="noopener">Website ↗</a> <a href="https://wiki.servarr.com/prowlarr" target="_blank" rel="noopener">Wiki ↗</a> <a href="https://github.com/linuxserver/docker-prowlarr" target="_blank" rel="noopener">linuxserver image ↗</a></p>
   <div class="table-scroll"><table>
     <tbody>

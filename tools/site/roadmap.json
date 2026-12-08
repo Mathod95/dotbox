@@ -1,80 +1,66 @@
 {
-  "_note": "Source de la page Roadmap de Dot Box: la liste des features à cocher, rangée par étapes (stages) dans l'ordre des dépendances, chaque étape s'appuyant sur les précédentes. Une feature par entrée, en français (fr) et en anglais (en), au format « Composant: description » comme releases.json. stage = étape (stages), domain = domaine (domains, affiché en étiquette), status = planned (à faire), progress (en cours) ou done (fait), doc = page Getting Started qui la spécifie, journal = entrées du Journal du serveur de test (J commandes, D décisions, Q questions ouvertes, « J6-J12 » pour une suite). Une feature livrée passe en done et sa ligne va dans releases.json. Règles complètes dans CLAUDE.md.",
+  "_note": "Source de la page Roadmap de Dot Box: la liste des features à cocher, rangée par étapes (stages) dans l'ordre des dépendances, chaque étape s'appuyant sur les précédentes. Une feature par entrée, en anglais (en) seulement (D302), au format « Composant: description » comme releases.json. stage = étape (stages), domain = domaine (domains, affiché en étiquette), status = planned (à faire), progress (en cours) ou done (fait), doc = page Getting Started qui la spécifie, journal = entrées du Journal du serveur de test (J commandes, D décisions, Q questions ouvertes, « J6-J12 » pour une suite). Une feature livrée passe en done et sa ligne va dans releases.json. Règles complètes dans CLAUDE.md.",
   "stages": [
     {
       "id": "install",
       "name": {
-        "fr": "Installation",
         "en": "Installation"
       },
       "desc": {
-        "fr": "Le binaire et son installeur: tout le reste en dépend.",
         "en": "The binary and its installer: everything else depends on them."
       }
     },
     {
       "id": "core",
       "name": {
-        "fr": "Core",
         "en": "Core"
       },
       "desc": {
-        "fr": "Ce que pose `dotbox init`: Docker, Traefik, Authelia, CrowdSec.",
         "en": "What `dotbox init` sets up: Docker, Traefik, Authelia, CrowdSec."
       }
     },
     {
       "id": "apps",
       "name": {
-        "fr": "Apps",
         "en": "Apps"
       },
       "desc": {
-        "fr": "Installer, câbler et ouvrir les apps, sur le core.",
         "en": "Install, wire and expose apps, on top of the core."
       }
     },
     {
       "id": "web",
       "name": {
-        "fr": "Interface web",
         "en": "Web interface"
       },
       "desc": {
-        "fr": "La même API que la CLI, dans le navigateur.",
         "en": "The same API as the CLI, in the browser."
       }
     },
     {
       "id": "backup",
       "name": {
-        "fr": "Sauvegarde et migration",
         "en": "Backup and migration"
       },
       "desc": {
-        "fr": "Sauvegarder les apps installées, les restaurer, changer de serveur.",
         "en": "Back up installed apps, restore them, move to another server."
       }
     },
     {
       "id": "updates",
       "name": {
-        "fr": "Mises à jour et catalogue",
         "en": "Updates and catalog"
       },
       "desc": {
-        "fr": "Garder Dot Box et les apps à jour, et faire grandir le catalogue.",
         "en": "Keep Dot Box and the apps up to date, and grow the catalog."
       }
     },
     {
       "id": "site",
       "name": {
-        "fr": "Site",
         "en": "Website"
       },
       "desc": {
-        "fr": "Le site et la documentation, qui servent de spécification.",
         "en": "The website and the documentation, which serve as the specification."
       }
     }
@@ -83,63 +69,54 @@
     {
       "id": "site",
       "name": {
-        "fr": "Site",
         "en": "Website"
       }
     },
     {
       "id": "core",
       "name": {
-        "fr": "Core",
         "en": "Core"
       }
     },
     {
       "id": "engine",
       "name": {
-        "fr": "Moteur",
         "en": "Engine"
       }
     },
     {
       "id": "web",
       "name": {
-        "fr": "Interface web",
         "en": "Web interface"
       }
     },
     {
       "id": "access",
       "name": {
-        "fr": "Accès",
         "en": "Access"
       }
     },
     {
       "id": "backup",
       "name": {
-        "fr": "Sauvegarde",
         "en": "Backup"
       }
     },
     {
       "id": "updates",
       "name": {
-        "fr": "Mises à jour",
         "en": "Updates"
       }
     },
     {
       "id": "catalog",
       "name": {
-        "fr": "Catalogue",
         "en": "Catalog"
       }
     },
     {
       "id": "cli",
       "name": {
-        "fr": "CLI",
         "en": "CLI"
       }
     }
@@ -149,7 +126,6 @@
       "stage": "install",
       "domain": "core",
       "status": "done",
-      "fr": "Core: `install.sh` vérifie root et amd64, télécharge la dernière version de `dotbox`, vérifie son checksum et lance `dotbox init`, `--no-init` pour une migration",
       "en": "Core: `install.sh` checks root and amd64, downloads the latest `dotbox`, checks its checksum and runs `dotbox init`, `--no-init` for a migration",
       "doc": "installation",
       "journal": [
@@ -163,7 +139,6 @@
       "stage": "install",
       "domain": "cli",
       "status": "done",
-      "fr": "CLI: premier binaire `dotbox` et une CI qui publie `dotbox-linux-amd64` et son checksum dans la release de chaque tag",
       "en": "CLI: first `dotbox` binary and a CI that publishes `dotbox-linux-amd64` and its checksum in each tag's release",
       "doc": "installation",
       "journal": [
@@ -177,7 +152,6 @@
       "stage": "install",
       "domain": "core",
       "status": "done",
-      "fr": "CLI: `dotbox init` vérifie la version du système, installe `sudo` s'il manque et prépare l'utilisateur qui fait tourner les apps (`--user`)",
       "en": "CLI: `dotbox init` checks the system version, installs `sudo` if missing and sets up the user that runs the apps (`--user`)",
       "doc": "installation",
       "journal": [
@@ -191,7 +165,6 @@
       "stage": "install",
       "domain": "cli",
       "status": "done",
-      "fr": "CLI: `dotbox init` affiche une ligne par étape, pose ses questions façon cliclack, finit par une carte et garde le détail dans un log (`--verbose` pour le voir)",
       "en": "CLI: `dotbox init` shows one line per step, asks its questions cliclack style, ends with a card and keeps the detail in a log (`--verbose` to see it)",
       "doc": "cli-output",
       "journal": [
@@ -206,7 +179,6 @@
       "stage": "install",
       "domain": "core",
       "status": "done",
-      "fr": "CLI: `sudo dotbox uninstall`, retirer Dot Box du serveur (les apps, le core, le service), en gardant `/data`, `/backups` et les utilisateurs",
       "en": "CLI: `sudo dotbox uninstall`, remove Dot Box from the server (the apps, the core, the service), keeping `/data`, `/backups` and the users",
       "doc": "installation",
       "journal": [
@@ -220,7 +192,6 @@
       "stage": "install",
       "domain": "core",
       "status": "progress",
-      "fr": "CLI: `sudo dotbox uninstall --docker`, retirer aussi Docker (ses paquets, son dépôt, `/var/lib/docker`), codé, pas encore testé sur le serveur",
       "en": "CLI: `sudo dotbox uninstall --docker`, remove Docker too (its packages, its repository, `/var/lib/docker`), coded, not tested on the server yet",
       "doc": "installation",
       "journal": [
@@ -232,7 +203,6 @@
       "stage": "core",
       "domain": "core",
       "status": "progress",
-      "fr": "Serveur de test: une Debian 13 réservée aux essais, chaque action notée dans le Journal",
       "en": "Test server: a Debian 13 kept for trials, every action logged in the Journal",
       "doc": "journal",
       "journal": [
@@ -245,7 +215,6 @@
       "stage": "core",
       "domain": "core",
       "status": "done",
-      "fr": "CLI: `dotbox init` installe Docker depuis le dépôt officiel de Debian, retire les paquets en conflit avec accord, logs `local`, `live-restore`, réseau `dotbox`, utilisateur dans le groupe `docker`",
       "en": "CLI: `dotbox init` installs Docker from the official Debian repository, removes conflicting packages with consent, `local` logs, `live-restore`, `dotbox` network, user in the `docker` group",
       "doc": "installation",
       "journal": [
@@ -259,7 +228,6 @@
       "stage": "core",
       "domain": "core",
       "status": "progress",
-      "fr": "CLI: `dotbox init` sur une Debian vierge (Docker, réseau commun, Traefik, Authelia, CrowdSec), sans mise à jour du système ni redémarrage",
       "en": "CLI: `dotbox init` on a blank Debian (Docker, shared network, Traefik, Authelia, CrowdSec), with no system update or reboot",
       "doc": "installation",
       "journal": [
@@ -274,7 +242,6 @@
       "stage": "core",
       "domain": "core",
       "status": "done",
-      "fr": "CLI: `dotbox init` vérifie que `*.example.com` pointe vers le serveur avant d'aller plus loin",
       "en": "CLI: `dotbox init` checks that `*.example.com` points to the server before going further",
       "doc": "prerequisites",
       "journal": [
@@ -287,7 +254,6 @@
       "stage": "core",
       "domain": "core",
       "status": "done",
-      "fr": "CLI: `dotbox init` installe Traefik derrière un socket proxy en lecture seule, redirection vers HTTPS, seuls les containers autorisés sont routés, logs d'accès pour CrowdSec",
       "en": "CLI: `dotbox init` installs Traefik behind a read-only socket proxy, redirect to HTTPS, only allowed containers are routed, access logs for CrowdSec",
       "doc": "installation",
       "journal": [
@@ -300,7 +266,6 @@
       "stage": "core",
       "domain": "access",
       "status": "done",
-      "fr": "CLI: `dotbox init` installe Authelia sur `auth.<domaine>`: un compte au nom de l'utilisateur, mot de passe et code à 6 chiffres ou passkey, tout refusé par défaut, tableau de bord de Traefik en `two_factor`, récapitulatif de fin",
       "en": "CLI: `dotbox init` installs Authelia on `auth.<domain>`: one account named after the user, password and 6-digit code or passkey, everything denied by default, Traefik dashboard in `two_factor`, closing summary",
       "doc": "accessing-apps",
       "journal": [
@@ -313,7 +278,6 @@
       "stage": "core",
       "domain": "access",
       "status": "progress",
-      "fr": "CLI: `dotbox authelia password` (mot de passe web) et `dotbox authelia verification` (code de vérification d'identité, avec son heure d'expiration)",
       "en": "CLI: `dotbox authelia password` (web password) and `dotbox authelia verification` (identity verification code, with its expiry time)",
       "doc": "cli",
       "journal": [
@@ -327,7 +291,6 @@
       "stage": "core",
       "domain": "core",
       "status": "done",
-      "fr": "Moteur: un certificat Let's Encrypt par sous-domaine, en HTTP-01, sans jeton DNS ni e-mail",
       "en": "Engine: one Let's Encrypt certificate per subdomain, through HTTP-01, no DNS token and no email",
       "doc": "prerequisites",
       "journal": [
@@ -342,7 +305,6 @@
       "stage": "core",
       "domain": "core",
       "status": "done",
-      "fr": "Core: CrowdSec installé par `dotbox init`, surveille SSH et Traefik et bloque les attaques",
       "en": "Core: CrowdSec installed by `dotbox init`, watches SSH and Traefik and blocks attacks",
       "doc": "installation",
       "journal": [
@@ -360,7 +322,6 @@
       "stage": "core",
       "domain": "core",
       "status": "done",
-      "fr": "Core: AppSec, le pare-feu web de CrowdSec, devant les apps sans Authelia et la page de connexion d'Authelia",
       "en": "Core: AppSec, CrowdSec's web application firewall, in front of apps without Authelia and Authelia's login page",
       "doc": "security",
       "journal": [
@@ -375,7 +336,6 @@
       "stage": "core",
       "domain": "cli",
       "status": "done",
-      "fr": "CLI: le service `dotbox serve` et son socket, la CLI sans `sudo` pour le groupe `dotbox`, `install` et `remove` par le service",
       "en": "CLI: the `dotbox serve` service and its socket, the CLI without `sudo` for the `dotbox` group, `install` and `remove` through the service",
       "doc": "api",
       "journal": [
@@ -388,7 +348,6 @@
       "stage": "core",
       "domain": "core",
       "status": "done",
-      "fr": "CLI: `dotbox status` et `dotbox doctor`",
       "en": "CLI: `dotbox status` and `dotbox doctor`",
       "doc": "post-installation",
       "journal": [
@@ -401,7 +360,6 @@
       "stage": "core",
       "domain": "core",
       "status": "done",
-      "fr": "CLI: `dotbox doctor` signale les mises à jour système en attente, `unattended-upgrades` désactivé et un redémarrage nécessaire",
       "en": "CLI: `dotbox doctor` reports pending system updates, `unattended-upgrades` turned off and a required reboot",
       "doc": "post-installation",
       "journal": [
@@ -413,7 +371,6 @@
       "stage": "core",
       "domain": "core",
       "status": "done",
-      "fr": "Core: durcissement SSH au choix, `ssh.hardened` dans `dotbox.yml`, appliqué par `dotbox sync` après avoir vérifié la clé de l'utilisateur, avec un retour en arrière seul sans `dotbox ssh confirm` depuis une nouvelle connexion",
       "en": "Core: optional SSH hardening, `ssh.hardened` in `dotbox.yml`, applied by `dotbox sync` after checking the user's key, rolled back on its own without `dotbox ssh confirm` from a new connection",
       "doc": "post-installation",
       "journal": [
@@ -433,7 +390,6 @@
       "stage": "core",
       "domain": "core",
       "status": "done",
-      "fr": "Core: message d'accueil SSH (MOTD) de Dotbox, `dotbox motd`: un état des lieux du serveur à chaque connexion, un seul style, installé par défaut et désactivable",
       "en": "Core: Dotbox SSH welcome message (MOTD), `dotbox motd`: a look at the state of the server at each login, in one style, installed by default and can be turned off",
       "journal": [
         "17.1-17.6",
@@ -455,7 +411,6 @@
       "stage": "apps",
       "domain": "engine",
       "status": "progress",
-      "fr": "Manifest: format d'une app (image, volumes, sous-domaine, SSO, câblage)",
       "en": "Manifest: app format (image, volumes, subdomain, SSO, wiring)",
       "journal": [
         "7.1",
@@ -468,7 +423,6 @@
       "stage": "apps",
       "domain": "engine",
       "status": "progress",
-      "fr": "Moteur: installer, supprimer, logs, avec un `compose.yml` généré par app",
       "en": "Engine: install, remove, logs, with one generated `compose.yml` per app",
       "doc": "basics",
       "journal": [
@@ -483,7 +437,6 @@
       "stage": "apps",
       "domain": "access",
       "status": "done",
-      "fr": "Moteur: quatre niveaux d'accès par app, `two_factor`, `one_factor`, `app` et `public`",
       "en": "Engine: four access levels per app, `two_factor`, `one_factor`, `app` and `public`",
       "doc": "accessing-apps",
       "journal": [
@@ -500,7 +453,6 @@
       "stage": "apps",
       "domain": "access",
       "status": "done",
-      "fr": "Moteur: une règle Authelia par app en `one_factor`, Authelia redémarré seulement quand ces règles changent",
       "en": "Engine: one Authelia rule per `one_factor` app, Authelia restarted only when these rules change",
       "doc": "accessing-apps",
       "journal": [
@@ -514,7 +466,6 @@
       "stage": "apps",
       "domain": "cli",
       "status": "done",
-      "fr": "CLI: `dotbox install --access`, le niveau d'accès choisi à l'installation",
       "en": "CLI: `dotbox install --access`, the access level picked at install",
       "doc": "cli",
       "journal": [
@@ -527,7 +478,6 @@
       "stage": "core",
       "domain": "access",
       "status": "done",
-      "fr": "Core: les sessions d'Authelia dans un Redis à lui, un redémarrage d'Authelia ne déconnecte personne",
       "en": "Core: Authelia's sessions in its own Redis, a restart of Authelia signs nobody out",
       "doc": "security",
       "journal": [
@@ -542,7 +492,6 @@
       "domain": "access",
       "status": "progress",
       "doc": "accessing-apps",
-      "fr": "Accès: des réseaux de confiance (`dotbox trust`, `trusted_networks`), en `bypass` par défaut (D238) ou en `one_factor`, aucun tant qu'on n'en ajoute pas. La maison et le VPN marchent. La question de `dotbox init` aussi (No par défaut, D291). Restent l'alerte de `dotbox doctor` et l'adresse dans l'interface web",
       "en": "Access: trusted networks (`dotbox trust`, `trusted_networks`), at `bypass` by default (D238) or `one_factor`, none until you add one. Home and the VPN work. The question of `dotbox init` too (No by default, D291). Left: the `dotbox doctor` warning and the address in the web interface",
       "journal": [
         "Q71",
@@ -563,7 +512,6 @@
       "stage": "core",
       "domain": "access",
       "status": "done",
-      "fr": "Accès: `dotbox install wg-easy` crée ton appareil VPN, `trust` par défaut, et lui fait confiance en `bypass`: les apps s'ouvrent sans Authelia (wg-easy sur le réseau du serveur, son assistant et ses règles de pare-feu par Dotbox, le QR code à la fin). Testé sur le serveur. Les autres appareils restent dans wg-easy (D233)",
       "en": "Access: `dotbox install wg-easy` creates your VPN device, `trust` by default, and trusts it at `bypass`: the apps open without Authelia (wg-easy on the server's network, its setup and firewall rules by Dotbox, the QR code at the end). Tested on the server. The other devices stay in wg-easy (D233)",
       "doc": "wg-easy",
       "journal": [
@@ -580,7 +528,6 @@
       "stage": "core",
       "domain": "access",
       "status": "planned",
-      "fr": "Accès: une seule connexion, celle d'Authelia, pour les apps qui parlent OIDC (le fournisseur OIDC d'Authelia dans le core, un client par app créé par `dotbox install`). D'abord wg-easy: sa page de connexion renvoie tout de suite vers Authelia",
       "en": "Access: a single login, Authelia's, for apps that speak OIDC (Authelia's OIDC provider in the core, one client per app created by `dotbox install`). wg-easy first: its login page goes straight to Authelia",
       "doc": "accessing-apps",
       "journal": [
@@ -592,7 +539,6 @@
       "stage": "core",
       "domain": "cli",
       "status": "done",
-      "fr": "CLI: `sudo dotbox restart` relance un container du core (Traefik, Authelia, CrowdSec), sans le service, et attend qu'il soit healthy",
       "en": "CLI: `sudo dotbox restart` restarts a container of the core (Traefik, Authelia, CrowdSec), without the service, and waits until it is healthy",
       "doc": "cli",
       "journal": [
@@ -606,7 +552,6 @@
       "stage": "apps",
       "domain": "engine",
       "status": "planned",
-      "fr": "Moteur: câblage de qBittorrent, Radarr, Sonarr, Prowlarr et du serveur média (Jellyfin ou Plex) par leurs API, avec une commande à part, jamais par `dotbox install`",
       "en": "Engine: wiring of qBittorrent, Radarr, Sonarr, Prowlarr and the media server (Jellyfin or Plex) through their APIs, with a separate command, never by `dotbox install`",
       "doc": "basics",
       "journal": [
@@ -619,7 +564,6 @@
       "stage": "apps",
       "domain": "engine",
       "status": "done",
-      "fr": "Moteur: un manifest peut publier un port qui n'est pas du web, en TCP ou UDP (le port des pairs de qBittorrent), jamais un port web",
       "en": "Engine: a manifest may publish a port that is not web, TCP or UDP (qBittorrent's peer port), never a web port",
       "journal": [
         "D44",
@@ -633,7 +577,6 @@
       "stage": "apps",
       "domain": "engine",
       "status": "done",
-      "fr": "Moteur: l'état voulu dans `dotbox.yml`, `dotbox diff` et `dotbox sync`",
       "en": "Engine: the desired state in `dotbox.yml`, `dotbox diff` and `dotbox sync`",
       "doc": "basics",
       "journal": [
@@ -653,7 +596,6 @@
       "stage": "apps",
       "domain": "cli",
       "status": "progress",
-      "fr": "CLI: `dotbox sync <cible>...`, n'appliquer qu'une partie du plan (`ssh`, une app, un morceau du core), et un trait entre ce qui est appliqué et ce qui est laissé",
       "en": "CLI: `dotbox sync <target>...`, to apply only a part of the plan (`ssh`, an app, a part of the core), and a line between what is applied and what is left",
       "doc": "cli",
       "journal": [
@@ -667,7 +609,6 @@
       "stage": "apps",
       "domain": "access",
       "status": "done",
-      "fr": "Moteur: sous-domaine et niveau d'accès modifiables dans `dotbox.yml`, appliqués par `dotbox sync`",
       "en": "Engine: subdomain and access level set in `dotbox.yml`, applied by `dotbox sync`",
       "doc": "accessing-apps",
       "journal": [
@@ -679,7 +620,6 @@
       "stage": "apps",
       "domain": "cli",
       "status": "done",
-      "fr": "CLI: `dotbox config get` et `dotbox config set`: une liste fermée de clés de `dotbox.yml`, vérifiées, appliquées par `dotbox sync`",
       "en": "CLI: `dotbox config get` and `dotbox config set`: a closed list of `dotbox.yml` keys, checked, applied by `dotbox sync`",
       "doc": "cli",
       "journal": [
@@ -692,7 +632,6 @@
       "stage": "apps",
       "domain": "cli",
       "status": "done",
-      "fr": "CLI: `sudo dotbox exec`, une commande ou un shell dans le container d'une app, en root (D80)",
       "en": "CLI: `sudo dotbox exec`, a command or a shell in an app's container, as root (D80)",
       "doc": "cli",
       "journal": [
@@ -705,7 +644,6 @@
       "stage": "apps",
       "domain": "cli",
       "status": "done",
-      "fr": "CLI: `sudo dotbox edit`, `compose.override.yml` dans l'éditeur, vérifié puis appliqué, l'ancien remis en cas d'échec (D80)",
       "en": "CLI: `sudo dotbox edit`, `compose.override.yml` in the editor, checked then applied, the old one put back on failure (D80)",
       "doc": "cli",
       "journal": [
@@ -718,7 +656,6 @@
       "stage": "apps",
       "domain": "access",
       "status": "planned",
-      "fr": "CLI: `dotbox user`, comptes et groupes Authelia, invitation valable 48 h",
       "en": "CLI: `dotbox user`, Authelia accounts and groups, invite valid for 48 h",
       "doc": "post-installation",
       "journal": [
@@ -731,7 +668,6 @@
       "stage": "apps",
       "domain": "cli",
       "status": "done",
-      "fr": "CLI: options globales `--json`, `--local`, `--yes`, `--quiet`, `--no-color` et autocomplétion du shell",
       "en": "CLI: global options `--json`, `--local`, `--yes`, `--quiet`, `--no-color` and shell completion",
       "doc": "cli",
       "journal": [
@@ -745,7 +681,6 @@
       "stage": "apps",
       "domain": "cli",
       "status": "done",
-      "fr": "CLI: `dotbox version`, la version de la commande et celle du service, et l'avertissement si le service tourne un autre binaire",
       "en": "CLI: `dotbox version`, the command's version and the service's, and a warning if the service runs another binary",
       "doc": "cli",
       "journal": [
@@ -757,7 +692,6 @@
       "stage": "apps",
       "domain": "cli",
       "status": "done",
-      "fr": "CLI: `dotbox --help` rangé par groupes comme la page CLI, avec les arguments de chaque commande, en couleurs",
       "en": "CLI: `dotbox --help` sorted into groups like the CLI page, with each command's arguments, in color",
       "doc": "cli",
       "journal": [
@@ -768,7 +702,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "progress",
-      "fr": "Prowlarr: les indexeurs à un seul endroit, envoyés à Radarr et Sonarr",
       "en": "Prowlarr: indexers in one place, sent to Radarr and Sonarr",
       "doc": "prowlarr",
       "journal": [
@@ -781,7 +714,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "progress",
-      "fr": "Radarr: les films, trouvés, téléchargés et rangés par hardlink dans `/data/media/movies`",
       "en": "Radarr: movies, found, downloaded and filed as hardlinks in `/data/media/movies`",
       "doc": "radarr",
       "journal": [
@@ -793,7 +725,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "progress",
-      "fr": "Sonarr: les séries, comme Radarr pour les films",
       "en": "Sonarr: TV shows, like Radarr for movies",
       "journal": [
         "8.3",
@@ -805,7 +736,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "done",
-      "fr": "qBittorrent: le client de téléchargement, port des pairs publié en TCP et UDP",
       "en": "qBittorrent: the download client, peer port published over TCP and UDP",
       "journal": [
         "8.4",
@@ -820,7 +750,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "progress",
-      "fr": "qui: une autre interface web pour qBittorrent",
       "en": "qui: another web interface for qBittorrent",
       "doc": "qui",
       "journal": [
@@ -832,7 +761,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "done",
-      "fr": "autobrr: attrape les nouvelles sorties sur les canaux d'annonce des trackers",
       "en": "autobrr: grabs new releases from the trackers' announce channels",
       "journal": [
         "8.17",
@@ -844,7 +772,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "progress",
-      "fr": "Seerr: les demandes de films et de séries, pour toi et tes proches",
       "en": "Seerr: movie and TV requests, for you and your family",
       "journal": [
         "8.7",
@@ -857,7 +784,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "progress",
-      "fr": "Jellyfin: le serveur média (niveau `app`, après CrowdSec)",
       "en": "Jellyfin: the media server (`app` level, after CrowdSec)",
       "doc": "jellyfin",
       "journal": [
@@ -871,7 +797,6 @@
       "stage": "apps",
       "domain": "engine",
       "status": "progress",
-      "fr": "Moteur: une app ouverte à Internet reste derrière Authelia jusqu'à la fin de son assistant de premier démarrage",
       "en": "Engine: an app open to the Internet stays behind Authelia until its first-run setup is done",
       "doc": "jellyfin",
       "journal": [
@@ -883,7 +808,6 @@
       "stage": "apps",
       "domain": "access",
       "status": "done",
-      "fr": "Core: CrowdSec lit les logs des apps sans Authelia et bannit qui devine les mots de passe",
       "en": "Core: CrowdSec reads the logs of apps without Authelia and bans password guessers",
       "journal": [
         "10.9",
@@ -896,7 +820,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "progress",
-      "fr": "Plex: le serveur média (niveau `app`, après CrowdSec)",
       "en": "Plex: the media server (`app` level, after CrowdSec)",
       "journal": [
         "8.11",
@@ -910,7 +833,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "done",
-      "fr": "Tautulli: les statistiques et l'historique de Plex",
       "en": "Tautulli: Plex statistics and history",
       "journal": [
         "8.14",
@@ -922,7 +844,6 @@
       "stage": "apps",
       "domain": "engine",
       "status": "done",
-      "fr": "Moteur: les apps à plusieurs services (une base de données ou un cache à côté, sur un réseau à eux)",
       "en": "Engine: apps with several services (a database or a cache next to the app, on their own network)",
       "doc": "your-own-apps",
       "journal": [
@@ -937,7 +858,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "done",
-      "fr": "Jellystat: les statistiques et l'historique de Jellyfin",
       "en": "Jellystat: Jellyfin statistics and history",
       "journal": [
         "8.15",
@@ -951,7 +871,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "done",
-      "fr": "Tracearr: le suivi des lectures du serveur média (TimescaleDB et Redis à côté)",
       "en": "Tracearr: media server playback tracking (TimescaleDB and Redis alongside)",
       "journal": [
         "8.16",
@@ -966,7 +885,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "done",
-      "fr": "Maintainerr: le ménage dans la bibliothèque, selon des règles",
       "en": "Maintainerr: rule-based library cleanup",
       "journal": [
         "8.18",
@@ -978,7 +896,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "progress",
-      "fr": "Wizarr: les invitations au serveur média, par lien",
       "en": "Wizarr: media server invitations, by link",
       "journal": [
         "8.12",
@@ -991,7 +908,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "done",
-      "fr": "Vaultwarden: le gestionnaire de mots de passe (niveau `app`, après CrowdSec)",
       "en": "Vaultwarden: the password manager (`app` level, after CrowdSec)",
       "journal": [
         "8.13",
@@ -1004,7 +920,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "planned",
-      "fr": "Gitea: l'hébergement de dépôts Git (un port SSH publié pour `git push`)",
       "en": "Gitea: Git repository hosting (an SSH port published for `git push`)",
       "journal": [
         "8.19",
@@ -1016,7 +931,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "done",
-      "fr": "code-server: un éditeur et un terminal dans le navigateur, toujours en `two_factor`",
       "en": "code-server: an editor and a terminal in the browser, always `two_factor`",
       "doc": "code-server",
       "journal": [
@@ -1029,7 +943,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "done",
-      "fr": "Catalogue: qBittorrent et code-server sur l'image officielle de leur projet, comme Traefik et Authelia",
       "en": "Catalog: qBittorrent and code-server on their project's official image, like Traefik and Authelia",
       "doc": "apps",
       "journal": [
@@ -1047,7 +960,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "done",
-      "fr": "Uptime Kuma: surveille que les apps et les sites répondent, sans root, en `two_factor`",
       "en": "Uptime Kuma: checks that apps and sites answer, without root, in `two_factor`",
       "doc": "uptime-kuma",
       "journal": [
@@ -1060,7 +972,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "planned",
-      "fr": "Backstage: à préciser (plusieurs containers et une base de données, que le moteur ne gère pas encore)",
       "en": "Backstage: to be clarified (several containers and a database, not yet handled by the engine)",
       "journal": [
         "8.20",
@@ -1071,7 +982,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "done",
-      "fr": "WireGuard: un VPN vers le serveur (port UDP publié, droits réseau sur le container)",
       "en": "WireGuard: a VPN to the server (published UDP port, network privileges on the container)",
       "journal": [
         "8.21",
@@ -1085,7 +995,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "planned",
-      "fr": "Portainer: voir et piloter les containers (plus tard)",
       "en": "Portainer: see and manage the containers (later)",
       "journal": [
         "8.10",
@@ -1096,7 +1005,6 @@
       "stage": "apps",
       "domain": "engine",
       "status": "done",
-      "fr": "Moteur: les secrets d'une app (`secrets:`), tirés une seule fois et montés en lecture seule, jamais dans `compose.yml`",
       "en": "Engine: an app's secrets (`secrets:`), drawn once and mounted read-only, never in `compose.yml`",
       "journal": [
         "D151",
@@ -1108,7 +1016,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "done",
-      "fr": "Homarr: un tableau de bord pour tes apps, en `two_factor`, sa clé de chiffrement tirée par Dotbox",
       "en": "Homarr: a dashboard for your apps, `two_factor`, its encryption key drawn by Dotbox",
       "doc": "homarr",
       "journal": [
@@ -1122,7 +1029,6 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "progress",
-      "fr": "Syncthing: les mêmes dossiers sur le serveur et les autres appareils, en `two_factor`, ses fichiers dans `/data/sync`",
       "en": "Syncthing: the same folders on the server and the other devices, `two_factor`, its files in `/data/sync`",
       "doc": "syncthing",
       "journal": [
@@ -1137,7 +1043,6 @@
       "stage": "web",
       "domain": "web",
       "status": "progress",
-      "fr": "Core: la porte web, `dotbox.<domaine>` derrière Authelia, seul Traefik joint le service",
       "en": "Core: the web gate, `dotbox.<domain>` behind Authelia, only Traefik reaches the service",
       "doc": "api",
       "journal": [
@@ -1151,7 +1056,6 @@
       "stage": "web",
       "domain": "web",
       "status": "progress",
-      "fr": "Interface web: catalogue, états, logs d'installation en direct",
       "en": "Web UI: catalog, states, live installation logs",
       "journal": [
         "11.1",
@@ -1169,7 +1073,6 @@
       "stage": "backup",
       "domain": "backup",
       "status": "done",
-      "fr": "Moteur: sauvegarde de `/opt` app par app, avec un arrêt court",
       "en": "Engine: backup of `/opt` app by app, with a short stop",
       "doc": "backup",
       "journal": [
@@ -1181,7 +1084,6 @@
       "stage": "backup",
       "domain": "backup",
       "status": "planned",
-      "fr": "Moteur: sauvegarde sans arrêter les apps chaque nuit",
       "en": "Engine: backup without stopping the apps every night",
       "doc": "backup",
       "journal": [
@@ -1194,7 +1096,6 @@
       "stage": "backup",
       "domain": "backup",
       "status": "planned",
-      "fr": "Moteur: sauvegarde par instantané btrfs ou LVM, quand /opt y est déjà, sans arrêter l'app",
       "en": "Engine: backup through a btrfs or LVM snapshot, when /opt is already on one, without stopping the app",
       "doc": "backup",
       "journal": [
@@ -1208,7 +1109,6 @@
       "stage": "backup",
       "domain": "backup",
       "status": "planned",
-      "fr": "Moteur: sauvegarde du core (Traefik, Authelia, CrowdSec), les certificats à part, encore à réfléchir",
       "en": "Engine: backup of the core (Traefik, Authelia, CrowdSec), certificates still to be thought through",
       "doc": "backup",
       "journal": [
@@ -1221,7 +1121,6 @@
       "stage": "backup",
       "domain": "backup",
       "status": "done",
-      "fr": "Moteur: archives compressées (zstd) puis chiffrées (age), clé dans `secrets/backup.key`",
       "en": "Engine: archives compressed (zstd) then encrypted (age), key in `secrets/backup.key`",
       "doc": "backup",
       "journal": [
@@ -1234,7 +1133,6 @@
       "stage": "backup",
       "domain": "backup",
       "status": "done",
-      "fr": "Moteur: destinations local, rclone et SFTP (par l'image Docker de rclone, rien à installer ni sur le serveur ni en face), rétention `keep`, timer systemd quotidien",
       "en": "Engine: local, rclone and SFTP destinations (through rclone's Docker image, nothing to install on the server or on the other side), `keep` retention, daily systemd timer",
       "doc": "backup",
       "journal": [
@@ -1249,7 +1147,6 @@
       "stage": "backup",
       "domain": "backup",
       "status": "done",
-      "fr": "CLI: `dotbox backup` avec `--app` et `--to`",
       "en": "CLI: `dotbox backup` with `--app` and `--to`",
       "doc": "backup",
       "journal": [
@@ -1262,7 +1159,6 @@
       "stage": "backup",
       "domain": "backup",
       "status": "done",
-      "fr": "CLI: `dotbox backup --stream`, envoyer l'archive sans l'écrire sur le disque",
       "en": "CLI: `dotbox backup --stream`, send the archive without writing it to disk",
       "doc": "backup",
       "journal": [
@@ -1275,7 +1171,6 @@
       "stage": "backup",
       "domain": "backup",
       "status": "progress",
-      "fr": "CLI: `sudo dotbox restore latest`, une app ou tout le serveur, en root",
       "en": "CLI: `sudo dotbox restore latest`, one app or the whole server, as root",
       "doc": "restore",
       "journal": [
@@ -1288,7 +1183,6 @@
       "stage": "backup",
       "domain": "backup",
       "status": "planned",
-      "fr": "Moteur: migration vers un serveur neuf en une commande, une fois `*.example.com` changé pour la nouvelle IP",
       "en": "Engine: migration to a new server in one command, once `*.example.com` points to the new IP",
       "doc": "restore",
       "journal": [
@@ -1301,7 +1195,6 @@
       "stage": "backup",
       "domain": "backup",
       "status": "progress",
-      "fr": "CLI: changement de domaine avec `dotbox config set domain` puis `dotbox sync`",
       "en": "CLI: domain change with `dotbox config set domain` then `dotbox sync`",
       "doc": "restore",
       "journal": [
@@ -1314,7 +1207,6 @@
       "stage": "backup",
       "domain": "core",
       "status": "planned",
-      "fr": "Serveur principal: refait au propre avec Dot Box, app par app",
       "en": "Main server: rebuilt cleanly with Dot Box, app by app",
       "doc": "restore"
     },
@@ -1322,7 +1214,6 @@
       "stage": "updates",
       "domain": "updates",
       "status": "done",
-      "fr": "Manifest: versions d'image fixées, jamais `latest`",
       "en": "Manifest: pinned image versions, never `latest`",
       "doc": "update"
     },
@@ -1330,7 +1221,6 @@
       "stage": "updates",
       "domain": "cli",
       "status": "done",
-      "fr": "CLI: `dotbox list`, `info`, `start`, `stop`, `restart` et `logs`, par le service",
       "en": "CLI: `dotbox list`, `info`, `start`, `stop`, `restart` and `logs`, through the service",
       "doc": "cli",
       "journal": [
@@ -1343,7 +1233,6 @@
       "stage": "updates",
       "domain": "updates",
       "status": "done",
-      "fr": "CLI: `dotbox upgrade` pour Dot Box seul: release GitHub, checksum vérifié, ancien binaire gardé, service redémarré",
       "en": "CLI: `dotbox upgrade` for Dot Box alone: GitHub release, checksum verified, old binary kept, service restarted",
       "doc": "update",
       "journal": [
@@ -1355,7 +1244,6 @@
       "stage": "updates",
       "domain": "updates",
       "status": "planned",
-      "fr": "CLI: `dotbox upgrade` convertit `dotbox.yml` et les manifests si une nouvelle version change leur format",
       "en": "CLI: `dotbox upgrade` converts `dotbox.yml` and the manifests if a new version changes their format",
       "doc": "update"
     },
@@ -1363,7 +1251,6 @@
       "stage": "updates",
       "domain": "updates",
       "status": "done",
-      "fr": "CLI: `dotbox update`, une app à la fois, la suivante seulement quand la précédente tourne",
       "en": "CLI: `dotbox update`, one app at a time, the next one only once the previous one is running",
       "doc": "update",
       "journal": [
@@ -1375,7 +1262,6 @@
       "stage": "updates",
       "domain": "updates",
       "status": "done",
-      "fr": "CLI: `dotbox update --rollback` vers l'image précédente",
       "en": "CLI: `dotbox update --rollback` to the previous image",
       "doc": "update",
       "journal": [
@@ -1387,7 +1273,6 @@
       "stage": "updates",
       "domain": "updates",
       "status": "done",
-      "fr": "Moteur: mises à jour automatiques des apps, activées par défaut le dimanche à 06:00, le jour et l'heure modifiables ou désactivées dans `dotbox.yml` (`update.schedule`), sauvegarde juste avant",
       "en": "Engine: automatic app updates, on by default every Sunday at 06:00, the day and time changed or turned off in `dotbox.yml` (`update.schedule`), backup just before",
       "doc": "update",
       "journal": [
@@ -1404,7 +1289,6 @@
       "stage": "updates",
       "domain": "catalog",
       "status": "progress",
-      "fr": "Catalogue: un manifest par app dans `catalog/` de ce repo, lisible sur GitHub, lu par `dotbox` sur `main` à un commit précis, dès `dotbox init`",
       "en": "Catalog: one manifest per app in `catalog/` of this repo, readable on GitHub, read by `dotbox` from `main` at a given commit, from `dotbox init` on",
       "doc": "update",
       "journal": [
@@ -1419,7 +1303,6 @@
       "stage": "updates",
       "domain": "catalog",
       "status": "done",
-      "fr": "Catalogue: le core (Traefik, Authelia, CrowdSec, le bouncer et le plugin) dans `catalog/core/`, mis à jour sans nouvelle version de `dotbox`",
       "en": "Catalog: the core (Traefik, Authelia, CrowdSec, the bouncer and the plugin) in `catalog/core/`, updated without a new `dotbox` release",
       "journal": [
         "D64",
@@ -1432,7 +1315,6 @@
       "stage": "updates",
       "domain": "catalog",
       "status": "done",
-      "fr": "Manifest: version minimale de Dot Box par manifest, sinon Dot Box demande un `dotbox upgrade`",
       "en": "Manifest: minimum Dot Box version per manifest, otherwise Dot Box asks for a `dotbox upgrade`",
       "doc": "update",
       "journal": [
@@ -1444,7 +1326,6 @@
       "stage": "updates",
       "domain": "updates",
       "status": "done",
-      "fr": "Moteur: rafraîchit le catalogue à chaque `dotbox update`, chaque nuit et après une restauration, sans changer de binaire. `dotbox diff` et `dotbox sync` disent quand il a été lu",
       "en": "Engine: refreshes the catalog on every `dotbox update`, every night and after a restore, without changing the binary. `dotbox diff` and `dotbox sync` say when it was read",
       "doc": "update",
       "journal": [
@@ -1460,7 +1341,6 @@
       "stage": "updates",
       "domain": "catalog",
       "status": "done",
-      "fr": "Catalogue: app GitHub Renovate installée sur le repo, avec son `renovate.json`",
       "en": "Catalog: Renovate GitHub app installed on the repository, with its `renovate.json`",
       "doc": "renovate",
       "journal": [
@@ -1474,7 +1354,6 @@
       "stage": "updates",
       "domain": "catalog",
       "status": "done",
-      "fr": "Catalogue: Renovate ouvre une pull request par nouvelle version d'image, dès qu'elle sort, et lit les versions linuxserver (`5.27.0.10274-ls283`)",
       "en": "Catalog: Renovate opens a pull request per new image version, as soon as it is out, and reads linuxserver versions (`5.27.0.10274-ls283`)",
       "doc": "renovate",
       "journal": [
@@ -1487,7 +1366,6 @@
       "stage": "updates",
       "domain": "catalog",
       "status": "done",
-      "fr": "Catalogue: CI des pull requests, qui valide les manifests, vérifie que chaque image existe et les empreintes des fichiers du core",
       "en": "Catalog: pull request CI that validates the manifests, checks that each image exists and the hashes of the core files",
       "doc": "renovate",
       "journal": [
@@ -1500,7 +1378,6 @@
       "stage": "updates",
       "domain": "catalog",
       "status": "planned",
-      "fr": "Catalogue: la CI démarre aussi le container d'une app mise à jour et attend qu'il tourne",
       "en": "Catalog: the CI also starts the container of an updated app and waits for it to run",
       "doc": "renovate",
       "journal": [
@@ -1511,7 +1388,6 @@
       "stage": "updates",
       "domain": "catalog",
       "status": "done",
-      "fr": "Catalogue: fusion automatique des versions correctives, relecture pour les autres",
       "en": "Catalog: automatic merge of patch versions, review for the others",
       "doc": "renovate",
       "journal": [
@@ -1525,7 +1401,6 @@
       "stage": "updates",
       "domain": "cli",
       "status": "done",
-      "fr": "CLI: Renovate tient aussi à jour les dépendances Rust du repo `dotbox`",
       "en": "CLI: Renovate also keeps the Rust dependencies of the `dotbox` repository up to date",
       "doc": "renovate",
       "journal": [
@@ -1539,7 +1414,6 @@
       "stage": "core",
       "domain": "cli",
       "status": "done",
-      "fr": "CLI: le raccourci `db`, un lien vers `dotbox` posé par `dotbox init` seulement si `db` est libre, avec la complétion pour les deux noms",
       "en": "CLI: the `db` shortcut, a link to `dotbox` set up by `dotbox init` only if `db` is free, with completion for both names",
       "doc": "cli",
       "journal": [
@@ -1553,7 +1427,6 @@
       "stage": "core",
       "domain": "core",
       "status": "done",
-      "fr": "Core: le MOTD affiché à chaque shell de connexion (SSH, `su -`, `sudo -i`), une seule fois, par `/etc/profile.d/dotbox-motd.sh`: plus besoin de se reconnecter après l'installation",
       "en": "Core: the MOTD shown at each login shell (SSH, `su -`, `sudo -i`), only once, through `/etc/profile.d/dotbox-motd.sh`: no need to log in again after the install",
       "doc": "motd",
       "journal": [
@@ -1566,7 +1439,6 @@
       "stage": "core",
       "domain": "core",
       "status": "done",
-      "fr": "CLI: l'autocomplétion posée par `dotbox init` pour `dotbox` et `db` (bash, et zsh, fish s'ils sont installés), active dès le Tab suivant, réécrite par `dotbox upgrade`, retirée par `dotbox uninstall`",
       "en": "CLI: Tab completion set up by `dotbox init` for `dotbox` and `db` (bash, and zsh, fish if installed), active at the next Tab, written again by `dotbox upgrade`, removed by `dotbox uninstall`",
       "doc": "cli",
       "journal": [
@@ -1579,7 +1451,6 @@
       "stage": "core",
       "domain": "core",
       "status": "progress",
-      "fr": "CLI: `dotbox doctor` signale `bash-completion` manquant (Dotbox ne l'installe pas)",
       "en": "CLI: `dotbox doctor` reports a missing `bash-completion` (Dotbox does not install it)",
       "doc": "cli",
       "journal": [
@@ -1591,7 +1462,6 @@
       "stage": "updates",
       "domain": "catalog",
       "status": "done",
-      "fr": "Manifest: les 19 apps de l'accueil, chacune avec son logo",
       "en": "Manifest: the 19 apps of the home page, each with its logo",
       "journal": [
         "Q144",
@@ -1603,7 +1473,6 @@
       "stage": "updates",
       "domain": "catalog",
       "status": "done",
-      "fr": "CLI: `dotbox add`, un fichier compose devient un manifest dans `/opt/dotbox/apps/`",
       "en": "CLI: `dotbox add`, a compose file becomes a manifest in `/opt/dotbox/apps/`",
       "doc": "your-own-apps",
       "journal": [
@@ -1616,14 +1485,12 @@
       "stage": "site",
       "domain": "site",
       "status": "done",
-      "fr": "Accueil: page d'accueil au style de Dot Hub, maquette interactive de l'interface et catalogue de 19 apps",
       "en": "Home: home page in the Dot Hub style, interactive mockup of the interface and a catalog of 19 apps"
     },
     {
       "stage": "site",
       "domain": "site",
       "status": "done",
-      "fr": "Getting Started: onze pages de documentation qui servent de spécification",
       "en": "Getting Started: eleven documentation pages that serve as the specification",
       "doc": "basics"
     },
@@ -1631,21 +1498,18 @@
       "stage": "site",
       "domain": "site",
       "status": "done",
-      "fr": "Releases: les versions au centre, la liste des versions à droite",
       "en": "Releases: versions in the middle, version list on the right"
     },
     {
       "stage": "site",
       "domain": "site",
       "status": "done",
-      "fr": "Roadmap: cette page, la liste des features à cocher",
       "en": "Roadmap: this page, the feature checklist"
     },
     {
       "stage": "site",
       "domain": "site",
       "status": "done",
-      "fr": "Getting Started: raccourcis clavier, `n` page suivante, `p` précédente (montrés sur Suivant et Précédent), `m` masque le menu de gauche, `/` la recherche, `?` leur fenêtre, toujours actifs, aussi listés sous Shortcuts dans la recherche",
       "en": "Getting Started: keyboard shortcuts, `n` next page, `p` previous (shown on Next and Previous), `m` hides the left menu, `/` search, `?` their window, always on, also listed under Shortcuts in the search window",
       "journal": [
         "Q143"
@@ -1655,7 +1519,6 @@
       "stage": "site",
       "domain": "site",
       "status": "done",
-      "fr": "Site: les vrais logos des apps sur la page d'accueil, en couleur ou en points, tirés au sort à chaque visite",
       "en": "Website: the apps' real logos on the homepage, in color or in dots, drawn at random on each visit",
       "journal": [
         "Q92",
@@ -1666,7 +1529,6 @@
       "stage": "site",
       "domain": "site",
       "status": "done",
-      "fr": "Site: la page d'accueil v3, une top banner, la vraie interface web en démo, ce que fait Dotbox en 18 fonctionnalités, le catalogue en logos",
       "en": "Website: homepage v3, a top banner, the real web interface as a demo, what Dotbox does in 18 features, the catalog as logos",
       "journal": [
         "D147",
@@ -1679,7 +1541,6 @@
       "stage": "site",
       "domain": "site",
       "status": "done",
-      "fr": "Site: la recherche, un bouton dans la top banner et la touche `/`, sur le texte visible des pages publiques, les commandes de la CLI, Releases et la Roadmap, jamais le Journal",
       "en": "Website: search, a button in the top banner and the `/` key, over the visible text of the public pages, the CLI commands, Releases and the Roadmap",
       "journal": [
         "Q133",
@@ -1690,7 +1551,6 @@
       "stage": "site",
       "domain": "site",
       "status": "planned",
-      "fr": "Site: une relecture en profondeur de la doc contre le code, une fois toutes les propositions traitées et ce qui manque codé: chaque comportement codé décrit, rien de décrit qui ne soit codé, toutes les features listées proprement, chaque commande vérifiée, une catégorie du Journal par session de Claude",
       "en": "Website: an in-depth review of the documentation against the code, once every proposal is settled and what is missing is coded: each coded behavior described, nothing described that is not coded, every feature listed properly, each command checked",
       "journal": [
         "D267",
@@ -1701,7 +1561,6 @@
       "stage": "site",
       "domain": "site",
       "status": "planned",
-      "fr": "Site: une passe sur toutes les questions ouvertes du Journal (Q), chacune tranchée, notée pour plus tard ou fermée",
       "en": "Website: a pass over every open question of the Journal (Q), each one settled, kept for later or closed",
       "journal": [
         "D289"

@@ -1,6 +1,5 @@
 <!-- LEDE -->
-<p class="lede" data-l="fr">Le serveur de test<i>●</i>tout ce que Claude y fait, commande par commande.</p>
-<p class="lede" data-l="en">The test server<i>●</i>everything Claude does on it, command by command (log kept in French).</p>
+<p class="lede">Le serveur de test<i>●</i>tout ce que Claude y fait, commande par commande.</p>
 
 <!-- CONTENT -->
 <article class="prose journal">
@@ -7393,7 +7392,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "La route restart de l'API refuse le core",
       p: "Mathod95, le 8 décembre 2026, sur Q151: « Corrige la route ».",
       reco: "Codé sur le PC: src/serve.rs, core_refused. POST /api/v1/apps/<app>/start, /stop et /restart répondent 403 pour un container du core (status::CORE), avec la commande sudo dotbox restart <container>, avant de lancer une tâche. Un test (the_core_is_not_restarted_by_the_api). cargo fmt, clippy et les 224 tests passent. Releases: la ligne de next sur sudo dotbox restart du core complétée (« L'API refuse les trois sur le core (403) »), pas de ligne « Corrigé »: le défaut n'a jamais été publié (il est né avec D242, dans next). #253 (API) et #287 (Web UI, validée) disent désormais vrai. #365 (API): la ligne de la route le dit. Pas encore essayé sur le serveur.",
-      refs: "Q151, D242, #253, #287, #365" }
+      refs: "Q151, D242, #253, #287, #365" },
+    { t: "Plus aucun français dans le site",
+      p: "Mathod95, le 8 décembre 2026, sur Q155: « retire tout le français du site » puis « Retire les pages françaises de la doc, seules les pages en anglais survivent, sauf pour les pages dans Travail!!! ».",
+      reco: "Retiré, sans encadrés (rien de visible ne change: le site affichait déjà l'anglais seul, D123). Les copies françaises des 29 pages de la doc (accroche et contenu). Les dictionnaires STR.fr de l'accueil, de Releases, de la Roadmap et de la page CLI, et les 43 champs fr de ses commandes. Les 166 lignes fr de releases.json et les 141 de roadmap.json (modifiés comme du texte, leur note dit « en anglais seulement »). Les liens Précédent et Suivant de build_site.py, sa lecture des descriptions de la CLI et son filtre de recherche sur data-l. La règle CSS data-l de layout.html et le repli sur fr des pages. Pages de Travail: le Journal et CLI Output gardent leur accroche française, la version anglaise retirée. Vérifié: les 19 propositions restantes sont toutes là, le site se construit (public et local), node --check sur toutes les pages, Chromium sans écran sur l'accueil, Releases, la Roadmap, CLI, Web UI, Backup et le Journal (le contenu attendu s'affiche), les 224 tests passent (dont l'aide comparée à la page CLI). CLAUDE.md: les règles de langue, le format de Releases et de la Roadmap (en seulement, composants en anglais). La mémoire suit.",
+      refs: "Q155, D103, D123" }
   ];
 
   var QUESTIONS = [
@@ -8405,7 +8408,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       l: ["CLAUDE.md: public, notre façon de travailler, le serveur de test, l'existence du Saltbox de production, sans secret. Claude Code le lit sur le disque.",
           "Le Journal, CLI Output, En vrac et Pas à pas: hors du site public (D125), mais leurs sources sont publiques dans le repo. Les sortir de Git les laisserait sur le seul PC, sauf dans un repo privé à part."],
       reco: "Gardés dans le repo pour l'instant (D299)." },
-    { n: 155, t: "Le français qui reste dans le site",
+    { n: 155, done: "D302", t: "Le français qui reste dans le site",
       p: "Mathod95, le 8 décembre 2026: « On a encore des pages traduites en français? Si c'est le cas on peut les retirer, tout le site visible reste en anglais, seule la partie travail (Journal, CLI Output, En vrac et Pas à pas) reste en français pour le moment ». Inventaire de Claude (grep):",
       l: ["29 pages de la doc ont encore leur copie française complète, masquée (D123): un bloc data-l=\"fr\" pour l'accroche et un pour le contenu. Toutes sauf CLI, dotbox.yml, Web UI, Your own apps, MOTD, Schedule, Homarr, Jellystat, Syncthing et Tracearr, déjà en anglais seul. Le Journal et CLI Output en ont un, ce sont des pages de travail en français.",
           "Dans les données: la page CLI (le champ fr de chaque commande et option, 44, et 16 clés data-i18n), Web UI (4 clés data-i18n), l'accueil, Releases et la Roadmap (leurs dictionnaires data-i18n), releases.json (166 lignes fr) et roadmap.json (141). Rien n'est affiché: le site n'a plus de choix de langue.",
@@ -8710,7 +8713,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213, 214, 295], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39, 215],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301, 302]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],

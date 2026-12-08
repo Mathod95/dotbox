@@ -1,69 +1,9 @@
 <!-- LEDE -->
-<p class="lede" data-l="fr">Les bases<i>●</i>ce qu'est Dot Box, pourquoi l'utiliser et comment il fonctionne.</p>
-<p class="lede" data-l="en">The basics<i>●</i>what Dot Box is, why use it and how it works.</p>
+<p class="lede">The basics<i>●</i>what Dot Box is, why use it and how it works.</p>
 
 <!-- CONTENT -->
-<article class="prose" data-l="fr">
-  <h2 id="fr-what">Qu'est-ce que Dot Box ?</h2>
-  <p>Dot Box est un outil de gestion de serveur, pensé pour héberger et gérer tes contenus sur un serveur Debian. Il installe, branche et met à jour les apps que tu choisis (Radarr, Sonarr, qBittorrent, Vaultwarden, ton serveur média...) dans des containers Docker, chacune sur son sous-domaine en HTTPS et derrière une connexion unique.</p>
-  <p>Tout passe par un seul binaire Rust: l'interface web, l'API et la CLI <code>dotbox</code>. Chaque app est décrite par un petit manifest YAML, que Dot Box transforme en fichier Docker Compose lisible.</p>
-  <p>Ses deux fonctions principales: <b>récupérer automatiquement</b> tes films et séries, et te permettre de les <b>regarder de n'importe où</b>, sur n'importe quel appareil. Les médias restent sur les disques du serveur.</p>
-  <p>Dot Box a sa propre <b>interface web</b>, sur <code>dotbox.example.com</code>: catalogue, état des apps, installations et logs en direct. La CLI fait la même chose depuis le terminal, par la même API.</p>
 
-  <h2 id="fr-why">Pourquoi utiliser Dot Box ?</h2>
-  <h3 id="fr-https">Sous-domaines et HTTPS</h3>
-  <p>Traefik envoie chaque app sur son sous-domaine (<code>radarr.example.com</code>), chacune avec son certificat Let's Encrypt, obtenu et renouvelé tout seul.</p>
-  <h3 id="fr-fast">Déploiement rapide</h3>
-  <p>Un serveur qui tourne en quelques minutes: une commande lance l'installation, et <code>dotbox init</code> ne demande que le domaine et l'utilisateur. Aucun accès à ton compte DNS.</p>
-  <h3 id="fr-docker">Des apps isolées dans Docker</h3>
-  <ul>
-    <li><b>Pas de conflits</b>: chaque app tourne dans son container, avec ses propres dépendances.</li>
-    <li><b>Un système propre</b>: aucun exécutable ni aucune dépendance des apps n'est installé sur le serveur.</li>
-    <li><b>Installer et désinstaller en une commande</b>: <code>dotbox install</code>, <code>dotbox remove</code>.</li>
-  </ul>
-  <h3 id="fr-sso">Une connexion pour tout</h3>
-  <p>Authelia se place devant les apps: un seul compte, avec double authentification (code à 6 chiffres ou passkey), plutôt que la connexion de chaque app. Les apps qui ont leurs propres comptes pour tes proches, ou qu'on ouvre depuis une TV ou un téléphone (Jellyfin, Plex, Seerr, Vaultwarden), gardent leur connexion. Wizarr ouvre ses invitations à tous.</p>
-  <h3 id="fr-protect">Protégé dès l'installation</h3>
-  <p>CrowdSec, installé avec le core, lit les logs de SSH, de Traefik et des apps qui ont leur propre connexion. Une IP qui devine des mots de passe ou attaque le serveur est bannie de tout le serveur, au pare-feu et dans Traefik. Devant les apps sans Authelia, AppSec, le pare-feu web de CrowdSec, bloque les attaques connues avant qu'elles n'atteignent l'app.</p>
-  <h3 id="fr-compose">Une app, un fichier compose</h3>
-  <p>Chaque app vit dans <code>/opt/&lt;app&gt;</code> avec son <code>compose.yml</code>. Tes ajustements vont dans <code>compose.override.yml</code>, que Dot Box ne touche jamais. Sans Dot Box, <code>docker compose up -d</code> suffit à la relancer.</p>
-  <h3 id="fr-catalog">Catalogue ouvert</h3>
-  <p>Chaque app du catalogue est décrite dans le repo de Dot Box sur GitHub, avec une version d'image précise, jamais <code>latest</code>. Renovate propose chaque nouvelle version, testée avant d'entrer dans le catalogue, et une mise à jour n'attend jamais une nouvelle version de <code>dotbox</code>. N'importe quel projet qui fournit un fichier compose devient aussi une app avec <code>dotbox add</code>.</p>
-  <h3 id="fr-wiring">Câblage en une commande</h3>
-  <p>Relier les apps se fait à part, quand tu le décides: une commande branche qBittorrent dans Radarr et Sonarr, Radarr et Sonarr dans Prowlarr, crée les dossiers racine, et montre ce qu'elle va faire avant de demander ta confirmation. Seerr et ton serveur média (Jellyfin ou Plex) suivent la même règle.</p>
-  <h3 id="fr-data">Une seule arborescence</h3>
-  <p>Les téléchargements et les bibliothèques partagent <code>/data</code>, sur le même disque: les imports sont des hardlinks, pas des copies.</p>
-  <h3 id="fr-sync">État voulu, état réel</h3>
-  <p><code>dotbox diff</code> montre l'écart entre ce que tu veux et ce qui tourne, <code>dotbox sync</code> le corrige.</p>
-  <h3 id="fr-backup">Sauvegarde et migration</h3>
-  <p>Tout ce qui compte vit dans <code>/opt</code> et les manifests. <code>dotbox backup</code>, puis <code>dotbox restore</code> sur un serveur neuf.</p>
-
-  <h2 id="fr-how">Comment fonctionne Dot Box ?</h2>
-  <p>Installer une app suit toujours le même chemin:</p>
-  <ol class="flow">
-    <li><b>Manifest</b><span>radarr.yml</span></li>
-    <li><b>Moteur</b><span>Rust</span></li>
-    <li><b>compose.yml</b><span>/opt/radarr</span></li>
-    <li><b>Traefik + Authelia</b><span>radarr.example.com</span></li>
-    <li><b>Câblage</b><span>API des autres apps</span></li>
-  </ol>
-  <ol>
-    <li><b>Le manifest</b> décrit l'app: image, volumes, sous-domaine, niveau d'accès et réglages.</li>
-    <li><b>Le moteur</b> écrit le <code>compose.yml</code>, crée les dossiers et les configs avant le premier démarrage.</li>
-    <li><b>Docker Compose</b> démarre le container. Traefik l'envoie sur son sous-domaine, Authelia le protège.</li>
-    <li><b>Le câblage</b> vient ensuite, quand tu le lances: le moteur branche l'app aux autres par leurs API.</li>
-  </ol>
-  <p>Le parcours d'un film, une fois tout installé:</p>
-  <ol class="flow">
-    <li><b>Seerr</b><span>la demande</span></li>
-    <li><b>Radarr</b><span>la recherche</span></li>
-    <li><b>qBittorrent</b><span>/data/torrents</span></li>
-    <li><b>Radarr</b><span>hardlink dans /data/media</span></li>
-    <li><b>Serveur média</b><span>Jellyfin ou Plex</span></li>
-  </ol>
-</article>
-
-<article class="prose" data-l="en">
+<article class="prose">
   <h2 id="en-what">What is Dot Box?</h2>
   <p>Dot Box is a server management tool, built to host and manage your content on a Debian server. It installs, wires and updates the apps you choose (Radarr, Sonarr, qBittorrent, Vaultwarden, your media server...) in Docker containers, each on its own HTTPS subdomain and behind a single login.</p>
   <p>Everything goes through one Rust binary: the web interface, the API and the <code>dotbox</code> CLI. Each app is described by a small YAML manifest that Dot Box turns into a readable Docker Compose file.</p>

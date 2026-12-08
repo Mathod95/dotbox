@@ -1,67 +1,9 @@
 <!-- LEDE -->
-<p class="lede" data-l="fr">code-server<i>●</i>VS Code dans le navigateur, pour lire et modifier les fichiers de tes apps.</p>
-<p class="lede" data-l="en">code-server<i>●</i>VS Code in the browser, to read and edit your apps' files.</p>
+<p class="lede">code-server<i>●</i>VS Code in the browser, to read and edit your apps' files.</p>
 
 <!-- CONTENT -->
-<article class="prose" data-l="fr">
-  <p class="app-links"><a href="https://github.com/coder/code-server" target="_blank" rel="noopener">Code source ↗</a> <a href="https://coder.com/docs/code-server" target="_blank" rel="noopener">Doc ↗</a> <a href="https://github.com/linuxserver/docker-code-server" target="_blank" rel="noopener">Image linuxserver ↗</a></p>
-  <div class="table-scroll"><table>
-    <tbody>
-      <tr><td>Adresse</td><td><code>https://code-server.example.com</code></td></tr>
-      <tr><td>Accès</td><td>two_factor (Authelia: mot de passe, puis code à 6 chiffres), sans autre connexion</td></tr>
-      <tr><td>Image</td><td><code>lscr.io/linuxserver/code-server:4.145.2-ls377</code></td></tr>
-      <tr><td>Installer</td><td><code>dotbox install code-server</code></td></tr>
-    </tbody>
-  </table></div>
 
-  <h2 id="fr-what">Ce que fait code-server</h2>
-  <ul>
-    <li>Il ouvre VS Code dans ton navigateur: l'explorateur de fichiers, l'éditeur, la recherche, les extensions.</li>
-    <li>Il s'ouvre sur <code>/opt</code>: le <code>compose.override.yml</code> et le dossier <code>config/</code> de chaque app.</li>
-    <li>Son terminal tourne dans le container, avec ton utilisateur, sans sudo.</li>
-  </ul>
-
-  <h2 id="fr-access">Ce qu'il peut voir</h2>
-  <p>code-server tourne avec ton utilisateur et ne voit que ce qui lui est monté: son dossier, et <code>/opt</code> au même chemin que sur le serveur. Il lit et modifie les fichiers des apps, qui sont à toi. Il ne lit pas ce qui reste à root:</p>
-  <ul>
-    <li><code>/opt/dotbox</code>: <code>dotbox.yml</code>, les secrets et les logs.</li>
-    <li>Les certificats de Traefik et les comptes d'Authelia.</li>
-  </ul>
-  <p><code>/data</code> n'est pas monté: tes médias et tes téléchargements restent hors de sa portée.</p>
-
-  <h2 id="fr-install">Ce que fait l'installation</h2>
-  <ul>
-    <li>Elle crée <code>/opt/code-server/config</code> à ton utilisateur.</li>
-    <li>Elle écrit <code>/opt/code-server/compose.yml</code>, démarre code-server et attend qu'il réponde.</li>
-  </ul>
-
-  <h2 id="fr-files">Où sont les fichiers</h2>
-  <div class="table-scroll"><table>
-    <thead><tr><th>Sur le serveur</th><th>Dans le container</th><th>Ce que c'est</th></tr></thead>
-    <tbody>
-      <tr><td><code>/opt/code-server/compose.yml</code></td><td></td><td>Généré par <code>dotbox</code>, réécrit à chaque install: ne pas le modifier.</td></tr>
-      <tr><td><code>/opt/code-server/compose.override.yml</code></td><td></td><td>Le tien, facultatif: tes changements au compose, jamais touchés par <code>dotbox</code>.</td></tr>
-      <tr><td><code>/opt/code-server/config/data/</code></td><td><code>/config/data/</code></td><td>Les réglages de VS Code et l'état des fenêtres.</td></tr>
-      <tr><td><code>/opt/code-server/config/extensions/</code></td><td><code>/config/extensions/</code></td><td>Les extensions installées.</td></tr>
-    </tbody>
-  </table></div>
-
-  <h2 id="fr-settings">Ce que Dot Box règle</h2>
-  <div class="table-scroll"><table>
-    <thead><tr><th>Réglage</th><th>Valeur</th><th>Pourquoi</th></tr></thead>
-    <tbody>
-      <tr><td><code>PASSWORD</code></td><td>absent</td><td>Pas de mot de passe à code-server: Authelia vérifie déjà qui se connecte, avec la double authentification.</td></tr>
-      <tr><td><code>SUDO_PASSWORD</code></td><td>absent</td><td>Pas de sudo dans le container. <code>no-new-privileges</code> l'empêche de toute façon.</td></tr>
-      <tr><td><code>DEFAULT_WORKSPACE</code></td><td><code>/opt</code></td><td>L'explorateur s'ouvre sur les dossiers des apps.</td></tr>
-    </tbody>
-  </table></div>
-  <p>Dans le compose: <code>/opt</code> au même chemin, aucun port publié, <code>PUID</code> et <code>PGID</code> de ton utilisateur, <code>no-new-privileges</code>, et un redémarrage automatique.</p>
-
-  <h2 id="fr-next">Après l'installation</h2>
-  <p>Ouvre son adresse: Authelia te demande de te connecter, puis VS Code s'ouvre sur <code>/opt</code>. Après avoir modifié un <code>compose.override.yml</code>, applique-le sur le serveur avec <code>cd /opt/&lt;app&gt; &amp;&amp; docker compose up -d</code>: Docker Compose lit les deux fichiers.</p>
-</article>
-
-<article class="prose" data-l="en">
+<article class="prose">
   <p class="app-links"><a href="https://github.com/coder/code-server" target="_blank" rel="noopener">Source code ↗</a> <a href="https://coder.com/docs/code-server" target="_blank" rel="noopener">Docs ↗</a> <a href="https://hub.docker.com/r/codercom/code-server" target="_blank" rel="noopener">Official image ↗</a></p>
   <div class="table-scroll"><table>
     <tbody>

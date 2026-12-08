@@ -1,82 +1,9 @@
 <!-- LEDE -->
-<p class="lede" data-l="fr">L'API<i>●</i>le service de Dot Box, par lequel passent la CLI et l'interface web.</p>
-<p class="lede" data-l="en">The API<i>●</i>Dot Box's service, which the CLI and the web interface both go through.</p>
+<p class="lede">The API<i>●</i>Dot Box's service, which the CLI and the web interface both go through.</p>
 
 <!-- CONTENT -->
-<article class="prose" data-l="fr">
-  <h2 id="fr-what">Ce que c'est</h2>
-  <p>Le binaire <code>dotbox</code> sert deux fois. Lancé en service, <code>dotbox serve</code>, il fait le travail: il pilote Docker, écrit les fichiers dans <code>/opt</code> et vérifie le serveur. Lancé en commande, <code>dotbox status</code>, il demande ce travail au service et affiche la réponse. L'interface web fait la même chose, par les mêmes routes.</p>
-  <ul>
-    <li>Le service tourne en root, sous systemd (<code>dotbox.service</code>), installé et démarré par <code>dotbox init</code> avec le core.</li>
-    <li>Un seul binaire pour les deux: la CLI et le service ont toujours la même version.</li>
-    <li>Toute la logique est dans le service. La CLI n'a besoin d'aucun droit particulier, donc pas de <code>sudo</code>.</li>
-  </ul>
 
-  <h2 id="fr-doors">Deux portes, aucune sur Internet</h2>
-  <div class="table-scroll"><table>
-    <thead><tr><th>Porte</th><th>Qui l'utilise</th><th>Qui a le droit</th></tr></thead>
-    <tbody>
-      <tr><td><code>/run/dotbox/dotbox.sock</code>, un socket Unix</td><td>La CLI, sur le serveur</td><td>Root, et les membres du groupe <code>dotbox</code>. Le service vérifie qui appelle par le noyau, sans mot de passe ni jeton.</td></tr>
-      <tr><td><code>https://dotbox.example.com</code>, par Traefik</td><td>L'interface web</td><td>Un compte Authelia du groupe <code>admins</code>, en <code>two_factor</code>.</td></tr>
-    </tbody>
-  </table></div>
-  <p><code>dotbox init</code> met ton utilisateur dans le groupe <code>dotbox</code>. Ce n'est pas le groupe <code>docker</code>: il ne donne que les actions de Dot Box, sur les apps du catalogue. Lancer un container quelconque, monter un dossier du serveur ou lire un secret reste réservé à root.</p>
-
-  <h2 id="fr-security">Ce qui le protège</h2>
-  <ul>
-    <li>Le service n'écoute jamais sur une adresse publique. Côté web, il écoute sur l'adresse du serveur dans le réseau <code>dotbox</code>, que seul Traefik doit joindre.</li>
-    <li>Traefik ajoute à chaque requête un en-tête secret, tiré par <code>dotbox init</code> et gardé dans <code>/opt/dotbox/secrets/</code>. Le service refuse toute requête web sans lui: une app du réseau <code>dotbox</code> ne peut donc pas l'appeler en se faisant passer pour Traefik.</li>
-    <li>Le service ne croit le nom envoyé par Authelia (<code>Remote-User</code>, <code>Remote-Groups</code>) qu'avec cet en-tête.</li>
-    <li>Les actions que seul root peut faire passent par <code>sudo</code>, sans le service: <code>dotbox init</code>, <code>dotbox upgrade</code>, <code>dotbox restore</code>, <code>dotbox authelia</code>, <code>dotbox exec</code>, <code>dotbox edit</code>, <code>dotbox add</code> et <code>--local</code>. Ce sont celles qui donneraient root à qui les lance: une commande dans un container, un compose ou une archive qui peuvent monter n'importe quel dossier du serveur.</li>
-  </ul>
-
-  <h2 id="fr-routes">Les routes</h2>
-  <p>Du JSON en HTTP, sous <code>/api/v1</code>. Un changement qui casse les clients passera par <code>/api/v2</code>.</p>
-  <div class="table-scroll"><table>
-    <thead><tr><th>Route</th><th>Ce qu'elle fait</th><th>Commande</th></tr></thead>
-    <tbody>
-      <tr><td><code>GET /api/v1/version</code></td><td>La version du service et l'empreinte de son binaire: <code>dotbox init</code> le redémarre quand le binaire a changé</td><td></td></tr>
-      <tr><td><code>GET /api/v1/status</code></td><td>Le core et les apps: version, état, adresse, accès, le résumé du dernier doctor, et la dernière sauvegarde complète avec la prochaine (<code>backup</code>)</td><td><code>dotbox status</code></td></tr>
-      <tr><td><code>GET /api/v1/doctor</code></td><td>Le résultat du dernier doctor</td><td></td></tr>
-      <tr><td><code>POST /api/v1/doctor</code></td><td>Lance les vérifications et rend leur résultat</td><td><code>dotbox doctor</code></td></tr>
-      <tr><td><code>POST /api/v1/apps</code></td><td>Installe des apps, <code>{"apps": ["radarr", "sonarr"]}</code>. Rend une tâche, qui se suit en direct</td><td><code>dotbox install</code></td></tr>
-      <tr><td><code>DELETE /api/v1/apps/{app}</code></td><td>Retire une app (<code>?purge=true</code> pour tout effacer). Rend une tâche</td><td><code>dotbox remove</code></td></tr>
-      <tr><td><code>GET /api/v1/jobs/{id}/events</code></td><td>Les étapes d'une tâche en direct (Server-Sent Events): ce que la CLI et l'interface affichent pendant une installation</td><td></td></tr>
-      <tr><td><code>GET /api/v1/catalog?search=</code></td><td>Le catalogue, avec les apps installées</td><td><code>dotbox list</code></td></tr>
-      <tr><td><code>GET /api/v1/apps/{app}</code></td><td>Ce que l'on sait d'une app: image, état, adresse, accès, dossiers, ports</td><td><code>dotbox info</code></td></tr>
-      <tr><td><code>POST /api/v1/apps/{app}/start</code>, <code>/stop</code>, <code>/restart</code></td><td>Démarre, arrête ou redémarre une app. Rend une tâche</td><td><code>dotbox start</code>, <code>stop</code>, <code>restart</code></td></tr>
-      <tr><td><code>GET /api/v1/apps/{app}/logs?tail=&amp;follow=</code></td><td>Les logs d'une app ou d'un container du core, en flux</td><td><code>dotbox logs</code></td></tr>
-      <tr><td><code>POST /api/v1/update</code></td><td>Relit le catalogue sur GitHub, puis met à jour les apps demandées, <code>{"apps": [...], "all": true, "rollback": false}</code>. Rend une tâche</td><td><code>dotbox update</code></td></tr>
-      <tr><td><code>GET /api/v1/diff</code></td><td>Le plan: l'écart entre ce qui est voulu et ce qui tourne, une ligne par écart. Chacune dit ce que <code>dotbox sync</code> en fera (<code>sync</code>, vide s'il la laisse, une version par exemple) et si c'est une app arrêtée avec <code>dotbox stop</code> (<code>info</code>), qui n'est pas un écart</td><td><code>dotbox diff</code></td></tr>
-      <tr><td><code>POST /api/v1/sync</code></td><td>Applique le plan, <code>{"plan": [...]}</code>: celui que la CLI a montré, tel que <code>GET /api/v1/diff</code> l'a rendu. Le service le recalcule et répond <code>409</code> s'il a changé entre-temps, ou s'il n'y a rien à faire. Rend une tâche</td><td><code>dotbox sync</code></td></tr>
-      <tr><td><code>POST /api/v1/backup</code></td><td>Lance une sauvegarde, <code>{"app": "radarr", "to": "/srv/backups"}</code> (les deux facultatifs). Rend une tâche. Son résultat: les archives, leur taille, les destinations. <code>restore</code> n'a pas de route: il se fait en root, sans le service</td><td><code>dotbox backup</code></td></tr>
-      <tr><td><code>GET /api/v1/config</code></td><td>Les clés de <code>dotbox.yml</code> que <code>dotbox config</code> connaît, avec leur valeur, <code>[{"key": "domain", "value": "example.com"}, ...]</code></td><td><code>dotbox config get</code></td></tr>
-      <tr><td><code>GET /api/v1/config/{key}</code></td><td>Une seule clé, au même format. Une clé inconnue, pas encore prise en charge ou d'une app qui n'est pas installée reçoit <code>400</code>, avec le motif</td><td><code>dotbox config get &lt;key&gt;</code></td></tr>
-      <tr><td><code>PUT /api/v1/config/{key}</code></td><td>Vérifie la valeur, <code>{"value": "example.org"}</code>, puis écrit <code>dotbox.yml</code>, sans rien appliquer. Rend l'ancienne et la nouvelle valeur, <code>changed</code> (faux quand c'était déjà la valeur: rien n'est écrit) et un avertissement s'il y en a un (les passkeys, pour le domaine). Une valeur refusée reçoit <code>400</code>, avec le motif. Pas une tâche: un fichier écrit</td><td><code>dotbox config set</code></td></tr>
-    </tbody>
-  </table></div>
-  <p>Une tâche à la fois: une seconde demande pendant une installation reçoit <code>409</code>, avec la tâche en cours. <code>dotbox upgrade</code> et <code>dotbox completion</code> n'ont pas de route: la première remplace le binaire du service, la seconde ne regarde que la CLI. Les autres commandes de la page CLI viendront avec leur route.</p>
-
-  <h2 id="fr-example">Un exemple</h2>
-  <p>La CLI ne fait rien d'autre que cette requête, puis met la réponse en forme:</p>
-  <pre><span class="p">$</span> curl -s --unix-socket /run/dotbox/dotbox.sock http://dotbox/api/v1/status
-{
-  "core": [
-    { "name": "traefik", "version": "v3.7.19", "state": "running", "health": "healthy",
-      "setup_pending": false }
-  ],
-  "apps": [
-    { "name": "radarr", "version": "7.0.3.10918-ls328", "state": "running", "health": "healthy",
-      "url": "https://radarr.example.com", "access": "two_factor", "setup_pending": false }
-  ],
-  "doctor": { "date": "2026-11-20T14:02:00Z", "problems": 2 }
-}</pre>
-
-  <h2 id="fr-local">Si le service ne répond plus</h2>
-  <p>La CLI le dit, avec la commande pour le relancer (<code>sudo systemctl restart dotbox</code>). En SSH, <code>sudo dotbox --local</code> fait le même travail sans le service, directement depuis la commande.</p>
-</article>
-
-<article class="prose" data-l="en">
+<article class="prose">
   <h2 id="en-what">What it is</h2>
   <p>The <code>dotbox</code> binary serves twice. Run as a service, <code>dotbox serve</code>, it does the work: it drives Docker, writes the files in <code>/opt</code> and checks the server. Run as a command, <code>dotbox status</code>, it asks the service for that work and prints the answer. The web interface does the same, through the same routes.</p>
   <ul>

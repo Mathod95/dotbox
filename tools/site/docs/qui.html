@@ -1,55 +1,9 @@
 <!-- LEDE -->
-<p class="lede" data-l="fr">qui<i>●</i>une interface web rapide pour tes qBittorrent.</p>
-<p class="lede" data-l="en">qui<i>●</i>a fast web interface for your qBittorrent clients.</p>
+<p class="lede">qui<i>●</i>a fast web interface for your qBittorrent clients.</p>
 
 <!-- CONTENT -->
-<article class="prose" data-l="fr">
-  <p class="app-links"><a href="https://github.com/autobrr/qui" target="_blank" rel="noopener">Code source ↗</a> <a href="https://getqui.com" target="_blank" rel="noopener">Documentation ↗</a> <a href="https://github.com/autobrr/qui/pkgs/container/qui" target="_blank" rel="noopener">Image officielle ↗</a></p>
-  <div class="table-scroll"><table>
-    <tbody>
-      <tr><td>Adresse</td><td><code>https://qui.example.com</code></td></tr>
-      <tr><td>Accès</td><td>two_factor (Authelia: mot de passe, puis code à 6 chiffres), puis le compte de qui</td></tr>
-      <tr><td>Image</td><td><code>__IMAGE_qui__</code>, l'image officielle du projet</td></tr>
-      <tr><td>Installer</td><td><code>dotbox install qui</code></td></tr>
-    </tbody>
-  </table></div>
 
-  <h2 id="fr-what">Ce que fait qui</h2>
-  <ul>
-    <li>Il remplace l'interface web de qBittorrent par une interface plus rapide, faite pour les grandes collections de torrents.</li>
-    <li>Il gère plusieurs qBittorrent depuis un seul endroit.</li>
-    <li>Il retrouve les mêmes torrents sur d'autres trackers pour les partager aussi (cross-seed), et applique des règles automatiques (conditions et actions).</li>
-    <li>Il sauvegarde régulièrement l'état de tes torrents, avec plusieurs façons de les restaurer.</li>
-    <li>Il est fait par l'équipe d'autobrr. Il ne télécharge rien lui-même: il pilote qBittorrent.</li>
-  </ul>
-
-  <h2 id="fr-install">Ce que fait l'installation</h2>
-  <ul>
-    <li>Elle crée <code>/opt/qui/config</code>, à ton utilisateur.</li>
-    <li>Elle écrit <code>/opt/qui/compose.yml</code>, démarre qui et attend que le healthcheck de son image réponde.</li>
-  </ul>
-
-  <h2 id="fr-files">Où sont les fichiers</h2>
-  <div class="table-scroll"><table>
-    <thead><tr><th>Sur le serveur</th><th>Dans le container</th><th>Ce que c'est</th></tr></thead>
-    <tbody>
-      <tr><td><code>/opt/qui/compose.yml</code></td><td></td><td>Généré par <code>dotbox</code>, réécrit à chaque install: ne pas le modifier.</td></tr>
-      <tr><td><code>/opt/qui/compose.override.yml</code></td><td></td><td>Le tien, facultatif, jamais touché par <code>dotbox</code>.</td></tr>
-      <tr><td><code>/opt/qui/config/config.toml</code></td><td><code>/config/config.toml</code></td><td>Les réglages de qui, dont la clé qui protège ses sessions. Lisible par ton utilisateur seul.</td></tr>
-      <tr><td><code>/opt/qui/config/qui.db</code></td><td><code>/config/qui.db</code></td><td>La base: ton compte, tes qBittorrent, tes règles.</td></tr>
-      <tr><td><code>/opt/qui/config/backups/</code></td><td><code>/config/backups/</code></td><td>Les sauvegardes de l'état de tes torrents.</td></tr>
-    </tbody>
-  </table></div>
-
-  <h2 id="fr-settings">Les réglages que Dot Box ajoute</h2>
-  <p>Aucun dans la configuration de qui. Dans le compose: <code>PUID</code> et <code>PGID</code> (l'image passe à ton utilisateur et lui donne <code>/config</code>), aucun port publié, et le healthcheck de l'image, gardé tel quel. Sa mise à jour automatique est désactivée de fait: qui ne peut pas réécrire son propre programme dans le container, les versions passent par le catalogue.</p>
-  <p>qui a sa propre connexion, en plus d'Authelia. Il sait la couper, mais seulement si on le lui confirme par deux réglages, dont l'un s'appelle « I acknowledge this is a bad idea ». Dot Box ne le fait pas pour l'instant.</p>
-
-  <h2 id="fr-next">Après l'installation</h2>
-  <p>À la première visite, crée le compte de qui, puis ajoute ton qBittorrent (son adresse sur le réseau <code>dotbox</code>, son utilisateur et son mot de passe).</p>
-</article>
-
-<article class="prose" data-l="en">
+<article class="prose">
   <p class="app-links"><a href="https://github.com/autobrr/qui" target="_blank" rel="noopener">Source code ↗</a> <a href="https://getqui.com" target="_blank" rel="noopener">Documentation ↗</a> <a href="https://github.com/autobrr/qui/pkgs/container/qui" target="_blank" rel="noopener">Official image ↗</a></p>
   <div class="table-scroll"><table>
     <tbody>

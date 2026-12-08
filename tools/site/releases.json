@@ -1,21 +1,20 @@
 {
-  "_note": "Source de la page Releases de Dot Box. Une entrée par version, de la plus récente à la plus ancienne. « next » = ce qui est réellement livré sur main sans tag, seulement quand il y en a ; ce qui est prévu vit dans roadmap.json. Chaque ligne en français (fr) et en anglais (en), au format « Composant: description », `code` entre accents graves. « tagged »: true seulement quand le tag est poussé (affiche les liens Changements et Télécharger). Règles complètes dans CLAUDE.md.",
+  "_note": "Source de la page Releases de Dot Box. Une entrée par version, de la plus récente à la plus ancienne. « next » = ce qui est réellement livré sur main sans tag, seulement quand il y en a ; ce qui est prévu vit dans roadmap.json. Chaque ligne en anglais (en) seulement (D302), au format « Composant: description », `code` entre accents graves. « tagged »: true seulement quand le tag est poussé (affiche les liens Changements et Télécharger). Règles complètes dans CLAUDE.md.",
   "releases": [
     {
       "version": "next",
       "title": {
-        "fr": "Relancer le core",
         "en": "Restart the core"
       },
       "new": [
-        { "fr": "CLI: à la fin de `dotbox init`, une question propose de faire confiance à l'adresse de ta connexion SSH (`trusted_networks`), l'adresse modifiable puis la politique, No par défaut", "en": "CLI: at the end of `dotbox init`, a question proposes to trust the address of your SSH connection (`trusted_networks`), the address editable then the policy, No by default" }
+        { "en": "CLI: at the end of `dotbox init`, a question proposes to trust the address of your SSH connection (`trusted_networks`), the address editable then the policy, No by default" }
       ],
       "changed": [
-        { "fr": "CLI: `sudo dotbox restart` relance aussi un container du core (`traefik`, `authelia`, `crowdsec`...), sans le service Dotbox, et attend qu'il soit healthy. `start` et `stop` refusent toujours le core et donnent la commande. L'API refuse les trois sur le core (403)", "en": "CLI: `sudo dotbox restart` also restarts a container of the core (`traefik`, `authelia`, `crowdsec`...), without the Dotbox service, and waits until it is healthy. `start` and `stop` still refuse the core and give the command. The API refuses all three on the core (403)" }
+        { "en": "CLI: `sudo dotbox restart` also restarts a container of the core (`traefik`, `authelia`, `crowdsec`...), without the Dotbox service, and waits until it is healthy. `start` and `stop` still refuse the core and give the command. The API refuses all three on the core (403)" }
       ],
       "fixed": [],
       "removed": [
-        { "fr": "MOTD: les styles `fastfetch`, `banner` et `ascii`, le réglage `motd.style` et `dotbox motd --style`. Un seul message d'accueil, l'ancien `compact`. Un `motd.style` resté dans `dotbox.yml` en est retiré à sa prochaine écriture", "en": "MOTD: the `fastfetch`, `banner` and `ascii` styles, the `motd.style` setting and `dotbox motd --style`. One welcome message, the former `compact`. A `motd.style` left in `dotbox.yml` is removed from it the next time it is written" }
+        { "en": "MOTD: the `fastfetch`, `banner` and `ascii` styles, the `motd.style` setting and `dotbox motd --style`. One welcome message, the former `compact`. A `motd.style` left in `dotbox.yml` is removed from it the next time it is written" }
       ]
     },
     {
@@ -23,45 +22,37 @@
       "date": "2026-12-07",
       "tagged": true,
       "title": {
-        "fr": "VPN de confiance et mises à jour automatiques",
         "en": "Trusted VPN and automatic app updates"
       },
       "new": [
         {
-          "fr": "Moteur: mises à jour automatiques des apps, par `dotbox-update.timer` (`update.schedule`, le dimanche à 06:00 par défaut). Une app à la fois: sa sauvegarde, sa mise à jour, puis son image d'avant remise si elle ne repart pas. Le résultat dans `dotbox status`, le MOTD et `dotbox doctor`",
           "en": "Engine: automatic app updates, by `dotbox-update.timer` (`update.schedule`, Sunday at 06:00 by default). One app at a time: its backup, its update, then its previous image back if it does not start. The result in `dotbox status`, the MOTD and `dotbox doctor`"
         },
         {
-          "fr": "CLI: `sudo dotbox init` demande s'il faut mettre à jour toutes les apps toutes seules (`update.apps`), `dotbox install <app> --auto-update` en ajoute une à la liste, `dotbox config set update.schedule` change le jour et l'heure",
           "en": "CLI: `sudo dotbox init` asks whether every app updates on its own (`update.apps`), `dotbox install <app> --auto-update` adds one to the list, `dotbox config set update.schedule` changes the day and time"
         },
-          { "fr": "wg-easy: le VPN de confiance. Ton appareil WireGuard (un ordinateur ou un téléphone) devient un réseau de confiance: depuis lui, les apps s'ouvrent sans Authelia, d'où que tu sois, même sans adresse publique fixe à la maison", "en": "wg-easy: the trusted VPN. Your WireGuard device (a computer or a phone) becomes a trusted network: from it, the apps open without Authelia, wherever you are, even without a fixed public address at home" },
-          { "fr": "wg-easy: sur le réseau du serveur, Traefik voit l'adresse de chaque appareil du VPN. Dotbox remplit son assistant (ton utilisateur, ton mot de passe d'Authelia), écrit sa route Traefik derrière Authelia et pose ses règles de pare-feu: un appareil sort vers Internet par le serveur, ne joint les apps que par Traefik, ni les autres appareils", "en": "wg-easy: on the server's network, Traefik sees the address of each VPN device. Dotbox fills in its setup (your user, your Authelia password), writes its Traefik route behind Authelia and sets its firewall rules: a device reaches the Internet through the server, the apps through Traefik only, and not the other devices" },
-          { "fr": "CLI: `dotbox install wg-easy` propose ton appareil VPN de confiance, `trust` par défaut (`--vpn-device`, `--vpn-policy`): Dotbox le crée dans wg-easy, lui fait confiance en `bypass` (les apps s'ouvrent sans Authelia depuis le VPN) et montre son QR code, sa configuration dans `~/wireguard/`", "en": "CLI: `dotbox install wg-easy` offers your trusted VPN device, `trust` by default (`--vpn-device`, `--vpn-policy`): Dotbox creates it in wg-easy, trusts it at `bypass` (the apps open without Authelia from the VPN) and shows its QR code, its configuration in `~/wireguard/`" },
-          { "fr": "Manifest: `network: host`, une app du catalogue sur le réseau du serveur, sa route Traefik dans un fichier, et `{{gateway}}`", "en": "Manifest: `network: host`, a catalog app on the server's network, its Traefik route in a file, and `{{gateway}}`" }
+          { "en": "wg-easy: the trusted VPN. Your WireGuard device (a computer or a phone) becomes a trusted network: from it, the apps open without Authelia, wherever you are, even without a fixed public address at home" },
+          { "en": "wg-easy: on the server's network, Traefik sees the address of each VPN device. Dotbox fills in its setup (your user, your Authelia password), writes its Traefik route behind Authelia and sets its firewall rules: a device reaches the Internet through the server, the apps through Traefik only, and not the other devices" },
+          { "en": "CLI: `dotbox install wg-easy` offers your trusted VPN device, `trust` by default (`--vpn-device`, `--vpn-policy`): Dotbox creates it in wg-easy, trusts it at `bypass` (the apps open without Authelia from the VPN) and shows its QR code, its configuration in `~/wireguard/`" },
+          { "en": "Manifest: `network: host`, a catalog app on the server's network, its Traefik route in a file, and `{{gateway}}`" }
       ],
       "changed": [
-        { "fr": "CLI: `sudo dotbox trust add` met un réseau de confiance en `bypass` par défaut, sans Authelia, et le propose en premier. `one_factor` reste au choix", "en": "CLI: `sudo dotbox trust add` puts a trusted network at `bypass` by default, without Authelia, and offers it first. `one_factor` stays a choice" },
+        { "en": "CLI: `sudo dotbox trust add` puts a trusted network at `bypass` by default, without Authelia, and offers it first. `one_factor` stays a choice" },
         {
-          "fr": "Moteur: le MOTD s'affiche à chaque shell de connexion, une seule fois: une connexion SSH, `su -` ou `sudo -i`. Il passe de `/etc/update-motd.d` à `/etc/profile.d/dotbox-motd.sh`, l'ancien script est retiré",
           "en": "Engine: the MOTD shows at each login shell, only once: an SSH login, `su -` or `sudo -i`. It moves from `/etc/update-motd.d` to `/etc/profile.d/dotbox-motd.sh`, the old script is removed"
         },
         {
-          "fr": "CLI: la carte de fin de `sudo dotbox init` n'affiche plus jamais le mot de passe d'Authelia. Un seul bloc: User, Authelia password (`sudo dotbox authelia password`), Authelia verify, Log et Backup key",
           "en": "CLI: the end card of `sudo dotbox init` never shows the Authelia password anymore. One block: User, Authelia password (`sudo dotbox authelia password`), Authelia verify, Log and Backup key"
         },
         {
-          "fr": "CLI: le nom s'écrit Dotbox dans tout ce que la commande et `install.sh` affichent, DOTBOX dans l'interface web",
           "en": "CLI: the name is written Dotbox in everything the command and `install.sh` show, DOTBOX in the web interface"
         }
       ],
       "fixed": [
         {
-          "fr": "CLI: `sudo dotbox init` n'échoue plus à l'étape CrowdSec quand CrowdSec n'a encore aucune décision: la chaîne vide du bouncer compte comme en place. `dotbox doctor` aussi",
           "en": "CLI: `sudo dotbox init` no longer fails at the CrowdSec step when CrowdSec has no decision yet: the bouncer's empty chain counts as in place. `dotbox doctor` too"
         },
         {
-          "fr": "CLI: `dotbox install` écrit qBittorrent, qui, wg-easy, code-server, autobrr et Uptime Kuma comme leurs projets, et à partir de dix apps, le numéro de l'étape est aligné (`[ 9/11]`, `[10/11]`): les colonnes ne se décalent plus",
           "en": "CLI: `dotbox install` writes qBittorrent, qui, wg-easy, code-server, autobrr and Uptime Kuma the way their projects do, and from ten apps on, the step number is aligned (`[ 9/11]`, `[10/11]`): the columns no longer shift"
         }
       ],
@@ -72,32 +63,26 @@
       "date": "2026-12-04",
       "tagged": true,
       "title": {
-        "fr": "Désinstaller Dot Box",
         "en": "Uninstall Dot Box"
       },
       "new": [
         {
-          "fr": "CLI: `sudo dotbox init` pose l'autocomplétion de `dotbox` et `db` pour bash, et pour zsh et fish s'ils sont installés: active dès le Tab suivant, sans se reconnecter. `sudo dotbox upgrade` la réécrit, `sudo dotbox uninstall` la retire",
           "en": "CLI: `sudo dotbox init` sets up Tab completion of `dotbox` and `db` for bash, and for zsh and fish if they are installed: active at the next Tab, without logging in again. `sudo dotbox upgrade` writes it again, `sudo dotbox uninstall` removes it"
         },
         {
-          "fr": "CLI: `dotbox doctor` signale quand `bash-completion` manque",
           "en": "CLI: `dotbox doctor` reports when `bash-completion` is missing"
         },
         {
-          "fr": "CLI: `sudo dotbox uninstall` retire Dot Box du serveur, dans l'ordre inverse de l'installation: les apps, les minuteurs, le MOTD, le durcissement SSH, le service, CrowdSec et ses règles de pare-feu, Authelia, Traefik, `/opt/dotbox` et la commande. Garde `/data`, `/backups` et les utilisateurs. `--docker` retire aussi Docker",
           "en": "CLI: `sudo dotbox uninstall` removes Dot Box from the server, in the reverse order of the installation: the apps, the timers, the MOTD, the SSH hardening, the service, CrowdSec and its firewall rules, Authelia, Traefik, `/opt/dotbox` and the command. Keeps `/data`, `/backups` and the users. `--docker` removes Docker too"
         }
       ],
       "changed": [
         {
-          "fr": "CLI: la carte de fin de `sudo dotbox init`: les traits entre les colonnes en vert, une seule espace en début de ligne, et la post-installation en liste, le lien sous chaque étape",
           "en": "CLI: the end card of `sudo dotbox init`: green lines between the columns, a single space at the start of each line, and the post-installation steps as a list, each link under its step"
         }
       ],
       "fixed": [
         {
-          "fr": "CLI: `sudo dotbox init` demande le mot de passe d'Authelia deux fois, comme le mot de passe Linux. Entrée seule, pour un mot de passe tiré au hasard, ne le demande qu'une fois",
           "en": "CLI: `sudo dotbox init` asks for the Authelia password twice, like the Linux password. Enter alone, for a random password, asks only once"
         }
       ],
@@ -108,23 +93,19 @@
       "date": "2026-12-03",
       "tagged": true,
       "title": {
-        "fr": "Corrections",
         "en": "Fixes"
       },
       "new": [],
       "changed": [
         {
-          "fr": "Moteur: `dotbox.yml` contient tous les réglages, même ceux par défaut. Un fichier d'avant est complété la prochaine fois que Dot Box l'écrit, par `sudo dotbox init` par exemple, sans changer les réglages déjà écrits",
           "en": "Engine: `dotbox.yml` holds every setting, even those still at their default. An older file is completed the next time Dot Box writes it, with `sudo dotbox init` for example, without changing the settings already in it"
         }
       ],
       "fixed": [
         {
-          "fr": "CLI: après un changement de SSH annulé, `dotbox diff`, `dotbox sync` et `dotbox doctor` n'en parlent plus que pour ce réglage, pas pour un nouveau changement",
           "en": "CLI: after an SSH change was undone, `dotbox diff`, `dotbox sync` and `dotbox doctor` only mention it for that setting, not for a new change"
         },
         {
-          "fr": "CLI: les choix d'une liste, comme dans `sudo dotbox trust add`, sont alignés avec leur question",
           "en": "CLI: the choices of a list, as in `sudo dotbox trust add`, line up with their question"
         }
       ],
@@ -135,49 +116,39 @@
       "date": "2026-11-30",
       "tagged": true,
       "title": {
-        "fr": "Les réseaux de confiance et le durcissement SSH",
         "en": "Trusted networks and SSH hardening"
       },
       "new": [
-        { "fr": "CLI: `sudo dotbox trust add|list|remove`, les réseaux de confiance (`trusted_networks` dans `dotbox.yml`): depuis la maison par exemple, Authelia demande seulement le mot de passe (`one_factor`) ou rien (`bypass`, l'interface web reconnaît l'admin). L'adresse de la connexion SSH est proposée, jamais celle du réseau `dotbox` ni du serveur", "en": "CLI: `sudo dotbox trust add|list|remove`, trusted networks (`trusted_networks` in `dotbox.yml`): from home for example, Authelia only asks for the password (`one_factor`) or nothing (`bypass`, the web interface knows the admin). The SSH connection's address is proposed, never the `dotbox` network's or the server's" },
+        { "en": "CLI: `sudo dotbox trust add|list|remove`, trusted networks (`trusted_networks` in `dotbox.yml`): from home for example, Authelia only asks for the password (`one_factor`) or nothing (`bypass`, the web interface knows the admin). The SSH connection's address is proposed, never the `dotbox` network's or the server's" },
         {
-          "fr": "CLI: le durcissement SSH au choix, `sudo dotbox config set ssh.hardened true` puis `dotbox sync`: un seul fichier, `/etc/ssh/sshd_config.d/00-dotbox.conf` (les clés seulement, pas de root, et le reste), vérifié par `sshd -t` et `sshd -T` après avoir vérifié la clé de l'utilisateur et son groupe `sudo`. SSH revient seul comme avant au bout de 5 minutes sans `sudo dotbox ssh confirm` depuis une nouvelle connexion. `ssh.forwarding: false` ferme aussi les tunnels. `dotbox diff` et `dotbox doctor` le suivent",
           "en": "CLI: optional SSH hardening, `sudo dotbox config set ssh.hardened true` then `dotbox sync`: one file, `/etc/ssh/sshd_config.d/00-dotbox.conf` (keys only, no root, and the rest), checked by `sshd -t` and `sshd -T` after checking the user's key and `sudo` group. SSH goes back on its own after 5 minutes without `sudo dotbox ssh confirm` from a new connection. `ssh.forwarding: false` also closes tunnels. `dotbox diff` and `dotbox doctor` follow it"
         },
         {
-          "fr": "CLI: `dotbox sync <cible>...` n'applique qu'une partie du plan: `ssh`, `dotbox`, `traefik`, `authelia`, `crowdsec` ou une app installée. Le reste du plan est montré, laissé comme il est, avec sa commande",
           "en": "CLI: `dotbox sync <target>...` only applies a part of the plan: `ssh`, `dotbox`, `traefik`, `authelia`, `crowdsec` or an installed app. The rest of the plan is shown, left as it is, with its command"
         },
         {
-          "fr": "Syncthing: les mêmes dossiers sur le serveur et les autres appareils, sur son image officielle, ses fichiers dans `/data/sync`, le port 22000 publié en TCP et UDP",
           "en": "Syncthing: the same folders on the server and the other devices, on its official image, its files in `/data/sync`, port 22000 published over TCP and UDP"
         }
       ],
       "changed": [
         {
-          "fr": "CLI: `dotbox diff` et `dotbox sync` montrent la date du catalogue rangé sur le serveur et quand il a été lu sur GitHub",
           "en": "CLI: `dotbox diff` and `dotbox sync` show the date of the catalog stored on the server and when it was read on GitHub"
         },
         {
-          "fr": "Moteur: `ssh` est un nom réservé, ni une app ni un sous-domaine ne peut le prendre",
           "en": "Engine: `ssh` is a reserved name, neither an app nor a subdomain can take it"
         }
       ],
       "fixed": [
         {
-          "fr": "CLI: `sudo dotbox restore` recrée les dossiers que la sauvegarde laisse de côté (le cache de Jellyfin, les transcodages de Plex), au nom de l'utilisateur, comme `dotbox install`. Docker les créait au nom de root, et l'app ne repartait pas",
           "en": "CLI: `sudo dotbox restore` recreates the folders the backup leaves out (Jellyfin's cache, Plex's transcodes), owned by the user, like `dotbox install`. Docker created them as root, and the app did not start again"
         },
         {
-          "fr": "CLI: `sudo dotbox restore` relit le catalogue sur GitHub après avoir remis `/opt/dotbox`: `install` ne prend plus une ancienne version. Si GitHub ne répond pas, la restauration va au bout, avec un avertissement",
           "en": "CLI: `sudo dotbox restore` reads the catalog on GitHub again after putting `/opt/dotbox` back: `install` no longer picks an old version. If GitHub does not answer, the restore still completes, with a warning"
         },
         {
-          "fr": "CLI: quand le catalogue est plus vieux que Dot Box, le message donne la bonne commande, `dotbox update` au lieu de `dotbox diff`",
           "en": "CLI: when the catalog is older than Dot Box, the message gives the right command, `dotbox update` instead of `dotbox diff`"
         },
         {
-          "fr": "Moteur: la lecture du catalogue s'arrête plus vite si GitHub ne répond pas: 15 secondes par essai, deux essais par fichier",
           "en": "Engine: reading the catalog gives up sooner when GitHub does not answer: 15 seconds per try, two tries per file"
         }
       ],
@@ -188,26 +159,21 @@
       "date": "2026-11-28",
       "tagged": true,
       "title": {
-        "fr": "one_factor et les sessions d'Authelia",
         "en": "one_factor and Authelia's sessions"
       },
       "new": [
         {
-          "fr": "Moteur: le niveau `one_factor`, mot de passe sans code: une règle Authelia par app, Authelia redémarré seulement quand ces règles changent",
           "en": "Engine: the `one_factor` level, a password without a code: one Authelia rule per app, Authelia restarted only when these rules change"
         },
         {
-          "fr": "CLI: `dotbox install <app> --access <niveau>` choisit le niveau d'accès à l'installation, et `dotbox config set apps.<app>.access one_factor` est accepté",
           "en": "CLI: `dotbox install <app> --access <level>` picks the access level at install, and `dotbox config set apps.<app>.access one_factor` is accepted"
         },
         {
-          "fr": "Core: les sessions d'Authelia dans un Redis à lui (`authelia-redis`), un redémarrage d'Authelia ne déconnecte personne",
           "en": "Core: Authelia's sessions in its own Redis (`authelia-redis`), a restart of Authelia signs nobody out"
         }
       ],
       "fixed": [
         {
-          "fr": "CLI: `sudo dotbox restore` sur un serveur sans `dotbox init` dit quoi faire (`sudo dotbox init`, puis `sudo dotbox restore` de nouveau), sans renvoyer au Journal",
           "en": "CLI: `sudo dotbox restore` on a server without `dotbox init` says what to do (`sudo dotbox init`, then `sudo dotbox restore` again), without pointing to the Journal"
         }
       ]
@@ -217,88 +183,69 @@
       "date": "2026-11-28",
       "tagged": true,
       "title": {
-        "fr": "Tes propres apps, et les apps à base de données",
         "en": "Your own apps, and apps with a database"
       },
       "new": [
         {
-          "fr": "Manifest: `command:`, les arguments donnés à l'image au démarrage (le dossier qu'ouvre code-server)",
           "en": "Manifest: `command:`, the arguments given to the image at start (the folder code-server opens)"
         },
         {
-          "fr": "Manifest: des réglages en YAML (`format: yaml`), des clés du premier niveau, posées avant le premier démarrage en gardant les autres",
           "en": "Manifest: YAML settings (`format: yaml`), top-level keys, set before the first start while keeping the others"
         },
         {
-          "fr": "CLI: le raccourci `db`, un lien vers `dotbox` posé par `dotbox init` seulement si aucune commande `db` n'existe, et `dotbox completion` déclaré pour les deux noms",
           "en": "CLI: the `db` shortcut, a link to `dotbox` set up by `dotbox init` only if no `db` command exists, and `dotbox completion` declared for both names"
         },
         {
-          "fr": "Manifest: `secrets:`, des clés que Dotbox tire au hasard une seule fois dans `/opt/dotbox/secrets/` et monte en lecture seule dans `/run/secrets/`, jamais écrites dans `compose.yml`",
           "en": "Manifest: `secrets:`, keys that Dotbox draws once into `/opt/dotbox/secrets/` and mounts read-only in `/run/secrets/`, never written in `compose.yml`"
         },
         {
-          "fr": "Homarr: un tableau de bord pour tes apps, sur son image officielle, sa clé de chiffrement tirée par Dotbox",
           "en": "Homarr: a dashboard for your apps, on its official image, its encryption key drawn by Dotbox"
         },
         {
-          "fr": "CLI: `dotbox backup --stream` envoie chaque archive tout droit aux destinations distantes, sans rien écrire sur le disque du serveur. Chaque destination est vérifiée avant d'arrêter une app, une archive coupée ne laisse rien",
           "en": "CLI: `dotbox backup --stream` sends each archive straight to the remote destinations, without writing anything on the server's disk. Each destination is checked before any app stops, a cut archive leaves nothing behind"
         },
         {
-          "fr": "Manifest: `services:`, ce qui tourne à côté de l'app (une base de données, un cache), dans le même `compose.yml`, sur un réseau privé à l'app sans accès à Internet, l'app démarrée quand ils sont healthy",
           "en": "Manifest: `services:`, what runs next to the app (a database, a cache), in the same `compose.yml`, on a network private to the app with no Internet access, the app started once they are healthy"
         },
         {
-          "fr": "Manifest: des secrets composés, écrits à partir des autres (`database_url: postgres://...{{secret:db_password}}@...`), pour une app qui veut son mot de passe dans une adresse",
           "en": "Manifest: composed secrets, written from the others (`database_url: postgres://...{{secret:db_password}}@...`), for an app that wants its password inside an address"
         },
         {
-          "fr": "CLI: `dotbox update`, `diff` et `sync` suivent aussi la version des services d'une app, `--rollback` les remet toutes, `dotbox logs <app>-<service>` montre les logs d'un service, et `dotbox doctor` signale un service arrêté",
           "en": "CLI: `dotbox update`, `diff` and `sync` also follow the version of an app's services, `--rollback` puts them all back, `dotbox logs <app>-<service>` shows a service's logs, and `dotbox doctor` reports a stopped service"
         },
-        { "fr": "CLI: `dotbox status` montre les services d'une app sous elle (sa base, son cache), avec leur version et leur état", "en": "CLI: `dotbox status` shows an app's services under it (its database, its cache), with their version and state" },
-        { "fr": "Interface web: les services d'une app sur sa carte et sous sa ligne dans Apps, avec leurs logs", "en": "Web UI: an app's services on its card and under its row in Apps, with their logs" },
-        { "fr": "Jellystat: les statistiques de Jellyfin, avec sa base PostgreSQL à côté", "en": "Jellystat: Jellyfin statistics, with its PostgreSQL database next to it" },
-        { "fr": "Tracearr: le suivi des lectures de Jellyfin et Plex, avec TimescaleDB et Redis à côté", "en": "Tracearr: playback tracking for Jellyfin and Plex, with TimescaleDB and Redis next to it" }
+        { "en": "CLI: `dotbox status` shows an app's services under it (its database, its cache), with their version and state" },
+        { "en": "Web UI: an app's services on its card and under its row in Apps, with their logs" },
+        { "en": "Jellystat: Jellyfin statistics, with its PostgreSQL database next to it" },
+        { "en": "Tracearr: playback tracking for Jellyfin and Plex, with TimescaleDB and Redis next to it" }
       ],
       "changed": [
         {
-          "fr": "CLI: `dotbox list` montre aussi les apps ajoutées avec `dotbox add`, marquées yours",
           "en": "CLI: `dotbox list` also shows the apps added with `dotbox add`, marked yours"
         },
         {
-          "fr": "CLI: le style `ascii` de `dotbox motd` affiche les mêmes lignes que `banner`, seul le logo est en ASCII",
           "en": "CLI: the `ascii` style of `dotbox motd` shows the same lines as `banner`, only the logo is in ASCII"
         },
         {
-          "fr": "CLI: la première ligne de `dotbox.yml` est en anglais et donne l'adresse de sa page dans la doc",
           "en": "CLI: the first line of `dotbox.yml` is in English and gives the address of its page in the docs"
         },
         {
-          "fr": "CLI: le manifest écrit par `dotbox add` commence par des commentaires en anglais",
           "en": "CLI: the manifest written by `dotbox add` starts with comments in English"
         },
         {
-          "fr": "code-server: l'image officielle `codercom/code-server`, au lieu de celle de linuxserver, sans mot de passe ni sudo",
           "en": "code-server: the official `codercom/code-server` image instead of linuxserver's, without password or sudo"
         },
         {
-          "fr": "qBittorrent: l'image officielle `qbittorrentofficial/qbittorrent-nox`, au lieu de celle de linuxserver. Ses réglages dans `config/qBittorrent/config/qBittorrent.conf`",
           "en": "qBittorrent: the official `qbittorrentofficial/qbittorrent-nox` image instead of linuxserver's. Its settings in `config/qBittorrent/config/qBittorrent.conf`"
         },
         {
-          "fr": "CLI: la question de `dotbox init` sur l'utilisateur dit les caractères permis (minuscules, chiffres, `_` et `-`)",
           "en": "CLI: `dotbox init`'s question about the user says which characters are allowed (lowercase letters, digits, `_` and `-`)"
         }
       ],
       "fixed": [
         {
-          "fr": "CLI: `dotbox update` met à jour une app ajoutée avec `dotbox add` selon son manifest, au lieu de répondre qu'elle n'est pas installée",
           "en": "CLI: `dotbox update` updates an app added with `dotbox add` from its manifest, instead of saying it is not installed"
         },
         {
-          "fr": "CLI: `dotbox diff` et le MOTD signalent une app ajoutée avec `dotbox add` qui tourne une autre version que son manifest",
           "en": "CLI: `dotbox diff` and the MOTD show an app added with `dotbox add` that runs another version than its manifest"
         }
       ],
@@ -309,84 +256,65 @@
       "date": "2026-11-22",
       "tagged": true,
       "title": {
-        "fr": "Sync, la sauvegarde, l'interface web et le MOTD",
         "en": "Sync, backups, the web UI and the MOTD"
       },
       "new": [
         {
-          "fr": "CLI: `dotbox sync`: refait ce que font `init` et `install`, depuis `dotbox.yml` et le catalogue rangé, sans aller sur GitHub ni changer de version. Il montre le plan, demande une confirmation (`-y` pour la sauter), puis applique",
           "en": "CLI: `dotbox sync`: does again what `init` and `install` do, from `dotbox.yml` and the stored catalog, without going to GitHub or changing versions. It shows the plan, asks for a confirmation (`-y` to skip it), then applies"
         },
         {
-          "fr": "CLI: `dotbox diff` montre le plan de `dotbox sync`, façon Terraform. Une app arrêtée par `dotbox stop` (`stopped: true` dans `dotbox.yml`) reste arrêtée",
           "en": "CLI: `dotbox diff` shows the plan of `dotbox sync`, Terraform style. An app stopped with `dotbox stop` (`stopped: true` in `dotbox.yml`) stays stopped"
         },
         {
-          "fr": "CLI: `dotbox config get` et `dotbox config set`: une liste fermée de clés de `dotbox.yml`, chaque valeur vérifiée, appliquée ensuite par `dotbox sync`",
           "en": "CLI: `dotbox config get` and `dotbox config set`: a closed list of `dotbox.yml` keys, each value checked, then applied by `dotbox sync`"
         },
         {
-          "fr": "CLI: `dotbox backup`, avec `--app` et `--to`: `/opt` sauvegardé app par app, chaque app arrêtée un court instant et attendue en marche avant la suivante, en archives `<app>-<date>.tar.zst.age` compressées (zstd) puis chiffrées (age), rien à installer",
           "en": "CLI: `dotbox backup`, with `--app` and `--to`: `/opt` backed up app by app, each app stopped for a short moment and waited for before the next one, into `<app>-<date>.tar.zst.age` archives compressed (zstd) then encrypted (age), nothing to install"
         },
         {
-          "fr": "Moteur: destinations de sauvegarde `local` (`/backups` par défaut), `sftp:` (un compte SSH, la clé de Dot Box, l'empreinte du serveur gardée au premier envoi) et `rclone:` (`secrets/rclone.conf`), par l'image Docker de rclone. Rétention `keep`, par app et par destination",
           "en": "Engine: backup destinations `local` (`/backups` by default), `sftp:` (an SSH account, Dot Box's key, the server fingerprint kept on the first upload) and `rclone:` (`secrets/rclone.conf`), through rclone's Docker image. `keep` retention, per app and per destination"
         },
         {
-          "fr": "Core: `dotbox init` crée la clé de sauvegarde (`/opt/dotbox/secrets/backup.key`) et programme la sauvegarde, chaque jour à 04:00 (`dotbox-backup.timer`), réglable par `backup.schedule` et `backup.keep`",
           "en": "Core: `dotbox init` creates the backup key (`/opt/dotbox/secrets/backup.key`) and schedules the backup, every day at 04:00 (`dotbox-backup.timer`), set with `backup.schedule` and `backup.keep`"
         },
         {
-          "fr": "CLI: `sudo dotbox restore <archive|latest>`, avec `--app` et `--key`: une app ou tout le serveur, depuis une archive locale ou distante. L'ancien dossier est gardé à côté et remis si l'app ne repart pas",
           "en": "CLI: `sudo dotbox restore <archive|latest>`, with `--app` and `--key`: one app or the whole server, from a local or remote archive. The old folder is kept aside and put back if the app does not start again"
         },
         {
-          "fr": "Core: la porte web, `dotbox.<domaine>` derrière Authelia (groupe `admins`). Seul Traefik peut joindre le service (un secret, le port 8800 sur le réseau `dotbox` seulement)",
           "en": "Core: the web gate, `dotbox.<domain>` behind Authelia (`admins` group). Only Traefik can reach the service (a secret, port 8800 on the `dotbox` network only)"
         },
         {
-          "fr": "Interface web: six vues sur `dotbox.<domaine>` (Overview, Apps, Catalog, Updates, Backup, Settings), par la même API que la CLI. Installer, démarrer, arrêter, mettre à jour, sauvegarder, régler `dotbox.yml` puis appliquer le plan, chaque tâche suivie en direct, les logs d'une app en direct",
           "en": "Web UI: six views on `dotbox.<domain>` (Overview, Apps, Catalog, Updates, Backup, Settings), through the same API as the CLI. Install, start, stop, update, back up, set `dotbox.yml` then apply the plan, each job followed live, an app's logs live"
         },
         {
-          "fr": "Core: `dotbox motd`, le message d'accueil SSH: le système, la mémoire, les disques, les apps, le dernier doctor, la dernière sauvegarde et CrowdSec, puis une ligne jaune avec sa commande pour ce qui demande une action. Quatre styles (`compact`, `fastfetch`, `banner`, `ascii`), `--refresh` et `--style`. Posé par `dotbox init` et `dotbox sync`, sans la ligne du noyau ni la licence de Debian (une copie gardée), `motd.enabled` et `motd.style` dans `dotbox.yml`",
           "en": "Core: `dotbox motd`, the SSH welcome message: the system, the memory, the disks, the apps, the last doctor, the last backup and CrowdSec, then a yellow line with its command for what needs you. Four styles (`compact`, `fastfetch`, `banner`, `ascii`), `--refresh` and `--style`. Set up by `dotbox init` and `dotbox sync`, without Debian's kernel line and license text (a copy kept), `motd.enabled` and `motd.style` in `dotbox.yml`"
         },
         {
-          "fr": "Core: `dotbox-doctor.timer`, chaque nuit à 05:00, après la sauvegarde: doctor, le catalogue relu, la dernière release de Dot Box et les mises à jour de Debian. Le service compte les IP bannies par CrowdSec toutes les dix minutes",
           "en": "Core: `dotbox-doctor.timer`, every night at 05:00, after the backup: doctor, the catalog read again, the latest release of Dot Box and Debian's updates. The service counts the IPs banned by CrowdSec every ten minutes"
         },
         {
-          "fr": "CLI: `dotbox doctor` vérifie la sauvegarde (la clé, le timer, la dernière sauvegarde) et la porte web. `dotbox status` montre la dernière sauvegarde",
           "en": "CLI: `dotbox doctor` checks the backup (the key, the timer, the last backup) and the web gate. `dotbox status` shows the last backup"
         },
         {
-          "fr": "Manifest: `backup_exclude`, les dossiers d'une app laissés hors de la sauvegarde",
           "en": "Manifest: `backup_exclude`, an app's folders left out of the backup"
         },
         {
-          "fr": "Catalogue: rclone dans le core (`catalog/core/rclone.yml`), pour les destinations de sauvegarde",
           "en": "Catalog: rclone in the core (`catalog/core/rclone.yml`), for the backup destinations"
         },
         {
-          "fr": "Jellyfin, Plex: leurs caches, leur dossier de transcodage et leurs logs laissés hors de la sauvegarde (`backup_exclude`). Ils demandent Dot Box 0.0.6",
           "en": "Jellyfin, Plex: their caches, transcoding folder and logs left out of the backup (`backup_exclude`). They need Dot Box 0.0.6"
         }
       ],
       "changed": [
         {
-          "fr": "Traefik: un fournisseur `file` (`/etc/traefik/dynamic`) en plus de Docker, pour la porte web",
           "en": "Traefik: a `file` provider (`/etc/traefik/dynamic`) besides Docker, for the web gate"
         },
         {
-          "fr": "CLI: construit avec Rust 1.87 au minimum",
           "en": "CLI: built with Rust 1.87 at least"
         }
       ],
       "fixed": [
         {
-          "fr": "Moteur: un container arrêté n'est plus vu « healthy » ou « unhealthy » d'après son dernier healthcheck, mais arrêté",
           "en": "Engine: a stopped container is no longer seen as « healthy » or « unhealthy » from its last healthcheck, but as stopped"
         }
       ],
@@ -397,96 +325,74 @@
       "date": "2026-11-20",
       "tagged": true,
       "title": {
-        "fr": "Le service de Dot Box et les commandes de la CLI",
         "en": "The Dot Box service and the CLI commands"
       },
       "new": [
         {
-          "fr": "Core: le service `dotbox serve`, sous systemd, que la CLI appelle par `/run/dotbox/dotbox.sock`: root et le groupe `dotbox` seulement, une tâche à la fois",
           "en": "Core: the `dotbox serve` service, under systemd, which the CLI calls through `/run/dotbox/dotbox.sock`: root and the `dotbox` group only, one job at a time"
         },
         {
-          "fr": "CLI: `dotbox status`: le core et les apps, leur version, leur état, leur accès, leur adresse, et le résumé du dernier doctor, dans un cadre façon cliclack (◇ ▲ ■)",
           "en": "CLI: `dotbox status`: the core and the apps, their version, state, access and address, and the last doctor's summary, in a cliclack-style frame (◇ ▲ ■)"
         },
         {
-          "fr": "CLI: `dotbox doctor`: le système, Docker, le DNS, les containers, les certificats, CrowdSec, les apps qui attendent leur assistant, les mises à jour, SSH et le disque, une ligne par section façon cliclack, chaque problème avec quoi faire, code de sortie 1 s'il y en a un",
           "en": "CLI: `dotbox doctor`: the system, Docker, DNS, containers, certificates, CrowdSec, apps waiting for their setup, updates, SSH and disk, one line per section in cliclack style, each problem with what to do, exit code 1 if there is one"
         },
         {
-          "fr": "CLI: `--local` fait le travail dans la commande, en root, sans le service",
           "en": "CLI: `--local` does the work in the command, as root, without the service"
         },
         {
-          "fr": "CLI: `dotbox list [recherche]`, le catalogue avec les apps installées",
           "en": "CLI: `dotbox list [search]`, the catalog with the installed apps"
         },
         {
-          "fr": "CLI: `dotbox info <app>`, son image, son état, son adresse, son accès, ses dossiers et ses ports",
           "en": "CLI: `dotbox info <app>`, its image, state, address, access, folders and ports"
         },
         {
-          "fr": "CLI: `dotbox start`, `stop` et `restart <app>`",
           "en": "CLI: `dotbox start`, `stop` and `restart <app>`"
         },
         {
-          "fr": "CLI: `dotbox logs <app>`, avec `-f` pour les suivre et `--tail`, pour une app ou un container du core",
           "en": "CLI: `dotbox logs <app>`, with `-f` to follow them and `--tail`, for an app or a core container"
         },
         {
-          "fr": "CLI: `dotbox update`, le catalogue relu sur GitHub puis une app à la fois, la suivante quand la précédente tourne, et `--rollback` vers l'image d'avant",
           "en": "CLI: `dotbox update`, the catalog read again on GitHub then one app at a time, the next once the previous runs, and `--rollback` to the image from before"
         },
         {
-          "fr": "CLI: `dotbox diff`, l'écart entre ce qui est voulu et ce qui tourne: une app arrêtée, une version qui n'est plus celle du catalogue, un `compose.yml` changé à la main",
           "en": "CLI: `dotbox diff`, the gap between what is wanted and what runs: a stopped app, a version that is no longer the catalog's, a `compose.yml` changed by hand"
         },
         {
-          "fr": "CLI: `sudo dotbox upgrade`, la dernière release avec son SHA-256 vérifié, l'ancien binaire gardé, le service redémarré",
           "en": "CLI: `sudo dotbox upgrade`, the latest release with its SHA-256 verified, the old binary kept, the service restarted"
         },
         {
-          "fr": "CLI: `dotbox completion bash|zsh|fish`, et les options globales `--json`, `-y`, `-q`, `--no-color`",
           "en": "CLI: `dotbox completion bash|zsh|fish`, and the global options `--json`, `-y`, `-q`, `--no-color`"
         },
         {
-          "fr": "CLI: `dotbox version`, la version de la commande et celle du service, et l'avertissement si le service tourne un autre binaire",
           "en": "CLI: `dotbox version`, the version of the command and of the service, and a warning if the service runs another binary"
         },
         {
-          "fr": "CLI: `sudo dotbox exec <app> -- <commande>`, une commande dans le container d'une app, ou un shell sans commande, avec le code de sortie de la commande",
           "en": "CLI: `sudo dotbox exec <app> -- <command>`, a command in an app's container, or a shell without one, with the command's exit code"
         },
         {
-          "fr": "CLI: `sudo dotbox edit <app>`, `compose.override.yml` ouvert dans l'éditeur, vérifié par `docker compose config` puis appliqué, l'ancien fichier remis si l'app ne repart pas",
           "en": "CLI: `sudo dotbox edit <app>`, `compose.override.yml` opened in the editor, checked by `docker compose config` then applied, the old file put back if the app does not come back"
         },
         {
-          "fr": "CLI: `sudo dotbox add <compose.yml> --name <app>`, un compose d'un seul service devient un manifest dans `/opt/dotbox/apps/`, que `dotbox install` lit avant le catalogue",
           "en": "CLI: `sudo dotbox add <compose.yml> --name <app>`, a one-service compose becomes a manifest in `/opt/dotbox/apps/`, which `dotbox install` reads before the catalog"
         }
       ],
       "changed": [
         {
-          "fr": "CLI: `dotbox install` et `dotbox remove` passent par le service: sans `sudo` pour les membres du groupe `dotbox`, avec les mêmes étapes à l'écran",
           "en": "CLI: `dotbox install` and `dotbox remove` go through the service: no `sudo` for members of the `dotbox` group, with the same steps on screen"
         },
         {
-          "fr": "CLI: `dotbox init` met l'utilisateur dans le groupe `dotbox` et installe le service, une étape de plus",
           "en": "CLI: `dotbox init` adds the user to the `dotbox` group and installs the service, one more step"
         },
         {
-          "fr": "CLI: `dotbox remove --purge` demande sa confirmation avant d'envoyer quoi que ce soit, `--yes` pour s'en passer",
           "en": "CLI: `dotbox remove --purge` asks for its confirmation before sending anything, `--yes` to skip it"
         },
         {
-          "fr": "CLI: `dotbox --help` range les commandes par groupes, avec leurs arguments et en couleurs, comme la page CLI",
           "en": "CLI: `dotbox --help` sorts the commands into groups, with their arguments and in color, like the CLI page"
         }
       ],
       "fixed": [
         {
-          "fr": "CLI: la carte de fin de `dotbox init` renvoie vers Post-installation, qui explique la première connexion à Authelia, au lieu d'Accessing Apps",
           "en": "CLI: the `dotbox init` end card links to Post-installation, which explains the first login to Authelia, instead of Accessing Apps"
         }
       ],
@@ -497,132 +403,101 @@
       "date": "2026-11-20",
       "tagged": true,
       "title": {
-        "fr": "AppSec, CrowdSec sur les connexions des apps, et 12 apps",
         "en": "AppSec, CrowdSec on app logins, and 12 apps"
       },
       "new": [
         {
-          "fr": "Core: AppSec, le pare-feu web de CrowdSec, devant les apps sans Authelia et la page de connexion d'Authelia, par le plugin CrowdSec de Traefik, gardé en copie vérifiée sur le serveur",
           "en": "Core: AppSec, CrowdSec's web application firewall, in front of apps without Authelia and Authelia's login page, through Traefik's CrowdSec plugin, kept as a verified copy on the server"
         },
         {
-          "fr": "Catalogue: qBittorrent, le client BitTorrent, avec son port des pairs 56881 publié en TCP et UDP, sans mot de passe pour le réseau `dotbox` comme Radarr et Sonarr",
           "en": "Catalog: qBittorrent, the BitTorrent client, with its peer port 56881 published in TCP and UDP, no password for the `dotbox` network like Radarr and Sonarr"
         },
         {
-          "fr": "Catalogue: Uptime Kuma, qui surveille que les apps et les sites répondent, lancé avec l'utilisateur de `dotbox.yml` et non root",
           "en": "Catalog: Uptime Kuma, which checks that apps and sites answer, run as the `dotbox.yml` user and not root"
         },
         {
-          "fr": "Catalogue: code-server, VS Code dans le navigateur, derrière Authelia seul, qui voit `/opt` mais pas `/opt/dotbox`",
           "en": "Catalog: code-server, VS Code in the browser, behind Authelia only, which sees `/opt` but not `/opt/dotbox`"
         },
         {
-          "fr": "Moteur: un manifest peut publier les ports qui ne sont pas du web (`ports:`), vérifiés libres avant le premier démarrage",
           "en": "Engine: a manifest can publish ports that are not web (`ports:`), checked free before the first start"
         },
         {
-          "fr": "Moteur: écrit les réglages d'une app dans un fichier INI de Qt (`format: ini`, `qBittorrent.conf`), sans toucher au reste",
           "en": "Engine: writes an app's settings into a Qt INI file (`format: ini`, `qBittorrent.conf`), leaving the rest untouched"
         },
         {
-          "fr": "Moteur: un manifest peut lancer le container avec l'utilisateur de `dotbox.yml` (`user:`), pour les images sans `PUID` ni `PGID`",
           "en": "Engine: a manifest can run the container as the `dotbox.yml` user (`user:`), for images without `PUID` or `PGID`"
         },
         {
-          "fr": "Catalogue: le plugin CrowdSec de Traefik dans le core, dans son propre manifest (`catalog/core/crowdsec-plugin.yml`), version et empreinte suivies par Renovate",
           "en": "Catalog: Traefik's CrowdSec plugin in the core, in its own manifest (`catalog/core/crowdsec-plugin.yml`), version and checksum tracked by Renovate"
         },
         {
-          "fr": "Catalogue: Jellyfin, le serveur média, avec sa propre connexion pour ses apps, AppSec devant, `/data/media` en lecture seule et la vraie IP des clients",
           "en": "Catalog: Jellyfin, the media server, with its own login for its apps, AppSec in front, `/data/media` read-only and the clients' real IP"
         },
         {
-          "fr": "Moteur: une app ouverte à Internet reste derrière Authelia jusqu'à la fin de son assistant de premier démarrage (`setup:` dans le manifest)",
           "en": "Engine: an app open to the Internet stays behind Authelia until its first-run setup is done (`setup:` in the manifest)"
         },
         {
-          "fr": "Moteur: réglages XML sous une autre racine que `Config`, et une liste d'une valeur (`KnownProxies/string`)",
           "en": "Engine: XML settings under another root than `Config`, and a one-value list (`KnownProxies/string`)"
         },
         {
-          "fr": "Moteur: un volume sur un dossier de `/data` (`/data/media`), préparé à l'utilisateur comme `/data`",
           "en": "Engine: a volume on a folder of `/data` (`/data/media`), prepared for the user like `/data`"
         },
         {
-          "fr": "Core: CrowdSec lit les logs des apps sans Authelia (`crowdsec:` dans le manifest), par son propre socket proxy en lecture seule, et bannit qui devine leurs mots de passe (Jellyfin: 5 échecs)",
           "en": "Core: CrowdSec reads the logs of apps without Authelia (`crowdsec:` in the manifest), through its own read-only socket proxy, and bans password guessers (Jellyfin: 5 failures)"
         },
         {
-          "fr": "Catalogue: Seerr, les demandes de films et de séries, connexion par le compte Jellyfin ou Plex, derrière Authelia jusqu'à la fin de son assistant, CrowdSec sur ses connexions ratées",
           "en": "Catalog: Seerr, movie and show requests, login with the Jellyfin or Plex account, behind Authelia until its setup is done, CrowdSec on its failed logins"
         },
         {
-          "fr": "Moteur: réglages au format JSON (`a/b/c`), et dans un fichier que l'app crée elle-même au premier démarrage (`created_by_app`)",
           "en": "Engine: settings in JSON (`a/b/c`), and in a file the app creates itself on its first start (`created_by_app`)"
         },
         {
-          "fr": "Moteur: un healthcheck avec `wget`, pour les images sans `curl` (`health_tool`)",
           "en": "Engine: a healthcheck with `wget`, for images without `curl` (`health_tool`)"
         },
         {
-          "fr": "Catalogue: Wizarr, les invitations au serveur média, page d'invitation publique, derrière Authelia jusqu'à la création du compte admin",
           "en": "Catalog: Wizarr, media server invitations, public invitation page, behind Authelia until the admin account exists"
         },
         {
-          "fr": "Moteur: l'assistant de premier démarrage demandé à l'app elle-même (`setup: probe`), pour une app dont la base est en SQLite",
           "en": "Engine: the first-run setup asked to the app itself (`setup: probe`), for an app whose database is SQLite"
         },
         {
-          "fr": "Catalogue: Vaultwarden, le gestionnaire de mots de passe, inscriptions fermées, `/admin` derrière Authelia, CrowdSec sur les mots de passe et les codes ratés",
           "en": "Catalog: Vaultwarden, the password manager, sign-ups closed, `/admin` behind Authelia, CrowdSec on failed passwords and codes"
         },
         {
-          "fr": "Moteur: des chemins d'une app ouverte à Internet derrière Authelia (`authelia_paths`)",
           "en": "Engine: paths of an app open to the Internet behind Authelia (`authelia_paths`)"
         },
         {
-          "fr": "Catalogue: Plex, le serveur média, image officielle, `/data/media` en lecture seule, son adresse publique annoncée par Traefik, derrière Authelia jusqu'à ce qu'un compte Plex le réclame",
           "en": "Catalog: Plex, the media server, official image, `/data/media` read-only, its public address advertised through Traefik, behind Authelia until a Plex account claims it"
         },
         {
-          "fr": "Moteur: des espaces dans le chemin d'un fichier de l'app (`Application Support`)",
           "en": "Engine: spaces in the path of an app file (`Application Support`)"
         },
         {
-          "fr": "Catalogue: Tautulli, les statistiques et l'historique de Plex, derrière Authelia",
           "en": "Catalog: Tautulli, Plex statistics and history, behind Authelia"
         },
         {
-          "fr": "Catalogue: autobrr, les nouvelles sorties dès leur annonce sur les trackers, derrière Authelia",
           "en": "Catalog: autobrr, new releases as soon as trackers announce them, behind Authelia"
         },
         {
-          "fr": "Catalogue: Maintainerr, le ménage dans la bibliothèque selon des règles, derrière Authelia",
           "en": "Catalog: Maintainerr, rule-based library cleanup, behind Authelia"
         },
         {
-          "fr": "Catalogue: wg-easy, un VPN WireGuard vers le serveur, interface web derrière Authelia, port 51820 en UDP",
           "en": "Catalog: wg-easy, a WireGuard VPN to the server, web interface behind Authelia, port 51820 over UDP"
         },
         {
-          "fr": "Moteur: `cap_add` (`NET_ADMIN` seulement), `sysctls` (le transfert IPv4) et `kernel_modules` (`wireguard`, chargé par dotbox sur le serveur au lieu de donner `SYS_MODULE` au container)",
           "en": "Engine: `cap_add` (`NET_ADMIN` only), `sysctls` (IPv4 forwarding) and `kernel_modules` (`wireguard`, loaded by dotbox on the server instead of giving `SYS_MODULE` to the container)"
         }
       ],
       "changed": [
         {
-          "fr": "Moteur: une app dont les réglages changent est arrêtée avant que `dotbox` les écrive, puis redémarrée (qBittorrent réécrit son fichier en s'arrêtant)",
           "en": "Engine: an app whose settings change is stopped before `dotbox` writes them, then started again (qBittorrent rewrites its file when it stops)"
         },
         {
-          "fr": "CLI: `dotbox install` dit qu'il faut une version plus récente de Dot Box quand un manifest le demande, même s'il a des champs que le binaire ne connaît pas",
           "en": "CLI: `dotbox install` says a newer Dot Box is needed when a manifest asks for it, even if it has fields the binary does not know"
         }
       ],
       "fixed": [
         {
-          "fr": "Catalogue: `/opt/dotbox/catalog/` en 755 et ses fichiers en 644, quel que soit l'umask de celui qui lance `dotbox`",
           "en": "Catalog: `/opt/dotbox/catalog/` in 755 and its files in 644, whatever the umask of whoever runs `dotbox`"
         }
       ],
@@ -633,50 +508,39 @@
       "date": "2026-11-17",
       "tagged": true,
       "title": {
-        "fr": "Moteur, catalogue et CrowdSec",
         "en": "Engine, catalog and CrowdSec"
       },
       "new": [
         {
-          "fr": "CLI: `dotbox install <app>...` installe une ou plusieurs apps du catalogue dans `/opt/<app>`, derrière Traefik et Authelia, attend qu'elles soient prêtes et affiche leur adresse",
           "en": "CLI: `dotbox install <app>...` installs one or more catalog apps in `/opt/<app>`, behind Traefik and Authelia, waits until they are ready and shows their address"
         },
         {
-          "fr": "CLI: `dotbox remove <app>` arrête l'app et garde sa configuration pour une réinstallation, `--purge` efface `/opt/<app>` et l'image après une confirmation",
           "en": "CLI: `dotbox remove <app>` stops the app and keeps its configuration for a reinstall, `--purge` erases `/opt/<app>` and the image after a confirmation"
         },
         {
-          "fr": "Moteur: génère le `compose.yml` d'une app à partir de son manifest (image à une version fixée, réseau `dotbox`, aucun port web publié, `/data` au même chemin dans le container)",
           "en": "Engine: generates an app's `compose.yml` from its manifest (image at a pinned version, `dotbox` network, no web port published, `/data` at the same path in the container)"
         },
         {
-          "fr": "Moteur: prépare `/data/torrents` et `/data/media` pour l'utilisateur et vérifie qu'ils sont sur le même système de fichiers (hardlinks)",
           "en": "Engine: prepares `/data/torrents` and `/data/media` for the user and checks they are on the same filesystem (hardlinks)"
         },
         {
-          "fr": "Catalogue: Prowlarr, Radarr, Sonarr et qui",
           "en": "Catalog: Prowlarr, Radarr, Sonarr and qui"
         },
         {
-          "fr": "Catalogue: le core (Traefik, Authelia, CrowdSec et son bouncer) dans `catalog/core/`, une nouvelle version ne demande plus de nouveau `dotbox`",
           "en": "Catalog: the core (Traefik, Authelia, CrowdSec and its bouncer) in `catalog/core/`, a new version no longer needs a new `dotbox`"
         },
         {
-          "fr": "CLI: `dotbox init` lit le catalogue sur GitHub, vérifie chaque fichier et le range dans `/opt/dotbox/catalog/`, `--catalog <dossier>` pour les tests",
           "en": "CLI: `dotbox init` reads the catalog from GitHub, checks every file and stores it in `/opt/dotbox/catalog/`, `--catalog <dir>` for tests"
         },
         {
-          "fr": "CLI: `dotbox init` installe CrowdSec: il surveille SSH et Traefik, partage ses alertes avec la communauté, et son bouncer bloque les IP bannies au pare-feu (iptables, chaînes INPUT et DOCKER-USER)",
           "en": "CLI: `dotbox init` installs CrowdSec: it watches SSH and Traefik, shares its alerts with the community, and its bouncer blocks banned IPs in the firewall (iptables, INPUT and DOCKER-USER chains)"
         },
         {
-          "fr": "CLI: `dotbox init` pose une seule règle Authelia pour toutes les apps (`*.<domaine>`, double authentification)",
           "en": "CLI: `dotbox init` sets a single Authelia rule for every app (`*.<domain>`, two-factor)"
         }
       ],
       "changed": [
         {
-          "fr": "CLI: `dotbox init` a une étape de plus, Catalog (`[1/8]` quand il est lancé par `install.sh`), et l'étape CrowdSec, jusque-là « not available yet », installe CrowdSec",
           "en": "CLI: `dotbox init` has one more step, Catalog (`[1/8]` when run by `install.sh`), and the CrowdSec step, until now « not available yet », installs CrowdSec"
         }
       ],
@@ -688,42 +552,33 @@
       "date": "2026-11-16",
       "tagged": true,
       "title": {
-        "fr": "Installation plus lisible",
         "en": "Clearer install"
       },
       "new": [
         {
-          "fr": "CLI: `dotbox authelia verification` affiche le dernier code de vérification d'identité d'Authelia et l'heure où il expire",
           "en": "CLI: `dotbox authelia verification` shows the last Authelia identity verification code and when it expires"
         },
         {
-          "fr": "CLI: `dotbox init` affiche une ligne par étape, avec ce qu'elle fait et sa progression pendant qu'elle tourne, puis une carte de fin (compte, commandes Authelia, composants, post-installation)",
           "en": "CLI: `dotbox init` shows one line per step, with what it does and its progress while it runs, then an end card (account, Authelia commands, components, post-installation)"
         },
         {
-          "fr": "CLI: `dotbox init` garde tout le détail dans `/opt/dotbox/logs/init-<date>.log` (un fichier par lancement, lisible par root seul) et en affiche la fin en cas d'erreur, `--verbose` pour le voir en direct",
           "en": "CLI: `dotbox init` keeps every detail in `/opt/dotbox/logs/init-<date>.log` (one file per run, readable by root only) and shows its end on error, `--verbose` to see it live"
         },
         {
-          "fr": "CLI: `dotbox init` pose ses questions sous l'étape en cours, vérifie le domaine dès la réponse et demande le mot de passe Authelia (12 caractères ou plus, Entrée pour un mot de passe au hasard)",
           "en": "CLI: `dotbox init` asks its questions under the current step, checks the domain as soon as it is typed and asks for the Authelia password (12 characters or more, Enter for a random one)"
         }
       ],
       "changed": [
         {
-          "fr": "CLI: `dotbox user password` devient `dotbox authelia password`",
           "en": "CLI: `dotbox user password` becomes `dotbox authelia password`"
         },
         {
-          "fr": "Core: `install.sh` n'affiche qu'une ligne, `[1/7] Dot Box`, puis `dotbox init` continue de `[2/7]` à `[7/7]`",
           "en": "Core: `install.sh` prints a single line, `[1/7] Dot Box`, then `dotbox init` goes on from `[2/7]` to `[7/7]`"
         },
         {
-          "fr": "CLI: `dotbox init` n'ajoute plus l'utilisateur au groupe `docker`, Docker s'utilise avec `sudo`",
           "en": "CLI: `dotbox init` no longer adds the user to the `docker` group, Docker is used with `sudo`"
         },
         {
-          "fr": "CLI: le mot de passe Linux d'un utilisateur créé par `dotbox init` est demandé deux fois, masqué",
           "en": "CLI: the Linux password of a user created by `dotbox init` is asked twice, masked"
         }
       ],
@@ -735,36 +590,28 @@
       "date": "2026-11-16",
       "tagged": true,
       "title": {
-        "fr": "Premier binaire",
         "en": "First binary"
       },
       "new": [
         {
-          "fr": "Core: `install.sh` vérifie root et amd64, télécharge la dernière version de `dotbox` avec wget, vérifie son checksum SHA-256 et lance `dotbox init`, `--no-init` pour une migration",
           "en": "Core: `install.sh` checks root and amd64, downloads the latest `dotbox` with wget, checks its SHA-256 checksum and runs `dotbox init`, `--no-init` for a migration"
         },
         {
-          "fr": "CLI: `dotbox init` vérifie le système (Debian 12 ou 13, Ubuntu 24.04 ou 26.04, amd64), installe `sudo` s'il manque et prépare l'utilisateur qui fait tourner les apps (`--user`)",
           "en": "CLI: `dotbox init` checks the system (Debian 12 or 13, Ubuntu 24.04 or 26.04, amd64), installs `sudo` if missing and sets up the user that runs the apps (`--user`)"
         },
         {
-          "fr": "CLI: `dotbox init` installe Docker depuis le dépôt officiel (Debian ou Ubuntu), retire les paquets en conflit avec accord, logs `local`, `live-restore`, réseau `dotbox`, utilisateur dans le groupe `docker`",
           "en": "CLI: `dotbox init` installs Docker from the official repository (Debian or Ubuntu), removes conflicting packages with consent, `local` logs, `live-restore`, `dotbox` network, user in the `docker` group"
         },
         {
-          "fr": "CLI: `dotbox init` demande le domaine (`--domain`), vérifie que `*.<domaine>` pointe vers le serveur et que les ports 80 et 443 sont libres, avant de modifier quoi que ce soit, et garde ses réponses dans `/opt/dotbox/dotbox.yml`",
           "en": "CLI: `dotbox init` asks for the domain (`--domain`), checks that `*.<domain>` points to the server and that ports 80 and 443 are free, before changing anything, and keeps its answers in `/opt/dotbox/dotbox.yml`"
         },
         {
-          "fr": "CLI: `dotbox init` installe Traefik: certificats Let's Encrypt par sous-domaine en HTTP-01 (staging avec `--ca letsencrypt-staging`), redirection vers HTTPS, socket Docker en lecture seule à travers un socket proxy",
           "en": "CLI: `dotbox init` installs Traefik: Let's Encrypt certificates per subdomain through HTTP-01 (staging with `--ca letsencrypt-staging`), redirect to HTTPS, read-only Docker socket through a socket proxy"
         },
         {
-          "fr": "CLI: `dotbox init` installe Authelia sur `auth.<domaine>`: un compte au nom de l'utilisateur (mot de passe aléatoire affiché une fois, code à 6 chiffres ou passkey), tout refusé par défaut, tableau de bord de Traefik protégé, secrets dans `/opt/dotbox/secrets`, et un récapitulatif à la fin",
           "en": "CLI: `dotbox init` installs Authelia on `auth.<domain>`: one account named after the user (random password shown once, 6-digit code or passkey), everything denied by default, protected Traefik dashboard, secrets in `/opt/dotbox/secrets`, and a closing summary"
         },
         {
-          "fr": "CLI: `dotbox user password` relit le mot de passe web créé par `dotbox init` (root seulement)",
           "en": "CLI: `dotbox user password` shows the web password created by `dotbox init` (root only)"
         }
       ],

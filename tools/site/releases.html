@@ -169,15 +169,6 @@ code { font-family: var(--mono); font-size: .88em; color: var(--lit); background
   var DATA = JSON.parse(document.getElementById("data").textContent).releases;
 
   var STR = {
-    fr: {
-      lede: "Ce qui a changé dans Dot Box<i>●</i>de la plus récente à la plus ancienne.",
-      versions: "Versions", latest: "Dernière version", next: "Prochaine version",
-      nextV: "Sur main", nextD: "pas encore publiée",
-      planned: "Prévu", new: "Nouveau", changed: "Changé", fixed: "Corrigé", removed: "Retiré",
-      dl: "Télécharger ↗", diff: "Changements ↗",
-      empty: "Aucune version pour l'instant: la première arrivera avec le premier code de l'application.",
-      months: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
-    },
     en: {
       lede: "What changed in Dot Box<i>●</i>newest first.",
       versions: "Versions", latest: "Latest release", next: "Next release",
@@ -192,10 +183,10 @@ code { font-family: var(--mono); font-size: .88em; color: var(--lit); background
   // le site en anglais seulement, sans choix de langue (D103, D123)
   if (!STR[lang]) lang = "en";
   function t(k) { return STR[lang][k]; }
-  function tr(o) { return o && (o[lang] || o.fr) || ""; }
+  function tr(o) { return o && (o[lang]) || ""; }
   function date(s) {
     var p = s.split("-"), d = parseInt(p[2], 10), m = t("months")[parseInt(p[1], 10) - 1];
-    return lang === "fr" ? d + " " + m + " " + p[0] : m + " " + d + ", " + p[0];
+    return m + " " + d + ", " + p[0];
   }
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function inline(s) { return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>"); }

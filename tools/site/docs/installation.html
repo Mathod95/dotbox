@@ -1,72 +1,9 @@
 <!-- LEDE -->
-<p class="lede" data-l="fr">L'installation<i>●</i>du serveur vierge aux premières apps, en deux commandes.</p>
-<p class="lede" data-l="en">Installation<i>●</i>from a blank server to your first apps, in two commands.</p>
+<p class="lede">Installation<i>●</i>from a blank server to your first apps, in two commands.</p>
 
 <!-- CONTENT -->
-<article class="prose" data-l="fr">
-  <h2 id="fr-types">Un core, puis tes apps</h2>
-  <p>Dot Box s'installe en deux temps. D'abord le core, qui fait tourner tes apps, les rend accessibles et les protège. Ensuite les apps elles-mêmes, que tu choisis dans le catalogue (<code>dotbox list</code>, ou la page Apps).</p>
-  <div class="table-scroll"><table>
-    <thead><tr><th>Composant</th><th>Rôle</th><th>Installé par</th></tr></thead>
-    <tbody>
-      <tr><td>Dot Box</td><td>Le binaire qui installe et gère tout le reste, et son service, que la commande <code>dotbox</code> appelle sur le serveur (voir API). L'interface web sur <code>dotbox.example.com</code> est à venir.</td><td><code>install.sh</code></td></tr>
-      <tr><td>Docker</td><td>Les containers et le réseau <code>dotbox</code></td><td><code>dotbox init</code></td></tr>
-      <tr><td>Traefik</td><td>Sous-domaines et certificats</td><td><code>dotbox init</code></td></tr>
-      <tr><td>Authelia</td><td>Connexion unique</td><td><code>dotbox init</code></td></tr>
-      <tr><td>CrowdSec</td><td>Bloque les attaques sur SSH et sur les apps</td><td><code>dotbox init</code></td></tr>
-      <tr><td>Tes apps</td><td>Celles que tu choisis dans le catalogue</td><td><code>dotbox install &lt;app&gt;...</code></td></tr>
-    </tbody>
-  </table></div>
 
-  <h2 id="fr-step1">Étape 1: lancer le script d'installation</h2>
-  <p>Avant tout, <code>*.example.com</code> doit pointer vers le serveur (voir <a href="__DOC_PREREQUISITES__"__DOC_PREREQUISITES_TARGET__>Prerequisites</a>).</p>
-  <p>Lance-le en root (<code>su -</code>).</p>
-  <p>C'est la seule fois où tu te connectes en root. Ensuite, tu travailles avec ton utilisateur, et les commandes <code>dotbox</code> passent par son service, sans <code>sudo</code>: <code>init</code> met ton utilisateur dans le groupe <code>dotbox</code>, qui compte à ta prochaine connexion. Seules les commandes qui donneraient root à qui les lance demandent <code>sudo</code>: <code>init</code>, <code>upgrade</code>, <code>restore</code>, <code>authelia</code>, <code>exec</code>, <code>edit</code> et <code>add</code> (voir CLI).</p>
-  <pre><span class="p">$</span> su -
-<span class="p">#</span> wget -qO- https://github.com/Mathod95/dotbox/releases/latest/download/install.sh | bash</pre>
-  <h3 id="fr-installsh">Ce que fait install.sh</h3>
-  <ol>
-    <li><b>Vérifie qu'il tourne en root</b> et que la machine est en amd64.</li>
-    <li><b>Installe <code>dotbox</code></b>: télécharge la dernière version, vérifie son checksum SHA-256 et la place dans <code>/usr/local/bin</code>. Un checksum faux arrête l'installation.</li>
-    <li><b>Lance <code>dotbox init</code></b>, sauf avec <code>--no-init</code> (migration, voir <a href="__DOC_RESTORE__"__DOC_RESTORE_TARGET__>Restore &amp; Migration</a>). Ses autres options passent à <code>init</code>: <code>bash -s -- --domain example.com</code>.</li>
-  </ol>
-  <p>Le reste est le travail de <code>init</code>, à l'étape 2. Le script peut être relancé sans risque: il remet la dernière version de <code>dotbox</code> et relance <code>init</code>, qui ne refait que ce qui manque.</p>
-
-  <h2 id="fr-step2">Étape 2: répondre à dotbox init</h2>
-  <p><code>init</code> demande le domaine et ton utilisateur, celui qui fait tourner les apps (par défaut, le compte avec lequel tu t'es connecté avant <code>su -</code>), dans le terminal ou en options: <code>dotbox init --domain example.com --user admin</code>. Ensuite, il:</p>
-  <ol>
-    <li><b>Vérifie le serveur</b>, avant de modifier quoi que ce soit: le système (voir <a href="__DOC_PREREQUISITES__"__DOC_PREREQUISITES_TARGET__>Prerequisites</a>), <code>*.example.com</code> qui pointe vers le serveur, et les ports 80 et 443 libres. L'espace disque, c'est <code>dotbox doctor</code> qui le vérifie.</li>
-    <li><b>Lit le catalogue</b> sur GitHub, à un commit précis: les versions de Traefik, d'Authelia, de CrowdSec et des apps. Chaque fichier est vérifié, puis rangé dans <code>/opt/dotbox/catalog/</code>.</li>
-    <li><b>Installe <code>sudo</code></b> s'il manque <b>et prépare ton utilisateur</b>: le crée s'il n'existe pas, en demandant son mot de passe, et l'ajoute aux groupes <code>sudo</code> et <code>dotbox</code> (celui-ci pour les commandes <code>dotbox</code> sans <code>sudo</code>). Pas au groupe <code>docker</code>, qui équivaut à root: <code>sudo docker</code> suffit. Un utilisateur existant garde son mot de passe, son shell et ses clés SSH.</li>
-    <li><b>Installe Docker</b> s'il est absent, depuis le dépôt officiel de Docker. Si des paquets en conflit sont présents (<code>docker.io</code>, <code>podman-docker</code>...), il les liste et demande avant de les retirer. Les logs des containers tournent sur quelques fichiers, et les containers continuent de tourner quand Docker redémarre (<code>live-restore</code>). Crée le réseau <code>dotbox</code>.</li>
-    <li><b>Démarre Traefik, Authelia et CrowdSec</b>. Traefik obtient un certificat pour chaque sous-domaine. Authelia reçoit ton compte, au même nom que ton utilisateur, avec le mot de passe que tu choisis (12 caractères au moins), ou un mot de passe tiré au hasard si tu appuies sur Entrée. CrowdSec surveille SSH et Traefik, et bloque les IP bannies au pare-feu, avec son bouncer, et dans Traefik.</li>
-    <li><b>Démarre le service de Dot Box</b> (<code>dotbox.service</code>), que la commande <code>dotbox</code> appelle, <b>et programme la sauvegarde</b> quotidienne (04:00, dans <code>/backups</code>, voir Backup), avec la clé qui chiffre ses archives.</li>
-    <li><b>À venir</b>: l'interface web de Dot Box sur <code>dotbox.example.com</code>.</li>
-  </ol>
-  <p class="note"><b>Traefik ne tient pas les clés de Docker.</b> C'est le seul container exposé à Internet: il lit Docker à travers un socket proxy qui ne laisse passer que la liste des containers. S'il était compromis, il ne pourrait ni lancer ni arrêter de container.</p>
-  <p>À la fin, <code>init</code> affiche une carte: l'état du core, ton compte et son mot de passe web, affiché une seule fois, puis ce qu'il reste à faire. Root peut relire le mot de passe avec <code>sudo dotbox authelia password</code>. La première chose à faire: te connecter à Authelia et enregistrer ta double authentification (voir <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>).</p>
-  <p><code>init</code> ne met pas à jour le système et ne redémarre jamais le serveur: <code>dotbox doctor</code> (à venir) signalera les mises à jour en attente et quand un redémarrage est nécessaire (voir <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>).</p>
-  <p>Tes réponses sont gardées dans <code>/opt/dotbox/dotbox.yml</code>, et chaque app installée y ajoute son sous-domaine et son accès (et <code>stopped: true</code> quand tu l'arrêtes avec <code>dotbox stop</code>). Le fichier n'a pas de commentaires, à part sa première ligne: Dot Box peut le réécrire en entier. <code>ca</code> vaut <code>letsencrypt</code>, ou <code>letsencrypt-staging</code> pour des essais. Le dossier <code>/opt/dotbox</code> n'est lisible que par root: <code>dotbox config get</code> lit le fichier sans <code>sudo</code>, <code>dotbox config set</code> le change (voir CLI). Les secrets (clés d'Authelia, clés de CrowdSec, ton mot de passe Authelia gardé pour root) vont dans <code>/opt/dotbox/secrets/</code>.</p>
-  <pre># Dot Box: configuration du serveur (spec: Getting Started).
-domain: example.com
-ca: letsencrypt
-user: admin
-apps:
-  radarr:
-    subdomain: radarr
-    access: two_factor
-  jellyfin:
-    subdomain: jellyfin
-    access: app</pre>
-  <p>À venir dans ce fichier: les chemins (<code>paths</code>), la sauvegarde (<code>backup</code>) et les mises à jour (<code>update</code>).</p>
-  <p><code>sudo dotbox init</code> peut être relancé sans risque: il vérifie, complète ce qui manque et ne recrée rien qui existe déjà.</p>
-
-  <h2 id="fr-step3">Étape 3: installer tes apps</h2>
-  <pre><span class="p">$</span> dotbox install qbittorrent prowlarr radarr sonarr</pre>
-  <p>Sans <code>sudo</code>: la commande passe par le service de Dot Box. Chaque app arrive sur son sous-domaine, avec son certificat. <code>install</code> crée <code>/data/torrents</code> et <code>/data/media</code> pour ton utilisateur s'ils manquent, et vérifie qu'ils sont sur le même système de fichiers, sans quoi les hardlinks seraient impossibles. Relier les apps entre elles sera une commande à part, à venir.</p>
-</article>
-
-<article class="prose" data-l="en">
+<article class="prose">
   <h2 id="en-types">One core, then your apps</h2>
   <p>Dot Box installs in two stages. First the core, which runs your apps, makes them reachable and protects them. Then the apps themselves, which you pick from the catalog (<code>dotbox list</code>, or the Apps page).</p>
   <div class="table-scroll"><table>

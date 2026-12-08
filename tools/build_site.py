@@ -301,10 +301,10 @@ def doc(slug, urls, target, title):
     pn = []
     if i > 0:
         p = DOCS[i - 1]
-        pn.append('<a class="prev" href="__DOC_' + ukey(p["slug"]) + '__"__DOC_' + ukey(p["slug"]) + '_TARGET__><small><span data-l="fr">← Précédent</span><span data-l="en">← Previous</span> <kbd>p</kbd></small><b>' + p["name"] .replace("&", "&amp;") + "</b></a>")
+        pn.append('<a class="prev" href="__DOC_' + ukey(p["slug"]) + '__"__DOC_' + ukey(p["slug"]) + '_TARGET__><small>← Previous <kbd>p</kbd></small><b>' + p["name"] .replace("&", "&amp;") + "</b></a>")
     if i < len(DOCS) - 1:
         n = DOCS[i + 1]
-        pn.append('<a class="next" href="__DOC_' + ukey(n["slug"]) + '__"__DOC_' + ukey(n["slug"]) + '_TARGET__><small><kbd>n</kbd> <span data-l="fr">Suivant →</span><span data-l="en">Next →</span></small><b>' + n["name"] .replace("&", "&amp;") + "</b></a>")
+        pn.append('<a class="next" href="__DOC_' + ukey(n["slug"]) + '__"__DOC_' + ukey(n["slug"]) + '_TARGET__><small><kbd>n</kbd> Next →</small><b>' + n["name"] .replace("&", "&amp;") + "</b></a>")
     page = (DOCS_LAYOUT.read_text(encoding="utf-8")
             .replace("__TITLE__", title.replace("&", "&amp;"))
             .replace("__H1__", page_def["name"].replace("&", "&amp;"))
@@ -368,7 +368,7 @@ class _Text(html.parser.HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        hide = (a.get("data-l") == "fr" or "prop-old" in (a.get("class") or "").split()
+        hide = ("prop-old" in (a.get("class") or "").split()
                 or tag in ("script", "style", "canvas", "svg"))
         if tag in ("h2", "h3") and a.get("id") and not self.hidden() and not hide:
             self.chunks.append([a["id"], "", []])
@@ -426,7 +426,7 @@ def search_index():
             for m in re.finditer(r'\{ name: "([^"]+)", h: \[', src):
                 h = re.compile(r'"(?:[^"\\]|\\.)*", "(?:[^"\\]|\\.)*", ').match(src, m.end())
                 summary = _js_str(src, h.end())[0] if h else ""
-                dm = re.compile(r'd: \{ (?:fr: "(?:[^"\\]|\\.)*", )?en: ').search(src, m.end())
+                dm = re.compile(r'd: \{ en: ').search(src, m.end())
                 desc = _js_str(src, dm.end())[0] if dm and dm.start() - m.end() < 4000 else ""
                 entries.append(["CLI", "dotbox " + m.group(1), url + "#cmd-" + m.group(1).replace(" ", "-"),
                                 _clean(summary + ". " + desc.replace("`", ""))])

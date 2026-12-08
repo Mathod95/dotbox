@@ -1,58 +1,9 @@
 <!-- LEDE -->
-<p class="lede" data-l="fr">Accéder aux apps<i>●</i>une adresse par app, protégée par Authelia ou par sa propre connexion.</p>
-<p class="lede" data-l="en">Accessing apps<i>●</i>one address per app, protected by Authelia or by its own login.</p>
+<p class="lede">Accessing apps<i>●</i>one address per app, protected by Authelia or by its own login.</p>
 
 <!-- CONTENT -->
-<article class="prose" data-l="fr">
-  <h2 id="fr-urls">Les adresses</h2>
-  <p>Chaque app répond sur <code>https://&lt;sous-domaine&gt;.example.com</code>. La colonne Connexion dit qui contrôle l'accès.</p>
-  <div class="table-scroll"><table>
-    <thead><tr><th>App</th><th>Adresse</th><th>Connexion</th></tr></thead>
-    <tbody>
-      <tr><td>Dot Box</td><td><code>dotbox.example.com</code></td><td>Authelia, double authentification</td></tr>
-      <tr><td>Traefik</td><td><code>traefik.example.com</code></td><td>Authelia, double authentification</td></tr>
-      <tr><td>Authelia</td><td><code>auth.example.com</code></td><td>Le portail de connexion</td></tr>
-      <tr><td>Jellyfin, Plex</td><td><code>jellyfin.example.com</code>, <code>plex.example.com</code></td><td>Le compte du serveur média</td></tr>
-      <tr><td>Seerr</td><td><code>seerr.example.com</code></td><td>Compte Jellyfin ou Plex</td></tr>
-      <tr><td>Wizarr</td><td><code>wizarr.example.com</code></td><td>Public, par lien d'invitation</td></tr>
-      <tr><td>Vaultwarden</td><td><code>vault.example.com</code></td><td>Compte Vaultwarden</td></tr>
-      <tr><td>Radarr, Sonarr, Prowlarr</td><td><code>radarr.example.com</code>...</td><td>Authelia</td></tr>
-      <tr><td>qBittorrent, qui</td><td><code>qbittorrent.example.com</code>, <code>qui.example.com</code></td><td>Authelia</td></tr>
-      <tr><td>Tautulli, Jellystat, Tracearr</td><td><code>tautulli.example.com</code>...</td><td>Authelia</td></tr>
-      <tr><td>Uptime Kuma</td><td><code>status.example.com</code></td><td>Authelia, la page de statut reste publique</td></tr>
-      <tr><td>Portainer</td><td><code>portainer.example.com</code></td><td>Authelia, double authentification</td></tr>
-      <tr><td>code-server</td><td><code>code.example.com</code></td><td>Authelia, double authentification</td></tr>
-      <tr><td>WireGuard</td><td><code>vpn.example.com</code>, port UDP 51820</td><td>Clé WireGuard</td></tr>
-    </tbody>
-  </table></div>
 
-  <h2 id="fr-why">Les quatre niveaux d'accès</h2>
-  <ul>
-    <li><b>two_factor</b>: Authelia avec mot de passe, puis code à 6 chiffres ou passkey, pour tout ce qui donne la main sur le serveur (Dot Box, Traefik, Portainer, code-server).</li>
-    <li><b>one_factor</b>: Authelia avec mot de passe, pour les apps sans vraie connexion (Radarr, Sonarr, qBittorrent...).</li>
-    <li><b>app</b>: l'app garde sa propre connexion. C'est le cas de Jellyfin, Plex et Vaultwarden, car leurs apps TV et mobiles ne savent pas passer par le portail d'Authelia.</li>
-    <li><b>public</b>: aucune connexion, réservé aux pages faites pour être vues de tous (page de statut, invitations).</li>
-  </ul>
-  <p>Chaque manifest déclare son niveau par défaut. Tu peux le changer app par app.</p>
-
-  <h2 id="fr-change">Changer un sous-domaine ou un accès</h2>
-  <pre><span class="c"># /opt/dotbox/dotbox.yml</span>
-apps:
-  radarr:
-    subdomain: films
-    access: two_factor</pre>
-  <pre><span class="p">$</span> dotbox sync</pre>
-  <p><code>sync</code> régénère les labels Traefik et les règles d'Authelia. L'ancienne adresse cesse de répondre.</p>
-
-  <h2 id="fr-trouble">Si une adresse ne répond pas</h2>
-  <ul>
-    <li><b><code>dotbox doctor</code></b>: le DNS pointe-t-il vers le serveur, le certificat est-il valide ?</li>
-    <li><b><code>dotbox status</code></b>: l'app est-elle <i><b>Running</b></i> ?</li>
-    <li><b><code>dotbox logs traefik</code></b>: Traefik voit-il la route de l'app ?</li>
-  </ul>
-</article>
-
-<article class="prose" data-l="en">
+<article class="prose">
   <h2 id="en-urls">Addresses</h2>
   <p>Each app answers on <code>https://&lt;subdomain&gt;.example.com</code>. The Login column says who controls access.</p>
   <div class="table-scroll"><table>

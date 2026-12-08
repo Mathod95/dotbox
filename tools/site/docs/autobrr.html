@@ -1,50 +1,9 @@
 <!-- LEDE -->
-<p class="lede" data-l="fr">autobrr<i>●</i>attrape les nouvelles sorties dès leur annonce sur les trackers, et les envoie à qBittorrent, Radarr ou Sonarr.</p>
-<p class="lede" data-l="en">autobrr<i>●</i>grabs new releases as soon as trackers announce them, and sends them to qBittorrent, Radarr or Sonarr.</p>
+<p class="lede">autobrr<i>●</i>grabs new releases as soon as trackers announce them, and sends them to qBittorrent, Radarr or Sonarr.</p>
 
 <!-- CONTENT -->
-<article class="prose" data-l="fr">
-  <p class="app-links"><a href="https://github.com/autobrr/autobrr" target="_blank" rel="noopener">Code source ↗</a> <a href="https://autobrr.com" target="_blank" rel="noopener">Doc ↗</a> <a href="https://github.com/autobrr/autobrr/pkgs/container/autobrr" target="_blank" rel="noopener">Image officielle ↗</a></p>
-  <div class="table-scroll"><table>
-    <tbody>
-      <tr><td>Adresse</td><td><code>https://autobrr.example.com</code></td></tr>
-      <tr><td>Accès</td><td>two_factor (Authelia: mot de passe, puis code à 6 chiffres), puis le compte d'autobrr.</td></tr>
-      <tr><td>Image</td><td><code>__IMAGE_autobrr__</code></td></tr>
-      <tr><td>Installer</td><td><code>dotbox install autobrr</code></td></tr>
-    </tbody>
-  </table></div>
 
-  <h2 id="fr-what">Ce que fait autobrr</h2>
-  <ul>
-    <li>Il écoute les canaux d'annonce des trackers (IRC, RSS), là où une sortie apparaît en premier.</li>
-    <li>Des filtres choisissent ce qui t'intéresse: titre, qualité, taille, groupe.</li>
-    <li>Il envoie la sortie à qBittorrent, ou à Radarr et Sonarr, qui la vérifient avant de la prendre.</li>
-  </ul>
-
-  <h2 id="fr-install">Ce que fait l'installation</h2>
-  <ul>
-    <li>Elle crée les dossiers de <code>/opt/autobrr</code> à ton utilisateur.</li>
-    <li>Elle écrit <code>/opt/autobrr/compose.yml</code>, démarre autobrr derrière Authelia et attend qu'il réponde.</li>
-  </ul>
-
-  <h2 id="fr-files">Où sont les fichiers</h2>
-  <div class="table-scroll"><table>
-    <thead><tr><th>Sur le serveur</th><th>Dans le container</th><th>Ce que c'est</th></tr></thead>
-    <tbody>
-      <tr><td><code>/opt/autobrr/compose.yml</code></td><td></td><td>Généré par <code>dotbox</code>, réécrit à chaque install: ne pas le modifier.</td></tr>
-      <tr><td><code>/opt/autobrr/compose.override.yml</code></td><td></td><td>Le tien, facultatif: tes changements au compose, jamais touchés par <code>dotbox</code>.</td></tr>
-      <tr><td><code>/opt/autobrr/config/</code></td><td><code>/config/</code></td><td>Ses réglages (<code>config.toml</code>), sa base et ses logs.</td></tr>
-    </tbody>
-  </table></div>
-
-  <h2 id="fr-settings">Ce que Dot Box règle</h2>
-  <p>Dans le compose: <code>user</code> à ton utilisateur (l'image tourne en root sans lui), un healthcheck sur <code>/api/healthz/liveness</code>, aucun port publié, <code>no-new-privileges</code> et un redémarrage automatique.</p>
-
-  <h2 id="fr-next">Après l'installation</h2>
-  <p>Ouvre son adresse: Authelia, puis autobrr te demande de créer son compte. Comme pour <a href="__DOC_QUI__"__DOC_QUI_TARGET__>qui</a>, ce second compte reste: personne d'autre que toi n'atteint cette page. Pour joindre les autres apps, utilise leur nom de container: <code>http://qbittorrent:8080</code>, <code>http://radarr:7878</code>.</p>
-</article>
-
-<article class="prose" data-l="en">
+<article class="prose">
   <p class="app-links"><a href="https://github.com/autobrr/autobrr" target="_blank" rel="noopener">Source code ↗</a> <a href="https://autobrr.com" target="_blank" rel="noopener">Docs ↗</a> <a href="https://github.com/autobrr/autobrr/pkgs/container/autobrr" target="_blank" rel="noopener">Official image ↗</a></p>
   <div class="table-scroll"><table>
     <tbody>

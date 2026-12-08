@@ -33,7 +33,6 @@ html::-webkit-scrollbar { width: 10px; }
 html::-webkit-scrollbar-track { background: var(--bg); }
 html::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 999px; border: 3px solid var(--bg); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-html[lang="fr"] [data-l="en"], html[lang="en"] [data-l="fr"] { display: none !important; }
 body {
   margin: 0; background: var(--bg); color: var(--lit);
   font-family: var(--brand); font-size: 16px; line-height: 1.55;
@@ -266,7 +265,6 @@ __PN__
   var listeners = [];
   var lang = "en";
   // le site en anglais seulement, sans choix de langue (D103, D123)
-  if (lang !== "fr" && lang !== "en") lang = "en";
   window.DotBox = {
     get lang() { return lang; },
     onLang: function (fn) { listeners.push(fn); }
