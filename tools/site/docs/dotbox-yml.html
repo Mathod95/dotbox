@@ -115,30 +115,8 @@ trusted_networks:
   <p>Passwords and keys never go in <code>dotbox.yml</code>. They live in <code>/opt/dotbox/secrets/</code>, readable by root only: the keys of Authelia and CrowdSec, your Authelia password kept for root, the backup key (<code>backup.key</code>), the SSH key of SFTP destinations, and <code>rclone.conf</code>. The whole <code>/opt/dotbox</code> folder is readable by root only: <code>dotbox config get</code> reads the settings without <code>sudo</code>, through the Dot Box service.</p>
 </article>
 <article class="prose">
-  <div class="prop-old" data-prop="294" data-date="2026-12-01">
-  <h2 id="later">Coming later</h2>
-  <p>These settings are planned but not coded yet: <code>dotbox config set</code> refuses them for now.</p>
-  <div class="table-scroll"><table>
-    <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
-    <tbody>
-      <tr><td><code>update.schedule</code></td><td><code>off</code></td><td>When apps update on their own, like <code>sunday 05:00</code>. Each app is backed up just before (see <a href="__DOC_UPDATE__"__DOC_UPDATE_TARGET__>Update</a>).</td><td><code>config set</code>, then <code>sync</code>.</td></tr>
-      <tr><td><code>update.apps</code></td><td>none</td><td>The apps concerned: a list (<code>[radarr, sonarr]</code>), or <code>all</code>.</td><td>By hand, then <code>sync</code>.</td></tr>
-    </tbody>
-  </table></div>
-  </div>
 </article>
 <article class="prose">
-  <div class="prop-old" data-prop="225" data-date="2026-11-30">
-  <h3 id="later-ssh">SSH, coming later</h3>
-  <div class="table-scroll"><table>
-    <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
-    <tbody>
-      <tr><td><code>ssh.hardened</code></td><td><code>false</code></td><td>The SSH hardening Dot Box brings: keys only, no root login, and the rest (see <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>). Refused while your user has no SSH key.</td><td><code>sudo dotbox config set</code>, then <code>sync</code>, confirmed with <code>sudo dotbox ssh confirm</code> from a new SSH connection within 5 minutes. Not from the web interface.</td></tr>
-      <tr><td><code>ssh.forwarding</code></td><td><code>true</code></td><td>With <code>ssh.hardened</code>, <code>false</code> also closes the tunnels (<code>ssh -L</code>).</td><td><code>sudo dotbox config set</code>, then <code>sync</code>.</td></tr>
-    </tbody>
-  </table></div>
-  </div>
-  <div class="prop-new" data-prop="225" data-date="2026-11-30">
   <h2 id="ssh">SSH</h2>
   <div class="table-scroll"><table>
     <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
@@ -147,7 +125,7 @@ trusted_networks:
       <tr><td><code>ssh.forwarding</code></td><td><code>true</code></td><td>With <code>ssh.hardened</code>, <code>false</code> also closes the tunnels (<code>ssh -L</code>).</td><td>The same.</td></tr>
     </tbody>
   </table></div>
-  </div>
+
 </article>
 <article class="prose">
   <h2 id="trusted">Trusted networks</h2>
