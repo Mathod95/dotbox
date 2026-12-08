@@ -1698,10 +1698,11 @@
       "stage": "site",
       "domain": "site",
       "status": "planned",
-      "fr": "Site: une relecture en profondeur de la doc contre le code, une fois toutes les propositions traitées: chaque comportement codé décrit, rien de décrit qui ne soit codé",
-      "en": "Website: an in-depth review of the documentation against the code, once every proposal is settled: each coded behavior described, nothing described that is not coded",
+      "fr": "Site: une relecture en profondeur de la doc contre le code, une fois toutes les propositions traitées et ce qui manque codé: chaque comportement codé décrit, rien de décrit qui ne soit codé, toutes les features listées proprement, chaque commande vérifiée, une catégorie du Journal par session de Claude",
+      "en": "Website: an in-depth review of the documentation against the code, once every proposal is settled and what is missing is coded: each coded behavior described, nothing described that is not coded, every feature listed properly, each command checked",
       "journal": [
-        "D267"
+        "D267",
+        "D296"
       ]
     },
     {
