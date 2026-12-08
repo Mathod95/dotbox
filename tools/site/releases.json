@@ -10,6 +10,7 @@
         { "en": "CLI: at the end of `dotbox init`, a question proposes to trust the address of your SSH connection (`trusted_networks`), the address editable then the policy, No by default" }
       ],
       "changed": [
+        { "en": "CLI: the question of `dotbox install wg-easy` calls your VPN device a WireGuard configuration, no longer a certificate" },
         { "en": "CLI: `sudo dotbox restart` also restarts a container of the core (`traefik`, `authelia`, `crowdsec`...), without the Dotbox service, and waits until it is healthy. `start` and `stop` still refuse the core and give the command. The API refuses all three on the core (403)" }
       ],
       "fixed": [],

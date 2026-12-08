@@ -23,22 +23,13 @@
   <p><code>dotbox init</code> adds your user to the <code>dotbox</code> group. It is not the <code>docker</code> group: it only grants Dot Box's actions, on catalog apps. Running an arbitrary container, mounting a server folder or reading a secret stays root only.</p>
 
   <h2 id="en-security">What protects it</h2>
-  <div class="prop-old" data-prop="253" data-date="2026-11-30">
-  <ul>
-    <li>The service never listens on a public address. On the web side, it listens on the server's address in the <code>dotbox</code> network, which only Traefik should reach.</li>
-    <li>Traefik adds a secret header to each request, drawn by <code>dotbox init</code> and kept in <code>/opt/dotbox/secrets/</code>. The service refuses any web request without it: an app on the <code>dotbox</code> network cannot call it by posing as Traefik.</li>
-    <li>The service only trusts the name sent by Authelia (<code>Remote-User</code>, <code>Remote-Groups</code>) along with that header.</li>
-    <li>Actions only root can do go through <code>sudo</code>, without the service: <code>dotbox init</code>, <code>dotbox upgrade</code>, <code>dotbox restore</code>, <code>dotbox authelia</code>, <code>dotbox exec</code>, <code>dotbox edit</code>, <code>dotbox add</code> and <code>--local</code>. These are the ones that would give root to whoever runs them: a command in a container, a compose or an archive that can mount any folder of the server.</li>
-  </ul>
-  </div>
-  <div class="prop-new" data-prop="253" data-date="2026-11-30">
   <ul>
     <li>The service never listens on a public address. On the web side, it listens on the server's address in the <code>dotbox</code> network, which only Traefik should reach.</li>
     <li>Traefik adds a secret header to each request, drawn by <code>dotbox init</code> and kept in <code>/opt/dotbox/secrets/</code>. The service refuses any web request without it: an app on the <code>dotbox</code> network cannot call it by posing as Traefik.</li>
     <li>The service only trusts the name sent by Authelia (<code>Remote-User</code>, <code>Remote-Groups</code>) along with that header.</li>
     <li>Actions only root can do go through <code>sudo</code>, without the service: <code>dotbox init</code>, <code>dotbox upgrade</code>, <code>dotbox restore</code>, <code>dotbox authelia</code>, <code>dotbox exec</code>, <code>dotbox edit</code>, <code>dotbox add</code>, <code>dotbox uninstall</code>, <code>dotbox restart</code> of a core container (<code>traefik</code>, <code>authelia</code>...), <code>dotbox trust</code>, <code>dotbox ssh confirm</code>, <code>dotbox config set ssh.*</code> and <code>--local</code>. They could give root to whoever runs them (a command in a container, a compose or an archive that can mount any folder of the server), or change how people get in.</li>
   </ul>
-  </div>
+
 
   <h2 id="en-routes">Routes</h2>
   <p>JSON over HTTP, under <code>/api/v1</code>. A change that breaks clients will go through <code>/api/v2</code>.</p>
@@ -57,7 +48,7 @@
       <tr><td><code>GET /api/v1/catalog?search=</code></td><td>The catalog, with the installed apps</td><td><code>dotbox list</code></td></tr>
       <tr><td><code>GET /api/v1/catalog/source</code></td><td>The stored catalog: its commit, its date, and when it was read on GitHub (<code>fetched</code>, and <code>fetched_at</code> in seconds since 1970)</td><td><code>dotbox diff</code>, <code>dotbox sync</code></td></tr>
       <tr><td><code>GET /api/v1/apps/{app}</code></td><td>What is known about an app: image, state, address, access, folders, ports</td><td><code>dotbox info</code></td></tr>
-      <tr><td><code>POST /api/v1/apps/{app}/start</code>, <code>/stop</code>, <code>/restart</code></td><td><span class="prop-old" data-prop="365" data-date="2026-12-08">Starts, stops or restarts an app. Returns a job</span><span class="prop-new" data-prop="365" data-date="2026-12-08">Starts, stops or restarts an app. Returns a job. <ins>A container of the core (<code>traefik</code>, <code>authelia</code>...) gets <code>403</code>: it restarts with <code>sudo dotbox restart</code> only</ins></span></td><td><code>dotbox start</code>, <code>stop</code>, <code>restart</code></td></tr>
+      <tr><td><code>POST /api/v1/apps/{app}/start</code>, <code>/stop</code>, <code>/restart</code></td><td>Starts, stops or restarts an app. Returns a job. A container of the core (<code>traefik</code>, <code>authelia</code>...) gets <code>403</code>: it restarts with <code>sudo dotbox restart</code> only</td><td><code>dotbox start</code>, <code>stop</code>, <code>restart</code></td></tr>
       <tr><td><code>GET /api/v1/apps/{app}/logs?tail=&amp;follow=</code></td><td>The logs of an app or a core container, streamed</td><td><code>dotbox logs</code></td></tr>
       <tr><td><code>POST /api/v1/update</code></td><td>Reads the catalog on GitHub again, then updates the apps asked for, <code>{"apps": [...], "all": true, "rollback": false}</code>. <code>{"auto": true}</code> alone runs the automatic update: the apps of <code>update.apps</code>, each backed up first. Returns a job</td><td><code>dotbox update</code></td></tr>
       <tr><td><code>GET /api/v1/diff</code></td><td>The plan: the gap between what is wanted and what runs, one line per gap. Each says what <code>dotbox sync</code> will do with it (<code>sync</code>, empty if it leaves it, a version for example) and whether it is an app stopped with <code>dotbox stop</code> (<code>info</code>), which is not a gap. <code>?targets=ssh,radarr</code> returns the plan of <code>dotbox sync ssh radarr</code>: the gaps of other targets stay in it with an empty <code>sync</code>. Answers <code>400</code> for an unknown target</td><td><code>dotbox diff</code></td></tr>

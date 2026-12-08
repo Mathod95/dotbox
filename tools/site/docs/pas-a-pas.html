@@ -1,107 +1,107 @@
 <!-- LEDE -->
-<p class="lede">Pas à pas<i>●</i>installer Dot Box sur un serveur neuf, de zéro.</p>
+<p class="lede">Step by step<i>●</i>installing DOTBOX on a new server, from scratch.</p>
 
 <!-- CONTENT -->
 <article class="prose">
-  <p class="note"><b>Page de travail.</b> Le point de départ: un serveur propre, sans rien dessus. Mathod95 fait chaque étape lui-même, Claude lui dit quoi faire (<a href="__DOC_JOURNAL__#d211"__DOC_JOURNAL_TARGET__>Journal, D211</a>). La page servira plus tard de guide, dans une section à elle (<a href="__DOC_JOURNAL__#d213"__DOC_JOURNAL_TARGET__>D213</a>).</p>
+  <p class="note"><b>Work page.</b> The starting point: a clean server, with nothing on it. Mathod95 does each step himself, Claude tells him what to do (<a href="__DOC_JOURNAL__#d211"__DOC_JOURNAL_TARGET__>Journal, D211</a>). Later, the page will become a guide, in a section of its own (<a href="__DOC_JOURNAL__#d213"__DOC_JOURNAL_TARGET__>D213</a>).</p>
 
-  <h2 id="installer">Installer Dot Box</h2>
-  <p>En root, la commande de la page <a href="__DOC_INSTALLATION__"__DOC_INSTALLATION_TARGET__>Installation</a>, puis répondre aux questions de <code>dotbox init</code>.</p>
+  <h2 id="installer">Install DOTBOX</h2>
+  <p>As root, the command of the <a href="__DOC_INSTALLATION__"__DOC_INSTALLATION_TARGET__>Installation</a> page, then answer the questions of <code>dotbox init</code>.</p>
 <pre><span class="p">#</span> wget -qO- https://github.com/Mathod95/dotbox/releases/latest/download/install.sh | bash</pre>
-  <p>Pour les essais, avec les certificats de staging de Let's Encrypt: chaque réinstallation redemande les mêmes certificats, et Let's Encrypt limite le nombre de certificats identiques par semaine. Les navigateurs ne font pas confiance aux certificats de staging: un avertissement s'affiche, c'est normal.</p>
+  <p>For tests, with the staging certificates of Let's Encrypt: each reinstall asks for the same certificates again, and Let's Encrypt limits the number of identical certificates per week. Browsers do not trust staging certificates: a warning shows, that is normal.</p>
 <pre><span class="p">#</span> wget -qO- https://github.com/Mathod95/dotbox/releases/latest/download/install.sh | bash -s -- --ca letsencrypt-staging</pre>
 
-  <h2 id="enregistrement">L'enregistrement</h2>
-  <p>L'installation en staging, enregistrée avec asciinema le 4 décembre 2026 (<a href="__DOC_JOURNAL__#q128"__DOC_JOURNAL_TARGET__>Journal, Q128</a>). Les fichiers contiennent le vrai domaine et l'adresse du serveur: ils ne vivent que sur le PC, hors du repo (<code>tools/site/private-casts/</code>, ignoré par Git), et seulement dans le site local.</p>
+  <h2 id="enregistrement">The recording</h2>
+  <p>The install with staging certificates, recorded with asciinema on December 4, 2026 (<a href="__DOC_JOURNAL__#q128"__DOC_JOURNAL_TARGET__>Journal, Q128</a>). The files hold the real domain and the server's address: they live on the PC only, outside the repo (<code>tools/site/private-casts/</code>, ignored by Git), and only in the local site.</p>
 
-  <h3 id="enregistrement-brut">Brut</h3>
-  <p>Tel quel, dans un terminal de 140 colonnes: la connexion <code>ssh</code>, <code>su -</code>, puis <code>dotbox init --ca letsencrypt-staging</code> avec le binaire corrigé posé à la main. <code>DOTBOX_INSTALLER=1</code>, mis dans le <code>.bashrc</code> de root le temps de l'enregistrement, fait numéroter les étapes comme après <code>install.sh</code>. Après la carte, l'étape 1 de la post-installation: <code>exit</code>, puis <code>exec su - mathod</code>, et le MOTD s'affiche tout seul (D224), sans se reconnecter.</p>
-  <div class="pap-cast" data-cast="install-raw.cast"><p class="pap-cast-none">Pas d'enregistrement sur ce PC.</p></div>
+  <h3 id="enregistrement-brut">Raw</h3>
+  <p>As it was, in a 140-column terminal: the <code>ssh</code> connection, <code>su -</code>, then <code>dotbox init --ca letsencrypt-staging</code> with the fixed binary put there by hand. <code>DOTBOX_INSTALLER=1</code>, set in root's <code>.bashrc</code> for the recording, numbers the steps as after <code>install.sh</code>. After the card, step 1 of the post-installation: <code>exit</code>, then <code>exec su - mathod</code>, and the MOTD shows on its own (D224), without logging in again.</p>
+  <div class="pap-cast" data-cast="install-raw.cast"><p class="pap-cast-none">No recording on this PC.</p></div>
 
-  <h3 id="enregistrement-modifie">Modifié</h3>
+  <h3 id="enregistrement-modifie">Edited</h3>
   <div class="prop-old" data-prop="305" data-date="2026-12-04">
-  <p>Retouché à la main: <code>ssh dotbox-test</code> devient <code>ssh mathod@dotbox.io</code>, la commande <code>dotbox init</code> devient celle d'<code>install.sh</code> avec sa ligne <code>[1/9] DOTBOX</code>, le domaine devient <code>dotbox.io</code> et les adresses IP des adresses d'exemple (les colonnes gardées alignées). Le nom d'utilisateur reste <code>mathod</code>. « DOTBOX » devient « Dotbox », comme le binaire l'affiche depuis D223. Les attentes animées (Docker, Traefik, CrowdSec) sont accélérées, deux secondes au plus chacune: 54 s au lieu de 189, les durées affichées restent les vraies. La fin s'arrête sur le MOTD, sans la déconnexion. Le reste est la vraie sortie. À refaire au propre par <code>install.sh</code>, sans retouche de la commande ni de la ligne [1/9], une fois la correction de D218 publiée dans une version.</p>
-  <div class="pap-cast" data-cast="install-clean.cast"><p class="pap-cast-none">Pas d'enregistrement sur ce PC.</p></div>
+  <p>Touched up by hand: <code>ssh dotbox-test</code> becomes <code>ssh mathod@dotbox.io</code>, the <code>dotbox init</code> command becomes the one of <code>install.sh</code> with its <code>[1/9] DOTBOX</code> line, the domain becomes <code>dotbox.io</code> and the IP addresses become example addresses (the columns kept aligned). The user name stays <code>mathod</code>. « DOTBOX » becomes « Dotbox », as the binary shows it since D223. The animated waits (Docker, Traefik, CrowdSec) are sped up, two seconds at most each: 54 s instead of 189, the durations shown stay the real ones. The end stops on the MOTD, without the logout. The rest is the real output. To be done again cleanly through <code>install.sh</code>, without touching up the command or the [1/9] line, once the fix of D218 is out in a release.</p>
+  <div class="pap-cast" data-cast="install-clean.cast"><p class="pap-cast-none">No recording on this PC.</p></div>
   </div>
 
-  <h2 id="authelia">Configurer Authelia</h2>
-  <p>L'étape 2 de la post-installation: se connecter à Authelia et enregistrer l'application de code (6 chiffres). Faite par Claude avec Playwright, le 4 décembre 2026, sur l'installation en staging (<a href="__DOC_JOURNAL__#d226"__DOC_JOURNAL_TARGET__>Journal, D226</a>). Le seul texte où Authelia montre le domaine, le nom de l'application de code, est remplacé par <code>dotbox.io</code> dans la page avant chaque image: la vidéo et les captures n'en montrent pas d'autre. Le QR code contient encore le vrai domaine et la clé, encodés: les fichiers ne vivent que sur le PC, comme les enregistrements. Le serveur de test sera reformaté.</p>
-  <h3 id="authelia-video">La vidéo</h3>
+  <h2 id="authelia">Set up Authelia</h2>
+  <p>Step 2 of the post-installation: log in to Authelia and register the code app (6 digits). Done by Claude with Playwright, on December 4, 2026, on the staging install (<a href="__DOC_JOURNAL__#d226"__DOC_JOURNAL_TARGET__>Journal, D226</a>). The only text where Authelia shows the domain, the name of the code app, is replaced by <code>dotbox.io</code> in the page before each image: the video and the screenshots show no other. The QR code still holds the real domain and the key, encoded: the files live on the PC only, like the recordings. The test server will be wiped.</p>
+  <h3 id="authelia-video">The video</h3>
   <video class="pap-video" src="authelia/authelia.webm" controls preload="metadata" onerror="this.hidden=true"></video>
-  <h3 id="authelia-etapes">Étape par étape</h3>
+  <h3 id="authelia-etapes">Step by step</h3>
   <div class="pap-shots">
-    <figure class="pap-shot"><img src="authelia/01-connexion.png" alt="Étape 1" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>1.</b> Ouvrir <code>https://auth.dotbox.io</code>, la page de connexion d'Authelia.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/02-connexion-remplie.png" alt="Étape 2" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>2.</b> Entrer l'utilisateur et le mot de passe d'Authelia choisi à l'installation (<code>sudo dotbox authelia password</code> le relit), puis <b>Sign in</b>.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/03-deuxieme-facteur.png" alt="Étape 3" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>3.</b> Authelia demande un deuxième facteur, pas encore enregistré: <b>Register device</b>.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/04-reglages.png" alt="Étape 4" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>4.</b> Les réglages de l'utilisateur: <b>Add</b> sous One-Time Password.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/05-verification-identite.png" alt="Étape 5" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>5.</b> Authelia vérifie d'abord l'identité: il « envoie » un code à usage unique. Dotbox n'envoie pas d'e-mail, le code se lit sur le serveur.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/06-verification-remplie.png" alt="Étape 6" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>6.</b> Le code donné par <code>sudo dotbox authelia verification</code>, puis <b>Verify</b>.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/07-code-depart.png" alt="Étape 7" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>7.</b> L'enregistrement de l'application de code, en trois étapes. Les réglages par défaut conviennent: <b>Next</b>.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/08-qr-code.png" alt="Étape 8" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>8.</b> Scanner le QR code avec l'application de code du téléphone, puis <b>Next</b>.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/09-confirmation.png" alt="Étape 9" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>9.</b> Authelia demande le code à 6 chiffres que l'application affiche.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/10-confirmation-remplie.png" alt="Étape 10" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>10.</b> Le code tapé, puis <b>Next</b>.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/11-enregistre.png" alt="Étape 11" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>11.</b> C'est enregistré: One-Time Password devient la méthode par défaut. Les apps derrière Authelia demandent maintenant le mot de passe, puis ce code.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/01-connexion.png" alt="Step 1" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>1.</b> Open <code>https://auth.dotbox.io</code>, the Authelia login page.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/02-connexion-remplie.png" alt="Step 2" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>2.</b> Enter the user and the Authelia password chosen at install time (<code>sudo dotbox authelia password</code> reads it again), then <b>Sign in</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/03-deuxieme-facteur.png" alt="Step 3" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>3.</b> Authelia asks for a second factor, not registered yet: <b>Register device</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/04-reglages.png" alt="Step 4" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>4.</b> The user's settings: <b>Add</b> under One-Time Password.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/05-verification-identite.png" alt="Step 5" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>5.</b> Authelia first checks the identity: it « sends » a one-time code. Dotbox sends no email, the code is read on the server.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/06-verification-remplie.png" alt="Step 6" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>6.</b> The code given by <code>sudo dotbox authelia verification</code>, then <b>Verify</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/07-code-depart.png" alt="Step 7" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>7.</b> Registering the code app, in three steps. The default settings are fine: <b>Next</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/08-qr-code.png" alt="Step 8" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>8.</b> Scan the QR code with the phone's code app, then <b>Next</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/09-confirmation.png" alt="Step 9" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>9.</b> Authelia asks for the 6-digit code the app shows.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/10-confirmation-remplie.png" alt="Step 10" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>10.</b> The code typed, then <b>Next</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/11-enregistre.png" alt="Step 11" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>11.</b> It is registered: One-Time Password becomes the default method. The apps behind Authelia now ask for the password, then this code.</figcaption></figure>
   </div>
 
-  <h3 id="authelia-passkey">Une passkey (WebAuthn)</h3>
-  <p>En plus de l'application de code: une passkey, l'empreinte ou le visage de l'appareil au lieu du code à 6 chiffres. Faite par Claude avec Playwright et l'authentificateur virtuel de Chromium, qui joue le rôle de l'appareil (<a href="__DOC_JOURNAL__#j417"__DOC_JOURNAL_TARGET__>Journal, J417</a>).</p>
+  <h3 id="authelia-passkey">A passkey (WebAuthn)</h3>
+  <p>On top of the code app: a passkey, the device's fingerprint or face instead of the 6-digit code. Done by Claude with Playwright and Chromium's virtual authenticator, which plays the device (<a href="__DOC_JOURNAL__#j417"__DOC_JOURNAL_TARGET__>Journal, J417</a>).</p>
   <video class="pap-video" src="authelia/webauthn/webauthn.webm" controls preload="metadata" onerror="this.hidden=true"></video>
   <div class="pap-shots">
-    <figure class="pap-shot"><img src="authelia/webauthn/12-code-a-6-chiffres.png" alt="Étape 12" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>12.</b> Se reconnecter: le mot de passe, puis le code à 6 chiffres de l'application, maintenant la méthode par défaut.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/webauthn/13-reglages-webauthn.png" alt="Étape 13" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>13.</b> Les réglages: <b>Add</b> sous WebAuthn Credentials.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/webauthn/14-webauthn-verification-identite.png" alt="Étape 14" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>14.</b> De nouveau la vérification d'identité, si la précédente date de plus de quelques minutes.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/webauthn/15-webauthn-verification-remplie.png" alt="Étape 15" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>15.</b> Le code de <code>sudo dotbox authelia verification</code>, puis <b>Verify</b>.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/webauthn/16-description.png" alt="Étape 16" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>16.</b> Un nom pour la passkey, pour la reconnaître plus tard.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/webauthn/17-description-remplie.png" alt="Étape 17" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>17.</b> Le nom tapé, puis <b>Next</b>: le navigateur demande l'empreinte, le visage ou le code de l'appareil (ici, l'appareil est simulé).</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/webauthn/18-passkey-enregistree.png" alt="Étape 18" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>18.</b> La passkey est enregistrée, à côté de l'application de code.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/webauthn/19-methodes.png" alt="Étape 19" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>19.</b> À la connexion suivante, après le mot de passe: <b>Methods</b>, puis <b>Security Key</b>.</figcaption></figure>
-    <figure class="pap-shot"><img src="authelia/webauthn/20-connecte-avec-la-passkey.png" alt="Étape 20" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>20.</b> Connecté avec la passkey, sans taper de code.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/12-code-a-6-chiffres.png" alt="Step 12" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>12.</b> Log in again: the password, then the 6-digit code of the app, now the default method.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/13-reglages-webauthn.png" alt="Step 13" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>13.</b> The settings: <b>Add</b> under WebAuthn Credentials.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/14-webauthn-verification-identite.png" alt="Step 14" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>14.</b> The identity check again, if the last one is more than a few minutes old.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/15-webauthn-verification-remplie.png" alt="Step 15" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>15.</b> The code of <code>sudo dotbox authelia verification</code>, then <b>Verify</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/16-description.png" alt="Step 16" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>16.</b> A name for the passkey, to recognize it later.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/17-description-remplie.png" alt="Step 17" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>17.</b> The name typed, then <b>Next</b>: the browser asks for the device's fingerprint, face or code (here, the device is simulated).</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/18-passkey-enregistree.png" alt="Step 18" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>18.</b> The passkey is registered, next to the code app.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/19-methodes.png" alt="Step 19" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>19.</b> At the next login, after the password: <b>Methods</b>, then <b>Security Key</b>.</figcaption></figure>
+    <figure class="pap-shot"><img src="authelia/webauthn/20-connecte-avec-la-passkey.png" alt="Step 20" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b>20.</b> Logged in with the passkey, without typing a code.</figcaption></figure>
   </div>
 
-  <h2 id="doctor">Lancer dotbox doctor</h2>
-  <p>L'étape 3 de la post-installation: le premier <code>dotbox doctor</code>, en utilisateur, sans sudo. Enregistré avec asciinema le 4 décembre 2026, sur l'installation en staging, alors qu'il n'avait encore jamais tourné (<a href="__DOC_JOURNAL__#j419"__DOC_JOURNAL_TARGET__>Journal, J419</a>). À la connexion, le MOTD le dit: « Doctor never run ». Lancé à la main, doctor écrit son résultat tout de suite, sans attendre celui de la nuit (05:00), et le MOTD le montre dès la connexion suivante.</p>
-  <p>Trois sections à regarder, chacune avec sa commande ou sa page: Updates (les mises à jour de sécurité automatiques), SSH (la suite de la post-installation) et Backup (aucune sauvegarde encore, et seulement sur le serveur).</p>
-  <h3 id="doctor-brut">Brut</h3>
-  <div class="pap-cast" data-cast="doctor-raw.cast"><p class="pap-cast-none">Pas d'enregistrement sur ce PC.</p></div>
-  <h3 id="doctor-modifie">Modifié</h3>
-  <p>Les mêmes retouches que l'installation: <code>ssh mathod@dotbox.io</code>, le domaine <code>dotbox.io</code>, les adresses IP d'exemple, la fin sans la déconnexion. Le reste est la vraie sortie, à son rythme.</p>
-  <div class="pap-cast" data-cast="doctor-clean.cast"><p class="pap-cast-none">Pas d'enregistrement sur ce PC.</p></div>
+  <h2 id="doctor">Run dotbox doctor</h2>
+  <p>Step 3 of the post-installation: the first <code>dotbox doctor</code>, as the user, without sudo. Recorded with asciinema on December 4, 2026, on the staging install, when it had never run yet (<a href="__DOC_JOURNAL__#j419"__DOC_JOURNAL_TARGET__>Journal, J419</a>). At login, the MOTD says so: « Doctor never run ». Run by hand, doctor writes its result right away, without waiting for the nightly one (05:00), and the MOTD shows it from the next login.</p>
+  <p>Three sections to look at, each with its command or page: Updates (automatic security updates), SSH (the rest of the post-installation) and Backup (no backup yet, and only on the server).</p>
+  <h3 id="doctor-brut">Raw</h3>
+  <div class="pap-cast" data-cast="doctor-raw.cast"><p class="pap-cast-none">No recording on this PC.</p></div>
+  <h3 id="doctor-modifie">Edited</h3>
+  <p>The same touch-ups as the install: <code>ssh mathod@dotbox.io</code>, the domain <code>dotbox.io</code>, example IP addresses, the end without the logout. The rest is the real output, at its own pace.</p>
+  <div class="pap-cast" data-cast="doctor-clean.cast"><p class="pap-cast-none">No recording on this PC.</p></div>
 
-  <h2 id="remontees">Ce qu'on a remonté</h2>
-  <p>Ce qui manque ou ne va pas, vu en chemin. Chaque remontée garde son numéro (R1, R2...) et renvoie vers le Journal quand elle y devient une décision, une question ou une feature.</p>
+  <h2 id="remontees">What we reported</h2>
+  <p>What is missing or wrong, seen along the way. Each report keeps its number (R1, R2...) and links to the Journal when it becomes a decision, a question or a feature there.</p>
   <ul>
-    <li><b>R1.</b> À l'étape User, le mot de passe d'Authelia n'était demandé qu'une fois. Corrigé: demandé deux fois. La question ne dit pas qu'il sert à la page de connexion web, à revoir (<a href="__DOC_JOURNAL__#d214"__DOC_JOURNAL_TARGET__>Journal, D214</a>).</li>
-    <li><b>R2.</b> La carte de fin affichait le mot de passe d'Authelia en clair. Corrigé: elle ne l'affiche plus jamais, seulement la commande qui le relit, et ses lignes sont User, Authelia password, Authelia verify, Log et Backup key, dans un seul bloc (<a href="#p297">#297</a>, <a href="__DOC_JOURNAL__#d220"__DOC_JOURNAL_TARGET__>Journal, D220</a>).</li>
-    <li><b>R3.</b> Dans la carte de fin, les traits entre les colonnes n'étaient pas verts. Corrigé (<a href="#p298">#298</a>).</li>
-    <li><b>R4.</b> Dans la carte de fin, certains composants sont <b><i>healthy</i></b>, d'autres <b><i>running</i></b>. Expliqué, on garde les deux (<a href="__DOC_JOURNAL__#d215"__DOC_JOURNAL_TARGET__>Journal, D215</a>).</li>
-    <li><b>R5.</b> La post-installation était coupée en deux colonnes. Corrigé: une liste, le numéro et le texte, puis le lien dessous (<a href="#p300">#300A</a>, #300B retirée le 4 décembre 2026: elle ne servait plus).</li>
-    <li><b>R6.</b> Dans les deux premiers blocs de la carte, deux espaces en début de ligne, une seule partout ailleurs. Corrigé (<a href="#p299">#299</a>).</li>
-    <li><b>R7.</b> Docker et CrowdSec n'ont pas d'adresse: un trou dans la colonne Address. On garde l'ordre de l'installation (<a href="__DOC_JOURNAL__#d215"__DOC_JOURNAL_TARGET__>Journal, D215</a>).</li>
-    <li><b>R8.</b> Une commande pour tout désinstaller, et remettre le serveur comme avant Dot Box. Codée: <code>sudo dotbox uninstall</code>, testée sur le serveur le 4 décembre 2026, sans apps ni durcissement SSH: il ne reste rien de Dot Box, SSH répond (<a href="__DOC_JOURNAL__#d216"__DOC_JOURNAL_TARGET__>Journal, D216</a>).</li>
-    <li><b>R9.</b> Juste après une désinstallation, <code>dotbox init</code> a échoué à l'étape CrowdSec: CrowdSec n'avait encore aucune décision, et Dot Box exigeait une règle de bannissement dans la chaîne du bouncer. Corrigé, testé sur le serveur (<a href="__DOC_JOURNAL__#d218"__DOC_JOURNAL_TARGET__>Journal, D218</a>).</li>
-    <li><b>R10.</b> Authelia limite les codes de vérification d'identité: après plusieurs « Add » d'affilée, il répond « Failed to generate the One-Time Code. Please try again later » (429) pendant quelques minutes. À dire dans le guide (<a href="__DOC_JOURNAL__#j415"__DOC_JOURNAL_TARGET__>Journal, J415</a>).</li>
-    <li><b>R11.</b> Les conseils de doctor sont longs: celui de SSH fait 120 colonnes, avec l'adresse de la page. Dans un terminal de 80 colonnes, la ligne revient à la ligne sous le cadre. À voir: une adresse plus courte, ou le conseil sur deux lignes (<a href="__DOC_JOURNAL__#j419"__DOC_JOURNAL_TARGET__>Journal, J419</a>). Mathod95, le 4 décembre 2026: « On laisse comme ça pour le moment ».</li>
-    <li><b>R12.</b> Sur la ligne de chaque étape, <code>dotbox install</code> met une majuscule au nom du manifest: « Qui », « Qbittorrent », « Wg-easy » au lieu de qui, qBittorrent, wg-easy (<code>title()</code> dans <code>src/apps.rs</code>). À voir: un nom d'affichage dans le manifest (<a href="__DOC_JOURNAL__#j420"__DOC_JOURNAL_TARGET__>Journal, J420</a>). Corrigé le 4 décembre 2026, à la demande de Mathod95 (« Fix pour faire comme les autres »).</li>
-    <li><b>R13.</b> Avec dix apps ou plus, <code>[10/11]</code> a un caractère de plus que <code>[9/11]</code>: le nom et le reste de la ligne se décalent d'une colonne. À voir: le numéro aligné sur la largeur du plus grand (<a href="__DOC_JOURNAL__#j420"__DOC_JOURNAL_TARGET__>Journal, J420</a>). Corrigé le 4 décembre 2026, à la demande de Mathod95 (« Fix pour faire comme les autres »).</li>
+    <li><b>R1.</b> At the User step, the Authelia password was asked only once. Fixed: asked twice. The question does not say it is for the web login page, to look at again (<a href="__DOC_JOURNAL__#d214"__DOC_JOURNAL_TARGET__>Journal, D214</a>).</li>
+    <li><b>R2.</b> The final card showed the Authelia password in clear. Fixed: it never shows it any more, only the command that reads it again, and its lines are User, Authelia password, Authelia verify, Log and Backup key, in a single block (<a href="#p297">#297</a>, <a href="__DOC_JOURNAL__#d220"__DOC_JOURNAL_TARGET__>Journal, D220</a>).</li>
+    <li><b>R3.</b> In the final card, the lines between the columns were not green. Fixed (<a href="#p298">#298</a>).</li>
+    <li><b>R4.</b> In the final card, some components are <b><i>healthy</i></b>, others <b><i>running</i></b>. Explained, we keep both (<a href="__DOC_JOURNAL__#d215"__DOC_JOURNAL_TARGET__>Journal, D215</a>).</li>
+    <li><b>R5.</b> The post-installation was split into two columns. Fixed: a list, the number and the text, then the link under it (<a href="#p300">#300A</a>, #300B removed on December 4, 2026: it was no longer needed).</li>
+    <li><b>R6.</b> In the first two blocks of the card, two spaces at the start of the line, one everywhere else. Fixed (<a href="#p299">#299</a>).</li>
+    <li><b>R7.</b> Docker and CrowdSec have no address: a gap in the Address column. We keep the order of the install (<a href="__DOC_JOURNAL__#d215"__DOC_JOURNAL_TARGET__>Journal, D215</a>).</li>
+    <li><b>R8.</b> A command to uninstall everything, and put the server back as it was before DOTBOX. Coded: <code>sudo dotbox uninstall</code>, tested on the server on December 4, 2026, without apps or SSH hardening: nothing of DOTBOX is left, SSH answers (<a href="__DOC_JOURNAL__#d216"__DOC_JOURNAL_TARGET__>Journal, D216</a>).</li>
+    <li><b>R9.</b> Right after an uninstall, <code>dotbox init</code> failed at the CrowdSec step: CrowdSec had no decision yet, and DOTBOX required a ban rule in the bouncer's chain. Fixed, tested on the server (<a href="__DOC_JOURNAL__#d218"__DOC_JOURNAL_TARGET__>Journal, D218</a>).</li>
+    <li><b>R10.</b> Authelia limits the identity check codes: after several « Add » in a row, it answers « Failed to generate the One-Time Code. Please try again later » (429) for a few minutes. To say in the guide (<a href="__DOC_JOURNAL__#j415"__DOC_JOURNAL_TARGET__>Journal, J415</a>).</li>
+    <li><b>R11.</b> Doctor's advice lines are long: the SSH one is 120 columns, with the page's address. In an 80-column terminal, the line wraps under the frame. To look at: a shorter address, or the advice on two lines (<a href="__DOC_JOURNAL__#j419"__DOC_JOURNAL_TARGET__>Journal, J419</a>). Mathod95, on December 4, 2026: « We leave it as it is for now ».</li>
+    <li><b>R12.</b> On the line of each step, <code>dotbox install</code> capitalized the manifest's name: « Qui », « Qbittorrent », « Wg-easy » instead of qui, qBittorrent, wg-easy (<code>title()</code> in <code>src/apps.rs</code>). To look at: a display name in the manifest (<a href="__DOC_JOURNAL__#j420"__DOC_JOURNAL_TARGET__>Journal, J420</a>). Fixed on December 4, 2026, at Mathod95's request (« Fix it to do like the others »).</li>
+    <li><b>R13.</b> With ten apps or more, <code>[10/11]</code> is one character wider than <code>[9/11]</code>: the name and the rest of the line move by one column. To look at: the number aligned on the width of the largest (<a href="__DOC_JOURNAL__#j420"__DOC_JOURNAL_TARGET__>Journal, J420</a>). Fixed on December 4, 2026, at Mathod95's request (« Fix it to do like the others »).</li>
   </ul>
 
-  <h2 id="propositions">Propositions pour la carte de fin</h2>
-  <p>La carte que <code>dotbox init</code> affiche à la fin, telle qu'elle est (en bleu) et telle que Claude propose de la changer (en vert), avec des valeurs d'exemple. Rien n'est changé dans le code avant la validation de Mathod95, numéro par numéro.</p>
-  <h3 id="p297">Le mot de passe d'Authelia (R2), dicté</h3>
-  <p>Remplacée par la carte que Mathod95 a dictée (<a href="__DOC_JOURNAL__#d220"__DOC_JOURNAL_TARGET__>Journal, D220</a>): un seul bloc, sans séparation, et jamais le mot de passe.</p>
+  <h2 id="propositions">Proposals for the final card</h2>
+  <p>The card <code>dotbox init</code> shows at the end, as it is (in blue) and as Claude proposes to change it (in green), with example values. Nothing changes in the code before Mathod95 validates, number by number.</p>
+  <h3 id="p297">The Authelia password (R2), dictated</h3>
+  <p>Replaced by the card Mathod95 dictated (<a href="__DOC_JOURNAL__#d220"__DOC_JOURNAL_TARGET__>Journal, D220</a>): a single block, without a separator, and never the password.</p>
 <pre>  │ User               admin  group admins                                     │
   │ Authelia password  sudo dotbox authelia password  kept for root            │
   │ Authelia verify    sudo dotbox authelia verification  code for a device    │
   │ Log                /opt/dotbox/logs/init-2026-12-04-0912.log  root only    │
   │ Backup key         sudo cat /opt/dotbox/secrets/backup.key  save a copy    │</pre>
-  <h3 id="p298">Les traits entre les colonnes (R3), validée</h3>
-  <p>Les traits entre les colonnes en vert, comme le cadre, dans les deux tableaux.</p>
+  <h3 id="p298">The lines between the columns (R3), validated</h3>
+  <p>The lines between the columns in green, like the frame, in both tables.</p>
 <pre>  │ Component  │ Version   │ State       │ Address                             │
   ├────────────┼───────────┼─────────────┼─────────────────────────────────────┤
   │ Traefik    │ v3.8.0    │ ● healthy   │ https://traefik.dotbox.example.com  │
   │ CrowdSec   │ v1.8.2    │ ● healthy   │ -                                   │</pre>
-  <h3 id="p299">L'écart en début de ligne (R6), validée</h3>
-  <p>Une seule espace en début de ligne, comme dans les tableaux.</p>
+  <h3 id="p299">The gap at the start of the line (R6), validated</h3>
+  <p>A single space at the start of the line, as in the tables.</p>
 <pre>  │ User               admin  group admins                                     │
   │ Authelia password  Xq7vR2mLp9sTe4KcWb8nZd3F  shown once                    │
   ├────────────────────────────────────────────────────────────────────────────┤
@@ -109,8 +109,8 @@
   │ Verify             sudo dotbox authelia verification  code for a device    │
   │ Log                /opt/dotbox/logs/init-2026-12-04-0912.log  root only    │
   │ Backup key         sudo cat /opt/dotbox/secrets/backup.key  save a copy    │</pre>
-  <h3 id="p300">La post-installation (R5), validée</h3>
-  <p>Sans colonne #: le numéro devant le texte, le lien aligné sous le texte.</p>
+  <h3 id="p300">The post-installation (R5), validated</h3>
+  <p>Without a # column: the number before the text, the link aligned under the text.</p>
 <pre>  ├────────────┴───────────┴─────────────┴─────────────────────────────────────┤
   │ Post-installation                                                          │
   ├────────────────────────────────────────────────────────────────────────────┤
@@ -187,7 +187,7 @@
   var box = document.createElement("div");
   box.className = "pap-lightbox";
   box.hidden = true;
-  box.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure><button class="prev" aria-label="Précédente">‹</button><button class="next" aria-label="Suivante">›</button>';
+  box.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure><button class="prev" aria-label="Previous">‹</button><button class="next" aria-label="Next">›</button>';
   document.body.appendChild(box);
   var img = box.querySelector("img"), cap = box.querySelector("figcaption"), at = 0;
   function show(i) {

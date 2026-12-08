@@ -319,7 +319,7 @@ pub fn ask_vpn_device(args: &mut InstallArgs, yes: bool) -> Result<(), String> {
     }
     let create = prompt::select(
         "Your VPN device",
-        "a certificate for a computer or a phone, trusted: through it, Authelia asks less, even without a fixed address at home",
+        "a WireGuard configuration for a computer or a phone, trusted: through it, Authelia asks less, even without a fixed address at home",
         &[
             (
                 "yes",
