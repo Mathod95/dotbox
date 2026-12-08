@@ -8400,7 +8400,13 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       p: "Mathod95, le 8 décembre 2026, sur Q152: « On laisse le reste pour le moment et on se le note pour plus tard! ».",
       l: ["CLAUDE.md: public, notre façon de travailler, le serveur de test, l'existence du Saltbox de production, sans secret. Claude Code le lit sur le disque.",
           "Le Journal, CLI Output, En vrac et Pas à pas: hors du site public (D125), mais leurs sources sont publiques dans le repo. Les sortir de Git les laisserait sur le seul PC, sauf dans un repo privé à part."],
-      reco: "Gardés dans le repo pour l'instant (D299)." }
+      reco: "Gardés dans le repo pour l'instant (D299)." },
+    { n: 155, t: "Le français qui reste dans le site",
+      p: "Mathod95, le 8 décembre 2026: « On a encore des pages traduites en français? Si c'est le cas on peut les retirer, tout le site visible reste en anglais, seule la partie travail (Journal, CLI Output, En vrac et Pas à pas) reste en français pour le moment ». Inventaire de Claude (grep):",
+      l: ["31 pages de la doc ont encore leur copie française complète, masquée (D123): un bloc data-l=\"fr\" pour l'accroche et un pour le contenu. Ce sont toutes les pages, sauf CLI, Web UI, dotbox.yml, Your own apps, MOTD, Schedule et les pages d'app les plus récentes.",
+          "Dans les données: la page CLI (le champ fr de chaque commande et option, 44, et 16 clés data-i18n), Web UI (4 clés data-i18n), l'accueil, Releases et la Roadmap (leurs dictionnaires data-i18n), releases.json (166 lignes fr) et roadmap.json (141). Rien n'est affiché: le site n'a plus de choix de langue.",
+          "layout.html garde le code du choix de langue (data-l, onLang)."],
+      reco: "Avis de Claude: retirer les blocs français des 31 pages d'un coup, sans encadrés (rien de visible ne change). Le français des données (CLI, releases.json, roadmap.json, dictionnaires) et le code de langue de layout.html: à trancher, la règle de CLAUDE.md (chaque ligne de Releases en français et en anglais) changerait." }
   ];
 
 
@@ -8704,7 +8710,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
+    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
   };
   var NHOME = { "6": [39], "sans": [34, 40, 41, 42], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20] };
   var placed = {};
