@@ -346,6 +346,7 @@ async fn serve() -> Result<(), String> {
         .route("/api/v1/backup", post(post_backup))
         .route("/api/v1/config", get(config_all))
         .route("/api/v1/config/{key}", get(config_one).put(config_set))
+        .route("/api/v1/trust/here", get(trust_here))
         .route("/api/v1/jobs/{id}/events", get(events));
     // la porte web: les mêmes routes, plus le front, derrière check_web (11.11, 11.19)
     let web = api
@@ -481,6 +482,48 @@ async fn bad_targets(only: &[String]) -> Option<Response> {
         Ok(Ok(())) => None,
         Ok(Err(e)) => Some(problem(StatusCode::BAD_REQUEST, &e)),
         Err(e) => Some(problem(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string())),
+    }
+}
+
+/// L'adresse du navigateur telle que Traefik la voit (#217, Q158), et le réseau de confiance où
+/// elle est. Traefik remplace X-Real-Ip par l'adresse qui se connecte (il ne fait confiance à
+/// aucun en-tête venu du navigateur): c'est celle qu'Authelia juge. Par le socket, pas d'adresse.
+async fn trust_here(headers: axum::http::HeaderMap) -> Response {
+    let addr = headers
+        .get("X-Real-Ip")
+        .and_then(|v| v.to_str().ok())
+        .map(|v| v.trim().to_string());
+    blocking(move || {
+        let cfg = crate::config::Config::load()?;
+        Ok(here(addr.as_deref(), &crate::trust::list(&cfg)?))
+    })
+    .await
+}
+
+/// Ce que Settings montre: l'adresse, son réseau de confiance, ou la commande qui la fait
+/// entrer dans un réseau.
+pub fn here(addr: Option<&str>, nets: &[crate::trust::Network]) -> Value {
+    let Some(ip) = addr.and_then(|a| a.parse::<std::net::IpAddr>().ok()) else {
+        return json!({ "address": null, "network": null, "add": null });
+    };
+    match nets.iter().find(|n| crate::trust::contains(&n.address, ip)) {
+        Some(n) => json!({
+            "address": ip.to_string(),
+            "network": { "name": n.name, "address": n.address, "policy": n.policy },
+            "add": null,
+        }),
+        None => {
+            let name = if nets.iter().any(|n| n.name == "home") {
+                "home-2"
+            } else {
+                "home"
+            };
+            json!({
+                "address": ip.to_string(),
+                "network": null,
+                "add": format!("sudo dotbox trust add {name} {ip}"),
+            })
+        }
     }
 }
 
@@ -1029,6 +1072,30 @@ pub fn setup() -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
+    /// #217: l'adresse dans un réseau de confiance, ou la commande qui l'y met.
+    #[test]
+    fn where_the_browser_is() {
+        use crate::trust::Network;
+        let home = Network {
+            name: "home".into(),
+            address: "198.51.100.0/24".into(),
+            policy: "bypass".into(),
+        };
+        let v = super::here(Some("198.51.100.7"), std::slice::from_ref(&home));
+        assert_eq!(v["address"], "198.51.100.7");
+        assert_eq!(v["network"]["name"], "home");
+        assert_eq!(v["network"]["policy"], "bypass");
+        assert!(v["add"].is_null());
+        let v = super::here(Some("203.0.113.9"), &[home]);
+        assert!(v["network"].is_null());
+        assert_eq!(v["add"], "sudo dotbox trust add home-2 203.0.113.9");
+        let v = super::here(Some("203.0.113.9"), &[]);
+        assert_eq!(v["add"], "sudo dotbox trust add home 203.0.113.9");
+        // par le socket, ou un en-tête qui n'est pas une adresse
+        assert!(super::here(None, &[])["address"].is_null());
+        assert!(super::here(Some("nope"), &[])["address"].is_null());
+    }
+
     use super::*;
 
     /// La porte web (11.11, Q69): le secret, le groupe admins, l'origine pour un changement.

@@ -53,9 +53,9 @@ volumes:
       <tr><td><code>environment</code></td><td>Kept, as a list or a mapping. <code>PUID</code>, <code>PGID</code> and <code>TZ</code> are added when missing. A value that reads a <code>.env</code> file (<code>${VAR}</code>) is refused: write the value itself.</td></tr>
       <tr><td><code>volumes</code></td><td>A folder under <code>/data</code>, with the same path inside the container, stays as it is (hardlinks keep working). Every other folder moves to <code>/opt/&lt;app&gt;/&lt;folder&gt;</code>, named after its last part (<code>./data</code> becomes <code>data</code>). The path inside the container must be absolute.</td></tr>
       <tr><td><code>ports</code>, <code>expose</code></td><td>The first one gives the web port, the container side (<code>3000</code> in <code>8080:3000</code>). Nothing is published: Traefik reaches the app on the <code>dotbox</code> network. No port in the compose: give it with <code>--port</code>.</td></tr>
-      <tr><td><span class="prop-old" data-prop="367" data-date="2026-12-09"><code>container_name</code>, <code>restart</code>, <code>networks</code>, <code>labels</code>, <code>hostname</code>, <code>logging</code></span><span class="prop-new" data-prop="367" data-date="2026-12-09"><code>container_name</code>, <code>restart</code>, <code>networks</code>, <code>labels</code>, <code>hostname</code>, <code>logging</code>, <code>depends_on</code></span></td><td>Ignored: Dot Box sets them for every app.</td></tr>
-      <tr><td><span class="prop-old" data-prop="368" data-date="2026-12-09">Anything else (<code>command</code>, <code>healthcheck</code>, <code>depends_on</code>...)</span><span class="prop-new" data-prop="368" data-date="2026-12-09">Anything else in the app's service (<code>command</code>, <code>healthcheck</code>, <code>user</code>...)</span></td><td>Refused for now, with the name of the key.</td></tr>
-      <tr><td>Several services</td><td><span class="prop-old" data-prop="369" data-date="2026-12-09">Refused: one container per app for now.</span><span class="prop-new" data-prop="369" data-date="2026-12-09">The app is the service named like <code>--name</code>, or else the only one with a port. The others, four at most, run alongside, like a database: on a network of their own, without Internet or Traefik, reached by their service name (<code>db</code>). Each needs a <code>healthcheck</code>, since the app starts once they are healthy. They keep <code>image</code>, <code>environment</code>, <code>volumes</code>, <code>command</code> and <code>shm_size</code>, and their folders go to <code>/opt/&lt;app&gt;</code> too, never <code>/data</code>. A <code>container_name</code> of theirs written in the environment becomes their service name.</span></td></tr>
+      <tr><td><code>container_name</code>, <code>restart</code>, <code>networks</code>, <code>labels</code>, <code>hostname</code>, <code>logging</code>, <code>depends_on</code></td><td>Ignored: Dot Box sets them for every app.</td></tr>
+      <tr><td>Anything else in the app's service (<code>command</code>, <code>healthcheck</code>, <code>user</code>...)</td><td>Refused for now, with the name of the key.</td></tr>
+      <tr><td>Several services</td><td>The app is the service named like <code>--name</code>, or else the only one with a port. The others, four at most, run alongside, like a database: on a network of their own, without Internet or Traefik, reached by their service name (<code>db</code>). Each needs a <code>healthcheck</code>, since the app starts once they are healthy. They keep <code>image</code>, <code>environment</code>, <code>volumes</code>, <code>command</code> and <code>shm_size</code>, and their folders go to <code>/opt/&lt;app&gt;</code> too, never <code>/data</code>. A <code>container_name</code> of theirs written in the environment becomes their service name.</td></tr>
     </tbody>
   </table></div>
   <p>The name you give must be free. It cannot be a catalog app (install that one instead), a name Dot Box keeps for itself (<code>authelia</code>, <code>auth</code>...), or an app you already added.</p>
@@ -77,17 +77,9 @@ volumes:
   </ul>
 
   <h2 id="not-yet">Not possible yet</h2>
-  <div class="prop-old" data-prop="249" data-date="2026-11-30">
-  <ul>
-    <li><b>Several containers.</b> An app with a database alongside, like Immich, needs an engine that installs several containers. It comes later.</li>
-    <li><b>Tools without a web page.</b> A command-line tool run now and then (a downloader, a converter) has no web port, and <code>add</code> refuses it.</li>
-    <li><b>Part of an app without Authelia.</b> The access level applies to the whole subdomain. A path left open for an API, the rest behind Authelia, is not possible.</li>
-  </ul>
-  </div>
-  <div class="prop-new" data-prop="249" data-date="2026-11-30">
   <ul>
     <li><b>Tools without a web page.</b> A command-line tool run now and then (a downloader, a converter) has no web port, and <code>add</code> refuses it.</li>
     <li><b>Part of an app without Authelia.</b> The access level applies to the whole subdomain. A path left open for an API, the rest behind Authelia, is not possible.</li>
   </ul>
-  </div>
+
 </article>

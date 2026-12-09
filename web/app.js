@@ -407,7 +407,8 @@
   };
 
   VIEW.settings = function (m) {
-    return Promise.all([get("/config"), get("/diff").catch(function (e) { return { error: e.message }; })]).then(function (r) {
+    return Promise.all([get("/config"), get("/diff").catch(function (e) { return { error: e.message }; }),
+      get("/trust/here").catch(function (e) { return { error: e.message }; })]).then(function (r) {
       var cfg = {};
       r[0].forEach(function (e) { cfg[e.key] = e.value; });
 
@@ -430,9 +431,30 @@
         names.forEach(function (n) { add(apps, appRow(n, cfg)); });
         add(m, apps);
       }
+      hereBlock(m, r[2]);
       add(m, planBlock(r[1]));
     });
   };
+
+  // #217: l'adresse de ce navigateur telle que Traefik la voit, et son réseau de confiance
+  var POLICY = { bypass: "the apps open without the Authelia login", one_factor: "the apps ask for the password only, without the 6-digit code" };
+  function hereBlock(box, h) {
+    add(box, el("h2", "", "Trusted networks"));
+    var rows = el("div", "rows"), r = el("div", "row cfg");
+    if (h.error || !h.address) {
+      add(r, el("span", "n", "this browser"), el("span", h.error ? "note bad" : "note", h.error || "address not known"), el("span"));
+    } else if (h.network) {
+      add(r, el("span", "n", "this browser"), el("span", "", h.address),
+        el("span", "note", "trusted, " + h.network.name + " (" + h.network.policy + "): " + POLICY[h.network.policy]));
+    } else {
+      var c = el("span", "note");
+      add(c, document.createTextNode("not trusted. To trust it, in the terminal: "), el("code", "", h.add));
+      add(r, el("span", "n", "this browser"), el("span", "", h.address), c);
+    }
+    add(rows, r);
+    add(box, rows);
+    add(box, el("p", "note", "Your address as Traefik sees it, the one Authelia checks."));
+  }
 
   // une clé: lue seulement (kind null), un choix (liste) ou un texte
   function field(key, value, kind, hint) {

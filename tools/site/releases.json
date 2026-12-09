@@ -8,7 +8,8 @@
       },
       "new": [
         { "en": "CLI: at the end of `dotbox init`, a question proposes to trust the address of your SSH connection (`trusted_networks`), the address editable then the policy, No by default" },
-        { "en": "CLI: `sudo dotbox add` takes a compose with up to four services alongside the app, like a database: each needs a healthcheck, runs on a network of its own and keeps its files in `/opt/<app>`" }
+        { "en": "CLI: `sudo dotbox add` takes a compose with up to four services alongside the app, like a database: each needs a healthcheck, runs on a network of its own and keeps its files in `/opt/<app>`" },
+        { "en": "Web UI: Settings shows your address as Traefik sees it, the trusted network it belongs to, or the command that trusts it (`GET /api/v1/trust/here`)" }
       ],
       "changed": [
         { "en": "CLI: the question of `dotbox install wg-easy` calls your VPN device a WireGuard configuration, no longer a certificate" },

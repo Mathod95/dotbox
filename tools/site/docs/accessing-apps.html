@@ -61,7 +61,12 @@
     <li><b>VPN</b>: the address of your own device, like <code>10.8.0.2</code>, never the whole range: the devices you give to friends stay outside. The way to go when your home has no fixed public address. <code>dotbox install wg-easy</code> offers to create it: Dotbox creates the device in <a href="__DOC_WG_EASY__"__DOC_WG_EASY_TARGET__>wg-easy</a>, with its WireGuard configuration and keys, for a computer or a phone, trusts its address and shows its QR code.</li>
   </ul>
   <h3 id="en-trusted-check">Check it</h3>
+  <div class="prop-old" data-prop="372" data-date="2026-12-09">
   <p>The address that counts is the one Traefik sees for your browser. <code>sudo dotbox trust list</code> shows each network, when Traefik last saw its address, and whether your SSH connection is in one. Coming later: the <a href="__DOC_WEB_UI__"__DOC_WEB_UI_TARGET__>web interface</a> shows your browser's address in Settings, with the network it belongs to, or <i>not trusted</i>.</p>
+  </div>
+  <div class="prop-new" data-prop="372" data-date="2026-12-09">
+  <p>The address that counts is the one Traefik sees for your browser. <code>sudo dotbox trust list</code> shows each network, when Traefik last saw its address, and whether your SSH connection is in one. The <a href="__DOC_WEB_UI__"__DOC_WEB_UI_TARGET__>web interface</a> shows your browser's address in Settings, with the network it belongs to, or <i>not trusted</i> and the command that trusts it.</p>
+  </div>
   <h3 id="en-trusted-bypass">What bypass opens</h3>
   <p>A trusted network trusts a place, not a person. Your VPN device is yours alone. At home, every device on your Wi-Fi gets in, guests included, and with bypass each of them is admin of the web interface and can open the Traefik dashboard and its API, which show its whole configuration. If others share your home network, choose one_factor: it keeps the password.</p>
   <p>Each change restarts Authelia for a few seconds. Signed-in people stay signed in. Trusted networks change with <code>sudo</code> only, never from the web interface.</p>

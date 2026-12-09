@@ -104,6 +104,7 @@
     if (path === "/doctor") return json(doctor);
     if (method === "GET" && path === "/diff") return json(plan);
     if (method === "GET" && path === "/catalog") return json(CATALOG.map(function (c) { return { name: c[0], role: c[1], version: c[2], installed: !!installed[c[0]] }; }));
+    if (method === "GET" && path === "/trust/here") return json({ address: "203.0.113.7", network: null, add: "sudo dotbox trust add home 203.0.113.7" });
     if (method === "GET" && path === "/config") return json(Object.keys(config).map(function (k) { return { key: k, value: config[k] }; }));
     if (method === "PUT" && (m = path.match(/^\/config\/(.+)$/))) {
       var key = decodeURIComponent(m[1]), old = config[key];

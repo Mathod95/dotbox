@@ -492,8 +492,9 @@
       "domain": "access",
       "status": "progress",
       "doc": "accessing-apps",
-      "en": "Access: trusted networks (`dotbox trust`, `trusted_networks`), at `bypass` by default (D238) or `one_factor`, none until you add one. Home and the VPN work. The question of `dotbox init` too (No by default, D291). Left: the `dotbox doctor` warning and the address in the web interface",
+      "en": "Access: trusted networks (`dotbox trust`, `trusted_networks`), at `bypass` by default (D238) or `one_factor`, none until you add one. Home and the VPN work. The question of `dotbox init` too (No by default, D291), and the address of the browser in the web interface, Settings (D309). Left: the `dotbox doctor` warning",
       "journal": [
+        "D309",
         "Q71",
         "D111",
         "Q72",
