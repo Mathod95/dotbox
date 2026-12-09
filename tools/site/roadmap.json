@@ -654,18 +654,6 @@
     },
     {
       "stage": "apps",
-      "domain": "access",
-      "status": "planned",
-      "en": "CLI: `dotbox user`, Authelia accounts and groups, invite valid for 48 h",
-      "doc": "post-installation",
-      "journal": [
-        "D25",
-        "D35",
-        "D94"
-      ]
-    },
-    {
-      "stage": "apps",
       "domain": "cli",
       "status": "done",
       "en": "CLI: global options `--json`, `--local`, `--yes`, `--quiet`, `--no-color` and shell completion",
@@ -1473,12 +1461,14 @@
       "stage": "updates",
       "domain": "catalog",
       "status": "done",
-      "en": "CLI: `dotbox add`, a compose file becomes a manifest in `/opt/dotbox/apps/`",
+      "en": "CLI: `dotbox add`, a compose file becomes a manifest in `/opt/dotbox/apps/`, with up to four services alongside the app (a database)",
       "doc": "your-own-apps",
       "journal": [
         "14.3",
         "J216",
-        "Q118"
+        "Q118",
+        "Q156",
+        "D307"
       ]
     },
     {

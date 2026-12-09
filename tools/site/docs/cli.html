@@ -246,7 +246,8 @@ td .cmd-syn i, td .cmd-opts i { font-style: italic; color: var(--muted); }
         ex: "dotbox edit qbittorrent",
         out: [["dim", "  (nano opens /opt/qbittorrent/compose.override.yml: save, then close it)"], ["ok", "  ✓ [1/1] Qbittorrent   applied, healthy                                    13 s"]] },
       { name: "add", h: ["add", "<compose.yml> --name <app>", "Turn a compose file into an app (sudo)"], state: "done", sudo: true, args: "<compose.yml> --name <app>",
-        d: { en: "Turn a compose file into a Dot Box manifest, in /opt/dotbox/apps/, which `install` finds before the catalog. One container for now: a compose with several services is refused" },
+        prop: 370, date: "2026-12-09", was: { d: { en: "Turn a compose file into a Dot Box manifest, in /opt/dotbox/apps/, which `install` finds before the catalog. One container for now: a compose with several services is refused" } },
+        d: { en: "Turn a compose file into a DOTBOX manifest, in /opt/dotbox/apps/, which `install` finds before the catalog. The app and up to four services alongside, like a database, each with a healthcheck" },
         ex: "dotbox add ./compose.yml --name it-tools",
         out: [["", "  read     1 service: it-tools (corentinth/it-tools:2024.10.22-7ca5933)"], ["dim", "  ignored  container_name, restart, ports (Dot Box sets them)"], ["", "  write    /opt/dotbox/apps/it-tools.yml (subdomain it-tools, access two_factor, port 80)"], ["ok", "  ready    dotbox install it-tools"]] }
     ] },
@@ -271,10 +272,6 @@ td .cmd-syn i, td .cmd-opts i { font-style: italic; color: var(--muted); }
         out: [["ok", "  ✓ [1/1] Radarr        from 2026-11-22-0400, healthy, old folder kept      24 s"], ["", ""], ["", "  the old folders, kept: delete them once all is fine (sudo rm -rf ...)"], ["dim", "    /opt/radarr.before-restore-2026-11-22-093338"]] }
     ] },
     { id: "users", name: { en: "Users" }, cmds: [
-      { name: "user", h: ["user", "add|list|remove|passwd", "The Authelia accounts"], args: "add|list|remove|passwd <name>",
-        d: { en: "Manage Authelia accounts" },
-        ex: "dotbox user add lea --group family",
-        out: [["", "  user     lea (group family)"], ["dim", "  access   seerr"], ["ok", "  invite   link valid 48 h"]] },
       { name: "authelia password", h: ["authelia password", "[<name>]", "An Authelia account's web password (sudo)"], state: "done", args: "[<name>]", sudo: true,
         d: { en: "Shows the web password of an Authelia account, the one of the login page, created by dotbox init. It is not the Linux password" },
         ex: "dotbox authelia password",

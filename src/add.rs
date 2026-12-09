@@ -1,8 +1,8 @@
 //! `sudo dotbox add <compose.yml> --name <app>` (Journal, 14.3): un compose devient un manifest
 //! dans /opt/dotbox/apps/<app>.yml (apps locales, même format que le catalogue), que
 //! `dotbox install` trouve avant le catalogue. En root (D80): un compose peut monter n'importe
-//! quel dossier du serveur. Un seul service pour l'instant: le moteur ne sait pas encore faire une
-//! app à plusieurs containers (D74, D76).
+//! quel dossier du serveur. Plusieurs services (Q156): celui du port web est l'app, les autres
+//! deviennent ses services:, comme la base de Jellystat (D159).
 
 use crate::catalog;
 use crate::system;
@@ -22,13 +22,31 @@ const IGNORED: &[&str] = &[
     "expose",
     "hostname",
     "logging",
+    "depends_on",
 ];
+
+/// Ce qu'un service à côté de l'app peut garder: le reste est refusé.
+const SIDE_KEYS: &[&str] = &[
+    "image",
+    "environment",
+    "volumes",
+    "command",
+    "healthcheck",
+    "shm_size",
+];
+
+/// Les services à côté de l'app, au plus (catalog::parse_services).
+const MAX_SIDE: usize = 4;
 
 /// Ce que add a lu et écrit, pour l'écran.
 #[derive(Debug, PartialEq)]
 pub struct Added {
     pub service: String,
     pub image: String,
+    /// les services à côté de l'app: (nom, image)
+    pub alongside: Vec<(String, String)>,
+    /// un container_name d'un service, écrit dans l'environnement, remplacé par son nom
+    pub renamed: Vec<String>,
     pub port: u16,
     pub manifest: String,
     /// les dossiers du compose rangés dans /opt/<app> (« ./data → data »)
@@ -74,7 +92,12 @@ fn folder(src: &str) -> String {
 
 /// Un volume du compose en volume de manifest: /data reste tel quel (mêmes chemins, hardlinks),
 /// le reste va dans /opt/<app>/<dossier>.
-fn volume(v: &Value, moved: &mut Vec<String>) -> Result<String, String> {
+fn volume(
+    v: &Value,
+    moved: &mut Vec<String>,
+    taken: &mut Vec<(String, String)>,
+    service: &str,
+) -> Result<String, String> {
     let (src, dst, ro) = match v {
         Value::String(s) => {
             let p: Vec<&str> = s.split(':').collect();
@@ -106,7 +129,14 @@ fn volume(v: &Value, moved: &mut Vec<String>) -> Result<String, String> {
         return Ok(format!("{src}:{dst}{ro}"));
     }
     // un volume sans dossier du serveur (anonyme): son nom vient du chemin du container
-    let name = folder(if src.is_empty() { &dst } else { &src });
+    let mut name = folder(if src.is_empty() { &dst } else { &src });
+    // le même nom de dossier pour deux services: celui qui arrive après prend son nom devant
+    if taken.iter().any(|(f, s)| *f == name && s != service) {
+        name = folder(&format!("{service}-{name}"));
+    }
+    if !taken.iter().any(|(f, s)| *f == name && s == service) {
+        taken.push((name.clone(), service.to_string()));
+    }
     moved.push(format!(
         "{} → {name}",
         if src.is_empty() { &dst } else { &src }
@@ -165,14 +195,17 @@ pub fn manifest(compose: &str, name: &str, port: Option<u16>, from: &str) -> Res
         .keys()
         .filter_map(|k| k.as_str().map(String::from))
         .collect();
-    if names.len() != 1 {
+    if names.is_empty() {
+        return Err("not a compose file: no services".into());
+    }
+    if names.len() > MAX_SIDE + 1 {
         return Err(format!(
-            "{} services ({}): Dotbox installs apps of one container for now, an app with a database alongside comes later",
+            "{} services ({}): Dotbox takes the app and {MAX_SIDE} services alongside at most",
             names.len(),
             names.join(", ")
         ));
     }
-    let service = names[0].clone();
+    let service = main_service(services, &names, name)?;
     let s = services
         .get(service.as_str())
         .and_then(Value::as_mapping)
@@ -211,10 +244,48 @@ pub fn manifest(compose: &str, name: &str, port: Option<u16>, from: &str) -> Res
         }
     }
     let mut moved = Vec::new();
+    let mut taken = Vec::new();
     let mut vols = Vec::new();
     if let Some(v) = s.get("volumes") {
         for item in v.as_sequence().ok_or("volumes: a list")? {
-            vols.push(volume(item, &mut moved)?);
+            vols.push(volume(item, &mut moved, &mut taken, &service)?);
+        }
+    }
+    let mut side = Vec::new();
+    for n in names.iter().filter(|n| **n != service) {
+        side.push(side_service(
+            n,
+            services.get(n.as_str()),
+            &mut moved,
+            &mut taken,
+            &mut ignored,
+        )?);
+    }
+    // l'app joint ses services par leur nom (db), pas par le container_name du compose:
+    // DOTBOX les appelle <app>-<service>
+    let names_of: Vec<(String, String)> = side
+        .iter()
+        .filter_map(|sd| {
+            sd.container_name
+                .clone()
+                .filter(|cn| *cn != sd.name)
+                .map(|cn| (cn, sd.name.clone()))
+        })
+        .collect();
+    let mut renamed = Vec::new();
+    for (cn, to) in &names_of {
+        let mut hit = false;
+        let all = env
+            .iter_mut()
+            .chain(side.iter_mut().flat_map(|sd| sd.env.iter_mut()));
+        for (_, v) in all {
+            if let Some(n) = replace_host(v, cn, to) {
+                *v = n;
+                hit = true;
+            }
+        }
+        if hit {
+            renamed.push(format!("{cn} → {to}"));
         }
     }
     let q = |t: &str| serde_json::to_string(t).unwrap_or_default();
@@ -241,6 +312,40 @@ pub fn manifest(compose: &str, name: &str, port: Option<u16>, from: &str) -> Res
             y += &format!("  - {}\n", q(v));
         }
     }
+    if !side.is_empty() {
+        y += "services:\n";
+        for sd in &side {
+            y += &format!("  {}:\n    image: {}\n", sd.name, q(&sd.image));
+            if let Some(sz) = &sd.shm_size {
+                y += &format!("    shm_size: {sz}\n");
+            }
+            if !sd.command.is_empty() {
+                let c: Vec<String> = sd.command.iter().map(|a| q(a)).collect();
+                y += &format!("    command: [{}]\n", c.join(", "));
+            }
+            if !sd.env.is_empty() {
+                y += "    env:\n";
+                for (k, v) in &sd.env {
+                    y += &format!("      {k}: {}\n", q(v));
+                }
+            }
+            if !sd.volumes.is_empty() {
+                y += "    volumes:\n";
+                for v in &sd.volumes {
+                    y += &format!("      - {}\n", q(v));
+                }
+            }
+            let h: Vec<String> = sd.health.iter().map(|a| q(a)).collect();
+            y += &format!("    health: [{}]\n", h.join(", "));
+        }
+    }
+    // dans l'ordre du compose, chaque clé une fois
+    let mut seen = Vec::new();
+    ignored.retain(|k| {
+        let first = !seen.contains(k);
+        seen.push(k.clone());
+        first
+    });
     let m = catalog::parse(&y)?;
     if m.name != name {
         return Err(format!("{name:?} is not an app name"));
@@ -248,11 +353,214 @@ pub fn manifest(compose: &str, name: &str, port: Option<u16>, from: &str) -> Res
     Ok(Added {
         service,
         image,
+        alongside: side.into_iter().map(|sd| (sd.name, sd.image)).collect(),
+        renamed,
         port,
         manifest: y,
         moved,
         ignored,
     })
+}
+
+/// Un nom de container remplacé dans une valeur, seulement là où c'est un nom d'hôte entier
+/// (« immich_postgres », « immich_postgres:5432 »), jamais un schéma (« redis:// »).
+fn replace_host(v: &str, from: &str, to: &str) -> Option<String> {
+    let host = |c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.');
+    let mut out = String::new();
+    let mut rest = v;
+    let mut hit = false;
+    while let Some(i) = rest.find(from) {
+        // le caractère d'avant: dans ce qui reste, ou à la fin de ce qui est déjà écrit
+        let before = if i > 0 {
+            rest[..i].chars().last()
+        } else {
+            out.chars().last()
+        };
+        let after = &rest[i + from.len()..];
+        let whole = !before.is_some_and(host)
+            && !after.chars().next().is_some_and(host)
+            && !after.starts_with("://");
+        out.push_str(&rest[..i]);
+        out.push_str(if whole { to } else { from });
+        hit |= whole;
+        rest = after;
+    }
+    out.push_str(rest);
+    hit.then_some(out)
+}
+
+/// L'app parmi les services du compose: le seul, celui qui porte le nom donné, ou le seul qui
+/// a un port web. Les autres tournent à côté.
+fn main_service(
+    services: &serde_yaml_ng::Mapping,
+    names: &[String],
+    name: &str,
+) -> Result<String, String> {
+    if names.len() == 1 {
+        return Ok(names[0].clone());
+    }
+    if names.iter().any(|n| n == name) {
+        return Ok(name.to_string());
+    }
+    let web: Vec<&String> = names
+        .iter()
+        .filter(|n| {
+            services
+                .get(n.as_str())
+                .is_some_and(|s| s.get("ports").is_some() || s.get("expose").is_some())
+        })
+        .collect();
+    match web.as_slice() {
+        [one] => Ok((*one).clone()),
+        _ => Err(format!(
+            "{} services ({}), {} with a port: which one is the app? Name the app after it (--name <service>)",
+            names.len(),
+            names.join(", "),
+            web.len()
+        )),
+    }
+}
+
+/// Un service à côté de l'app, tel que add le range dans services:.
+struct Side {
+    name: String,
+    image: String,
+    container_name: Option<String>,
+    env: Vec<(String, String)>,
+    volumes: Vec<String>,
+    command: Vec<String>,
+    health: Vec<String>,
+    shm_size: Option<String>,
+}
+
+fn side_service(
+    name: &str,
+    v: Option<&Value>,
+    moved: &mut Vec<String>,
+    taken: &mut Vec<(String, String)>,
+    ignored: &mut Vec<String>,
+) -> Result<Side, String> {
+    let s = v
+        .and_then(Value::as_mapping)
+        .ok_or_else(|| format!("service {name}: empty"))?;
+    for k in s.keys().filter_map(Value::as_str) {
+        if IGNORED.contains(&k) {
+            ignored.push(k.to_string());
+        } else if !SIDE_KEYS.contains(&k) {
+            return Err(format!(
+                "service {name}: {k} is not supported yet by Dotbox manifests"
+            ));
+        }
+    }
+    let image = s
+        .get("image")
+        .and_then(Value::as_str)
+        .ok_or_else(|| format!("service {name}: no image (build is not supported)"))?
+        .to_string();
+    let env = environment(s.get("environment")).map_err(|e| format!("service {name}: {e}"))?;
+    let mut volumes = Vec::new();
+    if let Some(v) = s.get("volumes") {
+        for item in v
+            .as_sequence()
+            .ok_or_else(|| format!("service {name}: volumes: a list"))?
+        {
+            let vol =
+                volume(item, moved, taken, name).map_err(|e| format!("service {name}: {e}"))?;
+            // une base garde ses fichiers dans les dossiers de l'app, jamais dans /data
+            if vol.starts_with('/') {
+                return Err(format!(
+                    "service {name}: volume {vol}: a service alongside keeps its files in the app's folders, not in /data"
+                ));
+            }
+            volumes.push(vol);
+        }
+    }
+    let command = match s.get("command") {
+        None => Vec::new(),
+        Some(Value::Sequence(items)) => items
+            .iter()
+            .map(|i| match i {
+                Value::String(t) => Ok(t.clone()),
+                Value::Number(n) => Ok(n.to_string()),
+                _ => Err(format!(
+                    "service {name}: command: every argument must be text"
+                )),
+            })
+            .collect::<Result<_, _>>()?,
+        Some(Value::String(t)) if !t.contains(['"', '\'', '\\']) => {
+            t.split_whitespace().map(String::from).collect()
+        }
+        Some(_) => {
+            return Err(format!(
+                "service {name}: command: write it as a list, one argument each ([\"--flag\", \"value\"])"
+            ));
+        }
+    };
+    let shm_size = match s.get("shm_size") {
+        None => None,
+        Some(Value::String(t)) => Some(t.to_ascii_lowercase()),
+        Some(Value::Number(n)) => Some(format!("{n}b")),
+        Some(_) => return Err(format!("service {name}: shm_size: a size like 512mb")),
+    };
+    Ok(Side {
+        name: name.to_string(),
+        image,
+        container_name: s
+            .get("container_name")
+            .and_then(Value::as_str)
+            .map(String::from),
+        env,
+        volumes,
+        command,
+        health: health(name, s.get("healthcheck"))?,
+        shm_size,
+    })
+}
+
+/// Le healthcheck d'un service, en arguments: l'app ne démarre que quand il est healthy, donc
+/// il en faut un. « CMD-SHELL » passe par sh -c, comme Docker le fait.
+fn health(name: &str, v: Option<&Value>) -> Result<Vec<String>, String> {
+    let missing = || {
+        format!(
+            "service {name}: no healthcheck, and the app starts once its services are healthy. Add one to the compose (healthcheck: test: [\"CMD\", \"pg_isready\", \"-U\", \"postgres\"] for PostgreSQL), then dotbox add again"
+        )
+    };
+    let h = v.and_then(Value::as_mapping).ok_or_else(missing)?;
+    if h.get("disable").and_then(Value::as_bool) == Some(true) {
+        return Err(missing());
+    }
+    let args: Vec<String> = match h.get("test") {
+        Some(Value::String(t)) => vec!["sh".into(), "-c".into(), t.clone()],
+        Some(Value::Sequence(items)) => {
+            let items: Vec<String> = items
+                .iter()
+                .map(|i| match i {
+                    Value::String(t) => Ok(t.clone()),
+                    Value::Number(n) => Ok(n.to_string()),
+                    _ => Err(format!(
+                        "service {name}: healthcheck: every argument must be text"
+                    )),
+                })
+                .collect::<Result<_, _>>()?;
+            match items.split_first() {
+                Some((first, rest)) if first == "CMD" && !rest.is_empty() => rest.to_vec(),
+                Some((first, rest)) if first == "CMD-SHELL" && !rest.is_empty() => {
+                    vec!["sh".into(), "-c".into(), rest.join(" ")]
+                }
+                _ => return Err(missing()),
+            }
+        }
+        _ => return Err(missing()),
+    };
+    for a in &args {
+        // $$ est l'échappement de compose, gardé tel quel: compose le rend en $ au shell
+        if a.replace("$$", "").contains('$') {
+            return Err(format!(
+                "service {name}: healthcheck {a:?}: Dotbox does not read .env files, write the value itself"
+            ));
+        }
+    }
+    Ok(args)
 }
 
 /// Le manifest d'une app, là où install le trouve: ses apps à soi d'abord, puis le catalogue
@@ -302,7 +610,28 @@ pub fn run(file: &str, name: &str, port: Option<u16>) -> Result<(), String> {
     std::fs::create_dir_all(LOCAL).map_err(|e| format!("cannot create {LOCAL}: {e}"))?;
     std::fs::write(&target, &a.manifest).map_err(|e| format!("cannot write {target}: {e}"))?;
     let line = |w: &str, t: &str| eprintln!("  {w:<8} {t}");
-    line("read", &format!("1 service: {} ({})", a.service, a.image));
+    if a.alongside.is_empty() {
+        line("read", &format!("1 service: {} ({})", a.service, a.image));
+    } else {
+        let mut all = vec![format!("{} ({})", a.service, a.image)];
+        all.extend(a.alongside.iter().map(|(n, i)| format!("{n} ({i})")));
+        line(
+            "read",
+            &format!("{} services: {}", all.len(), all.join(", ")),
+        );
+        let names: Vec<&str> = a.alongside.iter().map(|(n, _)| n.as_str()).collect();
+        line(
+            "app",
+            &format!(
+                "{}, the web port. Alongside, on a network of their own: {}",
+                a.service,
+                names.join(", ")
+            ),
+        );
+    }
+    for r in &a.renamed {
+        line("renamed", &format!("{r} (in the environment)"));
+    }
     for m in &a.moved {
         line("folder", &format!("{m} (in /opt/{name})"));
     }
@@ -367,14 +696,114 @@ mod tests {
         catalog::parse(&a.manifest).unwrap();
     }
 
+    /// Une app et sa base (Q156): la base devient un service, l'app la joint par son nom.
+    const NOTES_DB: &str = "services:
+  notes:
+    image: ghcr.io/example/notes:1.4.2
+    container_name: notes
+    ports: [\"8080:3000\"]
+    depends_on: [db]
+    environment:
+      DATABASE_URL: postgres://notes:secret@notes_db:5432/notes
+    volumes:
+      - ./data:/app/data
+  db:
+    image: postgres:16.4
+    container_name: notes_db
+    restart: unless-stopped
+    shm_size: 128mb
+    environment:
+      POSTGRES_USER: notes
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - ./data:/var/lib/postgresql/data
+    healthcheck:
+      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER}\"]
+      interval: 10s
+";
+
+    #[test]
+    fn with_a_database() {
+        let a = manifest(NOTES_DB, "notes", None, "c.yml").unwrap();
+        assert_eq!(a.service, "notes");
+        assert_eq!(a.port, 3000);
+        assert_eq!(
+            a.alongside,
+            vec![("db".to_string(), "postgres:16.4".to_string())]
+        );
+        // le container_name de la base, dans l'URL de l'app, devient le nom du service
+        assert_eq!(a.renamed, vec!["notes_db → db"]);
+        assert!(
+            a.manifest
+                .contains("  DATABASE_URL: \"postgres://notes:secret@db:5432/notes\"\n")
+        );
+        // deux ./data: celui de la base prend son nom devant
+        assert!(a.manifest.contains("  - \"data:/app/data\"\n"));
+        assert!(
+            a.manifest
+                .contains("      - \"db-data:/var/lib/postgresql/data\"\n")
+        );
+        assert!(
+            a.manifest
+                .contains("    health: [\"sh\", \"-c\", \"pg_isready -U $${POSTGRES_USER}\"]\n")
+        );
+        assert!(a.manifest.contains("    shm_size: 128mb\n"));
+        assert_eq!(
+            a.ignored,
+            vec!["container_name", "ports", "depends_on", "restart"]
+        );
+        let m = catalog::parse(&a.manifest).unwrap();
+        assert_eq!(m.services.len(), 1);
+        assert_eq!(m.services[0].container("notes"), "notes-db");
+    }
+
+    #[test]
+    fn which_service_is_the_app() {
+        // aucun port: le service qui porte le nom donné
+        let two = "services:\n  server:\n    image: a/b:1\n  cache:\n    image: redis:7.4\n    healthcheck:\n      test: [\"CMD\", \"redis-cli\", \"ping\"]\n";
+        let err = manifest(two, "immich", None, "c").unwrap_err();
+        assert!(err.contains("which one is the app"), "{err}");
+        let a = manifest(two, "server", Some(2283), "c").unwrap();
+        assert_eq!(a.service, "server");
+        assert!(
+            a.manifest
+                .contains("    health: [\"redis-cli\", \"ping\"]\n")
+        );
+        // sans healthcheck, la base est refusée: l'app attend qu'elle soit healthy
+        let nohealth = "services:\n  server:\n    image: a/b:1\n    ports: [\"80\"]\n  db:\n    image: postgres:16\n";
+        let err = manifest(nohealth, "app", None, "c").unwrap_err();
+        assert!(err.contains("no healthcheck"), "{err}");
+        // une base dans /data, refusée
+        let data = "services:\n  server:\n    image: a/b:1\n    ports: [\"80\"]\n  db:\n    image: postgres:16\n    volumes: [\"/data/db:/data/db\"]\n    healthcheck:\n      test: pg_isready\n";
+        let err = manifest(data, "app", None, "c").unwrap_err();
+        assert!(err.contains("not in /data"), "{err}");
+        // plus de quatre services à côté
+        let mut six = String::from("services:\n");
+        for i in 0..6 {
+            six += &format!("  s{i}:\n    image: a/b:1\n");
+        }
+        assert!(
+            manifest(&six, "s0", None, "c")
+                .unwrap_err()
+                .contains("at most")
+        );
+    }
+
+    #[test]
+    fn hosts_only() {
+        assert_eq!(
+            replace_host("redis://redis:6379", "redis", "cache").as_deref(),
+            Some("redis://cache:6379")
+        );
+        assert_eq!(replace_host("myredis", "redis", "cache"), None);
+        assert_eq!(
+            replace_host("redis", "redis", "cache").as_deref(),
+            Some("cache")
+        );
+    }
+
     #[test]
     fn refused() {
-        let two = "services:\n  server:\n    image: a/b:1\n  db:\n    image: postgres:16\n";
-        assert!(
-            manifest(two, "immich", None, "c")
-                .unwrap_err()
-                .contains("2 services")
-        );
         let latest = "services:\n  a:\n    image: a/b:latest\n    ports: [\"80\"]\n";
         assert!(
             manifest(latest, "a", None, "c")

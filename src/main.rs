@@ -150,7 +150,7 @@ enum Command {
 
     /// Turn a compose file into an app of your own, in /opt/dotbox/apps (root)
     Add {
-        /// The compose file (one service for now)
+        /// The compose file: the app, and up to four services alongside (a database)
         #[arg(value_name = "COMPOSE.YML")]
         file: String,
         /// The app's name, also its subdomain
