@@ -93,7 +93,7 @@ DOCS = [
     {"slug": "journal", "name": "Journal", "dots": "JOURNAL", "section": "Travail"},
     {"slug": "cli-output", "name": "CLI Output", "dots": "CLI-OUTPUT", "section": "Travail"},
     {"slug": "en-vrac", "name": "En vrac", "dots": "EN-VRAC", "section": "Travail"},
-    {"slug": "pas-a-pas", "name": "Pas à pas", "dots": "PAS-A-PAS", "section": "Travail"},
+    {"slug": "walkthrough", "name": "Walkthrough", "dots": "WALKTHROUGH", "section": "Travail"},
 ]
 
 # artefacts claude.ai : les pages se répondent par leurs boutons
@@ -117,8 +117,8 @@ ARTIFACT_DOCS = {
 BLANK = ' target="_blank" rel="noopener"'
 # Les pages de travail, en français (D123, D125): dans le repo, mais seulement dans le site local
 # (--private). Sur GitHub Pages, ni ces pages, ni les liens qui y mènent.
-PRIVATE = {"journal", "cli-output", "en-vrac", "pas-a-pas"}
-# les enregistrements asciinema bruts, pour la page Pas à pas en local (dans .gitignore)
+PRIVATE = {"journal", "cli-output", "en-vrac", "walkthrough"}
+# les enregistrements asciinema bruts, pour la page Walkthrough en local (dans .gitignore)
 PRIVATE_CASTS = pathlib.Path(__file__).resolve().parent / "site" / "private-casts"
 REMOVED = set()
 
@@ -477,12 +477,12 @@ def site():
     (SITE / "icons").mkdir(parents=True, exist_ok=True)
     for f in sorted(ICONS.glob("*.svg")):
         shutil.copyfile(f, SITE / "icons" / f.name)
-    # les enregistrements bruts et les captures (Pas à pas): seulement dans le site local, jamais dans le repo
+    # les enregistrements bruts et les captures (Walkthrough): seulement dans le site local, jamais dans le repo
     # (ignorés par Git, ils contiennent le vrai domaine)
-    if "pas-a-pas" in [d["slug"] for d in DOCS] and PRIVATE_CASTS.is_dir():
+    if "walkthrough" in [d["slug"] for d in DOCS] and PRIVATE_CASTS.is_dir():
         for f in sorted(PRIVATE_CASTS.rglob("*")):
             if f.is_file():
-                out = SITE / "getting-started" / "pas-a-pas" / f.relative_to(PRIVATE_CASTS)
+                out = SITE / "getting-started" / "walkthrough" / f.relative_to(PRIVATE_CASTS)
                 out.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(f, out)
     (SITE / "search.json").write_text(json.dumps(search_index(), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

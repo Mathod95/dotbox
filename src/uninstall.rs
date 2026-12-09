@@ -1,4 +1,4 @@
-//! `sudo dotbox uninstall` (Journal, Q127, R8 de Pas à pas): défait ce que `dotbox init` et
+//! `sudo dotbox uninstall` (Journal, Q127, R8 de Walkthrough): défait ce que `dotbox init` et
 //! `dotbox install` ont fait, dans l'ordre inverse, pour retrouver le serveur d'avant DOTBOX.
 //! En root, sans le service (il est arrêté en chemin). Chaque action ne se fait que si la chose
 //! existe: la commande marche aussi après une installation partielle, et se relance sans risque.
