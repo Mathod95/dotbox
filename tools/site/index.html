@@ -486,18 +486,18 @@ span.prop-old, span.prop-new { display: block; margin: 8px 0; }
     ["key", "Access per app", "`two_factor` by default for most apps. You can switch an app to `one_factor`, a password only. `app` for apps with their own login, like media servers and their TV apps, `public` for an invite page."],
     ["shield", "Attacks blocked", "CrowdSec reads the SSH and web logs, bans attackers at the firewall and stops web attacks before they reach an app."],
     ["compose", "Plain Docker Compose", "One readable `compose.yml` per app, on its official image at a pinned version. Your changes go in `compose.override.yml`."],
-    ["link", "Auto-connect", "Your apps wired together in one command: qBittorrent in Radarr and Sonarr, the indexers of Prowlarr, the root folders.", true],
+    ["link", "Auto-connect", "Your apps wired together in one command: qBittorrent in Radarr and Sonarr, the indexers of Prowlarr, the root folders.", false, { n: 390, date: "2026-12-09", soon: true, variants: [] }],
     ["folders", "Hardlinks, no copies", "Downloads and media on the same disk, under `/data`: a finished download is filed into your library without a second copy."],
     ["update", "Updates you control", "`dotbox update` moves one app at a time, waits for it to run, and `--rollback` goes back."],
     ["refresh", "A catalog that keeps up", "Renovate follows every new version of the apps and the core. A new version reaches your server with `dotbox update`, no new Dotbox needed."],
     ["backup", "Encrypted backups", "Every night, app by app, compressed and encrypted, kept on the server and sent over SFTP or to any rclone remote."],
-    ["sync", "Restore or move", "`sudo dotbox restore` brings back one app or the whole server, on the same machine. On a new one, in one command: coming later."],
+    ["sync", "Restore or move", "`sudo dotbox restore` brings back one app or the whole server, on the same machine. On a new one, in one command: coming later.", false, { n: 391, date: "2026-12-09", variants: [["391", "`sudo dotbox restore` brings back one app or the whole server, on the same machine."]] }],
     ["web", "Web UI + CLI", "Manage everything from the browser or the terminal: both call the same API."],
     ["plan", "One file, one plan", "Every setting in `dotbox.yml`. `dotbox diff` shows what would change, `dotbox sync` applies it."],
     ["pulse", "A doctor every night", "`dotbox doctor` checks the whole server: the core, the apps, the disks, the backups, SSH and the system updates."],
     ["motd", "SSH welcome message", "At each login, over SSH or after `su -`, the state of your server in a few lines: what runs, what is behind, what needs you."],
     ["sshkey", "SSH hardening", "Keys only, no root login, with a safety net: confirmed from a new connection, or rolled back on its own."],
-    ["plus", "Your own apps", "`sudo dotbox add` turns a compose file with one container into a Dotbox app, with its own subdomain, login and backups. Catalog apps can have their own database."]
+    ["plus", "Your own apps", "`sudo dotbox add` turns a compose file with one container into a Dotbox app, with its own subdomain, login and backups. Catalog apps can have their own database.", false, { n: 392, date: "2026-12-09", variants: [["392", "`sudo dotbox add` turns a compose file into a Dotbox app, its database included, with its own subdomain, login and backups."]] }]
   ];
   function renderIncluded() {
     var g = document.getElementById("inclGrid"); g.innerHTML = "";
@@ -510,12 +510,12 @@ span.prop-old, span.prop-new { display: block; margin: 8px 0; }
       var p = el("p"); p.innerHTML = inline(f[2]);
       if (f[4]) {
         // une proposition (blue/green): le texte d'aujourd'hui en bleu, chaque variante en vert
-        var o = el("div", "prop-old"); o.setAttribute("data-prop", String(f[4].n));
+        var o = el("div", "prop-old"); o.setAttribute("data-prop", String(f[4].n)); if (f[4].date) o.setAttribute("data-date", f[4].date);
         // « Coming soon » retiré par la proposition: montré avec le texte d'aujourd'hui
         if (f[4].soon) o.appendChild(el("span", "soon", "Coming soon"));
         o.appendChild(p); c.appendChild(o);
         f[4].variants.forEach(function (v) {
-          var nb = el("div", "prop-new"); nb.setAttribute("data-prop", v[0]);
+          var nb = el("div", "prop-new"); nb.setAttribute("data-prop", v[0]); if (f[4].date) nb.setAttribute("data-date", f[4].date);
           var q = el("p"); q.innerHTML = inline(v[1]); nb.appendChild(q); c.appendChild(nb);
         });
       } else c.appendChild(p);

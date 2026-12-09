@@ -28,7 +28,7 @@
   <ol>
     <li><b>Checks that it runs as root</b> and that the machine is amd64.</li>
     <li><b>Installs <code>dotbox</code></b>: downloads the latest release, checks its SHA-256 checksum and puts it in <code>/usr/local/bin</code>. A wrong checksum stops the install.</li>
-    <li><b>Runs <code>dotbox init</code></b>, unless <code>--no-init</code> is given (migration, see <a href="__DOC_RESTORE__"__DOC_RESTORE_TARGET__>Restore &amp; Migration</a>). Its other options go to <code>init</code>: <code>bash -s -- --domain example.com</code>.</li>
+    <li><b>Runs <code>dotbox init</code></b>, <span class="prop-old" data-prop="376" data-date="2026-12-09">unless <code>--no-init</code> is given (migration, see <a href="__DOC_RESTORE__"__DOC_RESTORE_TARGET__>Restore &amp; Migration</a>).</span><span class="prop-new" data-prop="376" data-date="2026-12-09">unless <code>--no-init</code> is given: then it only installs the binary.</span> Its other options go to <code>init</code>: <code>bash -s -- --domain example.com</code>.</li>
   </ol>
   <p>The rest is the job of <code>init</code>, in step 2. The script can be run again safely: it puts back the latest <code>dotbox</code> and runs <code>init</code> again, which only does what is missing.</p>
 
@@ -99,7 +99,7 @@ trusted_networks: []</pre>
 
   <h2 id="en-step3">Step 3: install your apps</h2>
   <pre><span class="p">$</span> dotbox install qbittorrent prowlarr radarr sonarr</pre>
-  <p>No <code>sudo</code>: the command goes through the Dot Box service. Each app lands on its own subdomain, with its certificate. <code>install</code> creates <code>/data/torrents</code> and <code>/data/media</code> for your user if they are missing, and checks that they are on the same filesystem, without which hardlinks would be impossible. Connecting the apps together will be a separate command, coming later.</p>
+  <p>No <code>sudo</code>: the command goes through the Dot Box service. Each app lands on its own subdomain, with its certificate. <code>install</code> creates <code>/data/torrents</code> and <code>/data/media</code> for your user if they are missing, and checks that they are on the same filesystem, without which hardlinks would be impossible.<span class="prop-old" data-prop="375" data-date="2026-12-09"> Connecting the apps together will be a separate command, coming later.</span><span class="prop-new" data-prop="375" data-date="2026-12-09"> You connect the apps in their own interface: each app's page says how.</span></p>
 
   <h2 id="en-trouble">If something goes wrong</h2>
   <ul>

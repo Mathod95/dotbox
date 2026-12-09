@@ -13,6 +13,7 @@
       ],
       "changed": [
         { "en": "CLI: the question of `dotbox install wg-easy` calls your VPN device a WireGuard configuration, no longer a certificate" },
+        { "en": "CLI: `sudo dotbox restore` on a server without `dotbox init`, `install.sh --help` for `--no-init` and two errors of `dotbox config` no longer announce what comes later" },
         { "en": "CLI: `sudo dotbox restart` also restarts a container of the core (`traefik`, `authelia`, `crowdsec`...), without the Dotbox service, and waits until it is healthy. `start` and `stop` still refuse the core and give the command. The API refuses all three on the core (403)" }
       ],
       "fixed": [],

@@ -67,13 +67,13 @@ fn parse_key(key: &str) -> Result<Key, String> {
     }
     if key == "backup.destinations" || key == "backup.exclude" {
         return Err(format!(
-            "{key} is a list: write it in {} by hand for now (sudo), then dotbox sync",
+            "{key} is a list: write it in {} by hand (sudo), then dotbox sync",
             config::PATH
         ));
     }
     let first = key.split('.').next().unwrap_or_default();
     if matches!(first, "backup" | "update") {
-        return Err(format!("{key}: not yet, it comes with its step"));
+        return Err(format!("{key}: dotbox config does not set it. {KEYS}"));
     }
     Err(format!("unknown key {key:?}: {KEYS}"))
 }
@@ -426,7 +426,11 @@ mod tests {
                 .unwrap_err()
                 .contains("by hand")
         );
-        assert!(parse_key("backup.stream").unwrap_err().contains("not yet"));
+        assert!(
+            parse_key("backup.stream")
+                .unwrap_err()
+                .contains("does not set it")
+        );
         assert!(
             parse_key("apps.radarr.image")
                 .unwrap_err()

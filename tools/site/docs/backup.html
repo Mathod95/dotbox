@@ -18,7 +18,7 @@
     <li><b>Then app by app</b>: Dotbox stops an app, archives its folder, restarts it and waits for it to be <i><b>Running</b></i>, then moves to the next one. Each app is down only for its own archive: a few seconds, plus the wait for its healthcheck, 3 minutes at most. An app that does not come back stops the series, and Dotbox says so. An app stopped with <code>dotbox stop</code> is archived as it is and stays stopped.</li>
     <li><b>Compressed and encrypted</b> on the fly: nothing is written in clear on the disk, the archive lands already encrypted.</li>
     <li><b>Sent</b> at the end, in one go, to each remote destination. <code>keep</code> cleans up, here and there.</li>
-    <li><b>Snapshot</b>: later, when <code>/opt</code> is already on btrfs or LVM, a snapshot will replace the stop.</li>
+    <li class="prop-old" data-prop="381" data-date="2026-12-09"><b>Snapshot</b>: later, when <code>/opt</code> is already on btrfs or LVM, a snapshot will replace the stop.</li>
   </ol>
 
   <p class="note"><b>The encryption key</b> is in <code>/opt/dotbox/secrets/backup.key</code>, readable by root only. <code>dotbox init</code> creates it, or the first backup on a server already installed. Keep a copy off the server, in a password manager: without it, archives cannot be read. The card at the end of <code>init</code> and the first backup remind you.</p>

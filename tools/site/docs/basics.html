@@ -32,29 +32,32 @@
   <p>Each catalog app is described in Dot Box's repo on GitHub, with an exact image version, never <code>latest</code>. Renovate proposes each new version, tested before it enters the catalog, and an update never waits for a new <code>dotbox</code> release. Any project that ships a compose file also becomes an app with <code>dotbox add</code>.</p>
   </div>
   <div class="prop-new" data-prop="231" data-date="2026-11-30">
-  <p>Each catalog app is described in Dotbox's repo on GitHub, with an exact image version, never <code>latest</code>. Renovate proposes each new version, tested before it enters the catalog, and an update never waits for a new <code>dotbox</code> release. Catalog apps can have their own database. A project that ships a compose file with one container also becomes an app with <code>sudo dotbox add</code>.</p>
+  <p>Each catalog app is described in Dotbox's repo on GitHub, with an exact image version, never <code>latest</code>. Renovate proposes each new version, tested before it enters the catalog, and an update never waits for a new <code>dotbox</code> release. Catalog apps can have their own database. A project that ships a compose file also becomes an app with <code>sudo dotbox add</code>, its database included.</p>
   </div>
-  <h3 id="en-wiring">Wiring in one command</h3>
   <div class="prop-old" data-prop="256" data-date="2026-11-30">
+  <h3 id="en-wiring">Wiring in one command</h3>
   <p>Connecting the apps is a separate step, when you decide: one command adds qBittorrent to Radarr and Sonarr, Radarr and Sonarr to Prowlarr, creates the root folders, and shows what it will do before asking for your confirmation. Seerr and your media server (Jellyfin or Plex) follow the same rule.</p>
   </div>
   <div class="prop-new" data-prop="256" data-date="2026-11-30">
-  <p>Coming later. Connecting the apps is a separate step, when you decide: one command will add qBittorrent to Radarr and Sonarr, Radarr and Sonarr to Prowlarr, create the root folders, and show what it will do before asking for your confirmation. Seerr and your media server (Jellyfin or Plex) will follow the same rule. Until then, each app's page says how to connect it.</p>
+  <h3 id="en-connect">Apps connected in their own interface</h3>
+  <p>The apps reach each other by their container name, on the <code>dotbox</code> network. You connect them in their own interface: qBittorrent in Radarr and Sonarr, Radarr and Sonarr in Prowlarr, the root folders. Each app's page says how.</p>
   </div>
   <h3 id="en-data">One layout</h3>
   <p>Downloads and libraries share <code>/data</code>, on the same disk: imports are hardlinks, not copies.</p>
   <h3 id="en-sync">Desired state, actual state</h3>
   <p><code>dotbox diff</code> shows the gap between what you want and what is running, <code>dotbox sync</code> fixes it.</p>
-  <h3 id="en-backup">Backup and migration</h3>
   <div class="prop-old" data-prop="257" data-date="2026-11-30">
+  <h3 id="en-backup">Backup and migration</h3>
   <p>Everything that matters lives in <code>/opt</code> and the manifests. <code>dotbox backup</code>, then <code>dotbox restore</code> on a new server.</p>
   </div>
   <div class="prop-new" data-prop="257" data-date="2026-11-30">
-  <p>Everything that matters lives in <code>/opt</code> and the manifests. <code>dotbox backup</code> saves it every night, <code>sudo dotbox restore</code> brings back one app or the whole server. On a new server, in one command: coming later.</p>
+  <h3 id="en-backup-restore">Backup and restore</h3>
+  <p>Everything that matters lives in <code>/opt</code> and the manifests. <code>dotbox backup</code> saves it every night, <code>sudo dotbox restore</code> brings it back on the same server, one app or all of it.</p>
   </div>
 
   <h2 id="en-how">How does Dot Box work?</h2>
   <p>Installing an app always follows the same path:</p>
+  <div class="prop-old" data-prop="258" data-date="2026-11-30">
   <ol class="flow">
     <li><b>Manifest</b><span>radarr.yml</span></li>
     <li><b>Engine</b><span>Rust</span></li>
@@ -62,7 +65,6 @@
     <li><b>Traefik + Authelia</b><span>radarr.example.com</span></li>
     <li><b>Wiring</b><span>other apps' APIs</span></li>
   </ol>
-  <div class="prop-old" data-prop="258" data-date="2026-11-30">
   <ol>
     <li><b>The manifest</b> describes the app: image, volumes, subdomain, access level and settings.</li>
     <li><b>The engine</b> writes the <code>compose.yml</code>, creates folders and configs before the first start.</li>
@@ -71,11 +73,16 @@
   </ol>
   </div>
   <div class="prop-new" data-prop="258" data-date="2026-11-30">
+  <ol class="flow">
+    <li><b>Manifest</b><span>radarr.yml</span></li>
+    <li><b>Engine</b><span>Rust</span></li>
+    <li><b>compose.yml</b><span>/opt/radarr</span></li>
+    <li><b>Traefik + Authelia</b><span>radarr.example.com</span></li>
+  </ol>
   <ol>
     <li><b>The manifest</b> describes the app: image, volumes, subdomain, access level and settings.</li>
     <li><b>The engine</b> writes the <code>compose.yml</code>, creates folders and configs before the first start.</li>
     <li><b>Docker Compose</b> starts the container. Traefik sends it to its subdomain, Authelia protects it.</li>
-    <li><b>Wiring</b>, coming later, will be a separate step, when you run it: the engine will connect the app to the others through their APIs.</li>
   </ol>
   </div>
   <p>A movie's journey, once everything is installed:</p>

@@ -10,7 +10,7 @@
     <thead><tr><th>Item</th><th>Minimum</th><th>Recommended</th></tr></thead>
     <tbody>
       <tr><td>System</td><td>Debian 12 or 13, fresh install</td><td>Debian 13</td></tr>
-      <tr><td>CPU</td><td>amd64, 2 cores</td><td>4 cores. Transcoding on the GPU will come later: Dot Box does not hand it to the media server yet.</td></tr>
+      <tr><td>CPU</td><td>amd64, 2 cores</td><td>4 cores. <span class="prop-old" data-prop="377" data-date="2026-12-09">Transcoding on the GPU will come later: Dot Box does not hand it to the media server yet.</span><span class="prop-new" data-prop="377" data-date="2026-12-09">Transcoding uses the processor: Dotbox does not hand the GPU to the media server.</span></td></tr>
       <tr><td>Memory</td><td>2 GB for the core (Traefik, Authelia, CrowdSec, Dot Box)</td><td>4 GB for about ten apps, 8 GB with a media server and a large library</td></tr>
       <tr><td>Disk</td><td>20 GB for the system and <code>/opt</code></td><td><code>/data</code> on a separate disk, large enough for your media</td></tr>
       <tr><td>Access</td><td>The root password for the install (<code>su -</code>), or root access over SSH if the hosting provider only gives that. Then your user with <code>sudo</code>.</td><td>An SSH key, no password</td></tr>

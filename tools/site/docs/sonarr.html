@@ -68,7 +68,7 @@
     <li><b>qBittorrent.</b> Settings, Download Clients, add qBittorrent. Host <code>qbittorrent</code>, port <code>8080</code>, no username or password: qBittorrent trusts the <code>dotbox</code> network, and Authelia guards its address. Category <code>tv</code>, which keeps Sonarr's downloads apart in qBittorrent. Test, then Save.</li>
     <li><b>The indexers, through Prowlarr.</b> In <a href="__DOC_PROWLARR__"__DOC_PROWLARR_TARGET__>Prowlarr</a>, Settings, Apps, add Sonarr. Prowlarr Server <code>http://prowlarr:9696</code>, Sonarr Server <code>http://sonarr:8989</code>, API Key from Sonarr (Settings, General). Test, then Save: Prowlarr sends its indexers to Sonarr and keeps them in sync.</li>
   </ol>
-  <p>The apps reach each other by their container name, on the <code>dotbox</code> network, without going through Traefik or Authelia. A Dot Box command will link them for you later.</p>
+  <p>The apps reach each other by their container name, on the <code>dotbox</code> network, without going through Traefik or Authelia.<span class="prop-old" data-prop="384" data-date="2026-12-09"> A Dot Box command will link them for you later.</span></p>
 
 
   <h2 id="en-run">Start, stop, logs</h2>

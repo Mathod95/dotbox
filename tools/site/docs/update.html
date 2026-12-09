@@ -16,7 +16,7 @@
   <p>An app that needs a newer Dot Box refuses to install or update, and says so: update the binary first.</p>
   <h2 id="en-dotbox">Update Dot Box</h2>
   <pre><span class="p">$</span> sudo dotbox upgrade</pre>
-  <p>Replaces the binary with the latest GitHub release, after checking its SHA-256, keeps the old one in <code>/usr/local/bin/dotbox.previous</code> and restarts the service. Touches neither the apps nor the core. To go back to the old binary: <code>sudo install -m 755 /usr/local/bin/dotbox.previous /usr/local/bin/dotbox</code>. Later, if a new version changes the manifest or <code>dotbox.yml</code> format, <code>upgrade</code> will convert the files and say so in its summary.</p>
+  <p>Replaces the binary with the latest GitHub release, after checking its SHA-256, keeps the old one in <code>/usr/local/bin/dotbox.previous</code> and restarts the service. Touches neither the apps nor the core. To go back to the old binary: <code>sudo install -m 755 /usr/local/bin/dotbox.previous /usr/local/bin/dotbox</code>.<span class="prop-old" data-prop="387" data-date="2026-12-09"> Later, if a new version changes the manifest or <code>dotbox.yml</code> format, <code>upgrade</code> will convert the files and say so in its summary.</span></p>
 
   <h2 id="en-apps">Update an app</h2>
   <pre><span class="p">$</span> dotbox update radarr

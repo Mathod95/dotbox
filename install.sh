@@ -5,7 +5,7 @@
 #   wget -qO- https://github.com/Mathod95/dotbox/releases/latest/download/install.sh | bash
 #
 # Options:
-#   --no-init   installe seulement le binaire (migration, voir Restore & Migration)
+#   --no-init   installe seulement le binaire, sans dotbox init
 #   -h, --help  affiche l'aide
 # Toute autre option est transmise à `dotbox init` (par exemple --user admin).
 #
@@ -56,7 +56,7 @@ Usage: wget -qO- https://github.com/Mathod95/dotbox/releases/latest/download/ins
 Installs the dotbox binary in /usr/local/bin, then runs `dotbox init`. Run it as root (su -).
 
 Options:
-  --no-init    Install the binary only (migration, see Restore & Migration)
+  --no-init    Install the binary only, without dotbox init
   -h, --help   Show this help
 Any other option is passed to `dotbox init`.
 EOF

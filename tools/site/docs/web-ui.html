@@ -44,13 +44,18 @@
       <tr><td>Catalog</td><td>The catalog's apps, a search, and installing in one click</td><td><code>GET /catalog</code>, <code>POST /apps</code></td><td><code>list</code>, <code>install</code></td></tr>
       <tr><td>Updates</td><td>What is behind the catalog, one app or all, and going back</td><td><code>POST /update</code></td><td><code>update</code></td></tr>
       <tr><td>Backup</td><td>The last backup, the next one, the archives, a backup on demand</td><td><code>POST /backup</code></td><td><code>backup</code></td></tr>
-      <tr><td>Settings</td><td><span class="prop-old" data-prop="217" data-date="2026-11-29">The keys of <code>dotbox.yml</code>, checked before writing, then the plan and its confirmation before applying</span><span class="prop-new" data-prop="217" data-date="2026-11-29">The keys of <code>dotbox.yml</code>, checked before writing, then the plan and its confirmation before applying. Your address as Traefik sees it, with the trusted network it belongs to, or the command that trusts it</span></td><td><code>/config</code>, <code>/diff</code>, <code>/sync</code></td><td><code>config</code>, <code>diff</code>, <code>sync</code></td></tr>
+      <tr><td>Settings</td><td>The keys of <code>dotbox.yml</code>, checked before writing, then the plan and its confirmation before applying. Your address as Traefik sees it, with the trusted network it belongs to, or the command that trusts it</td><td><code>/config</code>, <code>/diff</code>, <code>/sync</code></td><td><code>config</code>, <code>diff</code>, <code>sync</code></td></tr>
     </tbody>
   </table></div>
 
   <h2 id="not">What it does not do</h2>
   <p>What would give root to whoever uses it stays in the terminal, with <code>sudo</code>: <code>init</code>, <code>upgrade</code>, <code>restore</code>, <code>authelia</code>, <code>exec</code>, <code>edit</code>, <code>add</code>, <code>uninstall</code>, <code>restart</code> of a core container, and what changes how people get in: <code>trust</code>, <code>ssh confirm</code> and <code>config set ssh.*</code>. A stolen <code>admins</code> account must not be enough to take the server. The interface shows the command to run, without running it.</p>
+  <div class="prop-old" data-prop="385" data-date="2026-12-09">
   <p>Importing your own <code>compose.yml</code> for an app outside the catalog (<code>sudo dotbox add</code>) would be easier from the interface. It is kept for later: a compose file can mount any folder of the server, so it would need guards first.</p>
+  </div>
+  <div class="prop-new" data-prop="385" data-date="2026-12-09">
+  <p>Importing your own <code>compose.yml</code> for an app outside the catalog (<code>sudo dotbox add</code>) stays in the terminal too: a compose file can mount any folder of the server.</p>
+  </div>
 
   <h2 id="how">How it is made</h2>
   <ul>

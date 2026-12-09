@@ -377,7 +377,7 @@ pub fn run(
     }
     if !Path::new(config::PATH).exists() {
         return Err(format!(
-            "no {}: restoring a new server is coming later. For now: sudo dotbox init, then sudo dotbox restore again",
+            "no {}: dotbox restore works on a server set up by dotbox init. First: sudo dotbox init, then sudo dotbox restore again",
             config::PATH
         ));
     }
