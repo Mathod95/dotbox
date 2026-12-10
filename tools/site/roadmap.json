@@ -702,6 +702,16 @@
     {
       "stage": "apps",
       "domain": "catalog",
+      "status": "planned",
+      "en": "Prowlarr: the same settings as Radarr in `config.xml` (Authelia as its login, its allowed host names)",
+      "doc": "prowlarr",
+      "journal": [
+        "D312"
+      ]
+    },
+    {
+      "stage": "apps",
+      "domain": "catalog",
       "status": "progress",
       "en": "Radarr: movies, found, downloaded and filed as hardlinks in `/data/media/movies`",
       "doc": "radarr",
@@ -817,6 +827,15 @@
         "D71"
       ],
       "doc": "plex"
+    },
+    {
+      "stage": "apps",
+      "domain": "engine",
+      "status": "planned",
+      "en": "Engine: transcoding on the GPU, the graphics card handed to Jellyfin or Plex",
+      "journal": [
+        "D312"
+      ]
     },
     {
       "stage": "apps",
