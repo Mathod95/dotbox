@@ -248,7 +248,7 @@ td .cmd-syn i, td .cmd-opts i { font-style: italic; color: var(--muted); }
       { name: "add", h: ["add", "<compose.yml> --name <app>", "Turn a compose file into an app (sudo)"], state: "done", sudo: true, args: "<compose.yml> --name <app>",
         d: { en: "Turn a compose file into a DOTBOX manifest, in /opt/dotbox/apps/, which `install` finds before the catalog. The app and up to four services alongside, like a database, each with a healthcheck" },
         ex: "dotbox add ./compose.yml --name it-tools",
-        out: [["", "  read     1 service: it-tools (corentinth/it-tools:2024.10.22-7ca5933)"], ["dim", "  ignored  container_name, restart, ports (Dot Box sets them)"], ["", "  write    /opt/dotbox/apps/it-tools.yml (subdomain it-tools, access two_factor, port 80)"], ["ok", "  ready    dotbox install it-tools"]] }
+        out: [["", "  read     1 service: it-tools (corentinth/it-tools:2024.10.22-7ca5933)"], ["dim", "  ignored  container_name, restart, ports (Dotbox sets them)"], ["", "  write    /opt/dotbox/apps/it-tools.yml (subdomain it-tools, access two_factor, port 80)"], ["ok", "  ready    dotbox install it-tools"]] }
     ] },
     { id: "state", name: { en: "State" }, cmds: [
       { name: "diff", h: ["diff", "", "What differs from what is wanted, changing nothing"], state: "done", args: "",

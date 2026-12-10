@@ -46,7 +46,6 @@
   <p><code>sync</code> regenerates the Traefik labels and the Authelia rules. When the rules change, Authelia restarts for a few seconds. Signed-in people stay signed in. The old address stops answering.</p>
 
 
-  <div class="prop-new" data-prop="213" data-date="2026-11-29">
   <h2 id="en-trusted">Trusted networks</h2>
   <p>From a network you trust, like your home or your own VPN device, the apps open without the Authelia login. No network is trusted until you add one. It counts for every app behind Authelia, apps at the <code>app</code> or <code>public</code> level do not change.</p>
   <ul>
@@ -66,7 +65,7 @@
   <h3 id="en-trusted-bypass">What bypass opens</h3>
   <p>A trusted network trusts a place, not a person. Your VPN device is yours alone. At home, every device on your Wi-Fi gets in, guests included, and with bypass each of them is admin of the web interface and can open the Traefik dashboard and its API, which show its whole configuration. If others share your home network, choose one_factor: it keeps the password.</p>
   <p>Each change restarts Authelia for a few seconds. Signed-in people stay signed in. Trusted networks change with <code>sudo</code> only, never from the web interface.</p>
-  </div>
+
 
   <h2 id="en-trouble">If an address does not respond</h2>
   <ul>

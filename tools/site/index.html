@@ -497,7 +497,7 @@ span.prop-old, span.prop-new { display: block; margin: 8px 0; }
     ["pulse", "A doctor every night", "`dotbox doctor` checks the whole server: the core, the apps, the disks, the backups, SSH and the system updates."],
     ["motd", "SSH welcome message", "At each login, over SSH or after `su -`, the state of your server in a few lines: what runs, what is behind, what needs you."],
     ["sshkey", "SSH hardening", "Keys only, no root login, with a safety net: confirmed from a new connection, or rolled back on its own."],
-    ["plus", "Your own apps", "`sudo dotbox add` turns a compose file with one container into a Dotbox app, with its own subdomain, login and backups. Catalog apps can have their own database.", false, { n: 392, date: "2026-12-09", variants: [["392", "`sudo dotbox add` turns a compose file into a Dotbox app, its database included, with its own subdomain, login and backups."]] }]
+    ["plus", "Your own apps", "`sudo dotbox add` turns a compose file into a Dotbox app, its database included, with its own subdomain, login and backups."]
   ];
   function renderIncluded() {
     var g = document.getElementById("inclGrid"); g.innerHTML = "";
