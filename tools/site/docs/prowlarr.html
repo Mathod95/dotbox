@@ -25,6 +25,7 @@
   <h2 id="en-install">What the install does</h2>
   <ul>
     <li>It creates <code>/opt/prowlarr/config</code>, owned by your user.</li>
+    <li class="prop-new" data-prop="402" data-date="2026-12-11">It writes its settings into <code>config.xml</code> (below), without touching the rest.</li>
     <li>It writes <code>/opt/prowlarr/compose.yml</code>, starts Prowlarr and waits until it answers.</li>
     <li class="prop-new" data-prop="399" data-date="2026-12-11">It adds Radarr and Sonarr to its apps (Settings, Apps), in full sync, when they are installed. Installed later, they are added then. <code>dotbox remove radarr</code> takes Radarr out.</li>
   </ul>
@@ -47,7 +48,16 @@
   <p>None yet. On the first visit, behind Authelia, Prowlarr therefore asks you to create its own account. The same settings as for <a href="__DOC_RADARR__#en-settings"__DOC_RADARR_TARGET__>Radarr</a> are planned.</p>
   </div>
   <div class="prop-new" data-prop="383" data-date="2026-12-09">
-  <p>None. On the first visit, behind Authelia, Prowlarr therefore asks you to create its own account.</p>
+  <p>In <code>config.xml</code>, checked in Prowlarr's code:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td><code>AuthenticationMethod</code></td><td><code>External</code></td><td>Authelia already checks who logs in: without it, Prowlarr would ask you to create a second account. Its API keeps its key.</td></tr>
+      <tr><td><code>AllowedHosts</code></td><td><code>prowlarr.example.com,prowlarr</code></td><td>Prowlarr refuses other host names, a protection against some browser-based attacks. <code>prowlarr</code> is the container name, for the other apps.</td></tr>
+      <tr><td><code>TrustedNetworks</code></td><td>the <code>dotbox</code> network</td><td>Prowlarr trusts Traefik's <code>X-Forwarded-*</code> headers: it sees the visitors' real address and knows they came over HTTPS.</td></tr>
+    </tbody>
+  </table></div>
+  <p>In the compose: no published port, <code>PUID</code> and <code>PGID</code> of your user, <code>no-new-privileges</code>, and automatic restart.</p>
   </div>
 
   <h2 id="en-next">After the install</h2>

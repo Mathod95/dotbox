@@ -712,11 +712,12 @@
     {
       "stage": "apps",
       "domain": "catalog",
-      "status": "planned",
+      "status": "done",
       "en": "Prowlarr: the same settings as Radarr in `config.xml` (Authelia as its login, its allowed host names)",
       "doc": "prowlarr",
       "journal": [
-        "D312"
+        "D312",
+        "D322"
       ]
     },
     {

@@ -21,3 +21,13 @@ links:
     to: radarr
   - kind: prowlarr-app
     to: sonarr
+# D322: comme Radarr (Journal, N11), vérifié dans le code de Prowlarr 3.1.0.5799: la connexion
+# confiée à Authelia (plus de compte à créer), les noms acceptés (l'adresse de l'app et le nom de
+# son container) et le réseau de Traefik, dont Prowlarr croit les en-têtes X-Forwarded-*.
+settings:
+  file: config/config.xml
+  format: xml
+  values:
+    AuthenticationMethod: External
+    AllowedHosts: "{{host}},{{app}}"
+    TrustedNetworks: "{{subnet}}"
