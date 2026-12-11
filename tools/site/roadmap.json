@@ -565,6 +565,16 @@
       "stage": "apps",
       "domain": "engine",
       "status": "done",
+      "en": "Engine: `dotbox install` sets the root folders of Radarr and Sonarr and adds them to Prowlarr's apps, in both directions, `dotbox remove` takes them out",
+      "doc": "prowlarr",
+      "journal": [
+        "D317"
+      ]
+    },
+    {
+      "stage": "apps",
+      "domain": "engine",
+      "status": "done",
       "en": "Engine: a manifest may publish a port that is not web, TCP or UDP (qBittorrent's peer port), never a web port",
       "journal": [
         "D44",

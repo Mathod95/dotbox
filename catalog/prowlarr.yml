@@ -13,3 +13,11 @@ env:
   TZ: "{{tz}}"
 volumes:
   - config:/config
+# D317: Radarr et Sonarr dans Settings, Apps de Prowlarr, en synchronisation complète, posés par
+# dotbox install dans les deux sens (Prowlarr d'abord ou après). La clé d'API se lit dans
+# config/config.xml.
+links:
+  - kind: prowlarr-app
+    to: radarr
+  - kind: prowlarr-app
+    to: sonarr

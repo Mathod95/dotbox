@@ -16,6 +16,7 @@ volumes:
   - /data:/data
 data:
   - media/tv
+root_folder: /data/media/tv
 # Comme Radarr (page Radarr, Journal N11), vérifiés dans le code de Sonarr 4.0.20: la connexion
 # confiée à Authelia, les noms acceptés et le réseau de Traefik.
 settings:

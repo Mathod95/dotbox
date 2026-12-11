@@ -9,6 +9,8 @@
       "new": [
         { "en": "CLI: at the end of `dotbox init`, a question proposes to trust the address of your SSH connection (`trusted_networks`), the address editable then the policy, No by default" },
         { "en": "CLI: `sudo dotbox add` takes a compose with up to four services alongside the app, like a database: each needs a healthcheck, runs on a network of its own and keeps its files in `/opt/<app>`" },
+        { "en": "Engine: `dotbox install` sets the root folder of Radarr (`/data/media/movies`) and Sonarr (`/data/media/tv`), and adds both to Prowlarr's apps in full sync, whichever is installed first. `dotbox remove` takes them out of Prowlarr" },
+        { "en": "Manifest: `root_folder` and `links`, set through the app's API" },
         { "en": "Web UI: Settings shows your address as Traefik sees it, the trusted network it belongs to, or the command that trusts it (`GET /api/v1/trust/here`)" }
       ],
       "changed": [

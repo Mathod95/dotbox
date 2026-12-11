@@ -19,6 +19,7 @@ mod engine;
 mod github;
 mod help;
 mod init;
+mod link;
 mod log;
 mod manage;
 mod motd;

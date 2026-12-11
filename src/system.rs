@@ -186,6 +186,44 @@ pub fn run_with_input(cmd: &str, args: &[&str], input: &str) -> Result<(), Strin
     }
 }
 
+/// Comme run_with_input, et rend la sortie. Ni l'entrée ni la sortie ne vont dans le log: les
+/// appels aux API des apps, dont la clé passe par l'entrée et que la réponse peut redonner (D317).
+pub fn run_secret(cmd: &str, args: &[&str], input: &str) -> Result<String, String> {
+    use std::io::Write;
+    use std::process::Stdio;
+    log::write(&format!(
+        "$ {cmd} {}   (input and output not logged)",
+        args.join(" ")
+    ));
+    let mut child = command(cmd)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("cannot run {cmd}: {e}"))?;
+    if let Some(mut stdin) = child.stdin.take() {
+        stdin
+            .write_all(input.as_bytes())
+            .map_err(|e| format!("cannot write to {cmd}: {e}"))?;
+    }
+    let o = child
+        .wait_with_output()
+        .map_err(|e| format!("cannot run {cmd}: {e}"))?;
+    let err = String::from_utf8_lossy(&o.stderr);
+    log::write(&err);
+    log::write(&format!("  exit {}", o.status.code().unwrap_or(-1)));
+    if o.status.success() {
+        Ok(String::from_utf8_lossy(&o.stdout).to_string())
+    } else {
+        Err(format!(
+            "{cmd} {} failed: {}",
+            args.join(" "),
+            last_line(&err)
+        ))
+    }
+}
+
 /// Lance une commande longue et passe chaque ligne de sa sortie à `on_line` au fur et à mesure
 /// (progression d'apt ou de docker pull). Tout va dans le log.
 pub fn run_streaming(

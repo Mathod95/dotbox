@@ -669,6 +669,9 @@ pub fn install_one(
         }
     }
     say("check", &format!("{app} {state} ({})", m.image));
+    // son dossier racine et ses liens avec les apps installées (D317)
+    crate::link::root_folder(&m)?;
+    crate::link::after_install(dir, &m, &cfg)?;
     // CrowdSec lit ses logs et bannit qui devine les mots de passe (D72)
     if let Some(w) = &m.crowdsec {
         crate::crowdsec::watch_app(app, &w.collection, &w.kind)?;
@@ -996,6 +999,10 @@ fn remove_steps(app: &str, purge: bool, yes: bool) -> Result<(), String> {
         }
     }
 
+    // elle quitte les Apps de Prowlarr pendant qu'elle répond encore (D317)
+    if has_compose {
+        crate::link::before_remove(app);
+    }
     if has_compose {
         if purge {
             compose(app, &["down", "--rmi", "all"])?;

@@ -142,6 +142,31 @@ struct Raw {
     /// l'adresse des appareils. Seulement dans le catalogue, jamais dans dotbox add.
     #[serde(default)]
     network: Option<String>,
+    /// le dossier racine que dotbox pose dans l'app par son API, un des dossiers de data: (D317,
+    /// Radarr et Sonarr)
+    #[serde(default)]
+    root_folder: Option<String>,
+    /// les liens que dotbox pose par l'API de l'app vers d'autres apps, à l'installation de l'une
+    /// ou de l'autre (D317, Radarr et Sonarr dans les Apps de Prowlarr)
+    #[serde(default)]
+    links: Vec<RawLink>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawLink {
+    kind: String,
+    to: String,
+}
+
+/// Les sortes de liens connues (D317): l'app de `to` dans Settings, Apps de Prowlarr.
+pub const LINK_KINDS: &[&str] = &["prowlarr-app"];
+
+/// Un lien de l'app vers une autre (D317).
+#[derive(Debug, PartialEq, Eq)]
+pub struct Link {
+    pub kind: String,
+    pub to: String,
 }
 
 /// Un secret: son nom, ou son nom et le modèle d'un secret composé.
@@ -356,6 +381,10 @@ pub struct Manifest {
     /// le container sur le réseau du serveur (network_mode: host), pas sur le réseau dotbox:
     /// Traefik le joint par la passerelle, une route écrite dans un fichier (D233, wg-easy)
     pub host_network: bool,
+    /// le dossier racine posé par l'API de l'app (D317)
+    pub root_folder: Option<String>,
+    /// dans l'ordre du fichier (D317)
+    pub links: Vec<Link>,
 }
 
 /// Un dossier du serveur dans /data (les médias et les téléchargements).
@@ -737,6 +766,48 @@ pub fn parse(text: &str) -> Result<Manifest, String> {
             return Err("services: not with network: host".into());
         }
     }
+    // la clé d'API se lit dans /opt/<app>/config/config.xml (D317)
+    let key_in_config = volumes
+        .iter()
+        .any(|v| v.host == format!("/opt/{name}/config") && v.container == "/config");
+    if let Some(r) = &raw.root_folder {
+        if !raw.data.iter().any(|d| *r == format!("/data/{d}")) {
+            return Err(format!(
+                "root_folder {r:?}: one of the data: folders, like /data/media/movies"
+            ));
+        }
+        if !key_in_config {
+            return Err(
+                "root_folder: for apps that keep their API key in config.xml, like Radarr".into(),
+            );
+        }
+    }
+    let mut links: Vec<Link> = Vec::new();
+    for l in raw.links {
+        if !LINK_KINDS.contains(&l.kind.as_str()) {
+            return Err(format!(
+                "links: kind {:?}, one of {}",
+                l.kind,
+                LINK_KINDS.join(", ")
+            ));
+        }
+        if !valid_name(&l.to) || l.to == name {
+            return Err(format!("links: to {:?}, the name of another app", l.to));
+        }
+        if links.iter().any(|o| o.kind == l.kind && o.to == l.to) {
+            return Err(format!("links: {} {} twice", l.kind, l.to));
+        }
+        if !key_in_config {
+            return Err(format!(
+                "links: {}: for apps that keep their API key in config.xml, like Prowlarr",
+                l.kind
+            ));
+        }
+        links.push(Link {
+            kind: l.kind,
+            to: l.to,
+        });
+    }
     if !raw.authelia_paths.is_empty() && raw.access.behind_authelia() {
         return Err("authelia_paths: only for the levels app and public, the whole app is already behind Authelia".into());
     }
@@ -767,6 +838,8 @@ pub fn parse(text: &str) -> Result<Manifest, String> {
         kernel_modules: raw.kernel_modules,
         backup_exclude: raw.backup_exclude,
         host_network,
+        root_folder: raw.root_folder,
+        links,
     })
 }
 
@@ -1451,6 +1524,57 @@ mod tests {
     }
 
     const OK: &str = "name: demo\ndescription: d\nmin_dotbox: 0.0.3\nimage: demo/demo:1.2\nport: 80\naccess: public\n";
+
+    /// Le dossier racine et les liens posés par l'API des apps (D317).
+    #[test]
+    fn root_folder_and_links() {
+        let radarr = load(&catalog_dir(), "radarr").unwrap();
+        assert_eq!(radarr.root_folder.as_deref(), Some("/data/media/movies"));
+        let sonarr = load(&catalog_dir(), "sonarr").unwrap();
+        assert_eq!(sonarr.root_folder.as_deref(), Some("/data/media/tv"));
+        let prowlarr = load(&catalog_dir(), "prowlarr").unwrap();
+        let to: Vec<&str> = prowlarr.links.iter().map(|l| l.to.as_str()).collect();
+        assert_eq!(to, ["radarr", "sonarr"]);
+        assert!(prowlarr.links.iter().all(|l| l.kind == "prowlarr-app"));
+
+        let with = |extra: &str| parse(&format!("{OK}{extra}"));
+        let data = "volumes:\n  - config:/config\n  - /data:/data\ndata:\n  - media/movies\n";
+        assert!(with(&format!("{data}root_folder: /data/media/movies\n")).is_ok());
+        // un des dossiers de data: seulement
+        assert!(
+            with(&format!("{data}root_folder: /data/media/tv\n"))
+                .unwrap_err()
+                .contains("one of the data: folders")
+        );
+        // la clé d'API dans config/config.xml
+        let no_config =
+            "volumes:\n  - /data:/data\ndata:\n  - media/movies\nroot_folder: /data/media/movies\n";
+        assert!(with(no_config).unwrap_err().contains("config.xml"));
+        let link = |l: &str| with(&format!("volumes:\n  - config:/config\nlinks:\n{l}"));
+        assert!(link("  - kind: prowlarr-app\n    to: radarr\n").is_ok());
+        assert!(
+            link("  - kind: wire\n    to: radarr\n")
+                .unwrap_err()
+                .contains("one of prowlarr-app")
+        );
+        assert!(
+            link("  - kind: prowlarr-app\n    to: demo\n")
+                .unwrap_err()
+                .contains("another app")
+        );
+        assert!(
+            link(
+                "  - kind: prowlarr-app\n    to: radarr\n  - kind: prowlarr-app\n    to: radarr\n"
+            )
+            .unwrap_err()
+            .contains("twice")
+        );
+        assert!(
+            with("links:\n  - kind: prowlarr-app\n    to: radarr\n")
+                .unwrap_err()
+                .contains("like Prowlarr")
+        );
+    }
 
     /// Les services à côté de l'app (D159) et les secrets composés.
     #[test]
