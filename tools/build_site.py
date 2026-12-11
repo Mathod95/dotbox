@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Construit les pages de Dot Box à partir des gabarits de tools/site/.
+"""Construit les pages de Dotbox à partir des gabarits de tools/site/.
 
 - tools/site/index.html : la homePage (accueil) ;
 - tools/site/releases.html : la releasePage, données dans tools/site/releases.json ;
@@ -455,12 +455,12 @@ def site():
     if SITE.exists():
         shutil.rmtree(SITE)
     pages = {
-        "index.html": home(site_urls(0), "", "Dot Box"),
-        "releases/index.html": releases(site_urls(1), "", "Releases · Dot Box"),
-        "roadmap/index.html": roadmap(site_urls(1), "", "Roadmap · Dot Box"),
+        "index.html": home(site_urls(0), "", "Dotbox"),
+        "releases/index.html": releases(site_urls(1), "", "Releases · Dotbox"),
+        "roadmap/index.html": roadmap(site_urls(1), "", "Roadmap · Dotbox"),
     }
     for d in DOCS:
-        pages["getting-started/" + d["slug"] + "/index.html"] = doc(d["slug"], site_urls(2), "", d["name"] + " · Dot Box")
+        pages["getting-started/" + d["slug"] + "/index.html"] = doc(d["slug"], site_urls(2), "", d["name"] + " · Dotbox")
     for path, html in pages.items():
         out = SITE / path
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -508,16 +508,16 @@ def main():
         return
     art = artifact_urls()
     if args.fragment:
-        pathlib.Path(args.fragment).write_text(home(art, BLANK, "Dot Box"), encoding="utf-8")
+        pathlib.Path(args.fragment).write_text(home(art, BLANK, "Dotbox"), encoding="utf-8")
     if args.releases_fragment:
-        pathlib.Path(args.releases_fragment).write_text(releases(art, BLANK, "Dot Box Releases"), encoding="utf-8")
+        pathlib.Path(args.releases_fragment).write_text(releases(art, BLANK, "Dotbox Releases"), encoding="utf-8")
     if args.roadmap_fragment:
-        pathlib.Path(args.roadmap_fragment).write_text(roadmap(art, BLANK, "Dot Box Roadmap"), encoding="utf-8")
+        pathlib.Path(args.roadmap_fragment).write_text(roadmap(art, BLANK, "Dotbox Roadmap"), encoding="utf-8")
     if args.docs_fragments:
         out = pathlib.Path(args.docs_fragments)
         out.mkdir(parents=True, exist_ok=True)
         for d in DOCS:
-            (out / (d["slug"] + ".html")).write_text(doc(d["slug"], art, BLANK, "Dot Box " + d["name"]), encoding="utf-8")
+            (out / (d["slug"] + ".html")).write_text(doc(d["slug"], art, BLANK, "Dotbox " + d["name"]), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -25,9 +25,9 @@
   <h2 id="en-install">What the install does</h2>
   <ul>
     <li>It creates <code>/opt/prowlarr/config</code>, owned by your user.</li>
-    <li class="prop-new" data-prop="402" data-date="2026-12-11">It writes its settings into <code>config.xml</code> (below), without touching the rest.</li>
+    <li class="prop-new" data-prop="402" data-date="2026-12-11">It writes three settings into <code>/opt/prowlarr/config/config.xml</code>, Prowlarr's settings file: Authelia as its login, the host names it answers to, and Traefik's network. The rest of the file stays as it is. Each one is explained in <a href="#en-settings">The settings Dotbox adds</a>.</li>
     <li>It writes <code>/opt/prowlarr/compose.yml</code>, starts Prowlarr and waits until it answers.</li>
-    <li class="prop-new" data-prop="399" data-date="2026-12-11">It adds Radarr and Sonarr to its apps (Settings, Apps), in full sync, when they are installed. Installed later, they are added then. <code>dotbox remove radarr</code> takes Radarr out.</li>
+    <li class="prop-new" data-prop="399" data-date="2026-12-11">It adds Radarr and Sonarr to its apps (Settings, Apps), in full sync: Prowlarr sends them your indexers. If Radarr or Sonarr is installed after Prowlarr, its own install adds it. When you remove one, <code>dotbox remove radarr</code> for example, Dotbox first deletes it from Prowlarr's apps, so that Prowlarr no longer sends indexers to an app that is gone.</li>
   </ul>
 
   <h2 id="en-files">Where the files are</h2>
@@ -43,7 +43,7 @@
     </tbody>
   </table></div>
 
-  <h2 id="en-settings">The settings Dot Box adds</h2>
+  <h2 id="en-settings">The settings Dotbox adds</h2>
   <div class="prop-old" data-prop="383" data-date="2026-12-09">
   <p>None yet. On the first visit, behind Authelia, Prowlarr therefore asks you to create its own account. The same settings as for <a href="__DOC_RADARR__#en-settings"__DOC_RADARR_TARGET__>Radarr</a> are planned.</p>
   </div>

@@ -1,5 +1,5 @@
 <!-- LEDE -->
-<p class="lede">Updates<i>●</i>Dot Box and your apps, separately. Your apps every Sunday, unless you change it.</p>
+<p class="lede">Updates<i>●</i>Dotbox and your apps, separately. Your apps every Sunday, unless you change it.</p>
 
 <!-- CONTENT -->
 
@@ -13,8 +13,8 @@
       <tr><td>The core (Traefik, Authelia and its Redis, CrowdSec)</td><td><code>sudo dotbox init</code> reads the catalog on GitHub again and only recreates what changed version.</td></tr>
     </tbody>
   </table></div>
-  <p>An app that needs a newer Dot Box refuses to install or update, and says so: update the binary first.</p>
-  <h2 id="en-dotbox">Update Dot Box</h2>
+  <p>An app that needs a newer Dotbox refuses to install or update, and says so: update the binary first.</p>
+  <h2 id="en-dotbox">Update Dotbox</h2>
   <pre><span class="p">$</span> sudo dotbox upgrade</pre>
   <p>Replaces the binary with the latest GitHub release, after checking its SHA-256, keeps the old one in <code>/usr/local/bin/dotbox.previous</code> and restarts the service. Touches neither the apps nor the core. To go back to the old binary: <code>sudo install -m 755 /usr/local/bin/dotbox.previous /usr/local/bin/dotbox</code>.<span class="prop-old" data-prop="387" data-date="2026-12-09"> Later, if a new version changes the manifest or <code>dotbox.yml</code> format, <code>upgrade</code> will convert the files and say so in its summary.</span></p>
 
@@ -22,7 +22,7 @@
   <pre><span class="p">$</span> dotbox update radarr
 <span class="p">$</span> dotbox update --all</pre>
   <p>No <code>sudo</code>: the command goes through the service. Each manifest pins an image version (<code>lscr.io/linuxserver/radarr:7.0.3.10918-ls328</code>), never <code>latest</code>, so what runs is always known. <code>update</code> first reads the catalog on GitHub again, moves each app to the catalog's version, recreates its container and waits for it to be <i><b>Running</b></i> before moving to the next app. An app that fails to restart stops the run. An app stopped with <code>dotbox stop</code> gets its new version and stays stopped. The core does not go through <code>update</code>: <code>sudo dotbox init</code> brings it to the catalog versions.</p>
-  <p>New versions come from the catalog, the <code>catalog/</code> folder of the <code>Mathod95/dotbox</code> repository: <a href="__DOC_RENOVATE__"__DOC_RENOVATE_TARGET__>Renovate</a> proposes each new version there and CI tests it. A patch merges into <code>main</code> on its own when CI passes, a bigger version waits for a review. Dot Box reads the catalog again on every <code>dotbox update</code>, every <code>sudo dotbox init</code>, every night and after a restore of <code>/opt/dotbox</code>, without changing its binary. <code>dotbox diff</code> and <code>dotbox sync</code> stick to the catalog already stored on the server, without going to GitHub.</p>
+  <p>New versions come from the catalog, the <code>catalog/</code> folder of the <code>Mathod95/dotbox</code> repository: <a href="__DOC_RENOVATE__"__DOC_RENOVATE_TARGET__>Renovate</a> proposes each new version there and CI tests it. A patch merges into <code>main</code> on its own when CI passes, a bigger version waits for a review. Dotbox reads the catalog again on every <code>dotbox update</code>, every <code>sudo dotbox init</code>, every night and after a restore of <code>/opt/dotbox</code>, without changing its binary. <code>dotbox diff</code> and <code>dotbox sync</code> stick to the catalog already stored on the server, without going to GitHub.</p>
 
 
   <h2 id="en-rollback">Roll back</h2>

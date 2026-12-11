@@ -1,5 +1,5 @@
 <!-- LEDE -->
-<p class="lede">Post-installation<i>●</i>what Dot Box checks for you, and what is left to do.</p>
+<p class="lede">Post-installation<i>●</i>what Dotbox checks for you, and what is left to do.</p>
 
 <!-- CONTENT -->
 
@@ -18,7 +18,7 @@
     <li><b>A passkey</b>, kept by your phone, your computer or a security key. A fake site cannot copy it, unlike the code.</li>
   </ul>
   <h3 id="en-authelia-verify">3. Confirm it is you</h3>
-  <p>Before registering a device, Authelia asks for an identity verification code. It does not email it, since Dot Box asks for no email address: the code is written on the server. Read it, then type it in the browser:</p>
+  <p>Before registering a device, Authelia asks for an identity verification code. It does not email it, since Dotbox asks for no email address: the code is written on the server. Read it, then type it in the browser:</p>
   <pre><span class="p">$</span> sudo dotbox authelia verification
   code     X7KQ2M9P   (created 14:02, valid until 14:07)
   note     this is not the 6-digit code: that one comes from the app on your phone</pre>
@@ -65,7 +65,7 @@
 <span class="c">└</span>  <span class="w">3 sections to look at</span></pre>
 
   <h2 id="en-updates">Update the system</h2>
-  <p>Dot Box does not update the system and never reboots the server: you choose when. <code>doctor</code> reports:</p>
+  <p>Dotbox does not update the system and never reboots the server: you choose when. <code>doctor</code> reports:</p>
   <ul>
     <li><b>Pending updates</b>, including security ones.</li>
     <li><b>Automatic security updates</b> (<code>unattended-upgrades</code>), if they are turned off.</li>
@@ -131,7 +131,7 @@ Enter passphrase for key '/home/you/.ssh/dotbox':</pre>
   <p>Then <code>ssh dotbox</code> is enough. <code>IdentitiesOnly</code> makes SSH offer only this key: the hardening allows 3 tries per connection, and a computer with several keys could use them up.</p>
 
   <h3 id="en-ssh-harden">6. Turn on the hardening</h3>
-  <p>Dot Box never changes the SSH configuration on its own: a mistake could lock you out of the server. Once step 3 works, turn on the hardening Dot Box brings, on the server. Until then, the card at the end of <code>init</code> points you to this page, and <code>dotbox doctor</code> reminds you that SSH still accepts passwords.</p>
+  <p>Dotbox never changes the SSH configuration on its own: a mistake could lock you out of the server. Once step 3 works, turn on the hardening Dotbox brings, on the server. Until then, the card at the end of <code>init</code> points you to this page, and <code>dotbox doctor</code> reminds you that SSH still accepts passwords.</p>
   <pre><span class="p">$</span> sudo dotbox config set ssh.hardened true
 <span class="p">$</span> dotbox sync ssh</pre>
   <ul>

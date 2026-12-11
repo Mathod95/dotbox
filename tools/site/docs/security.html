@@ -1,10 +1,10 @@
 <!-- LEDE -->
-<p class="lede">Security<i>●</i>what Dot Box sets up to protect your server, layer by layer.</p>
+<p class="lede">Security<i>●</i>what Dotbox sets up to protect your server, layer by layer.</p>
 
 <!-- CONTENT -->
 
 <article class="prose">
-  <p>A server exposed to the Internet is attacked all the time: on a brand new server, thousands of SSH password attempts arrive every day. Dot Box does not rely on a single protection, it stacks them. A request has to get through all of them before reaching an app.</p>
+  <p>A server exposed to the Internet is attacked all the time: on a brand new server, thousands of SSH password attempts arrive every day. Dotbox does not rely on a single protection, it stacks them. A request has to get through all of them before reaching an app.</p>
 
   <h2 id="en-glance">At a glance</h2>
   <div class="table-scroll"><table>
@@ -23,15 +23,15 @@
   <h2 id="en-ports">Open ports</h2>
   <ul>
     <li><code>80</code> and <code>443</code>, published by Traefik. Port 80 is only used to get certificates and to redirect to HTTPS.</li>
-    <li><code>22</code>, your SSH, which Dot Box does not touch.</li>
+    <li><code>22</code>, your SSH, which Dotbox does not touch.</li>
     <li>Non-web ports an app declares, such as qBittorrent's peer port. Never a web port: all web traffic goes through Traefik.</li>
   </ul>
-  <p>CrowdSec's API only listens on <code>127.0.0.1</code>, never on the Internet. Dot Box neither installs nor enables any system firewall (ufw, firewalld), and does not manage one that would already be active.</p>
+  <p>CrowdSec's API only listens on <code>127.0.0.1</code>, never on the Internet. Dotbox neither installs nor enables any system firewall (ufw, firewalld), and does not manage one that would already be active.</p>
 
   <h2 id="en-traefik">Traefik</h2>
   <ul>
     <li>HTTPS everywhere: a Let's Encrypt certificate per subdomain, and HTTP redirected to HTTPS.</li>
-    <li>Only the apps installed by Dot Box are routed: a container is exposed only if it asks to be (<code>exposedByDefault: false</code>).</li>
+    <li>Only the apps installed by Dotbox are routed: a container is exposed only if it asks to be (<code>exposedByDefault: false</code>).</li>
     <li>Traefik does not touch the Docker socket. A small proxy reads it on its behalf, read-only: it can only list containers, never create or change them, and only Traefik can reach it.</li>
     <li>Headers that mimic Authelia's (<code>X_Auth_User</code> for <code>X-Auth-User</code>) are removed, so that a visitor cannot pose as a logged-in user.</li>
     <li>Traefik's dashboard is only reachable behind Authelia, with two-factor authentication. From a trusted network in <code>bypass</code>, it opens without a login.</li>
@@ -42,7 +42,7 @@
 
   <h2 id="en-authelia">Authelia</h2>
   <ul>
-    <li>Everything is denied by default. Only the rules written by Dot Box open access.</li>
+    <li>Everything is denied by default. Only the rules written by Dotbox open access.</li>
     <li>For apps behind Authelia, two-factor authentication by default: your password, then a 6-digit code or a passkey. An app at <code>one_factor</code>, or a trusted network, asks for less (see <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>).</li>
     <li>Three failed passwords in two minutes lock the account for five minutes, even with the right password afterwards.</li>
     <li>Closed when in doubt: if Authelia does not answer, Traefik refuses the apps it protects instead of opening them.</li>
@@ -60,7 +60,7 @@
     <li>None publishes a web port: they are only reachable through Traefik, behind Authelia according to their level.</li>
     <li>They run as your user, and cannot gain privileges (<code>no-new-privileges</code>). Some images start as root, then switch to your user. Only wg-easy stays root in its container: WireGuard requires it.</li>
     <li>Their image is the project's official one, otherwise linuxserver's, always at a fixed version: an update is a deliberate, tested change (<a href="__DOC_APPS__#en-images"__DOC_APPS_TARGET__>where images come from</a>).</li>
-    <li>The settings Dot Box adds harden the app when useful: for example, Radarr and Sonarr only answer to their own address, and their configuration file, which holds their API key, is readable by your user only.</li>
+    <li>The settings Dotbox adds harden the app when useful: for example, Radarr and Sonarr only answer to their own address, and their configuration file, which holds their API key, is readable by your user only.</li>
   </ul>
 
 
@@ -69,20 +69,20 @@
     <li>It reads SSH connections (in the system journal) and Traefik's access log, and spots attacks there: password attempts, page scans, known vulnerabilities.</li>
     <li>An attacking IP is banned for the whole server: it no longer reaches SSH, Traefik or any app. Blocking happens in the kernel, through a list of banned IPs, with iptables-nft: the <code>iptables</code> command of Debian, which writes its rules into nftables. Docker already uses it for its own rules. The bouncer adds its rules to two chains: <code>INPUT</code> (SSH) and <code>DOCKER-USER</code> (Traefik and the apps' ports). Nothing else is blocked.</li>
     <li>It shares the attacks it sees with the CrowdSec community, and receives in return a list of IPs already spotted elsewhere, blocked in advance. What is sent: the type of attack, the time and the attacker's IP.</li>
-    <li>Dot Box installs CrowdSec's official image, and the bouncer's official binary, its checksum verified.</li>
+    <li>Dotbox installs CrowdSec's official image, and the bouncer's official binary, its checksum verified.</li>
   </ul>
   <h3 id="en-crowdsec-apps">Logins of apps without Authelia</h3>
   <p>An app without Authelia in front has its own login page, open to the Internet. Jellyfin, for example, does not lock an account after failed passwords. For these apps, CrowdSec also reads their logs and bans an IP that guesses passwords, for the whole server.</p>
   <ul>
     <li>The app's manifest says which CrowdSec hub collection to install, for example <code>LePresidente/jellyfin</code> for Jellyfin. <code>dotbox install</code> installs it, <code>dotbox remove</code> stops the reading.</li>
     <li>CrowdSec reads the container's logs through the Docker API, via its own socket proxy, read-only. Traefik has no access to these logs.</li>
-    <li>Dot Box tests CrowdSec's configuration before making it reload: a file that would keep it from starting is never kept.</li>
+    <li>Dotbox tests CrowdSec's configuration before making it reload: a file that would keep it from starting is never kept.</li>
   </ul>
 
   <h2 id="en-appsec">AppSec</h2>
-  <p>CrowdSec's web application firewall. It inspects each request before it reaches the app, and blocks an attempt to exploit a known vulnerability from the very first one, even from an IP never seen before: one rule per known vulnerability (virtual patching), and rules for generic attacks. Dot Box enables it on apps without Authelia in front (Jellyfin, Plex, Seerr, Vaultwarden, Wizarr), the ones the Internet can reach directly, and on Authelia's login page. The others are already protected by Authelia.</p>
+  <p>CrowdSec's web application firewall. It inspects each request before it reaches the app, and blocks an attempt to exploit a known vulnerability from the very first one, even from an IP never seen before: one rule per known vulnerability (virtual patching), and rules for generic attacks. Dotbox enables it on apps without Authelia in front (Jellyfin, Plex, Seerr, Vaultwarden, Wizarr), the ones the Internet can reach directly, and on Authelia's login page. The others are already protected by Authelia.</p>
   <ul>
-    <li>Traefik submits each request to CrowdSec through the plugin CrowdSec's documentation points to for Traefik. Dot Box keeps a verified copy of it on the server: Traefik downloads nothing at startup.</li>
+    <li>Traefik submits each request to CrowdSec through the plugin CrowdSec's documentation points to for Traefik. Dotbox keeps a verified copy of it on the server: Traefik downloads nothing at startup.</li>
     <li>A blocked request gets a 403 error. Several different attacks within a minute get the IP banned for the whole server, as CrowdSec does.</li>
     <li>If CrowdSec does not answer, these requests are refused rather than let through unchecked. That is the case for about thirty seconds when CrowdSec restarts.</li>
   </ul>
@@ -91,7 +91,7 @@
   <p>Dotbox never changes the SSH configuration on its own: it is your access to the server. You turn the hardening on yourself, once your SSH key works: keys only, no root login, 3 attempts per connection, a forgotten session closed after 10 minutes, no agent forwarding. A safety net puts SSH back to its last confirmed settings if you do not confirm from a new connection within 5 minutes (see <a href="__DOC_POST_INSTALLATION__"__DOC_POST_INSTALLATION_TARGET__>Post-installation</a>). In all cases, CrowdSec bans the IPs that try passwords.</p>
 
 
-  <h2 id="en-not">What Dot Box does not do</h2>
+  <h2 id="en-not">What Dotbox does not do</h2>
   <ul>
     <li>It neither installs nor manages a system firewall.</li>
     <li>It does not change the SSH configuration without your agreement.</li>

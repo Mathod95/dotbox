@@ -5,8 +5,8 @@
 <article class="prose">
 
   <h2 id="what">What it is</h2>
-  <p>Each time you open an SSH session, Dot Box prints a short summary of the server: the system, the apps, the core, and what needs your attention. <code>dotbox init</code> installs it by default, and one line in <code>dotbox.yml</code> turns it off.</p>
-  <p>It is written by Dot Box itself, in the binary, in the spirit of fastfetch: nothing to install, and it shows Dot Box, not only the machine.</p>
+  <p>Each time you open an SSH session, Dotbox prints a short summary of the server: the system, the apps, the core, and what needs your attention. <code>dotbox init</code> installs it by default, and one line in <code>dotbox.yml</code> turns it off.</p>
+  <p>It is written by Dotbox itself, in the binary, in the spirit of fastfetch: nothing to install, and it shows Dotbox, not only the machine.</p>
 
   <h2 id="today">What Debian shows today</h2>
   <pre><span class="p">$</span> ssh admin@203.0.113.10
@@ -19,13 +19,13 @@ individual files in /usr/share/doc/*/copyright.
 Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
 permitted by applicable law.
 Last login: Sat Nov 21 05:09:53 2026 from 203.0.113.20</pre>
-  <p>Dot Box replaces it with its own message, and only its own:</p>
+  <p>Dotbox replaces it with its own message, and only its own:</p>
   <ul>
-    <li>The kernel line comes from <code>/etc/update-motd.d/10-uname</code>. Dot Box makes it non-executable.</li>
-    <li>The license text is the static file <code>/etc/motd</code>. Dot Box empties it.</li>
-    <li>The <code>Last login</code> line is printed by sshd itself (<code>PrintLastLog</code>), and Dot Box never changes the SSH configuration on its own: it stays (see <a href="#lines">What it shows</a>).</li>
+    <li>The kernel line comes from <code>/etc/update-motd.d/10-uname</code>. Dotbox makes it non-executable.</li>
+    <li>The license text is the static file <code>/etc/motd</code>. Dotbox empties it.</li>
+    <li>The <code>Last login</code> line is printed by sshd itself (<code>PrintLastLog</code>), and Dotbox never changes the SSH configuration on its own: it stays (see <a href="#lines">What it shows</a>).</li>
   </ul>
-  <p>Dot Box keeps a copy of what it changes, so turning the MOTD off puts Debian's message back.</p>
+  <p>Dotbox keeps a copy of what it changes, so turning the MOTD off puts Debian's message back.</p>
 
   <h2 id="how">How it works on Debian</h2>
   <ul>
@@ -78,31 +78,31 @@ motd:
       <tr><td>Core and apps</td><td>A few tens of milliseconds</td><td>One <code>docker ps</code></td></tr>
       <tr><td>Certificates, last backup, a reboot asked for</td><td>Instant</td><td>Traefik's <code>acme.json</code>, <code>/opt/dotbox/backup.json</code>, <code>/run/reboot-required</code></td></tr>
       <tr><td>Apps behind</td><td>Instant</td><td>What runs, against the catalog kept in <code>/opt/dotbox/catalog</code></td></tr>
-      <tr><td>CrowdSec bans</td><td>Cached</td><td><code>cscli alerts list</code>, counted by the Dot Box service every 10 minutes</td></tr>
+      <tr><td>CrowdSec bans</td><td>Cached</td><td><code>cscli alerts list</code>, counted by the Dotbox service every 10 minutes</td></tr>
       <tr><td>Doctor's problems</td><td>Cached</td><td><code>/opt/dotbox/doctor.json</code>, written by <code>dotbox doctor</code></td></tr>
-      <tr><td>A new Dot Box, Debian updates, the biggest folder of a full disk</td><td>Cached</td><td><code>/opt/dotbox/motd.json</code></td></tr>
+      <tr><td>A new Dotbox, Debian updates, the biggest folder of a full disk</td><td>Cached</td><td><code>/opt/dotbox/motd.json</code></td></tr>
     </tbody>
   </table></div>
   <p>Everything that is not cached is read at each login, without the network. The cached lines come from jobs that run elsewhere:</p>
   <ul>
-    <li>Every night at 05:00, after the 04:00 backup, <code>dotbox-doctor.timer</code> runs <code>dotbox motd --refresh</code>: doctor, the catalog read again from GitHub, the latest release of Dot Box, the pending Debian updates, the CrowdSec bans, and the biggest folder of a disk above 90 %. It may start up to 15 minutes late, so that servers do not all reach GitHub at the same second.</li>
+    <li>Every night at 05:00, after the 04:00 backup, <code>dotbox-doctor.timer</code> runs <code>dotbox motd --refresh</code>: doctor, the catalog read again from GitHub, the latest release of Dotbox, the pending Debian updates, the CrowdSec bans, and the biggest folder of a disk above 90 %. It may start up to 15 minutes late, so that servers do not all reach GitHub at the same second.</li>
     <li>The catalog is also read again by <code>dotbox update</code>, by <code>sudo dotbox init</code> and after a restore of <code>/opt/dotbox</code>. The apps behind follow the last reading.</li>
-    <li>The Dot Box service counts the CrowdSec bans every 10 minutes.</li>
+    <li>The Dotbox service counts the CrowdSec bans every 10 minutes.</li>
   </ul>
 
   <p>Each cached line says how old it is (« 2 h ago »), so old news never looks fresh. <code>dotbox motd --refresh</code> runs the cached checks now. A check that fails keeps its last value and its age.</p>
-  <p>At login, the script gives <code>dotbox motd</code> 5 seconds: a Docker that no longer answers never blocks the connection. As root, <code>dotbox motd</code> works without the Dot Box service. Without <code>sudo</code>, it asks the service.</p>
+  <p>At login, the script gives <code>dotbox motd</code> 5 seconds: a Docker that no longer answers never blocks the connection. As root, <code>dotbox motd</code> works without the Dotbox service. Without <code>sudo</code>, it asks the service.</p>
 
 <h2 id="lines">What it shows</h2>
   <p>Some lines are always there, the state of the server. Others only show up when something needs you, so the message stays short when all is well. A yellow line says what to run.</p>
   <div class="table-scroll"><table>
     <thead><tr><th>Line</th><th>Content</th><th>Shown</th><th>Yellow when</th></tr></thead>
     <tbody>
-      <tr><td>Header</td><td>Dot Box and its version, the domain</td><td>Always</td><td>Never</td></tr>
+      <tr><td>Header</td><td>Dotbox and its version, the domain</td><td>Always</td><td>Never</td></tr>
       <tr><td>System</td><td>Debian's version, uptime, load</td><td>Always</td><td>The 5-minute load is above the number of CPUs</td></tr>
       <tr><td>Memory</td><td>Used and total, and swap when it is used</td><td>Always</td><td>Above 90 %</td></tr>
       <tr><td>Disks</td><td>Each file system once (often <code>/</code> and <code>/data</code>, <code>/opt</code> being on <code>/</code>)</td><td>Always</td><td>Above 90 %, with the biggest folder (cached)</td></tr>
-      <tr><td>Core</td><td>Traefik, Authelia and its Redis, CrowdSec, the Dot Box service</td><td>When one is not running</td><td>Always, with <code>dotbox logs &lt;name&gt;</code></td></tr>
+      <tr><td>Core</td><td>Traefik, Authelia and its Redis, CrowdSec, the Dotbox service</td><td>When one is not running</td><td>Always, with <code>dotbox logs &lt;name&gt;</code></td></tr>
       <tr><td>Apps</td><td>Running, stopped on purpose (<code>dotbox stop</code>, in grey), others</td><td>Always</td><td>An app that should run does not, with <code>dotbox start &lt;app&gt;</code></td></tr>
       <tr><td>Doctor</td><td>The problems of its last run, and its age</td><td>Always</td><td>A problem, or a last run older than 2 days</td></tr>
       <tr><td>Updates</td><td>Apps behind, a new Dotbox, Debian packages, a reboot asked for. And a line of its own for the last automatic app update: its age and how many apps it updated</td><td>When there is one. The automatic update's line once one has run</td><td>Always, each with its command. The automatic update's line when an app was put back on its previous version or left out, with <code>dotbox doctor</code></td></tr>

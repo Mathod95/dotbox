@@ -1,17 +1,17 @@
 <!-- LEDE -->
-<p class="lede">Prerequisites<i>●</i>the server, domain and DNS Dot Box needs.</p>
+<p class="lede">Prerequisites<i>●</i>the server, domain and DNS Dotbox needs.</p>
 
 <!-- CONTENT -->
 
 <article class="prose">
   <h2 id="en-server">The server</h2>
-  <p>Dot Box only needs a dedicated server at a hosting provider and a domain name of your own. Its install script brings everything else.</p>
+  <p>Dotbox only needs a dedicated server at a hosting provider and a domain name of your own. Its install script brings everything else.</p>
   <div class="table-scroll"><table>
     <thead><tr><th>Item</th><th>Minimum</th><th>Recommended</th></tr></thead>
     <tbody>
       <tr><td>System</td><td>Debian 12 or 13, fresh install</td><td>Debian 13</td></tr>
-      <tr><td>CPU</td><td>amd64, 2 cores</td><td>4 cores. <span class="prop-old" data-prop="377" data-date="2026-12-09">Transcoding on the GPU will come later: Dot Box does not hand it to the media server yet.</span><span class="prop-new" data-prop="377" data-date="2026-12-09">Transcoding uses the processor: Dotbox does not hand the GPU to the media server.</span></td></tr>
-      <tr><td>Memory</td><td>2 GB for the core (Traefik, Authelia, CrowdSec, Dot Box)</td><td>4 GB for about ten apps, 8 GB with a media server and a large library</td></tr>
+      <tr><td>CPU</td><td>amd64, 2 cores</td><td>4 cores. <span class="prop-old" data-prop="377" data-date="2026-12-09">Transcoding on the GPU will come later: Dotbox does not hand it to the media server yet.</span><span class="prop-new" data-prop="377" data-date="2026-12-09">Transcoding uses the processor: Dotbox does not hand the GPU to the media server.</span></td></tr>
+      <tr><td>Memory</td><td>2 GB for the core (Traefik, Authelia, CrowdSec, Dotbox)</td><td>4 GB for about ten apps, 8 GB with a media server and a large library</td></tr>
       <tr><td>Disk</td><td>20 GB for the system and <code>/opt</code></td><td><code>/data</code> on a separate disk, large enough for your media</td></tr>
       <tr><td>Access</td><td>The root password for the install (<code>su -</code>), or root access over SSH if the hosting provider only gives that. Then your user with <code>sudo</code>.</td><td>An SSH key, no password</td></tr>
     </tbody>
@@ -47,7 +47,7 @@
       <tr><td><code>*.example.com</code></td><td>AAAA</td><td>The server's IPv6, if it has one</td></tr>
     </tbody>
   </table></div>
-  <p>Dot Box needs no access to your DNS account: it creates and changes no records. <code>dotbox init</code> only checks that <code>*.example.com</code> points to the server before going further. Your existing records (mail, <code>www</code>...) take priority over the wildcard.</p>
+  <p>Dotbox needs no access to your DNS account: it creates and changes no records. <code>dotbox init</code> only checks that <code>*.example.com</code> points to the server before going further. Your existing records (mail, <code>www</code>...) take priority over the wildcard.</p>
   <h3 id="en-certs">Certificates</h3>
   <p>Traefik requests a certificate from Let's Encrypt for each subdomain, as soon as the app is installed, through the HTTP-01 challenge: Let's Encrypt checks that the subdomain answers on the server's port 80. Certificates renew on their own.</p>
   <p>Like any certificate, they are listed in public logs: anyone can see that a subdomain such as <code>radarr.example.com</code> exists, not what it holds.</p>

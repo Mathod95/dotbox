@@ -1,16 +1,16 @@
 <!-- LEDE -->
-<p class="lede">The basics<i>●</i>what Dot Box is, why use it and how it works.</p>
+<p class="lede">The basics<i>●</i>what Dotbox is, why use it and how it works.</p>
 
 <!-- CONTENT -->
 
 <article class="prose">
-  <h2 id="en-what">What is Dot Box?</h2>
-  <p>Dot Box is a server management tool, built to host and manage your content on a Debian server. It installs, wires and updates the apps you choose (Radarr, Sonarr, qBittorrent, Vaultwarden, your media server...) in Docker containers, each on its own HTTPS subdomain and behind a single login.</p>
-  <p>Everything goes through one Rust binary: the web interface, the API and the <code>dotbox</code> CLI. Each app is described by a small YAML manifest that Dot Box turns into a readable Docker Compose file.</p>
+  <h2 id="en-what">What is Dotbox?</h2>
+  <p>Dotbox is a server management tool, built to host and manage your content on a Debian server. It installs, wires and updates the apps you choose (Radarr, Sonarr, qBittorrent, Vaultwarden, your media server...) in Docker containers, each on its own HTTPS subdomain and behind a single login.</p>
+  <p>Everything goes through one Rust binary: the web interface, the API and the <code>dotbox</code> CLI. Each app is described by a small YAML manifest that Dotbox turns into a readable Docker Compose file.</p>
   <p>Its two main jobs: <b>fetching your movies and shows automatically</b>, and letting you <b>watch them from anywhere</b>, on any device. Media stays on the server's disks.</p>
-  <p>Dot Box has its own <b>web interface</b>, on <code>dotbox.example.com</code>: catalog, app states, installs and live logs. The CLI does the same from the terminal, through the same API.</p>
+  <p>Dotbox has its own <b>web interface</b>, on <code>dotbox.example.com</code>: catalog, app states, installs and live logs. The CLI does the same from the terminal, through the same API.</p>
 
-  <h2 id="en-why">Why use Dot Box?</h2>
+  <h2 id="en-why">Why use Dotbox?</h2>
   <h3 id="en-https">Subdomains and HTTPS</h3>
   <p>Traefik sends each app to its own subdomain (<code>radarr.example.com</code>), each with its own Let's Encrypt certificate, obtained and renewed on its own.</p>
   <h3 id="en-fast">Fast deployment</h3>
@@ -26,10 +26,10 @@
   <h3 id="en-protect">Protected from the install</h3>
   <p>CrowdSec, installed with the core, reads the logs of SSH, of Traefik and of the apps that have their own login. An IP that guesses passwords or attacks the server is banned from the whole server, at the firewall and in Traefik. In front of apps without Authelia, AppSec, CrowdSec's web application firewall, blocks known attacks before they reach the app.</p>
   <h3 id="en-compose">One app, one compose file</h3>
-  <p>Each app lives in <code>/opt/&lt;app&gt;</code> with its <code>compose.yml</code>. Your tweaks go in <code>compose.override.yml</code>, which Dot Box never touches. Without Dot Box, <code>docker compose up -d</code> is enough to restart it.</p>
+  <p>Each app lives in <code>/opt/&lt;app&gt;</code> with its <code>compose.yml</code>. Your tweaks go in <code>compose.override.yml</code>, which Dotbox never touches. Without Dotbox, <code>docker compose up -d</code> is enough to restart it.</p>
   <h3 id="en-catalog">Open catalog</h3>
   <div class="prop-old" data-prop="231" data-date="2026-11-30">
-  <p>Each catalog app is described in Dot Box's repo on GitHub, with an exact image version, never <code>latest</code>. Renovate proposes each new version, tested before it enters the catalog, and an update never waits for a new <code>dotbox</code> release. Any project that ships a compose file also becomes an app with <code>dotbox add</code>.</p>
+  <p>Each catalog app is described in Dotbox's repo on GitHub, with an exact image version, never <code>latest</code>. Renovate proposes each new version, tested before it enters the catalog, and an update never waits for a new <code>dotbox</code> release. Any project that ships a compose file also becomes an app with <code>dotbox add</code>.</p>
   </div>
   <div class="prop-new" data-prop="231" data-date="2026-11-30">
   <p>Each catalog app is described in Dotbox's repo on GitHub, with an exact image version, never <code>latest</code>. Renovate proposes each new version, tested before it enters the catalog, and an update never waits for a new <code>dotbox</code> release. Catalog apps can have their own database. A project that ships a compose file also becomes an app with <code>sudo dotbox add</code>, its database included.</p>
@@ -55,7 +55,7 @@
   <p>Everything that matters lives in <code>/opt</code> and the manifests. <code>dotbox backup</code> saves it every night, <code>sudo dotbox restore</code> brings it back on the same server, one app or all of it.</p>
   </div>
 
-  <h2 id="en-how">How does Dot Box work?</h2>
+  <h2 id="en-how">How does Dotbox work?</h2>
   <p>Installing an app always follows the same path:</p>
   <div class="prop-old" data-prop="258" data-date="2026-11-30">
   <ol class="flow">

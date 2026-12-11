@@ -1,5 +1,5 @@
 {
-  "_note": "Source de la page Roadmap de Dot Box: la liste des features à cocher, rangée par étapes (stages) dans l'ordre des dépendances, chaque étape s'appuyant sur les précédentes. Une feature par entrée, en anglais (en) seulement (D302), au format « Composant: description » comme releases.json. stage = étape (stages), domain = domaine (domains, affiché en étiquette), status = planned (à faire), progress (en cours) ou done (fait), doc = page Getting Started qui la spécifie, journal = entrées du Journal du serveur de test (J commandes, D décisions, Q questions ouvertes, « J6-J12 » pour une suite). Une feature livrée passe en done et sa ligne va dans releases.json. Règles complètes dans CLAUDE.md.",
+  "_note": "Source de la page Roadmap de Dotbox: la liste des features à cocher, rangée par étapes (stages) dans l'ordre des dépendances, chaque étape s'appuyant sur les précédentes. Une feature par entrée, en anglais (en) seulement (D302), au format « Composant: description » comme releases.json. stage = étape (stages), domain = domaine (domains, affiché en étiquette), status = planned (à faire), progress (en cours) ou done (fait), doc = page Getting Started qui la spécifie, journal = entrées du Journal du serveur de test (J commandes, D décisions, Q questions ouvertes, « J6-J12 » pour une suite). Une feature livrée passe en done et sa ligne va dans releases.json. Règles complètes dans CLAUDE.md.",
   "stages": [
     {
       "id": "install",
@@ -52,7 +52,7 @@
         "en": "Updates and catalog"
       },
       "desc": {
-        "en": "Keep Dot Box and the apps up to date, and grow the catalog."
+        "en": "Keep Dotbox and the apps up to date, and grow the catalog."
       }
     },
     {
@@ -179,7 +179,7 @@
       "stage": "install",
       "domain": "core",
       "status": "done",
-      "en": "CLI: `sudo dotbox uninstall`, remove Dot Box from the server (the apps, the core, the service), keeping `/data`, `/backups` and the users",
+      "en": "CLI: `sudo dotbox uninstall`, remove Dotbox from the server (the apps, the core, the service), keeping `/data`, `/backups` and the users",
       "doc": "installation",
       "journal": [
         "22.1-22.3",
@@ -1226,7 +1226,7 @@
       "stage": "backup",
       "domain": "core",
       "status": "planned",
-      "en": "Main server: rebuilt cleanly with Dot Box, app by app",
+      "en": "Main server: rebuilt cleanly with Dotbox, app by app",
       "doc": "restore"
     },
     {
@@ -1252,7 +1252,7 @@
       "stage": "updates",
       "domain": "updates",
       "status": "done",
-      "en": "CLI: `dotbox upgrade` for Dot Box alone: GitHub release, checksum verified, old binary kept, service restarted",
+      "en": "CLI: `dotbox upgrade` for Dotbox alone: GitHub release, checksum verified, old binary kept, service restarted",
       "doc": "update",
       "journal": [
         "13.8",
@@ -1334,7 +1334,7 @@
       "stage": "updates",
       "domain": "catalog",
       "status": "done",
-      "en": "Manifest: minimum Dot Box version per manifest, otherwise Dot Box asks for a `dotbox upgrade`",
+      "en": "Manifest: minimum Dotbox version per manifest, otherwise Dotbox asks for a `dotbox upgrade`",
       "doc": "update",
       "journal": [
         "7.6",

@@ -1,5 +1,5 @@
 {
-  "_note": "Source de la page Releases de Dot Box. Une entrée par version, de la plus récente à la plus ancienne. « next » = ce qui est réellement livré sur main sans tag, seulement quand il y en a ; ce qui est prévu vit dans roadmap.json. Chaque ligne en anglais (en) seulement (D302), au format « Composant: description », `code` entre accents graves. « tagged »: true seulement quand le tag est poussé (affiche les liens Changements et Télécharger). Règles complètes dans CLAUDE.md.",
+  "_note": "Source de la page Releases de Dotbox. Une entrée par version, de la plus récente à la plus ancienne. « next » = ce qui est réellement livré sur main sans tag, seulement quand il y en a ; ce qui est prévu vit dans roadmap.json. Chaque ligne en anglais (en) seulement (D302), au format « Composant: description », `code` entre accents graves. « tagged »: true seulement quand le tag est poussé (affiche les liens Changements et Télécharger). Règles complètes dans CLAUDE.md.",
   "releases": [
     {
       "version": "next",
@@ -16,6 +16,7 @@
       "changed": [
         { "en": "CLI: the question of `dotbox install wg-easy` calls your VPN device a WireGuard configuration, no longer a certificate" },
         { "en": "CLI: `sudo dotbox restore` on a server without `dotbox init`, `install.sh --help` for `--no-init` and two errors of `dotbox config` no longer announce what comes later" },
+        { "en": "Web UI: the name in the header is written DOTBOX, in one word" },
         { "en": "Prowlarr: no account of its own to create, Authelia is its login. `dotbox install prowlarr` writes the same settings as for Radarr in `config.xml` (`AuthenticationMethod`, `AllowedHosts`, `TrustedNetworks`)" },
         { "en": "CLI: `sudo dotbox restart` also restarts a container of the core (`traefik`, `authelia`, `crowdsec`...), without the Dotbox service, and waits until it is healthy. `start` and `stop` still refuse the core and give the command. The API refuses all three on the core (403)" }
       ],
@@ -70,7 +71,7 @@
       "date": "2026-12-04",
       "tagged": true,
       "title": {
-        "en": "Uninstall Dot Box"
+        "en": "Uninstall Dotbox"
       },
       "new": [
         {
@@ -80,7 +81,7 @@
           "en": "CLI: `dotbox doctor` reports when `bash-completion` is missing"
         },
         {
-          "en": "CLI: `sudo dotbox uninstall` removes Dot Box from the server, in the reverse order of the installation: the apps, the timers, the MOTD, the SSH hardening, the service, CrowdSec and its firewall rules, Authelia, Traefik, `/opt/dotbox` and the command. Keeps `/data`, `/backups` and the users. `--docker` removes Docker too"
+          "en": "CLI: `sudo dotbox uninstall` removes Dotbox from the server, in the reverse order of the installation: the apps, the timers, the MOTD, the SSH hardening, the service, CrowdSec and its firewall rules, Authelia, Traefik, `/opt/dotbox` and the command. Keeps `/data`, `/backups` and the users. `--docker` removes Docker too"
         }
       ],
       "changed": [
@@ -105,7 +106,7 @@
       "new": [],
       "changed": [
         {
-          "en": "Engine: `dotbox.yml` holds every setting, even those still at their default. An older file is completed the next time Dot Box writes it, with `sudo dotbox init` for example, without changing the settings already in it"
+          "en": "Engine: `dotbox.yml` holds every setting, even those still at their default. An older file is completed the next time Dotbox writes it, with `sudo dotbox init` for example, without changing the settings already in it"
         }
       ],
       "fixed": [
@@ -153,7 +154,7 @@
           "en": "CLI: `sudo dotbox restore` reads the catalog on GitHub again after putting `/opt/dotbox` back: `install` no longer picks an old version. If GitHub does not answer, the restore still completes, with a warning"
         },
         {
-          "en": "CLI: when the catalog is older than Dot Box, the message gives the right command, `dotbox update` instead of `dotbox diff`"
+          "en": "CLI: when the catalog is older than Dotbox, the message gives the right command, `dotbox update` instead of `dotbox diff`"
         },
         {
           "en": "Engine: reading the catalog gives up sooner when GitHub does not answer: 15 seconds per try, two tries per file"
@@ -279,7 +280,7 @@
           "en": "CLI: `dotbox backup`, with `--app` and `--to`: `/opt` backed up app by app, each app stopped for a short moment and waited for before the next one, into `<app>-<date>.tar.zst.age` archives compressed (zstd) then encrypted (age), nothing to install"
         },
         {
-          "en": "Engine: backup destinations `local` (`/backups` by default), `sftp:` (an SSH account, Dot Box's key, the server fingerprint kept on the first upload) and `rclone:` (`secrets/rclone.conf`), through rclone's Docker image. `keep` retention, per app and per destination"
+          "en": "Engine: backup destinations `local` (`/backups` by default), `sftp:` (an SSH account, Dotbox's key, the server fingerprint kept on the first upload) and `rclone:` (`secrets/rclone.conf`), through rclone's Docker image. `keep` retention, per app and per destination"
         },
         {
           "en": "Core: `dotbox init` creates the backup key (`/opt/dotbox/secrets/backup.key`) and schedules the backup, every day at 04:00 (`dotbox-backup.timer`), set with `backup.schedule` and `backup.keep`"
@@ -297,7 +298,7 @@
           "en": "Core: `dotbox motd`, the SSH welcome message: the system, the memory, the disks, the apps, the last doctor, the last backup and CrowdSec, then a yellow line with its command for what needs you. Four styles (`compact`, `fastfetch`, `banner`, `ascii`), `--refresh` and `--style`. Set up by `dotbox init` and `dotbox sync`, without Debian's kernel line and license text (a copy kept), `motd.enabled` and `motd.style` in `dotbox.yml`"
         },
         {
-          "en": "Core: `dotbox-doctor.timer`, every night at 05:00, after the backup: doctor, the catalog read again, the latest release of Dot Box and Debian's updates. The service counts the IPs banned by CrowdSec every ten minutes"
+          "en": "Core: `dotbox-doctor.timer`, every night at 05:00, after the backup: doctor, the catalog read again, the latest release of Dotbox and Debian's updates. The service counts the IPs banned by CrowdSec every ten minutes"
         },
         {
           "en": "CLI: `dotbox doctor` checks the backup (the key, the timer, the last backup) and the web gate. `dotbox status` shows the last backup"
@@ -309,7 +310,7 @@
           "en": "Catalog: rclone in the core (`catalog/core/rclone.yml`), for the backup destinations"
         },
         {
-          "en": "Jellyfin, Plex: their caches, transcoding folder and logs left out of the backup (`backup_exclude`). They need Dot Box 0.0.6"
+          "en": "Jellyfin, Plex: their caches, transcoding folder and logs left out of the backup (`backup_exclude`). They need Dotbox 0.0.6"
         }
       ],
       "changed": [
@@ -332,7 +333,7 @@
       "date": "2026-11-20",
       "tagged": true,
       "title": {
-        "en": "The Dot Box service and the CLI commands"
+        "en": "The Dotbox service and the CLI commands"
       },
       "new": [
         {
@@ -500,7 +501,7 @@
           "en": "Engine: an app whose settings change is stopped before `dotbox` writes them, then started again (qBittorrent rewrites its file when it stops)"
         },
         {
-          "en": "CLI: `dotbox install` says a newer Dot Box is needed when a manifest asks for it, even if it has fields the binary does not know"
+          "en": "CLI: `dotbox install` says a newer Dotbox is needed when a manifest asks for it, even if it has fields the binary does not know"
         }
       ],
       "fixed": [
@@ -580,7 +581,7 @@
           "en": "CLI: `dotbox user password` becomes `dotbox authelia password`"
         },
         {
-          "en": "Core: `install.sh` prints a single line, `[1/7] Dot Box`, then `dotbox init` goes on from `[2/7]` to `[7/7]`"
+          "en": "Core: `install.sh` prints a single line, `[1/7] Dotbox`, then `dotbox init` goes on from `[2/7]` to `[7/7]`"
         },
         {
           "en": "CLI: `dotbox init` no longer adds the user to the `docker` group, Docker is used with `sudo`"

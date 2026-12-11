@@ -1,5 +1,5 @@
 <!-- LEDE -->
-<p class="lede">Your own apps<i>●</i>an app that is not in the catalog, turned into a Dot Box app from its compose file.</p>
+<p class="lede">Your own apps<i>●</i>an app that is not in the catalog, turned into a Dotbox app from its compose file.</p>
 
 <!-- CONTENT -->
 <article class="prose">
@@ -23,7 +23,7 @@ services:
   <pre><span class="p">$</span> sudo dotbox add ./compose.yml --name notes
   read     1 service: notes (ghcr.io/example/notes:1.4.2)
   folder   ./data → data (in /opt/notes)
-  ignored  container_name, restart, ports (Dot Box sets them)
+  ignored  container_name, restart, ports (Dotbox sets them)
   write    /opt/dotbox/apps/notes.yml (subdomain notes, access two_factor, port 3000)
 <span class="ok">  ready    dotbox install notes</span></pre>
   <p>Read the manifest it wrote. This is what will run:</p>
@@ -53,12 +53,12 @@ volumes:
       <tr><td><code>environment</code></td><td>Kept, as a list or a mapping. <code>PUID</code>, <code>PGID</code> and <code>TZ</code> are added when missing. A value that reads a <code>.env</code> file (<code>${VAR}</code>) is refused: write the value itself.</td></tr>
       <tr><td><code>volumes</code></td><td>A folder under <code>/data</code>, with the same path inside the container, stays as it is (hardlinks keep working). Every other folder moves to <code>/opt/&lt;app&gt;/&lt;folder&gt;</code>, named after its last part (<code>./data</code> becomes <code>data</code>). The path inside the container must be absolute.</td></tr>
       <tr><td><code>ports</code>, <code>expose</code></td><td>The first one gives the web port, the container side (<code>3000</code> in <code>8080:3000</code>). Nothing is published: Traefik reaches the app on the <code>dotbox</code> network. No port in the compose: give it with <code>--port</code>.</td></tr>
-      <tr><td><code>container_name</code>, <code>restart</code>, <code>networks</code>, <code>labels</code>, <code>hostname</code>, <code>logging</code>, <code>depends_on</code></td><td>Ignored: Dot Box sets them for every app.</td></tr>
+      <tr><td><code>container_name</code>, <code>restart</code>, <code>networks</code>, <code>labels</code>, <code>hostname</code>, <code>logging</code>, <code>depends_on</code></td><td>Ignored: Dotbox sets them for every app.</td></tr>
       <tr><td>Anything else in the app's service (<code>command</code>, <code>healthcheck</code>, <code>user</code>...)</td><td>Refused for now, with the name of the key.</td></tr>
       <tr><td>Several services</td><td>The app is the service named like <code>--name</code>, or else the only one with a port. The others, four at most, run alongside, like a database: on a network of their own, without Internet or Traefik, reached by their service name (<code>db</code>). Each needs a <code>healthcheck</code>, since the app starts once they are healthy. They keep <code>image</code>, <code>environment</code>, <code>volumes</code>, <code>command</code> and <code>shm_size</code>, and their folders go to <code>/opt/&lt;app&gt;</code> too, never <code>/data</code>. A <code>container_name</code> of theirs written in the environment becomes their service name.</td></tr>
     </tbody>
   </table></div>
-  <p>The name you give must be free. It cannot be a catalog app (install that one instead), a name Dot Box keeps for itself (<code>authelia</code>, <code>auth</code>...), or an app you already added.</p>
+  <p>The name you give must be free. It cannot be a catalog app (install that one instead), a name Dotbox keeps for itself (<code>authelia</code>, <code>auth</code>...), or an app you already added.</p>
   <p class="note"><b>Root only.</b> A compose file can mount any folder of the server, so <code>dotbox add</code> runs with <code>sudo</code>. Installing the app afterwards does not need it.</p>
 
   <h2 id="after">After the install</h2>
@@ -71,7 +71,7 @@ volumes:
   </ul>
 
   <ul>
-    <li><b>Settings the manifest cannot hold.</b> Write them in <code>/opt/&lt;app&gt;/compose.override.yml</code> with <code>sudo dotbox edit &lt;app&gt;</code>. Dot Box checks the file, restarts the app, and puts the old file back if the app does not start.</li>
+    <li><b>Settings the manifest cannot hold.</b> Write them in <code>/opt/&lt;app&gt;/compose.override.yml</code> with <code>sudo dotbox edit &lt;app&gt;</code>. Dotbox checks the file, restarts the app, and puts the old file back if the app does not start.</li>
     <li><b>Backup.</b> Your app is backed up like the others, in its own archive. Its manifest is in <code>/opt/dotbox/apps/</code>, saved with the <code>dotbox</code> archive.</li>
     <li><b>Remove.</b> <code>dotbox remove &lt;app&gt;</code> stops it and keeps its <code>config</code>, <code>--purge</code> erases <code>/opt/&lt;app&gt;</code>. The manifest stays in <code>/opt/dotbox/apps/</code>: delete it with <code>sudo</code> to add the app again from a new compose.</li>
   </ul>

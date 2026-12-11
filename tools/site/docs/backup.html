@@ -1,5 +1,5 @@
 <!-- LEDE -->
-<p class="lede">Backup<i>●</i>all of Dot Box lives in /opt, backed up app by app.</p>
+<p class="lede">Backup<i>●</i>all of Dotbox lives in /opt, backed up app by app.</p>
 
 <!-- CONTENT -->
 
@@ -45,7 +45,7 @@
   </ul>
 
   <h2 id="en-sftp">An SFTP destination</h2>
-  <p>On the other machine (a NAS, another server), an account for Dot Box, locked in its folder: it can only drop and fetch archives. For example with OpenSSH, as root:</p>
+  <p>On the other machine (a NAS, another server), an account for Dotbox, locked in its folder: it can only drop and fetch archives. For example with OpenSSH, as root:</p>
   <pre><span class="p">#</span> useradd --system --home-dir /var/lib/dotbox-backup --shell /usr/sbin/nologin dotbox-backup
 <span class="p">#</span> usermod -p '*' dotbox-backup
 <span class="p">#</span> install -d -m 755 /var/lib/dotbox-backup /var/lib/dotbox-backup/.ssh
@@ -60,7 +60,7 @@
   <ul>
     <li><b>The locking folder</b>, and each of its parents, must be owned by root and writable only by it, or SSH refuses the connection. On some machines, <code>/srv</code> belongs to a user: hence <code>/var/lib</code>.</li>
     <li><b>In <code>dotbox.yml</code></b>, the path is the one the locked account sees: <code>- sftp: dotbox-backup@nas.example.com:/backups</code>.</li>
-    <li><b>The first backup</b> creates Dot Box's SSH key (<code>/opt/dotbox/secrets/backup_ssh</code>), records the other machine's fingerprint and shows it: compare it with <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code> over there. From then on, a machine that no longer has that fingerprint is refused, and nothing is sent.</li>
+    <li><b>The first backup</b> creates Dotbox's SSH key (<code>/opt/dotbox/secrets/backup_ssh</code>), records the other machine's fingerprint and shows it: compare it with <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code> over there. From then on, a machine that no longer has that fingerprint is refused, and nothing is sent.</li>
     <li><b>The key</b>: as long as the other machine refuses it, the backup stops and shows the line to add to <code>/var/lib/dotbox-backup/.ssh/authorized_keys</code>. Put <code>restrict</code> in front of it, so the key can do nothing but SFTP.</li>
   </ul>
 
@@ -80,14 +80,14 @@
     <li><b>The time</b>: <code>dotbox config set backup.schedule "daily 02:30"</code>, then <code>dotbox sync</code>, which rewrites the systemd timer (<code>dotbox-backup.timer</code>). A backup missed while the server was off runs at boot.</li>
     <li><b><code>keep</code></b>: <code>dotbox config set backup.keep 14</code>, used from the next backup.</li>
     <li><b>Destinations and exclusions</b>, lists, are written by hand in <code>dotbox.yml</code> (<code>sudo nano</code>). Archives are always made in a local folder first (<code>/backups</code> when the list has none), then sent to the remote destinations.</li>
-    <li><b><code>rclone:</code></b> reads its remotes (your B2, S3... account) from <code>/opt/dotbox/secrets/rclone.conf</code>, readable by root only. <code>sftp:</code> does not need it: Dot Box handles its key and the other machine's fingerprint.</li>
+    <li><b><code>rclone:</code></b> reads its remotes (your B2, S3... account) from <code>/opt/dotbox/secrets/rclone.conf</code>, readable by root only. <code>sftp:</code> does not need it: Dotbox handles its key and the other machine's fingerprint.</li>
   </ul>
 
   <h2 id="en-manual">Run a backup</h2>
   <pre><span class="p">$</span> dotbox backup
 <span class="p">$</span> dotbox backup --app radarr
 <span class="p">$</span> dotbox backup --to rclone:b2:dotbox-backups</pre>
-  <p>No <code>sudo</code>: the backup runs in the Dot Box service, one job at a time like an install, and your terminal follows it step by step. Closing the terminal does not stop it.</p>
+  <p>No <code>sudo</code>: the backup runs in the Dotbox service, one job at a time like an install, and your terminal follows it step by step. Closing the terminal does not stop it.</p>
   <pre><span class="p">$</span> dotbox backup
 <span class="ok">  ✓ [1/5] Key           backup.key                                  0.0 s
   ✓ [2/5] Dotbox        11 kB                                       0.0 s
@@ -103,7 +103,7 @@
   <p>For a disk with no room for the archives: <code>--stream</code> sends each archive straight to the remote destinations, without writing anything on the server's disk. Only to <code>sftp</code> or <code>rclone</code>: those of <code>backup.destinations</code>, or the one given by <code>--to</code>.</p>
   <ul>
     <li><b>Slower for the apps</b>: each one stays stopped while its archive is sent, not only while it is written.</li>
-    <li><b>Checked first</b>: before stopping any app, Dot Box makes sure each destination accepts it.</li>
+    <li><b>Checked first</b>: before stopping any app, Dotbox makes sure each destination accepts it.</li>
     <li><b>Never half done</b>: an archive arrives under a temporary name, then takes its real name once complete. A cut transfer leaves nothing behind, and the app starts again anyway.</li>
   </ul>
 

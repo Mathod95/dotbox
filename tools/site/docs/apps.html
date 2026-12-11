@@ -1,5 +1,5 @@
 <!-- LEDE -->
-<p class="lede">Apps<i>●</i>how Dot Box installs them, and where they come from.</p>
+<p class="lede">Apps<i>●</i>how Dotbox installs them, and where they come from.</p>
 
 <!-- CONTENT -->
 
@@ -12,7 +12,7 @@
     <li>The container on the <code>dotbox</code> network, with no published port: the app answers on <code>https://&lt;app&gt;.example.com</code>, through Traefik, behind Authelia according to its access level.</li>
     <li>Its files owned by your user (<code>PUID</code>, <code>PGID</code>), never by root.</li>
     <li>For media apps, <code>/data</code> at the same path in the container and on the server, so that hardlinks work.</li>
-    <li>The settings Dot Box adds to the app's configuration, each explained on the app's page.</li>
+    <li>The settings Dotbox adds to the app's configuration, each explained on the app's page.</li>
     <li>The app recorded in <code>apps:</code> of <code>/opt/dotbox/dotbox.yml</code>, with its subdomain and access level.</li>
   </ul>
   <p>Run again, <code>dotbox install</code> only does what is missing. The app is restarted only if something changed. Installed apps know nothing about each other: connecting them (qBittorrent in Radarr, for example) is a separate step.</p>
@@ -23,7 +23,7 @@
   <p><code>remove</code> stops the app and keeps its configuration in <code>/opt/&lt;app&gt;/config</code>: a new install picks it up. <code>--purge</code> also deletes <code>/opt/&lt;app&gt;</code> and the image, after a confirmation.</p>
 
   <h2 id="en-images">Where the images come from</h2>
-  <p>Dot Box uses <b>the project's official image</b>, when it publishes and maintains one. Otherwise, the <b>linuxserver.io</b> one. Always at a <b>precise version</b>, never <code>latest</code>: an update is a deliberate, tested change, never a surprise on restart.</p>
+  <p>Dotbox uses <b>the project's official image</b>, when it publishes and maintains one. Otherwise, the <b>linuxserver.io</b> one. Always at a <b>precise version</b>, never <code>latest</code>: an update is a deliberate, tested change, never a surprise on restart.</p>
   <div class="table-scroll"><table>
     <thead><tr><th>Component</th><th>Image</th><th>Source</th></tr></thead>
     <tbody>
@@ -65,7 +65,7 @@
       <li>The socket proxy: a small read-only proxy in front of the Docker socket, which Traefik and CrowdSec read instead of the socket itself.</li>
     </ul>
   </div>
-  <p>Between linuxserver and hotio, Dot Box picks linuxserver for consistency: a single family of images with the same conventions (<code>PUID</code>, <code>PGID</code>, <code>TZ</code>, <code>/config</code>), precise versions rebuilt regularly with security fixes (<code>7.0.3.10918-ls328</code>: the app's version, then the rebuild number), and the most used image. The downside: after a new release, you wait for linuxserver to rebuild the image, usually a few hours.</p>
+  <p>Between linuxserver and hotio, Dotbox picks linuxserver for consistency: a single family of images with the same conventions (<code>PUID</code>, <code>PGID</code>, <code>TZ</code>, <code>/config</code>), precise versions rebuilt regularly with security fixes (<code>7.0.3.10918-ls328</code>: the app's version, then the rebuild number), and the most used image. The downside: after a new release, you wait for linuxserver to rebuild the image, usually a few hours.</p>
 
   <h2 id="en-catalog">Apps in the catalog</h2>
   <div class="table-scroll"><table>
@@ -336,7 +336,7 @@
       <tr><td><a href="https://github.com/proxmox/proxmox-backup">proxmox-backup-server</a></td><td>Storage, sync &amp; databases</td><td>Proxmox Backup Server and Client, read only mirror</td><td></td></tr>
       <tr><td><a href="https://github.com/proxmox/proxmox-datacenter-manager">proxmox-datacenter-manager</a></td><td>Storage, sync &amp; databases</td><td>Read-Only Mirror of the Proxmox Datacenter Manager project</td><td></td></tr>
       <tr><td><a href="https://github.com/questdb/questdb">QuestDB</a></td><td>Storage, sync &amp; databases</td><td>QuestDB is a high performance, open-source, time-series database</td><td></td></tr>
-      <tr><td><a href="https://github.com/rclone/rclone">rclone</a></td><td>Storage, sync &amp; databases</td><td>"rsync for cloud storage" - Google Drive, S3, Dropbox, Backblaze B2, One Drive, Swift, Hubic, Wasabi, Google Cloud Storage, Azure Blob, Azure Files, Yandex Files</td><td>Dot Box already runs its image to send backups. No remote media storage</td></tr>
+      <tr><td><a href="https://github.com/rclone/rclone">rclone</a></td><td>Storage, sync &amp; databases</td><td>"rsync for cloud storage" - Google Drive, S3, Dropbox, Backblaze B2, One Drive, Swift, Hubic, Wasabi, Google Cloud Storage, Azure Blob, Azure Files, Yandex Files</td><td>Dotbox already runs its image to send backups. No remote media storage</td></tr>
       <tr><td><a href="https://www.resilio.com/individuals/">Resilio Sync</a></td><td>Storage, sync &amp; databases</td><td>Peer-to-peer file sync with a web UI</td><td>Not on GitHub, the link goes to its site</td></tr>
       <tr><td><a href="https://github.com/seaweedfs/seaweedfs">SeaweedFS</a></td><td>Storage, sync &amp; databases</td><td>SeaweedFS is a distributed storage system for object storage (S3), file systems, Iceberg table buckets, and Lance vector buckets, designed to handle billions of files...</td><td></td></tr>
       <tr><td><a href="https://github.com/cryptpad/cryptpad">cryptpad</a></td><td>Productivity &amp; notes</td><td>Collaborative office suite, end-to-end encrypted and open-source</td><td></td></tr>

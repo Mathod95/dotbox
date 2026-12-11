@@ -72,7 +72,7 @@ trusted_networks:
   <div class="table-scroll"><table>
     <thead><tr><th>Key</th><th>Default</th><th>What it is</th><th>Change it</th></tr></thead>
     <tbody>
-      <tr><td><code>apps.&lt;app&gt;.subdomain</code></td><td>the app's name</td><td>The address of the app: <code>radarr</code> gives <code>radarr.example.com</code>. Lowercase letters, digits and <code>-</code>, never a name Dot Box keeps for itself (<code>auth</code>, <code>dotbox</code>...).</td><td><code>config set</code>, then <code>sync</code>.</td></tr>
+      <tr><td><code>apps.&lt;app&gt;.subdomain</code></td><td>the app's name</td><td>The address of the app: <code>radarr</code> gives <code>radarr.example.com</code>. Lowercase letters, digits and <code>-</code>, never a name Dotbox keeps for itself (<code>auth</code>, <code>dotbox</code>...).</td><td><code>config set</code>, then <code>sync</code>.</td></tr>
       <tr><td><code>apps.&lt;app&gt;.access</code></td><td>set by the app's manifest</td><td>Who gets in: <code>two_factor</code>, <code>one_factor</code>, <code>app</code> or <code>public</code> (see <a href="__DOC_ACCESSING_APPS__"__DOC_ACCESSING_APPS_TARGET__>Accessing Apps</a>).</td><td><code>config set</code>, then <code>sync</code>.</td></tr>
       <tr><td><code>apps.&lt;app&gt;.stopped</code></td><td>absent</td><td><code>true</code> when you stopped the app with <code>dotbox stop</code>: <code>sync</code> and a reboot leave it stopped.</td><td><code>dotbox stop</code> and <code>dotbox start</code>.</td></tr>
     </tbody>
@@ -112,7 +112,7 @@ trusted_networks:
   </table></div>
 
   <h2 id="secrets">Secrets</h2>
-  <p>Passwords and keys never go in <code>dotbox.yml</code>. They live in <code>/opt/dotbox/secrets/</code>, readable by root only: the keys of Authelia and CrowdSec, your Authelia password kept for root, the backup key (<code>backup.key</code>), the SSH key of SFTP destinations, and <code>rclone.conf</code>. The whole <code>/opt/dotbox</code> folder is readable by root only: <code>dotbox config get</code> reads the settings without <code>sudo</code>, through the Dot Box service.</p>
+  <p>Passwords and keys never go in <code>dotbox.yml</code>. They live in <code>/opt/dotbox/secrets/</code>, readable by root only: the keys of Authelia and CrowdSec, your Authelia password kept for root, the backup key (<code>backup.key</code>), the SSH key of SFTP destinations, and <code>rclone.conf</code>. The whole <code>/opt/dotbox</code> folder is readable by root only: <code>dotbox config get</code> reads the settings without <code>sudo</code>, through the Dotbox service.</p>
 </article>
 <article class="prose">
 </article>

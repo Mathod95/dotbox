@@ -15,8 +15,8 @@
 
   the old folders, kept: delete them once all is fine (sudo rm -rf ...)
     /opt/radarr.before-restore-2026-11-22-093338</pre>
-  <p>Dot Box first shows the archives it picked and asks for a confirmation (<code>-y</code> skips it). Then it opens the archive aside, stops the app, moves its folder aside (<code>/opt/radarr.before-restore-&lt;date&gt;</code>, not deleted), puts the new one in place and restarts the app. If it does not come back, the old folder goes back in place. Files get their owners and permissions back. The other apps do not move. An app stopped with <code>dotbox stop</code> stays stopped. Instead of <code>latest</code>, a date (<code>2026-11-21</code> or <code>2026-11-21-0400</code>) or the path of an archive.</p>
-  <p class="note"><b>As root</b>: an archive can hold any file of <code>/opt</code>, a <code>compose.override.yml</code> that mounts the whole server for example. <code>restore</code> therefore goes through <code>sudo</code>, without the Dot Box service, like <code>exec</code>, <code>edit</code> and <code>add</code>. An archive with a file outside its app's folder is refused.</p>
+  <p>Dotbox first shows the archives it picked and asks for a confirmation (<code>-y</code> skips it). Then it opens the archive aside, stops the app, moves its folder aside (<code>/opt/radarr.before-restore-&lt;date&gt;</code>, not deleted), puts the new one in place and restarts the app. If it does not come back, the old folder goes back in place. Files get their owners and permissions back. The other apps do not move. An app stopped with <code>dotbox stop</code> stays stopped. Instead of <code>latest</code>, a date (<code>2026-11-21</code> or <code>2026-11-21-0400</code>) or the path of an archive.</p>
+  <p class="note"><b>As root</b>: an archive can hold any file of <code>/opt</code>, a <code>compose.override.yml</code> that mounts the whole server for example. <code>restore</code> therefore goes through <code>sudo</code>, without the Dotbox service, like <code>exec</code>, <code>edit</code> and <code>add</code>. An archive with a file outside its app's folder is refused.</p>
 
   <h2 id="en-remote">Restore from a remote destination</h2>
   <pre><span class="p">$</span> sudo dotbox restore sftp:dotbox-backup@nas.example.com:/backups --app radarr</pre>
@@ -45,10 +45,10 @@
   <ol>
     <li><b>On the old server</b>, back up to a destination the new one can reach: <code>dotbox backup --to rclone:b2:dotbox-backups</code>.</li>
     <li><b>DNS</b>: change the <code>*.example.com</code> record to the new server's IP. Certificates can only be obtained once DNS points to it.</li>
-    <li><b>On the new one</b>, install Dot Box without running <code>init</code>: as root (<code>su -</code>), <code>wget -qO- https://github.com/Mathod95/dotbox/releases/latest/download/install.sh | bash -s -- --no-init</code>.</li>
+    <li><b>On the new one</b>, install Dotbox without running <code>init</code>: as root (<code>su -</code>), <code>wget -qO- https://github.com/Mathod95/dotbox/releases/latest/download/install.sh | bash -s -- --no-init</code>.</li>
   </ol>
   <ol start="4">
-    <li><b>Restore</b>: <code>dotbox restore rclone:b2:dotbox-backups --key backup.key</code>. Dot Box reads the config from the backup, reinstalls the core with it (Docker, Traefik, Authelia, CrowdSec, certificates), then restores every app.</li>
+    <li><b>Restore</b>: <code>dotbox restore rclone:b2:dotbox-backups --key backup.key</code>. Dotbox reads the config from the backup, reinstalls the core with it (Docker, Traefik, Authelia, CrowdSec, certificates), then restores every app.</li>
   </ol>
   <ol start="5">
     <li><b>Media</b>: copy <code>/data</code> with rsync if it should come along.</li>

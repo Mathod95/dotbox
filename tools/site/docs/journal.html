@@ -4897,7 +4897,70 @@ PC: src/init.rs, motd.rs, backup.rs, ssh.rs, trust.rs, authelia.rs et doctor.rs 
       does: "Mathod95, le 11 décembre 2026: « Fais un push sans tag, je ne veux plus jamais rien perdre ».",
       effect: "GitHub: main de c6c5233 à 4c2c7c7 (15 commits, rien de nouveau sur GitHub à reprendre). Le site public republié par pages.yml. Pas de tag: install.sh installe toujours la v0.0.12.",
       result: "Poussé. fmt, clippy et les 232 tests passent. L'état du workflow pages.yml n'est pas vérifié.",
-      undo: "Rien à annuler: un push se corrige par un nouveau commit." }
+      undo: "Rien à annuler: un push se corrige par un nouveau commit." },
+    { id: "J484", time: "18:02", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Le binaire 0.0.13 et le catalogue du PC sur le serveur, le service redémarré",
+      cmd: `cargo build --release --target x86_64-unknown-linux-musl ; dotbox version ; dotbox list ; scp du binaire vers /tmp/dotbox-0013 ; rm -rf /tmp/dotbox-catalog ; scp -r catalog vers /tmp/dotbox-catalog ; sudo install -m 0755 /tmp/dotbox-0013 /usr/local/bin/dotbox ; sudo systemctl restart dotbox.service ; dotbox version`,
+      does: "Mathod95, le 11 décembre 2026: « Teste tout sur le serveur maintenant! ». Le code du câblage réécrit après la perte du PC (D318) et les réglages de Prowlarr (D322), jamais essayés. Le catalogue du PC (avec les réglages de Prowlarr, pas encore poussés) passe par --catalog /tmp/dotbox-catalog.",
+      effect: "Serveur: /usr/local/bin/dotbox remplacé (8cc50c26…), le binaire de 10:19 reste dans /tmp/dotbox-new. /tmp/dotbox-catalog remplacé par le catalogue du PC (celui de 10:16 était déjà copié sur le PC, J482).",
+      result: "cli 0.0.13, service 0.0.13. Avant: le binaire de 10:19 (ce7b8bb4…), qui se disait 0.0.12. Apps installées: Prowlarr, Radarr, Sonarr, qBittorrent, qui, Plex, Seerr, Wizarr, Homarr, Tracearr, wg-easy.",
+      undo: "sudo install -m 0755 /tmp/dotbox-new /usr/local/bin/dotbox ; sudo systemctl restart dotbox.service" },
+    { id: "J485", time: "18:03", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Le catalogue rangé relu sur GitHub (dotbox update, sans app)",
+      cmd: `sudo cat /opt/dotbox/catalog/catalog.yml ; sudo grep links: et root_folder dans /opt/dotbox/catalog/*.yml ; dotbox update ; les mêmes lectures`,
+      does: "dotbox remove lit les liens dans le catalogue rangé (/opt/dotbox/catalog), pas dans --catalog. Le catalogue rangé était celui du 7 décembre (492eec0), sans links ni root_folder: le relire sur main (4c2c7c7, poussé en J483, avec les liens mais sans les réglages de Prowlarr).",
+      effect: "Serveur: /opt/dotbox/catalog remplacé par celui de main 4c2c7c7. Aucune app mise à jour.",
+      result: "« Catalog 4c2c7c7 of 2026-12-11 », toutes les apps « up to date ». links dans prowlarr.yml, root_folder dans radarr.yml et sonarr.yml.",
+      undo: "Rien: le catalogue de main se relit chaque nuit." },
+    { id: "J486", time: "18:03", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Essai 1: les réglages sur un Prowlarr déjà installé",
+      cmd: `sudo sh /tmp/state.sh (l'état: config.xml des trois apps, l'authentification de Prowlarr, ses apps, ses indexeurs, les dossiers racine, domaine masqué) ; sudo dotbox install prowlarr --local --catalog /tmp/dotbox-catalog ; sudo sh /tmp/state.sh`,
+      does: "D322. /tmp/state.sh, écrit par Claude, lit les API par docker exec (sans curl sur le serveur).",
+      effect: "Serveur: /opt/prowlarr/config/config.xml (trois réglages), Prowlarr arrêté puis relancé.",
+      result: "Avant: AuthenticationMethod None, AuthenticationRequired Enabled, AllowedHosts et TrustedNetworks vides, « authentication: none » dans /api/v1/system/status (la fenêtre de création de compte), 0 indexeur, Radarr et Sonarr déjà dans ses apps. Après: « stop prowlarr (new settings) », « write config.xml (AuthenticationMethod, AllowedHosts, TrustedNetworks) », AllowedHosts prowlarr.<domaine>,prowlarr, TrustedNetworks <le réseau dotbox>, « authentication: external »: plus de compte à créer. « check prowlarr syncs radarr » et « sonarr ». Un défaut: dans le log, le retour à la ligne de l'option -w de curl coupe la ligne de la commande en deux (Q163).",
+      undo: "Retirer les trois réglages de config.xml et relancer Prowlarr." },
+    { id: "J487", time: "18:04", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Essai 2: Prowlarr effacé puis installé à neuf, Radarr et Sonarr déjà là",
+      cmd: `sudo dotbox remove prowlarr --purge -y --local ; ls /opt/prowlarr ; sudo dotbox install prowlarr --local --catalog /tmp/dotbox-catalog ; sudo sh /tmp/state.sh`,
+      does: "Les réglages écrits avant le premier démarrage, et les liens posés du côté de Prowlarr. Prowlarr n'avait aucun indexeur: rien de perdu.",
+      effect: "Serveur: /opt/prowlarr effacé et recréé (nouvelle base, nouvelle clé d'API), son image retirée puis retéléchargée.",
+      result: "Réussi. « write config.xml » avant « write compose.yml », « authentication: external » dès le premier démarrage, « write prowlarr syncs radarr (http://radarr:7878, full sync) » et « sonarr ». Ses apps: radarr et sonarr, fullSync.",
+      undo: "Rien." },
+    { id: "J488", time: "18:05", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Essai 3: Radarr retiré puis réinstallé",
+      cmd: `sudo dotbox remove radarr -y --local ; sudo sh /tmp/state.sh ; sudo dotbox install radarr --local --catalog /tmp/dotbox-catalog ; sudo sh /tmp/state.sh`,
+      does: "D317: remove retire l'app des apps de Prowlarr avant de l'arrêter, install la remet.",
+      effect: "Serveur: Radarr arrêté puis relancé, sa configuration gardée.",
+      result: "Réussi. remove: « delete prowlarr: radarr (http://radarr:7878) », Prowlarr n'a plus que sonarr. install: « check radarr root folder /data/media/movies » (déjà là), « write prowlarr syncs radarr (…, full sync) ».",
+      undo: "Rien." },
+    { id: "J489", time: "18:06", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Essai 4: Sonarr à neuf sans Prowlarr, puis Prowlarr",
+      cmd: `sudo docker exec sonarr curl /api/v3/series (0 série, sinon arrêt) ; sudo dotbox remove prowlarr -y --local ; sudo dotbox remove sonarr --purge -y --local ; sudo dotbox install sonarr --local --catalog /tmp/dotbox-catalog ; sudo dotbox install prowlarr --local --catalog /tmp/dotbox-catalog ; sudo sh /tmp/state.sh`,
+      does: "L'autre ordre: Prowlarr installé après. Sonarr effacé (il ne suivait aucune série) pour avoir une nouvelle clé d'API.",
+      effect: "Serveur: /opt/sonarr effacé et recréé (nouvelle clé), Prowlarr retiré puis réinstallé avec sa configuration.",
+      result: "Réussi. install sonarr: « write sonarr root folder /data/media/tv ». install prowlarr: « check prowlarr syncs radarr », puis « write prowlarr syncs sonarr: its API key updated » (sa base gardait l'ancienne clé de Sonarr: le test refusé, la clé remise).",
+      undo: "Rien." },
+    { id: "J490", time: "18:08", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Essai 5: Prowlarr arrêté pendant remove et install de Sonarr",
+      cmd: `dotbox stop prowlarr ; sudo dotbox remove sonarr -y --local ; sudo dotbox install sonarr --local --catalog /tmp/dotbox-catalog ; dotbox start prowlarr ; sudo dotbox install sonarr --local --catalog /tmp/dotbox-catalog ; sudo sh /tmp/state.sh`,
+      does: "Une app liée arrêtée ne bloque ni remove ni install: une ligne skip dit quoi faire.",
+      effect: "Serveur: Prowlarr arrêté puis relancé, Sonarr retiré puis réinstallé deux fois.",
+      result: "Réussi dans le log: « skip prowlarr: stopped, remove sonarr from its apps by hand », puis « skip prowlarr and sonarr: prowlarr is stopped, dotbox install sonarr once it runs ». Prowlarr relancé, install sonarr: « check prowlarr syncs sonarr ». Un défaut: ces lignes skip ne restent pas à l'écran, la sortie ne montre que « ✓ Sonarr removed » (Q163).",
+      undo: "Rien." },
+    { id: "J491", time: "18:09", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Essai 6: remove et install de Radarr par le service, sans sudo",
+      cmd: `dotbox remove radarr -y ; dotbox install radarr ; sudo sh /tmp/state.sh`,
+      does: "Le chemin d'un vrai utilisateur: le service, le catalogue rangé (main 4c2c7c7).",
+      effect: "Serveur: Radarr arrêté puis relancé.",
+      result: "Réussi. « delete prowlarr: radarr », puis « read catalog 4c2c7c7 », « check radarr root folder », « write prowlarr syncs radarr (…, full sync) ».",
+      undo: "Rien." },
+    { id: "J492", time: "18:10", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Essai 7: le binaire v0.0.12 publié face aux nouveaux manifests",
+      cmd: `wget de dotbox-linux-amd64 et .sha256 de la release v0.0.12 dans /tmp ; sha256sum -c ; sudo /tmp/dotbox-0012 install prowlarr --local --catalog /tmp/dotbox-catalog`,
+      does: "min_dotbox 0.0.13 (D319): un serveur resté en 0.0.12 doit refuser proprement, sans erreur de lecture du manifest.",
+      effect: "Serveur: /tmp/dotbox-0012 et son .sha256 (dans /tmp, en mémoire). Rien d'installé.",
+      result: "Réussi: « prowlarr needs Dotbox 0.0.13 or newer, this is 0.0.12 ». Prowlarr inchangé.",
+      undo: "rm /tmp/dotbox-0012 /tmp/dotbox-0012.sha256" }
   ];
 
   var PLAN = [
@@ -5706,7 +5769,10 @@ volumes:
           effect: "PC: tools/site/releases.json, tools/site/roadmap.json, pages Getting Started." },
         { id: "9.7", status: "fait", ref: "J478-J482", kind: "ecriture", where: "PC → Serveur", title: "Le câblage par install: dossiers racine et Apps de Prowlarr (D317)",
           does: "Codé et essayé sur le serveur le 11 décembre 2026 au matin (J478 à J480), perdu avec le PC, réécrit le jour même (D318). Le plan complet est dans la page Auto-connect (Travail). Reste: essayer le code réécrit sur le serveur, la même série que J478 à J480.",
-          effect: "PC: src/link.rs, src/catalog.rs, src/apps.rs, src/system.rs, catalog/radarr.yml, sonarr.yml, prowlarr.yml." }
+          effect: "PC: src/link.rs, src/catalog.rs, src/apps.rs, src/system.rs, catalog/radarr.yml, sonarr.yml, prowlarr.yml." },
+        { id: "9.8", status: "fait", ref: "J484-J492", kind: "ecriture", where: "PC → Serveur", title: "Le code réécrit et les réglages de Prowlarr essayés sur le serveur (D324)",
+          does: "La série de J478 à J480 refaite avec le binaire 0.0.13: Prowlarr avant et après, retrait, Prowlarr arrêté, la clé changée, par le service, et le refus d'un binaire 0.0.12. Plus les réglages de Prowlarr (D322), à neuf et sur un Prowlarr installé.",
+          effect: "Serveur: le binaire 0.0.13 dans /usr/local/bin, le catalogue rangé de main 4c2c7c7, Prowlarr et Sonarr réinstallés à neuf." }
       ] },
     { phase: "2-brouillon", draft: true, under: "2", title: "Accès root",
       intro: "Remplacée: c'est dotbox init, lancé par install.sh, qui installe sudo et prépare l'utilisateur (D8).",
@@ -7600,7 +7666,15 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Prowlarr: les réglages de Radarr dans config.xml, plus de compte à créer",
       p: "Mathod95, le 11 décembre 2026: « Oui, vérifie et code les réglages de Prowlarr ». Et: « Juste avant de le faire, redonne-moi tous les blue/green. Tu sais toujours quel est le dernier blue/green, suite à la perte de ce matin? »",
       reco: "Vérifié dans le code de Prowlarr 3.1.0.5799 (la version de l'image, sources du tag v3.1.0.5799): AuthenticationMethod External passe par NoAuthenticationHandler, qui laisse passer sans connexion (l'API garde sa clé), et la fenêtre de création de compte (AuthenticationRequiredModal) ne s'ouvre que si la méthode vaut none (PageConnector.js). AllowedHosts (ConfigureHostFilteringOptions) accepte toujours localhost et le nom de la machine en plus de la liste. TrustedNetworks (ForwardedHeadersConfigurator) dit de quels réseaux croire les en-têtes X-Forwarded-*. Même sens que dans Radarr et Sonarr. catalog/prowlarr.yml gagne le même bloc settings que Radarr, aucun code à changer, 232 tests. Propositions: #383 refaite sous son numéro (le tableau des réglages, comme Radarr), #402 (la ligne de config.xml dans What the install does). La feature de la Roadmap cochée, une ligne Prowlarr dans changed de next. Le dernier numéro de proposition: 402. Ceux de la session perdue du matin ne sont connus nulle part (la session elle-même est perdue), et aucun fichier ne les porte plus. Pas encore essayé sur le serveur. Rien de poussé.",
-      refs: "D312, D318, D321, N11, #383, #402" }
+      refs: "D312, D318, D321, N11, #383, #402" },
+    { t: "Le nom: Dotbox dans le texte du site, DOTBOX dans les titres, dotbox dans les commandes",
+      p: "Mathod95, le 11 décembre 2026, en voyant « The settings Dot Box adds » dans la page Radarr: « C'est Dotbox! Je ne veux plus voir de Dot Box séparé, tout est collé! Dans la console c'est dotbox. Dans le texte du site c'est Dotbox! Dans les titres comme sur le screenshot, ça reste Dotbox dans le menu et DOTBOX dans le titre. »",
+      reco: "Appliqué directement (une demande de Mathod95, sans encadrés): « Dot Box » devient « Dotbox » et « DOT BOX » devient « DOTBOX » dans tout le site (181 endroits, 42 fichiers: les pages, l'accueil et son grand titre, la marque de l'en-tête, Releases, Roadmap, les titres des onglets dans build_site.py) et dans la marque de l'interface web (web/index.html, une ligne dans changed de next). Dans les maquettes de terminal, la colonne gardée (« Dotbox » plus une espace, sur la largeur de « Dot Box »). Le Journal garde « Dot Box » là où il était écrit: c'est l'historique. Les titres h2 s'écrivent Dotbox, la police en points les affiche DOTBOX. Remplace D221 pour le site (DOTBOX dans le texte courant). Le binaire n'est pas touché: il écrit Dotbox dans le terminal (D223), à confirmer avec « Dans la console c'est dotbox ».",
+      refs: "D221, D223" },
+    { t: "Le câblage réécrit essayé sur le serveur, #399 et #402 refaites",
+      p: "Mathod95, le 11 décembre 2026: « Teste tout sur le serveur maintenant! ». Et: « 402: à quoi correspond le below? Ce n'est pas clair. 399: dotbox remove radarr takes Radarr out. Je ne comprends pas ce que ça fait là? ». Et: « La background task pour afficher le site a toujours été là? Tu ne peux pas juste lancer la commande une fois sans faire tourner un agent en plus? »",
+      reco: "Les sept essais réussis (9.8, J484 à J492): les réglages de Prowlarr, à neuf et sur un Prowlarr installé (« authentication: external »), les liens dans les deux ordres, le retrait, Prowlarr arrêté, la clé d'API remise, le chemin du service, le refus d'un binaire 0.0.12. Deux défauts, pas corrigés (Q163): les lignes skip ne restent pas à l'écran, le retour à la ligne de l'option -w de curl coupe une ligne du log. #402 refaite: les trois réglages nommés, le chemin de config.xml, un lien vers la section. #399 refaite: Prowlarr leur envoie les indexeurs, l'install de Radarr ou Sonarr les ajoute si elle vient après, et remove les retire de Prowlarr d'abord pour qu'il n'envoie plus rien à une app partie. Le serveur du site en local n'est pas un agent: python3 -m http.server, lancé une fois en tâche de fond, ne consomme aucun token.",
+      refs: "D317, D318, D322, 9.8, J484-J492, Q163, #399, #402" }
   ];
 
   var QUESTIONS = [
@@ -8671,7 +8745,12 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "Pas dans la Roadmap, retirés des pages par D310: le GPU pour le transcodage (Jellyfin, Plex), les réglages de Prowlarr comme ceux de Radarr. À y mettre, ou à laisser?",
           "À essayer sur le serveur, codé: dotbox add avec une base (D307), Settings et GET /api/v1/trust/here (D309), la route restart qui refuse le core (D301), dotbox uninstall --docker.",
           "Doc: la relecture complète (D267), dont l'exemple de dotbox init dans la page CLI (Q150), et la maquette de Settings dans Web UI."],
-      reco: "Avis de Claude: d'abord les essais sur le serveur de ce qui est codé, puis le câblage, puis le serveur neuf avec le core dans la sauvegarde. Rien de lancé avant le choix de Mathod95." }
+      reco: "Avis de Claude: d'abord les essais sur le serveur de ce qui est codé, puis le câblage, puis le serveur neuf avec le core dans la sauvegarde. Rien de lancé avant le choix de Mathod95." },
+    { n: 163, t: "Le câblage: deux défauts vus aux essais (J486, J490)",
+      p: "Repérés par Claude le 11 décembre 2026, aux essais du code réécrit.",
+      l: ["Les lignes skip ne restent pas à l'écran: « prowlarr: stopped, remove sonarr from its apps by hand » passe sous la ligne de l'étape pendant qu'elle tourne (ui::sub), puis la ligne finale « ✓ Sonarr removed » la remplace. Elle n'est que dans le log, et avec --verbose. L'utilisateur ne sait pas qu'il a quelque chose à faire à la main.",
+          "Dans le log, l'option -w de curl, qui contient un retour à la ligne avant %{http_code}, coupe la ligne de la commande en deux (system::run_secret écrit l'argument tel quel)."],
+      reco: "Avis de Claude: pour le premier, garder les lignes skip d'une étape et les montrer sous sa ligne finale, comme un avertissement (le même problème vaut pour les autres skip de install et remove). Pour le second, écrire le retour à la ligne sous la forme \\n dans le log. Rien de codé avant l'accord de Mathod95." }
   ];
 
 
@@ -8947,7 +9026,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   // Où ranger chaque entrée J (D48): l'étape 0 (notre environnement de travail) ou une autre étape.
   // Chaque J est rangée une seule fois. Une J oubliée ici apparaît dans « Non rangées ».
   var HOME = {
-    "9": [478, 479, 480, 481, 482, 483],
+    "9": [478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492],
     "23": [424, 425, 426, 427, 428, 429, 430, 431, 432, 433],
     "0": [1, 2, 3, 4, 5, 13, 28, 29, 44, 72, 114, 194, 195, 254, 299],
     "11": [197, 198, 201, 202, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 470],
@@ -8972,11 +9051,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213, 214, 295], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39, 215],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269, 322], "9": [45, 317, 318, 319, 320, 321], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122, 307], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294, 309], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 308, 310, 311, 312, 313, 314, 315, 316]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269, 322], "9": [45, 317, 318, 319, 320, 321, 323, 324], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122, 307], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294, 309], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 308, 310, 311, 312, 313, 314, 315, 316]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118, 156], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
+    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100, 163], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118, 156], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
   };
   var NHOME = { "6": [39], "sans": [34, 40, 41, 42], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20] };
   var placed = {};

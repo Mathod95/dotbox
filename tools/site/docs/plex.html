@@ -20,7 +20,7 @@
     <li>You watch them in its apps (TV, phone, console) or on <code>app.plex.tv</code>. Accounts go through plex.tv: you share your server with someone through their Plex account.</li>
     <li>When a device cannot play a format, Plex converts the video on the fly.</li>
   </ul>
-  <p>Jellyfin and Plex do the same job: Dot Box prefers neither. You can install one, the other, or both.</p>
+  <p>Jellyfin and Plex do the same job: Dotbox prefers neither. You can install one, the other, or both.</p>
 
   <h2 id="en-install">The install, step by step</h2>
   <p>A new Plex server belongs to the first Plex account that claims it. So Plex stays behind Authelia until then.</p>
@@ -68,7 +68,7 @@
     </tbody>
   </table></div>
 
-  <h2 id="en-settings">What Dot Box sets</h2>
+  <h2 id="en-settings">What Dotbox sets</h2>
   <div class="table-scroll"><table>
     <thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead>
     <tbody>
@@ -77,5 +77,5 @@
       <tr><td><code>/data/media</code></td><td>read-only</td><td>Plex reads the media, it can neither delete it nor write next to it.</td></tr>
     </tbody>
   </table></div>
-  <p>In the compose too: <code>no-new-privileges</code> and an automatic restart. The healthcheck is the image's own. Transcoding uses the processor: <span class="prop-old" data-prop="379" data-date="2026-12-09">graphics card acceleration is not set up by Dot Box yet.</span><span class="prop-new" data-prop="379" data-date="2026-12-09">Dotbox does not set up graphics card acceleration.</span></p>
+  <p>In the compose too: <code>no-new-privileges</code> and an automatic restart. The healthcheck is the image's own. Transcoding uses the processor: <span class="prop-old" data-prop="379" data-date="2026-12-09">graphics card acceleration is not set up by Dotbox yet.</span><span class="prop-new" data-prop="379" data-date="2026-12-09">Dotbox does not set up graphics card acceleration.</span></p>
 </article>
