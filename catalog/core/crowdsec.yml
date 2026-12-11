@@ -3,7 +3,7 @@
 name: crowdsec
 min_dotbox: 0.0.3
 images:
-  crowdsec: crowdsecurity/crowdsec:v1.8.2-debian
+  crowdsec: crowdsecurity/crowdsec:v1.8.3-debian
 files:
   # Le binaire officiel du bouncer, publié sur GitHub (pas d'image officielle). Les empreintes de
   # l'archive (donnée par GitHub) et du binaire qu'elle contient sont vérifiées à l'installation.
