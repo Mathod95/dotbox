@@ -31,6 +31,7 @@
     <li>It checks that <code>torrents/</code> and <code>media/</code> are on the same disk, otherwise a hardlink is impossible: <code>dotbox</code> says so and stops.</li>
     <li>It writes its settings into <code>config.xml</code> (below), without touching the rest.</li>
     <li>It writes <code>/opt/sonarr/compose.yml</code>, starts Sonarr and waits until it answers.</li>
+    <li class="prop-new" data-prop="397" data-date="2026-12-11">It adds <code>/data/media/tv</code> as Sonarr's root folder, through Sonarr's API, and Sonarr to Prowlarr's apps when Prowlarr is installed.</li>
   </ul>
 
   <h2 id="en-files">Where the files are</h2>
@@ -61,6 +62,7 @@
   <p>In the compose: no published port, <code>/data</code> at the same path as on the server (for hardlinks), <code>PUID</code> and <code>PGID</code> of your user, <code>no-new-privileges</code>, and automatic restart.</p>
 
   <h2 id="en-next">After the install</h2>
+  <div class="prop-old" data-prop="398" data-date="2026-12-11">
   <p>Once installed, Sonarr does not know qBittorrent, Prowlarr or its TV folder yet. In its interface, in this order:</p>
   <ol>
     <li><b>The root folder.</b> Settings, Media Management, Root Folders: add <code>/data/media/tv</code>.</li>
@@ -68,6 +70,14 @@
     <li><b>qBittorrent.</b> Settings, Download Clients, add qBittorrent. Host <code>qbittorrent</code>, port <code>8080</code>, no username or password: qBittorrent trusts the <code>dotbox</code> network, and Authelia guards its address. Category <code>tv</code>, which keeps Sonarr's downloads apart in qBittorrent. Test, then Save.</li>
     <li><b>The indexers, through Prowlarr.</b> In <a href="__DOC_PROWLARR__"__DOC_PROWLARR_TARGET__>Prowlarr</a>, Settings, Apps, add Sonarr. Prowlarr Server <code>http://prowlarr:9696</code>, Sonarr Server <code>http://sonarr:8989</code>, API Key from Sonarr (Settings, General). Test, then Save: Prowlarr sends its indexers to Sonarr and keeps them in sync.</li>
   </ol>
+  </div>
+  <div class="prop-new" data-prop="398" data-date="2026-12-11">
+  <p>Once installed, Sonarr has its root folder, <code>/data/media/tv</code>, and is in Prowlarr's apps when Prowlarr is installed: Prowlarr sends it its indexers and keeps them in sync. In its interface, in this order:</p>
+  <ol>
+    <li><b>The names.</b> Settings, Media Management, turn on <b>Rename Episodes</b>. The default formats give <code>Show Name/Season 01/Show Name - S01E01 - Title</code>.</li>
+    <li><b>qBittorrent.</b> Settings, Download Clients, add qBittorrent. Host <code>qbittorrent</code>, port <code>8080</code>, no username or password: qBittorrent trusts the <code>dotbox</code> network, and Authelia guards its address. Category <code>tv</code>, which keeps Sonarr's downloads apart in qBittorrent. Test, then Save.</li>
+  </ol>
+  </div>
   <p>The apps reach each other by their container name, on the <code>dotbox</code> network, without going through Traefik or Authelia.<span class="prop-old" data-prop="384" data-date="2026-12-09"> A Dot Box command will link them for you later.</span></p>
 
 

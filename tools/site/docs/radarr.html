@@ -29,6 +29,7 @@
     <li>It checks that <code>torrents/</code> and <code>media/</code> are on the same disk, otherwise a hardlink is impossible: <code>dotbox</code> says so and stops.</li>
     <li>It writes its settings into <code>config.xml</code> (below), without touching the rest.</li>
     <li>It writes <code>/opt/radarr/compose.yml</code>, starts Radarr and waits until it answers.</li>
+    <li class="prop-new" data-prop="394" data-date="2026-12-11">It adds <code>/data/media/movies</code> as Radarr's root folder, through Radarr's API, and Radarr to Prowlarr's apps when Prowlarr is installed.</li>
   </ul>
 
   <h2 id="en-files">Where the files are</h2>
@@ -58,12 +59,18 @@
   <p>In the compose: no published port, <code>/data</code> at the same path as on the server (for hardlinks), <code>PUID</code> and <code>PGID</code> of your user, <code>no-new-privileges</code>, and automatic restart.</p>
 
   <h2 id="en-next">After the install</h2>
+  <div class="prop-old" data-prop="395" data-date="2026-12-11">
   <p>Once installed, Radarr does not know qBittorrent, Prowlarr or its movie folder yet. In its interface: add <code>/data/media/movies</code> as the root folder (Settings, Media Management), qBittorrent as the download client (Settings, Download Clients), then Radarr in Prowlarr (Settings, Apps).</p>
+  </div>
+  <div class="prop-new" data-prop="395" data-date="2026-12-11">
+  <p>Once installed, Radarr has its root folder, <code>/data/media/movies</code>, and is in Prowlarr's apps when Prowlarr is installed: Prowlarr sends it its indexers. In its interface, add qBittorrent as the download client (Settings, Download Clients).</p>
+  </div>
 
   <h2 id="en-trouble">If something goes wrong</h2>
   <ul>
     <li><b>The address does not open.</b> <code>dotbox status</code>, then <code>dotbox logs radarr</code>.</li>
-    <li><b>Nothing is downloaded.</b> Settings, Download Clients and Indexers: the Test button of each. An empty indexer list means Radarr is missing in Prowlarr (After the install).</li>
+    <li class="prop-old" data-prop="396" data-date="2026-12-11"><b>Nothing is downloaded.</b> Settings, Download Clients and Indexers: the Test button of each. An empty indexer list means Radarr is missing in Prowlarr (After the install).</li>
+    <li class="prop-new" data-prop="396" data-date="2026-12-11"><b>Nothing is downloaded.</b> Settings, Download Clients and Indexers: the Test button of each. An empty indexer list means Radarr is missing in Prowlarr: <code>dotbox install radarr</code> adds it again, or puts back its API key.</li>
     <li><b>The download ends but the movie stays in <code>/data/torrents</code>.</b> Activity, Queue says why. Often the category of qBittorrent, or a movie that is not monitored.</li>
     <li><b>The movie is copied, not hardlinked.</b> <code>/data/torrents</code> and <code>/data/media</code> must be on the same disk: <code>dotbox install radarr</code> checks it.</li>
     <li><b>The database is damaged.</b> <code>sudo dotbox restore latest --app radarr</code>, or one of Radarr's own backups (System, Backup, Restore).</li>

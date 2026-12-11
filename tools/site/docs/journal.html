@@ -4855,7 +4855,42 @@ PC: src/init.rs, motd.rs, backup.rs, ssh.rs, trust.rs, authelia.rs et doctor.rs 
       does: "Mathod95, le 10 décembre 2026: « Montre-moi le plan d'uninstall --docker ». Sans -y et sans terminal, uninstall affiche son plan puis s'arrête avant toute action (confirm, src/uninstall.rs).",
       effect: "Aucun: arrêté avant la première étape.",
       result: "Le plan. Removed: les 11 apps (containers, images, /opt/<app>), Traefik, Authelia, CrowdSec et son bouncer avec leurs dossiers de /opt, le service, les minuteurs (sauvegarde, mise à jour des apps, doctor de nuit), le réseau dotbox, le MOTD (celui de Debian remis), le fichier du durcissement SSH s'il existe, /opt/dotbox (dotbox.yml, le catalogue, les secrets et la clé de sauvegarde), le groupe dotbox, le raccourci db, la commande dotbox, Docker (ses paquets, son dépôt, /var/lib/docker). Kept: /data, /backups (illisible sans la clé de sauvegarde), l'utilisateur <user> et ses groupes, les paquets sudo et ipset. Puis « dotbox uninstall asks for a confirmation: run it in a terminal, or add -y », exit 1. Après: dotbox et docker actifs, /opt intact.",
-      undo: "Rien." }
+      undo: "Rien." },
+    { id: "J478", time: "09:35", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Reconstruit: les dossiers racine de Radarr et Sonarr (D317)",
+      cmd: `dotbox install radarr sonarr (09:35, puis 09:36) ; dotbox install radarr (09:38) ; dotbox remove sonarr --purge (09:38) ; dotbox install sonarr (09:38), avec --catalog /tmp/dotbox-catalog`,
+      does: "L'entrée d'origine est perdue avec le PC (D318). Reconstruite d'après les logs du serveur (/opt/dotbox/logs/install-2026-12-11-0935.log et suivants), copiés sur le PC hors du repo. Le binaire de ces essais n'est pas celui de 10:19: il passait la clé à curl par -H @-.",
+      effect: "Serveur: /data/media/movies dans Radarr, /data/media/tv dans Sonarr. Sonarr effacé puis réinstallé.",
+      result: "Réussi d'après les logs: « write radarr root folder /data/media/movies » (201), « write sonarr root folder /data/media/tv » (201), puis « check » au second passage, et de nouveau « write » pour Sonarr réinstallé.",
+      undo: "Le dossier racine se retire dans l'interface de l'app (Settings, Media Management)." },
+    { id: "J479", time: "10:16", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Reconstruit: Radarr et Sonarr dans les Apps de Prowlarr (D317)",
+      cmd: `dotbox install prowlarr (10:16, 10:18) ; le binaire de 10:19 copié dans /tmp/dotbox-new puis /usr/local/bin/dotbox ; dotbox install prowlarr (10:19)`,
+      does: "Reconstruit d'après les logs (D318). À 10:16, un binaire encore faux sautait les liens (« prowlarr is stopped » alors qu'il tournait). À 10:18, les liens posés. À 10:19, le binaire final, dont le PC n'a plus le code source.",
+      effect: "Serveur: radarr et sonarr dans Settings, Apps de Prowlarr, en synchronisation complète. /usr/local/bin/dotbox remplacé (empreinte ce7b8bb4…).",
+      result: "Réussi d'après les logs: « write prowlarr syncs radarr (http://radarr:7878, full sync) », la même ligne pour sonarr, puis « check prowlarr syncs radarr (http://radarr:7878) » après un POST /api/v1/applications/test.",
+      undo: "sudo install -m 755 /tmp/dotbox-before /usr/local/bin/dotbox ; les apps se retirent dans Prowlarr (Settings, Apps)." },
+    { id: "J480", time: "10:20", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Reconstruit: les deux sens, le retrait, Prowlarr arrêté, la clé remise (D317)",
+      cmd: `dotbox install radarr ; dotbox remove sonarr ; dotbox install sonarr ; dotbox stop prowlarr ; dotbox remove sonarr --purge ; dotbox start prowlarr ; dotbox install sonarr ; dotbox install prowlarr (10:20 à 10:22)`,
+      does: "Reconstruit d'après les logs (D318). Chaque cas du câblage, avec le binaire de 10:19.",
+      effect: "Serveur: Sonarr retiré, réinstallé, effacé puis réinstallé (une nouvelle clé d'API), Prowlarr arrêté puis relancé. À la fin: Radarr et Sonarr installés, tous deux dans Prowlarr.",
+      result: "Réussi d'après les logs. install radarr: « check prowlarr syncs radarr ». remove sonarr: « delete prowlarr: sonarr (http://sonarr:8989) » avant l'arrêt. install sonarr: « write prowlarr syncs sonarr (..., full sync) ». Prowlarr arrêté, remove --purge: « skip prowlarr: stopped, remove sonarr from its apps by hand ». install sonarr (nouvelle clé): test refusé, PUT, « write prowlarr syncs sonarr: its API key updated ». install prowlarr: « check » pour les deux.",
+      undo: "Rien." },
+    { id: "J481", time: "17:15", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "Après la perte du PC: ce que garde le serveur",
+      cmd: `sha256sum et ls des binaires (/usr/local/bin/dotbox, /tmp/dotbox-new, /tmp/dotbox-before) ; strings sur le binaire de 10:19 et celui du PC, comparés ; ls /tmp/dotbox-catalog ; ls /opt/dotbox/logs`,
+      does: "D318: le PC a perdu tout le travail du 11 décembre au matin. Chercher ce qui en reste sur le serveur.",
+      effect: "Aucun (lecture). Les fichiers de strings écrits dans /tmp du serveur.",
+      result: "Le binaire de 10:19 (ce7b8bb4…) tourne, plus récent que tout ce que le PC a. Ses textes donnent le code perdu: src/link.rs, /api/v3/rootfolder, /api/v1/applications et /schema et /test, fullSync, « its API key updated », « Prowlarr does not know », les champs root_folder et links du manifest et leurs messages. /tmp/dotbox-catalog: le catalogue du PC de 10:16. Les logs des essais de 09:35 à 10:22.",
+      undo: "Rien." },
+    { id: "J482", time: "17:20", status: "fait", where: "Serveur → PC", kind: "lecture",
+      title: "Le catalogue, le binaire et les logs de ce matin copiés sur le PC",
+      cmd: `scp -r /tmp/dotbox-catalog et /tmp/dotbox-new vers ~/dotbox-recup-2026-12-11/ ; sudo cat des logs du 11 décembre vers ce dossier`,
+      does: "Le /tmp du serveur est en mémoire: un redémarrage l'aurait vidé. Le dossier du PC est hors du repo, lisible par Mathod95 seul (il contient l'adresse et le domaine dans les logs).",
+      effect: "PC: ~/dotbox-recup-2026-12-11/ (catalog/, dotbox-new, logs-1020.txt, logs-2026-12-11.txt).",
+      result: "Copié. Le catalogue ne diffère du repo que par trois fichiers: root_folder dans radarr.yml et sonarr.yml, links dans prowlarr.yml (avec un commentaire qui cite D317).",
+      undo: "rm -r ~/dotbox-recup-2026-12-11" }
   ];
 
   var PLAN = [
@@ -5661,7 +5696,10 @@ volumes:
           effect: "Serveur: réglages de Radarr, Sonarr et Prowlarr, un film libre de droits dans /data." },
         { id: "9.6", kind: "ecriture", where: "PC", title: "Releases, Roadmap et propositions de doc",
           does: "Les lignes de next, la feature du câblage cochée, une proposition pour la page CLI (la commande et ses exemples) et pour Basics.",
-          effect: "PC: tools/site/releases.json, tools/site/roadmap.json, pages Getting Started." }
+          effect: "PC: tools/site/releases.json, tools/site/roadmap.json, pages Getting Started." },
+        { id: "9.7", status: "fait", ref: "J478-J482", kind: "ecriture", where: "PC → Serveur", title: "Le câblage par install: dossiers racine et Apps de Prowlarr (D317)",
+          does: "Codé et essayé sur le serveur le 11 décembre 2026 au matin (J478 à J480), perdu avec le PC, réécrit le jour même (D318). Le plan complet est dans la page Auto-connect (Travail). Reste: essayer le code réécrit sur le serveur, la même série que J478 à J480.",
+          effect: "PC: src/link.rs, src/catalog.rs, src/apps.rs, src/system.rs, catalog/radarr.yml, sonarr.yml, prowlarr.yml." }
       ] },
     { phase: "2-brouillon", draft: true, under: "2", title: "Accès root",
       intro: "Remplacée: c'est dotbox init, lancé par install.sh, qui installe sudo et prépare l'utilisateur (D8).",
@@ -7522,7 +7560,28 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "#213 et #392 validées, l'exemple de dotbox add corrigé",
       p: "Mathod95, le 10 décembre 2026: « Montre-moi le plan d'uninstall --docker. Modifie l'écart (l'exemple de dotbox add dans la page CLI, « Dot Box sets them »). 392 213 OK. Fais ceci et ensuite on parlera de l'auto-connect! ».",
       reco: "Relues contre le code avant la validation (D286). #392: les apps de add sont dans apps: de dotbox.yml, donc dans la liste de backup::run, avec leur base dans /opt/<app> (et l'essai J472 à J474). #213: trust.rs (bypass par défaut, POLICY_CHOICES, run: l'adresse SSH proposée puis la politique, ask_ssh: la question de init, No présélectionné par prompt::confirm, list: last seen ou « not seen in the last two days », authelia_rules sur *.<domaine> donc aussi traefik.<domaine>, le tableau de bord de Traefik derrière authelia@docker, bypass_addresses pour la porte web), vpn.rs (add_device), et les essais J471, J476. Validées: #213 par apply_prop.py, #392 dans INCLUDED de l'accueil (la variante devient le texte de la carte). La page CLI: « (Dot Box sets them) » devient « (Dotbox sets them) », le texte du binaire (src/add.rs). Le plan de uninstall --docker: J477. Ensuite: l'auto-connect, à la demande de Mathod95.",
-      refs: "D286, D312, #213, #392, J471, J472-J474, J476, J477" }
+      refs: "D286, D312, #213, #392, J471, J472-J474, J476, J477" },
+    { t: "Perdue avec le PC le 11 décembre 2026",
+      p: "Une décision prise le 11 décembre 2026 au matin, perdue avec le PC (D318). Son contenu n'est pas connu. Le numéro reste pris.",
+      refs: "D318" },
+    { t: "Perdue avec le PC le 11 décembre 2026",
+      p: "Une décision prise le 11 décembre 2026 au matin, perdue avec le PC (D318). Son contenu n'est pas connu. Le numéro reste pris.",
+      refs: "D318" },
+    { t: "Perdue avec le PC le 11 décembre 2026",
+      p: "Une décision prise le 11 décembre 2026 au matin, perdue avec le PC (D318). Son contenu n'est pas connu. Le numéro reste pris.",
+      refs: "D318" },
+    { t: "Le câblage par dotbox install: Radarr et Sonarr dans les Apps de Prowlarr, leurs dossiers racine",
+      p: "Prise le 11 décembre 2026 au matin, perdue avec le PC (D318). Ce qui en reste: le commentaire de catalog/prowlarr.yml, repris du serveur, « D317: Radarr et Sonarr dans Settings, Apps de Prowlarr, en synchronisation complète, posés par dotbox install dans les deux sens (Prowlarr d'abord ou après). La clé d'API se lit dans config/config.xml. », root_folder dans radarr.yml et sonarr.yml, et le binaire de 10:19.",
+      reco: "Elle va contre D45 (une commande à part, jamais install): la page Auto-connect pose la question, la Roadmap garde la ligne de D45. Codée, essayée sur le serveur (J478 à J480), puis réécrite le jour même après la perte (D318).",
+      refs: "D45, Q30, D318, J478-J480" },
+    { t: "Le PC a perdu le 11 décembre au matin: ce qui est perdu, ce qui est repris",
+      p: "Mathod95, le 11 décembre 2026: « Putain mon PC a crashé et on a perdu plein de trucs! ». Le repo s'arrête au commit 853d64f du 10 décembre à 19:22. Aucun fichier du PC n'a changé entre 8 h et 11 h: le code, les commits, le Journal (D314 à D317, des entrées J), la page Auto-connect (vue dans Chrome à 8:40, 9:23, 9:28 et 9:50, section Travail), et le travail de l'après-midi sur la page Prowlarr (vue de 14:00 à 14:08). Ni la session de Claude, ni ses copies de fichiers, ni l'historique local de VS Code, ni le cache de Chrome ne les gardent. Rien n'avait été poussé.",
+      reco: "Repris, dans l'ordre demandé par Mathod95 (« 1 2 3 dans l'ordre, reprends après D317 »): 1. les trois manifests du catalogue, copiés du serveur (J482). 2. le code du câblage, réécrit d'après les textes du binaire de 10:19 et les logs (J481): src/link.rs, root_folder et links dans catalog.rs, system::run_secret, l'appel dans install et remove, 232 tests. 3. ce Journal: J478 à J482 reconstruits d'après les logs, D314 à D316 marquées perdues, D317 d'après le commentaire du manifest. Pas encore essayé sur le serveur: le code réécrit (le serveur fait tourner celui de 10:19). docs/design et pages/v2 (hors Git, D299) manquent aussi sur le PC, récupérables dans l'historique de Git (avant c6c5233).",
+      refs: "D299, D317, J478-J482" },
+    { t: "La page Auto-connect refaite, les propositions de Radarr, Sonarr et Prowlarr, 0.0.13, un push sans tag",
+      p: "Mathod95, le 11 décembre 2026: « Recrée la page! Crée les blue/green pour Sonarr, Radarr et Prowlarr! Dans la page Auto-connect, il y avait le plan complet de tout ce qu'on prévoyait, essaie de la refaire avec toutes tes propositions et des idées! Ajoute les nouvelles fonctionnalités dans main, ajuste le titre! Fais un push sans tag, je ne veux plus jamais rien perdre. », puis « Auto-connect était une page dans la section Travail, donc pas visible ».",
+      reco: "Fait. La page Auto-connect (section Travail, non publiée, en anglais comme En vrac et Walkthrough): où on en est, ce qui est fait, la suite (qBittorrent dans Radarr et Sonarr), le prévu (Seerr, les bibliothèques du serveur média, Connect), les idées (les liens dans diff, sync, doctor, info et l'interface web, les couper dans dotbox.yml, les apps de statistiques, le reste du catalogue), les questions (D45 contre D317, les catégories, les profils de qualité, Seerr installé avant Radarr). Propositions: Radarr #394, #395, #396, Sonarr #397, #398, Prowlarr #399, #400, #401 (sans lien vers Auto-connect: la page n'est pas publiée). next de Releases: deux lignes (Engine, Manifest), le titre « Auto-connect, apps with a database ». La version 0.0.13 dans Cargo.toml et min_dotbox 0.0.13 pour radarr, sonarr et prowlarr: un serveur en 0.0.12 qui relit le catalogue de main dit « radarr needs Dotbox 0.0.13 » au lieu d'une erreur de champ inconnu (comme Jellystat en 0.0.7). Le push sur main, sans tag: install.sh installe toujours la v0.0.12.",
+      refs: "D312, D317, D318, #394-#401" }
   ];
 
   var QUESTIONS = [
@@ -8869,6 +8928,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   // Où ranger chaque entrée J (D48): l'étape 0 (notre environnement de travail) ou une autre étape.
   // Chaque J est rangée une seule fois. Une J oubliée ici apparaît dans « Non rangées ».
   var HOME = {
+    "9": [478, 479, 480, 481, 482],
     "23": [424, 425, 426, 427, 428, 429, 430, 431, 432, 433],
     "0": [1, 2, 3, 4, 5, 13, 28, 29, 44, 72, 114, 194, 195, 254, 299],
     "11": [197, 198, 201, 202, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 470],
@@ -8893,7 +8953,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213, 214, 295], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39, 215],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269], "9": [45], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122, 307], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294, 309], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 308, 310, 311, 312, 313]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269], "9": [45, 317, 318, 319], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122, 307], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294, 309], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 308, 310, 311, 312, 313, 314, 315, 316]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],

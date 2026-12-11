@@ -1,0 +1,99 @@
+<!-- LEDE -->
+<p class="lede">Auto-connect<i>●</i>the plan: every app wired to the others through their APIs, by DOTBOX, without a click in their interfaces.</p>
+
+<!-- CONTENT -->
+<article class="prose">
+  <p>A working page, not published. It keeps the whole plan in one place: what is done, what comes next, the ideas and the open questions. The first version was lost with the PC on 11 December 2026 and rewritten the same day from the code, the test logs and Claude's proposals (Journal, D318).</p>
+
+  <h2 id="state">Where it stands</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Link</th><th>What DOTBOX sets</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>Radarr, its root folder</td><td><code>/data/media/movies</code>, through <code>/api/v3/rootfolder</code></td><td>Done (D317)</td></tr>
+      <tr><td>Sonarr, its root folder</td><td><code>/data/media/tv</code>, through <code>/api/v3/rootfolder</code></td><td>Done (D317)</td></tr>
+      <tr><td>Radarr and Sonarr in Prowlarr</td><td>Settings, Apps: <code>http://radarr:7878</code> and <code>http://sonarr:8989</code>, full sync, Prowlarr Server <code>http://prowlarr:9696</code></td><td>Done (D317)</td></tr>
+      <tr><td>qBittorrent in Radarr and Sonarr</td><td>Settings, Download Clients: host <code>qbittorrent</code>, port <code>8080</code>, category <code>radarr</code> or <code>tv</code></td><td>Next</td></tr>
+      <tr><td>Radarr and Sonarr in Seerr</td><td>Settings, Services: each server, its root folder and its quality profile</td><td>Planned</td></tr>
+      <tr><td>The media server's libraries</td><td>Jellyfin or Plex: Movies on <code>/data/media/movies</code>, Shows on <code>/data/media/tv</code></td><td>Planned</td></tr>
+      <tr><td>Radarr and Sonarr tell the media server</td><td>Settings, Connect: a library refresh after each import</td><td>Planned</td></tr>
+      <tr><td>The statistics apps</td><td>Tautulli to Plex, Jellystat to Jellyfin, Tracearr to both</td><td>Idea</td></tr>
+      <tr><td>The other apps</td><td>qui to qBittorrent, Wizarr to the media server, Maintainerr, autobrr, Homarr's widgets</td><td>Idea</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="done">What is done (D317)</h2>
+  <ul>
+    <li><b>When.</b> At <code>dotbox install</code>, once the app answers, in both directions: Prowlarr installed before or after Radarr and Sonarr. A link to an app that is not installed is left for later: installing that app makes it.</li>
+    <li><b>Idempotent.</b> Run again, <code>install</code> checks what is there. The root folder exists: <i>check</i>. The app is in Prowlarr: Prowlarr tests it, and if the test fails (the app was reinstalled, so its API key changed), DOTBOX puts back the new key.</li>
+    <li><b>An app stopped.</b> The link is skipped, with what to run once it is back: <code>prowlarr and sonarr: prowlarr is stopped, dotbox install sonarr once it runs</code>.</li>
+    <li><b>Remove.</b> <code>dotbox remove sonarr</code> takes Sonarr out of Prowlarr's apps, before stopping it. Prowlarr stopped: the line says to do it by hand. It never blocks the removal.</li>
+    <li><b>What you made.</b> DOTBOX finds the app in Prowlarr by its address (<code>http://radarr:7878</code>): an app with another address is never touched. It only adds a root folder, never deletes one.</li>
+  </ul>
+
+  <h3 id="done-how">How it talks to the apps</h3>
+  <ul>
+    <li><code>curl</code> inside the app's own container (<code>docker exec</code>), on <code>localhost</code>: nothing published, nothing through Traefik or Authelia.</li>
+    <li>The API key is read in <code>/opt/&lt;app&gt;/config/config.xml</code> and given to <code>curl</code> on its input (<code>-K -</code>), never on the command line. Neither the key nor the answers go into the log: <code>(input and output not logged)</code>.</li>
+    <li>In the manifest, two fields, checked when the catalog is read:</li>
+  </ul>
+  <pre><span class="c"># catalog/radarr.yml</span>
+data:
+  - media/movies
+root_folder: /data/media/movies      <span class="c"># one of the data: folders</span>
+
+<span class="c"># catalog/prowlarr.yml</span>
+links:
+  - kind: prowlarr-app
+    to: radarr
+  - kind: prowlarr-app
+    to: sonarr</pre>
+  <p>Both need the API key in <code>config/config.xml</code> (a <code>config:/config</code> volume). A new kind of link is a new <code>kind</code>, coded in <code>src/link.rs</code>.</p>
+
+  <h3 id="done-output">What the log says</h3>
+  <pre>  write    radarr root folder /data/media/movies
+  check    sonarr root folder /data/media/tv
+  write    prowlarr syncs radarr (http://radarr:7878, full sync)
+  check    prowlarr syncs radarr (http://radarr:7878)
+  write    prowlarr syncs sonarr: its API key updated
+  skip     prowlarr and sonarr: prowlarr is stopped, dotbox install sonarr once it runs
+  delete   prowlarr: sonarr (http://sonarr:8989)
+  skip     prowlarr: stopped, remove sonarr from its apps by hand</pre>
+
+  <h2 id="next">Next: qBittorrent in Radarr and Sonarr</h2>
+  <p>The next step, proposed by Claude, not decided.</p>
+  <ul>
+    <li><b>What.</b> qBittorrent as the download client of Radarr and Sonarr: host <code>qbittorrent</code>, port <code>8080</code>, category <code>radarr</code> for Radarr and <code>tv</code> for Sonarr (the category the Sonarr page already gives).</li>
+    <li><b>No password.</b> qBittorrent trusts the <code>dotbox</code> network (its settings in the catalog), so the link needs no qBittorrent password, and DOTBOX keeps none.</li>
+    <li><b>In the manifest.</b> A new kind on Radarr and Sonarr: <code>- kind: download-client, to: qbittorrent</code>, with the category. Through <code>/api/v3/downloadclient/schema</code>, then <code>POST /api/v3/downloadclient</code>, the same way as Prowlarr's apps.</li>
+    <li><b>The paths.</b> qBittorrent saves into <code>/data/torrents/&lt;category&gt;</code>, the same path in every container: the import is a hardlink, no remote path mapping.</li>
+    <li><b>The test.</b> A movie from Radarr to qBittorrent, then into <code>/data/media/movies</code>, with the same inode (the success criterion of the method).</li>
+  </ul>
+
+  <h2 id="planned">Planned</h2>
+  <ul>
+    <li><b>Seerr.</b> Radarr and Sonarr as its servers (Settings, Services), with the root folder and the first quality profile. Seerr has a first-run wizard (D71): the link waits until it is done, like its access level.</li>
+    <li><b>The media server.</b> The two libraries, Movies and Shows, on the folders of Radarr and Sonarr. Jellyfin through its API key, Plex through its token, both read from their config files. Jellyfin and Plex on equal terms: the same link for both.</li>
+    <li><b>Radarr and Sonarr tell the media server.</b> Settings, Connect: a library refresh after each import, so a movie shows up at once instead of at the next scan.</li>
+    <li><b>The name.</b> Sonarr's <b>Rename Episodes</b> on by default, as the Sonarr page asks you to do by hand.</li>
+  </ul>
+
+  <h2 id="ideas">Ideas</h2>
+  <ul>
+    <li><b>The links in the plan.</b> <code>dotbox diff</code> lists a missing link like a missing file, and <code>dotbox sync</code> makes it. Then a link broken by hand comes back without reinstalling anything.</li>
+    <li><b>The links in <code>dotbox doctor</code>.</b> Each link tested at night (Prowlarr's Test, the download client's Test), a failed one in the MOTD with the command that fixes it.</li>
+    <li><b>The links in <code>dotbox info</code> and the web interface.</b> For each app: what it is linked to, and the state of each link.</li>
+    <li><b>Turn it off.</b> <code>apps.radarr.links: false</code> in <code>dotbox.yml</code>, for whoever wants to wire by hand. On by default.</li>
+    <li><b>The statistics apps.</b> Tautulli to Plex, Jellystat to Jellyfin, Tracearr to both: each needs the server's address and key, which DOTBOX can read.</li>
+    <li><b>The rest of the catalog.</b> qui to qBittorrent, Wizarr to the media server, Maintainerr to Plex, Radarr, Sonarr and Seerr, autobrr to qBittorrent, Radarr and Sonarr, Homarr's widgets with each app's key.</li>
+    <li><b>After a restore.</b> The keys come back with the apps, the links too. A restored app with a new key (restored alone, older than Prowlarr's copy) is caught by the next <code>install</code> or <code>sync</code>.</li>
+  </ul>
+
+  <h2 id="questions">Open questions</h2>
+  <ul>
+    <li><b>The separate command.</b> D45 wanted the wiring in its own command, never in <code>install</code> (Q30 for its name). D317 put it in <code>install</code>. Is the separate command still wanted, for example to see and re-make every link at once, or does <code>sync</code> do that job (Ideas)? The Roadmap still has the D45 line.</li>
+    <li><b>The categories.</b> <code>radarr</code> and <code>tv</code>, or <code>movies</code> and <code>tv</code>, the names of the media folders?</li>
+    <li><b>Quality profiles.</b> Leave the apps' defaults, or set profiles of DOTBOX? The defaults are a fair start, and profiles are a matter of taste.</li>
+    <li><b>An app installed later in the chain.</b> Seerr installed before Radarr: does <code>dotbox install radarr</code> also add Radarr to Seerr, as it does for Prowlarr? Proposed: yes, every link in both directions.</li>
+  </ul>
+
+</article>

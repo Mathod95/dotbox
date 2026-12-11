@@ -26,6 +26,7 @@
   <ul>
     <li>It creates <code>/opt/prowlarr/config</code>, owned by your user.</li>
     <li>It writes <code>/opt/prowlarr/compose.yml</code>, starts Prowlarr and waits until it answers.</li>
+    <li class="prop-new" data-prop="399" data-date="2026-12-11">It adds Radarr and Sonarr to its apps (Settings, Apps), in full sync, when they are installed. Installed later, they are added then. <code>dotbox remove radarr</code> takes Radarr out.</li>
   </ul>
 
   <h2 id="en-files">Where the files are</h2>
@@ -50,13 +51,19 @@
   </div>
 
   <h2 id="en-next">After the install</h2>
+  <div class="prop-old" data-prop="400" data-date="2026-12-11">
   <p>In its interface: add your indexers (Indexers), then Radarr and Sonarr (Settings, Apps) so that it sends them over.</p>
+  </div>
+  <div class="prop-new" data-prop="400" data-date="2026-12-11">
+  <p>In its interface, add your indexers (Indexers): Prowlarr sends them to Radarr and Sonarr, already in its apps.</p>
+  </div>
 
   <h2 id="en-trouble">If something goes wrong</h2>
   <ul>
     <li><b>The address does not open.</b> <code>dotbox status</code>, then <code>dotbox logs prowlarr</code>.</li>
     <li><b>An indexer fails.</b> Indexers, the Test button. After repeated failures, Prowlarr leaves an indexer aside for a while: System, Status says which one and why.</li>
-    <li><b>Radarr or Sonarr get no indexers.</b> Settings, Apps, the Test button of each. Prowlarr Server <code>http://prowlarr:9696</code>, and the app by its name on the <code>dotbox</code> network: <code>http://radarr:7878</code>, <code>http://sonarr:8989</code>.</li>
+    <li class="prop-old" data-prop="401" data-date="2026-12-11"><b>Radarr or Sonarr get no indexers.</b> Settings, Apps, the Test button of each. Prowlarr Server <code>http://prowlarr:9696</code>, and the app by its name on the <code>dotbox</code> network: <code>http://radarr:7878</code>, <code>http://sonarr:8989</code>.</li>
+    <li class="prop-new" data-prop="401" data-date="2026-12-11"><b>Radarr or Sonarr get no indexers.</b> Settings, Apps, the Test button of each. <code>dotbox install prowlarr</code> checks both and puts back an API key that changed. Prowlarr Server <code>http://prowlarr:9696</code>, and the app by its name on the <code>dotbox</code> network: <code>http://radarr:7878</code>, <code>http://sonarr:8989</code>.</li>
     <li><b>The database is damaged.</b> <code>sudo dotbox restore latest --app prowlarr</code>, or one of Prowlarr's own backups (System, Backup, Restore).</li>
   </ul>
 

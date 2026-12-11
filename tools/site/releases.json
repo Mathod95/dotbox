@@ -4,7 +4,7 @@
     {
       "version": "next",
       "title": {
-        "en": "Restart the core"
+        "en": "Auto-connect, apps with a database"
       },
       "new": [
         { "en": "CLI: at the end of `dotbox init`, a question proposes to trust the address of your SSH connection (`trusted_networks`), the address editable then the policy, No by default" },
