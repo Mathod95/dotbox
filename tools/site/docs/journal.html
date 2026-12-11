@@ -4890,7 +4890,14 @@ PC: src/init.rs, motd.rs, backup.rs, ssh.rs, trust.rs, authelia.rs et doctor.rs 
       does: "Le /tmp du serveur est en mémoire: un redémarrage l'aurait vidé. Le dossier du PC est hors du repo, lisible par Mathod95 seul (il contient l'adresse et le domaine dans les logs).",
       effect: "PC: ~/dotbox-recup-2026-12-11/ (catalog/, dotbox-new, logs-1020.txt, logs-2026-12-11.txt).",
       result: "Copié. Le catalogue ne diffère du repo que par trois fichiers: root_folder dans radarr.yml et sonarr.yml, links dans prowlarr.yml (avec un commentaire qui cite D317).",
-      undo: "rm -r ~/dotbox-recup-2026-12-11" }
+      undo: "rm -r ~/dotbox-recup-2026-12-11" },
+    { id: "J483", time: "18:10", status: "fait", where: "PC → GitHub", kind: "ecriture",
+      title: "Push de main, sans tag (D319)",
+      cmd: `git fetch origin ; git pull --rebase origin main ; cargo fmt --check ; cargo clippy --all-targets -- -D warnings ; cargo test ; git push origin main`,
+      does: "Mathod95, le 11 décembre 2026: « Fais un push sans tag, je ne veux plus jamais rien perdre ».",
+      effect: "GitHub: main de c6c5233 à 4c2c7c7 (15 commits, rien de nouveau sur GitHub à reprendre). Le site public republié par pages.yml. Pas de tag: install.sh installe toujours la v0.0.12.",
+      result: "Poussé. fmt, clippy et les 232 tests passent. L'état du workflow pages.yml n'est pas vérifié.",
+      undo: "Rien à annuler: un push se corrige par un nouveau commit." }
   ];
 
   var PLAN = [
@@ -8928,7 +8935,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   // Où ranger chaque entrée J (D48): l'étape 0 (notre environnement de travail) ou une autre étape.
   // Chaque J est rangée une seule fois. Une J oubliée ici apparaît dans « Non rangées ».
   var HOME = {
-    "9": [478, 479, 480, 481, 482],
+    "9": [478, 479, 480, 481, 482, 483],
     "23": [424, 425, 426, 427, 428, 429, 430, 431, 432, 433],
     "0": [1, 2, 3, 4, 5, 13, 28, 29, 44, 72, 114, 194, 195, 254, 299],
     "11": [197, 198, 201, 202, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 470],
