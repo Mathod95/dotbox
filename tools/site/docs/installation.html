@@ -99,7 +99,7 @@ trusted_networks: []</pre>
 
   <h2 id="en-step3">Step 3: install your apps</h2>
   <pre><span class="p">$</span> dotbox install qbittorrent prowlarr radarr sonarr</pre>
-  <p>No <code>sudo</code>: the command goes through the Dot Box service. Each app lands on its own subdomain, with its certificate. <code>install</code> creates <code>/data/torrents</code> and <code>/data/media</code> for your user if they are missing, and checks that they are on the same filesystem, without which hardlinks would be impossible.<span class="prop-old" data-prop="375" data-date="2026-12-09"> Connecting the apps together will be a separate command, coming later.</span><span class="prop-new" data-prop="375" data-date="2026-12-09"> You connect the apps in their own interface: each app's page says how.</span></p>
+  <p>No <code>sudo</code>: the command goes through the Dot Box service. Each app lands on its own subdomain, with its certificate. <code>install</code> creates <code>/data/torrents</code> and <code>/data/media</code> for your user if they are missing, and checks that they are on the same filesystem, without which hardlinks would be impossible.<span class="prop-old" data-prop="375" data-date="2026-12-09"> Connecting the apps together will be a separate command, coming later.</span><span class="prop-new" data-prop="375" data-date="2026-12-09"> <code>install</code> also connects them, in any order: the root folders of Radarr and Sonarr, Radarr and Sonarr in Prowlarr. qBittorrent is added by hand in Radarr and Sonarr: each app's page says how.</span></p>
 
   <h2 id="en-trouble">If something goes wrong</h2>
   <ul>

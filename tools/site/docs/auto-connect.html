@@ -25,9 +25,8 @@
       <tr><td>Sonarr, son dossier racine</td><td><code>/data/media/tv</code></td><td>Fait (D317), à réessayer</td></tr>
       <tr><td>Radarr et Sonarr dans Prowlarr</td><td>Settings, Apps, synchronisation complète</td><td>Fait (D317), à réessayer</td></tr>
       <tr><td>Retirer de Prowlarr au <code>remove</code></td><td>L'app quitte Settings, Apps</td><td>Fait (D317), à réessayer</td></tr>
-      <tr><td>Les catégories de qBittorrent</td><td><code>radarr</code> et <code>tv</code>, rangées dans <code>/data/torrents/&lt;catégorie&gt;</code></td><td>La suite</td></tr>
+      <tr><td>Les catégories de qBittorrent</td><td><code>radarr</code> et <code>sonarr</code>, rangées dans <code>/data/torrents/&lt;catégorie&gt;</code></td><td>La suite</td></tr>
       <tr><td>qBittorrent dans Radarr et Sonarr</td><td>Settings, Download Clients</td><td>La suite</td></tr>
-      <tr><td>Le test du hardlink</td><td>Un film de Radarr à qBittorrent puis dans <code>/data/media/movies</code>, même inode</td><td>La suite</td></tr>
       <tr><td>Les bibliothèques du serveur média</td><td>Jellyfin ou Plex: Films et Séries sur les dossiers de Radarr et Sonarr</td><td>Prévu</td></tr>
       <tr><td>Radarr et Sonarr préviennent le serveur média</td><td>Settings, Connect: la bibliothèque rafraîchie après chaque import</td><td>Prévu</td></tr>
       <tr><td>Radarr et Sonarr dans Seerr</td><td>Les serveurs, leur dossier racine, leur profil</td><td>Prévu</td></tr>
@@ -74,13 +73,12 @@ links:
   skip     prowlarr: stopped, remove sonarr from its apps by hand</pre>
 
   <h2 id="suite">La suite: qBittorrent</h2>
-  <p>Proposé par Claude, pas encore décidé. Le dernier maillon de la chaîne des téléchargements, et le critère de réussite de la méthode: le hardlink.</p>
+  <p>Proposé par Claude, pas encore codé. Le dernier maillon de la chaîne des téléchargements. Comme les autres liens, dans n'importe quel ordre d'installation.</p>
   <ul>
-    <li><b>Les catégories dans qBittorrent.</b> <code>radarr</code> et <code>tv</code>, chacune rangée dans <code>/data/torrents/&lt;catégorie&gt;</code>, posées par son API (<code>/api/v2/torrents/createCategory</code>, à vérifier dans la doc de qBittorrent). Une nouvelle sorte: <code>qbittorrent-category</code>, ou la catégorie portée par le lien suivant.</li>
+    <li><b>Les catégories dans qBittorrent.</b> <code>radarr</code> et <code>sonarr</code> (décidé par Mathod95), chacune rangée dans <code>/data/torrents/&lt;catégorie&gt;</code>, posées par son API (<code>/api/v2/torrents/createCategory</code>, à vérifier dans la doc de qBittorrent). Une nouvelle sorte: <code>qbittorrent-category</code>, ou la catégorie portée par le lien suivant.</li>
     <li><b>qBittorrent dans Radarr et Sonarr.</b> Settings, Download Clients: hôte <code>qbittorrent</code>, port <code>8080</code>, la catégorie. Par <code>/api/v3/downloadclient/schema</code> puis <code>POST /api/v3/downloadclient</code>, comme les apps de Prowlarr. Une nouvelle sorte: <code>download-client</code>, déclarée dans radarr.yml et sonarr.yml.</li>
     <li><b>Sans mot de passe.</b> qBittorrent fait confiance au réseau <code>dotbox</code> (<code>AuthSubnetWhitelist</code> dans son manifest): le lien n'a besoin d'aucun mot de passe de qBittorrent.</li>
-    <li><b>Les mêmes chemins partout.</b> <code>/data</code> est monté au même endroit dans chaque container: l'import est un hardlink, sans <em>remote path mapping</em>.</li>
-    <li><b>Le test.</b> Un film demandé dans Radarr, téléchargé par qBittorrent dans <code>/data/torrents/radarr</code>, importé dans <code>/data/media/movies</code>, et <code>stat</code> qui montre le même inode des deux côtés.</li>
+    <li><b>Rien d'autre à poser.</b> <code>/data</code> est monté au même endroit dans chaque container: pas de <em>remote path mapping</em> dans Radarr et Sonarr.</li>
   </ul>
 
   <h2 id="prevu">Prévu</h2>
@@ -98,19 +96,14 @@ links:
     <li><b>Le serveur média.</b> Seerr se connecte à Jellyfin ou Plex dans son assistant, avec un compte du serveur média: c'est l'utilisateur qui le fait. DOTBOX peut ensuite relier Radarr et Sonarr.</li>
     <li><b>Dans les deux sens.</b> Seerr installé avant Radarr: <code>dotbox install radarr</code> l'ajoute aussi dans Seerr, comme pour Prowlarr.</li>
   </ul>
-  <h3 id="prevu-noms">Les réglages par défaut des apps</h3>
-  <ul>
-    <li><b>Rename Episodes</b> allumé dans Sonarr, et <b>Rename Movies</b> dans Radarr, comme la page Sonarr le demande à la main.</li>
-    <li>Les profils de qualité laissés à ceux des apps (voir Questions).</li>
-  </ul>
 
   <h2 id="tous">Tous les liens possibles du catalogue</h2>
   <p>Chaque app du catalogue, ce qu'elle pourrait recevoir des autres. Rien de ce tableau n'est décidé au-delà de ce qui est marqué fait.</p>
   <div class="table-scroll"><table>
     <thead><tr><th>App</th><th>Liens possibles</th><th>Clé ou accès</th></tr></thead>
     <tbody>
-      <tr><td>Radarr</td><td>Dossier racine (fait), Prowlarr (fait), qBittorrent, Connect vers le serveur média, Seerr</td><td><code>config.xml</code></td></tr>
-      <tr><td>Sonarr</td><td>Les mêmes que Radarr</td><td><code>config.xml</code></td></tr>
+      <tr><td>Radarr</td><td>Dossier racine (fait), Prowlarr (fait), qBittorrent (catégorie <code>radarr</code>), Connect vers le serveur média, Seerr</td><td><code>config.xml</code></td></tr>
+      <tr><td>Sonarr</td><td>Les mêmes que Radarr, catégorie <code>sonarr</code></td><td><code>config.xml</code></td></tr>
       <tr><td>Prowlarr</td><td>Radarr et Sonarr (fait), qBittorrent comme client pour les recherches à la main</td><td><code>config.xml</code></td></tr>
       <tr><td>qBittorrent</td><td>Ses catégories, puis reçu par Radarr, Sonarr, qui, autobrr</td><td>Aucune: réseau <code>dotbox</code> de confiance</td></tr>
       <tr><td>Jellyfin</td><td>Ses bibliothèques, puis reçu par Seerr, Wizarr, Jellystat, Tracearr, Connect</td><td>Une clé à créer</td></tr>
@@ -125,7 +118,6 @@ links:
       <tr><td>Maintainerr</td><td>Plex, Radarr, Sonarr, Seerr, Tautulli</td><td>Celles de chacun</td></tr>
       <tr><td>Homarr</td><td>Une tuile par app installée, et ses intégrations (files, calendrier, flux)</td><td>Celles de chacun</td></tr>
       <tr><td>Uptime Kuma</td><td>Un moniteur par app installée, sur son adresse ou son healthcheck</td><td>Son API passe par un socket, à étudier</td></tr>
-      <tr><td>wg-easy</td><td>L'appareil de confiance (fait, D234, hors link)</td><td>Son mot de passe, gardé par DOTBOX</td></tr>
       <tr><td>Syncthing, Vaultwarden, code-server</td><td>Aucun lien vu</td><td></td></tr>
     </tbody>
   </table></div>
@@ -148,8 +140,6 @@ links:
 
   <h2 id="questions">Questions ouvertes</h2>
   <ul>
-    <li><b>Les catégories.</b> <code>radarr</code> et <code>tv</code> (celle que donne déjà la page Sonarr), ou <code>movies</code> et <code>tv</code>, les noms des dossiers de médias?</li>
-    <li><b>Les profils de qualité.</b> Ceux des apps par défaut, ou des profils posés par DOTBOX? Les défauts sont un bon départ, les profils sont une affaire de goût.</li>
     <li><b>La clé de Jellyfin.</b> Comment l'obtenir sans demander de mot de passe (Prévu)?</li>
     <li><b>Seerr et son assistant.</b> Jusqu'où DOTBOX peut aller avant que l'utilisateur ait connecté son serveur média?</li>
     <li><b>La Roadmap.</b> La ligne de D45 (« a separate command, never by <code>dotbox install</code> ») est dépassée par D317 et D320: à réécrire.</li>
@@ -158,7 +148,7 @@ links:
   <h2 id="essais">Les essais à faire</h2>
   <ul>
     <li>Le code réécrit sur le serveur de test, la même série que J478 à J480: installer et retirer Radarr, Sonarr et Prowlarr dans les deux ordres, Prowlarr arrêté une fois, Sonarr réinstallé avec une nouvelle clé.</li>
-    <li>Puis qBittorrent et le hardlink, une fois la suite codée.</li>
+    <li>Puis qBittorrent, une fois la suite codée.</li>
   </ul>
 
 </article>

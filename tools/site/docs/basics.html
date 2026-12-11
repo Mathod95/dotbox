@@ -39,8 +39,8 @@
   <p>Connecting the apps is a separate step, when you decide: one command adds qBittorrent to Radarr and Sonarr, Radarr and Sonarr to Prowlarr, creates the root folders, and shows what it will do before asking for your confirmation. Seerr and your media server (Jellyfin or Plex) follow the same rule.</p>
   </div>
   <div class="prop-new" data-prop="256" data-date="2026-11-30">
-  <h3 id="en-connect">Apps connected in their own interface</h3>
-  <p>The apps reach each other by their container name, on the <code>dotbox</code> network. You connect them in their own interface: qBittorrent in Radarr and Sonarr, Radarr and Sonarr in Prowlarr, the root folders. Each app's page says how.</p>
+  <h3 id="en-connect">Apps connected when you install them</h3>
+  <p>The apps reach each other by their container name, on the <code>dotbox</code> network. <code>dotbox install</code> connects each app to the ones already there, in any order: the root folders of Radarr and Sonarr, Radarr and Sonarr in Prowlarr. <code>dotbox remove</code> takes an app out of the others. qBittorrent is added by hand in Radarr and Sonarr: each app's page says how.</p>
   </div>
   <h3 id="en-data">One layout</h3>
   <p>Downloads and libraries share <code>/data</code>, on the same disk: imports are hardlinks, not copies.</p>
@@ -78,11 +78,13 @@
     <li><b>Engine</b><span>Rust</span></li>
     <li><b>compose.yml</b><span>/opt/radarr</span></li>
     <li><b>Traefik + Authelia</b><span>radarr.example.com</span></li>
+    <li><b>Links</b><span>other apps' APIs</span></li>
   </ol>
   <ol>
     <li><b>The manifest</b> describes the app: image, volumes, subdomain, access level and settings.</li>
     <li><b>The engine</b> writes the <code>compose.yml</code>, creates folders and configs before the first start.</li>
     <li><b>Docker Compose</b> starts the container. Traefik sends it to its subdomain, Authelia protects it.</li>
+    <li><b>The links</b> follow, once the app answers: the engine connects it to the apps already installed, through their APIs.</li>
   </ol>
   </div>
   <p>A movie's journey, once everything is installed:</p>

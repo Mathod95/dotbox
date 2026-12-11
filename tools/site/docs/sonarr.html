@@ -75,7 +75,7 @@
   <p>Once installed, Sonarr has its root folder, <code>/data/media/tv</code>, and is in Prowlarr's apps when Prowlarr is installed: Prowlarr sends it its indexers and keeps them in sync. In its interface, in this order:</p>
   <ol>
     <li><b>The names.</b> Settings, Media Management, turn on <b>Rename Episodes</b>. The default formats give <code>Show Name/Season 01/Show Name - S01E01 - Title</code>.</li>
-    <li><b>qBittorrent.</b> Settings, Download Clients, add qBittorrent. Host <code>qbittorrent</code>, port <code>8080</code>, no username or password: qBittorrent trusts the <code>dotbox</code> network, and Authelia guards its address. Category <code>tv</code>, which keeps Sonarr's downloads apart in qBittorrent. Test, then Save.</li>
+    <li><b>qBittorrent.</b> Settings, Download Clients, add qBittorrent. Host <code>qbittorrent</code>, port <code>8080</code>, no username or password: qBittorrent trusts the <code>dotbox</code> network, and Authelia guards its address. Category <code>sonarr</code>, which keeps Sonarr's downloads apart in qBittorrent. Test, then Save.</li>
   </ol>
   </div>
   <p>The apps reach each other by their container name, on the <code>dotbox</code> network, without going through Traefik or Authelia.<span class="prop-old" data-prop="384" data-date="2026-12-09"> A Dot Box command will link them for you later.</span></p>
