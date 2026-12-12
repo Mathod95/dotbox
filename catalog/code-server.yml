@@ -4,7 +4,7 @@
 name: code-server
 description: VS Code in the browser
 min_dotbox: 0.0.6
-image: codercom/code-server:4.146.0
+image: codercom/code-server:4.150.0
 port: 8080
 access: two_factor
 health: /healthz
