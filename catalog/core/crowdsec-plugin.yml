@@ -8,6 +8,6 @@ files:
   # dossier suivent la version (tools/core_hashes.sh, catalog-hashes.yml).
   traefik-plugin:
     version: v1.8.4
-    url: https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin/archive/refs/tags/v1.8.3.tar.gz
-    sha256: 631db35b98e15944e1d49de07bbcbefb9dc000b1f2cdf2607d014344f51f9f09
-    dir: crowdsec-bouncer-traefik-plugin-1.8.3
+    url: https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin/archive/refs/tags/v1.8.4.tar.gz
+    sha256: 552076f081d25bc48054ed7d7099b8dafb6a9df5118fb0e9119406840eb1ca23
+    dir: crowdsec-bouncer-traefik-plugin-1.8.4
