@@ -5087,7 +5087,42 @@ sudo: la section [WebUI] de qBittorrent.conf (adresses et domaine masqués), gre
       does: "Le critère de la méthode: un film va de Radarr à qBittorrent puis dans /data/media en hardlink (même inode).",
       effect: "Aucun (lecture).",
       result: "Réussi. Importé seul par Radarr à 16:28 (downloadFolderImported, après grabbed): /data/media/movies/Big Buck Bunny (2008)/Big.Buck.Bunny.2008.1080p.WEB-DL.x264.mp4. Les deux fichiers: inode 5242887, 2 liens, 276134947 octets. df: 17 Go utilisés avant, 18 Go après, pour un fichier de 276 Mo, une seule fois sur le disque. Radarr: hasFile, WEBDL-1080p. Le torrent reste en partage dans qBittorrent.",
-      undo: "Comme J507, si Mathod95 veut le retirer." }
+      undo: "Comme J507, si Mathod95 veut le retirer." },
+    { id: "J511", time: "16:59", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Le binaire du lien de qui et le catalogue du PC sur le serveur, qui avant (9.19)",
+      cmd: `scp du binaire vers /tmp/dotbox-0013 ; scp de /tmp/quistate.sh (écrit par Claude: qui et qBittorrent, les variables QUI__ de qui, ses instances par http://qui:7476, /api/instances et /health sur localhost) ; rm -rf /tmp/dotbox-catalog ; scp -r catalog ; sudo install -m 0755 /tmp/dotbox-0013 /usr/local/bin/dotbox ; sudo systemctl restart dotbox.service ; dotbox version ; ls -la /opt/qui/config ; sudo sh /tmp/quistate.sh`,
+      does: "Mathod95, le 12 décembre 2026: « Oui, code le lien de qui, pas besoin de demander, fais les essais sur le serveur à la suite! ». Le binaire de 9.18 (ac6799f4…, 234 tests).",
+      effect: "Serveur: /usr/local/bin/dotbox remplacé (ac6799f4…), le service redémarré, /tmp/dotbox-catalog remplacé (qui.yml avec ses variables et son lien), /tmp/quistate.sh.",
+      result: "cli et service en 0.0.13. qui: aucune variable QUI__, l'API répond 428 « Initial setup required »: le compte de qui n'a jamais été créé. Lu dans son code avant de continuer (RequireSetup, internal/api/middleware/auth.go): connexion coupée, qui saute cette étape.",
+      undo: "Le binaire précédent se reconstruit depuis son commit." },
+    { id: "J512", time: "17:00", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Essai 1: qui installé avec sa connexion coupée, qBittorrent déjà là",
+      cmd: `sudo dotbox install qui --local --catalog /tmp/dotbox-catalog ; le log ; sudo sh /tmp/quistate.sh`,
+      does: "D340: sa connexion coupée pour le seul réseau dotbox, puis qBittorrent ajouté à ses instances (9.17).",
+      effect: "Serveur: /opt/qui/compose.yml réécrit (les quatre variables QUI__), qui relancé, l'instance qbittorrent (id 1) dans qui.",
+      result: "Réussi. « write /opt/qui/compose.yml », « start qui », « check qui healthy », puis GET /api/instances, POST /api/instances, POST /api/instances/1/test et « write qui drives qbittorrent (qbittorrent:8080) ». Variables: QUI__AUTH_DISABLED=true, QUI__I_ACKNOWLEDGE_THIS_IS_A_BAD_IDEA=true, QUI__AUTH_DISABLED_ALLOWED_CIDRS=<le réseau dotbox>, QUI__ALLOWED_HOSTS=qui.<domaine>,qui. Instance: qbittorrent, http://qbittorrent:8080, sans utilisateur, connected. Sur localhost: /api/instances 403 (hors du réseau dotbox), /health 200.",
+      undo: "L'ancien compose.yml revient avec l'ancien qui.yml (dotbox install qui avec le catalogue de main d'avant)." },
+    { id: "J513", time: "17:00", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Essais 2 et 3: la relance, puis qui vu d'Internet sans session",
+      cmd: `sudo dotbox install qui --local --catalog /tmp/dotbox-catalog ; le log ; sudo sh /tmp/quistate.sh ; curl de https://qui.<domaine> (absent du serveur: « command not found ») ; puis wget -S --max-redirect=0 de https://qui.<domaine>/ et /api/instances`,
+      does: "Une relance ne change rien. Authelia reste devant qui: la connexion de qui n'est coupée que pour le réseau dotbox.",
+      effect: "Serveur: rien de changé (compose.yml identique, qui pas relancé).",
+      result: "Réussi. « check qui drives qbittorrent (qbittorrent:8080) », toujours une instance. Sans session: / et /api/instances répondent 302 vers https://auth.<domaine>/?rd=…: Authelia demande la connexion.",
+      undo: "Rien." },
+    { id: "J514", time: "17:01", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Essai 4: qui arrêté pendant l'install de qBittorrent",
+      cmd: `dotbox stop qui ; sudo dotbox install qbittorrent --local --catalog /tmp/dotbox-catalog ; dotbox start qui ; sudo dotbox install qbittorrent --local --catalog /tmp/dotbox-catalog ; les logs ; sudo sh /tmp/quistate.sh`,
+      does: "Une app liée arrêtée ne bloque pas l'install: la ligne skip.",
+      effect: "Serveur: qui arrêté puis relancé, qBittorrent réinstallé deux fois (rien de changé).",
+      result: "Réussi. « skip qui and qbittorrent: qui is stopped, dotbox install qbittorrent once it runs », Radarr et Sonarr check, install terminée (0). qui relancé: « check qui drives qbittorrent ».",
+      undo: "Rien." },
+    { id: "J515", time: "17:01", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Essai 5: l'instance retirée de qui, puis remise par l'install de qBittorrent",
+      cmd: `sudo docker exec qui curl -X DELETE http://qui:7476/api/instances/1 ; sudo sh /tmp/quistate.sh ; sudo dotbox install qbittorrent --local --catalog /tmp/dotbox-catalog ; le log ; sudo sh /tmp/quistate.sh`,
+      does: "L'autre sens: qBittorrent installé quand qui est déjà là. L'instance retirée à la main, faute de pouvoir essayer dotbox remove qbittorrent (Q170).",
+      effect: "Serveur: l'instance 1 retirée, l'instance 2 créée par dotbox.",
+      result: "Réussi. DELETE 200, plus aucune instance. Puis « write qui drives qbittorrent (qbittorrent:8080) », l'instance 2 connected.",
+      undo: "Rien." }
   ];
 
   var PLAN = [
@@ -5921,17 +5956,17 @@ volumes:
         { id: "9.15", status: "fait", ref: "D340", kind: "ecriture", where: "PC", title: "qui: trancher sa connexion (8.5.1, Q168)",
           does: "Avant tout code: Dotbox ne peut appeler l'API de qui qu'avec une clé d'API, créée par l'utilisateur après son compte, ou sans connexion (QUI__AUTH_DISABLED). Lu dans le code de qui v1.37.0 (Q168).",
           effect: "Rien (une décision de Mathod95)." },
-        { id: "9.16", kind: "ecriture", where: "PC (code)", title: "qui: le lien déclaré",
-          does: "Si Mathod95 choisit A (Q168): dans qui.yml, env QUI__AUTH_DISABLED et QUI__I_ACKNOWLEDGE_THIS_IS_A_BAD_IDEA à true, QUI__AUTH_DISABLED_ALLOWED_CIDRS à {{subnet}} (le réseau dotbox), QUI__ALLOWED_HOSTS à {{host}},{{app}}, et links: kind qui-instance (nom à trancher), to: qbittorrent. Une nouvelle sorte de lien dans LINK_KINDS. min_dotbox 0.0.13. Avant de coder: relire loadAllowedHosts et le reste de la chaîne de qui (CORS, Origin).",
+        { id: "9.16", status: "fait", kind: "ecriture", where: "PC (code)", title: "qui: le lien déclaré",
+          does: "Codé le 12 décembre 2026: catalog/qui.yml (les quatre variables, links: qui-instance vers qbittorrent, min_dotbox 0.0.13), qui-instance dans LINK_KINDS, tests/expected/qui/compose.yml. Lus avant: loadAllowedHosts (le port retiré, localhost ajouté par qui), RequireSetup (sauté quand la connexion est coupée). Plan: Si Mathod95 choisit A (Q168): dans qui.yml, env QUI__AUTH_DISABLED et QUI__I_ACKNOWLEDGE_THIS_IS_A_BAD_IDEA à true, QUI__AUTH_DISABLED_ALLOWED_CIDRS à {{subnet}} (le réseau dotbox), QUI__ALLOWED_HOSTS à {{host}},{{app}}, et links: kind qui-instance (nom à trancher), to: qbittorrent. Une nouvelle sorte de lien dans LINK_KINDS. min_dotbox 0.0.13. Avant de coder: relire loadAllowedHosts et le reste de la chaîne de qui (CORS, Origin).",
           effect: "PC: catalog/qui.yml, src/catalog.rs." },
-        { id: "9.17", kind: "ecriture", where: "PC (code)", title: "qui: poser et retirer le lien",
-          does: "Dans src/link.rs, sans clé d'API: les appels passent par http://qui:7476 depuis le container de qui (curl est dans l'image), pas par localhost, refusé sans connexion sauf /health. GET /api/instances: une instance dont l'hôte est http://qbittorrent:8080 est gardée et testée (POST /api/instances/<id>/test), sinon POST /api/instances (name qbittorrent, host http://qbittorrent:8080, sans utilisateur ni mot de passe: la bibliothèque de qui ne se connecte pas quand les deux sont vides). Dans les deux sens, comme qBittorrent dans Radarr. dotbox remove qbittorrent: DELETE /api/instances/<id>.",
+        { id: "9.17", status: "fait", kind: "ecriture", where: "PC (code)", title: "qui: poser et retirer le lien",
+          does: "Codé le 12 décembre 2026 (call_open, qui_instance, find_instance, instance_test, remove_qui_instance): l'instance créée puis testée, une instance déjà là testée, un test en échec fait échouer l'install. Plan: Dans src/link.rs, sans clé d'API: les appels passent par http://qui:7476 depuis le container de qui (curl est dans l'image), pas par localhost, refusé sans connexion sauf /health. GET /api/instances: une instance dont l'hôte est http://qbittorrent:8080 est gardée et testée (POST /api/instances/<id>/test), sinon POST /api/instances (name qbittorrent, host http://qbittorrent:8080, sans utilisateur ni mot de passe: la bibliothèque de qui ne se connecte pas quand les deux sont vides). Dans les deux sens, comme qBittorrent dans Radarr. dotbox remove qbittorrent: DELETE /api/instances/<id>.",
           effect: "PC: src/link.rs." },
-        { id: "9.18", kind: "ecriture", where: "PC", title: "qui: les tests sur le PC",
-          does: "Tests unitaires (l'instance retrouvée par son hôte, le corps de la création), cargo fmt --check, clippy, cargo test, le binaire musl.",
+        { id: "9.18", status: "fait", kind: "ecriture", where: "PC", title: "qui: les tests sur le PC",
+          does: "Fait le 12 décembre 2026: cargo fmt --check, clippy sans avertissement, 234 tests (a_qui_instance), binaire musl ac6799f4…. Plan: Tests unitaires (l'instance retrouvée par son hôte, le corps de la création), cargo fmt --check, clippy, cargo test, le binaire musl.",
           effect: "PC: src/link.rs (tests)." },
         { id: "9.19", kind: "ecriture", where: "PC → Serveur", title: "qui: les essais sur le serveur",
-          does: "qui réinstallé avec ses nouveaux réglages (plus de compte à l'ouverture), qBittorrent ajouté, relancé, qBittorrent retiré puis remis, qui arrêté. Avant: lire si qui a déjà une instance sur le serveur (pas vérifié).",
+          does: "Le 12 décembre 2026: essais 1 à 5 réussis (J511 à J515). Reste dotbox remove qbittorrent, qui lit le catalogue rangé (Q170). Plan: qui réinstallé avec ses nouveaux réglages (plus de compte à l'ouverture), qBittorrent ajouté, relancé, qBittorrent retiré puis remis, qui arrêté. Avant: lire si qui a déjà une instance sur le serveur (pas vérifié).",
           effect: "Serveur: /opt/qui/compose.yml, l'instance qbittorrent dans qui." },
         { id: "9.20", kind: "ecriture", where: "PC", title: "qui: la doc, Releases et Roadmap",
           does: "En blue/green: la page qui (sa connexion, ce que fait l'installation, après l'installation), et #380 à reprendre. Releases et Roadmap.",
@@ -9022,7 +9057,12 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       p: "Vu par Claude le 12 décembre 2026, puis Mathod95: « C'est dans le Journal, donc pas visible pour le su - mathod, donc osef? »",
       l: ["Le Journal n'est pas sur le site public (D125), mais son fichier est dans le repo, public: on le lit sur GitHub.",
           "Mathod95 l'a déjà permis le 4 décembre 2026 (D222: « Mon user, tu peux laisser mathod »), pour les enregistrements. Le nom est dans 17 lignes du Journal et dans Walkthrough."],
-      reco: "Rien à changer: c'est conforme à D222." }
+      reco: "Rien à changer: c'est conforme à D222." },
+    { n: 170, t: "Essayer dotbox remove qbittorrent avec qui: le push d'abord",
+      p: "Vu le 12 décembre 2026 pendant 9.19, comme Q165.",
+      l: ["dotbox remove lit les liens dans le catalogue rangé du serveur (main 403e25a), où qui.yml n'a pas encore son lien: remove qbittorrent ne retirerait rien de qui.",
+          "Le reste est essayé (J511 à J515). Le retrait de l'instance est codé (remove_qui_instance) et couvert par le même chemin que celui de Radarr et Sonarr (J504)."],
+      reco: "Avis de Claude: le même chemin que D339, pousser main sans tag (5 commits), dotbox update, puis remove qbittorrent et install qbittorrent. Il demande ton accord pour le push." }
   ];
 
 
@@ -9325,7 +9365,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   // Où ranger chaque entrée J (D48): l'étape 0 (notre environnement de travail) ou une autre étape.
   // Chaque J est rangée une seule fois. Une J oubliée ici apparaît dans « Non rangées ».
   var HOME = {
-    "9": [478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510],
+    "9": [478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515],
     "23": [424, 425, 426, 427, 428, 429, 430, 431, 432, 433],
     "0": [1, 2, 3, 4, 5, 13, 28, 29, 44, 72, 114, 194, 195, 254, 299],
     "11": [197, 198, 201, 202, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 470],
@@ -9354,7 +9394,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100, 163, 164, 165, 166, 167, 168, 169], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118, 156], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
+    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100, 163, 164, 165, 166, 167, 168, 169, 170], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118, 156], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
   };
   var NHOME = { "6": [39], "sans": [34, 40, 41, 42], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20], "9": [43, 44, 45] };
   var placed = {};

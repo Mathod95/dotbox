@@ -12,6 +12,10 @@ services:
       PUID: '1000'
       PGID: '1000'
       TZ: 'Europe/Paris'
+      QUI__AUTH_DISABLED: 'true'
+      QUI__I_ACKNOWLEDGE_THIS_IS_A_BAD_IDEA: 'true'
+      QUI__AUTH_DISABLED_ALLOWED_CIDRS: '172.18.0.0/16'
+      QUI__ALLOWED_HOSTS: 'qui.example.com,qui'
     volumes:
       - /opt/qui/config:/config
     security_opt:

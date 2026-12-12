@@ -159,10 +159,10 @@ struct RawLink {
     to: String,
 }
 
-/// Les sortes de liens connues: l'app de `to` dans Settings, Apps de Prowlarr (D317), et `to`
+/// Les sortes de liens connues: l'app de `to` dans Settings, Apps de Prowlarr (D317), `to`
 /// comme client de téléchargement de l'app, dans Settings, Download Clients de Radarr et de
-/// Sonarr (D338).
-pub const LINK_KINDS: &[&str] = &["prowlarr-app", "download-client"];
+/// Sonarr (D338), et `to` comme instance de qui (D340).
+pub const LINK_KINDS: &[&str] = &["prowlarr-app", "download-client", "qui-instance"];
 
 /// Un lien de l'app vers une autre (D317).
 #[derive(Debug, PartialEq, Eq)]
@@ -1567,7 +1567,7 @@ mod tests {
         assert!(
             link("  - kind: wire\n    to: radarr\n")
                 .unwrap_err()
-                .contains("one of prowlarr-app, download-client")
+                .contains("one of prowlarr-app, download-client, qui-instance")
         );
         assert!(
             link("  - kind: prowlarr-app\n    to: demo\n")

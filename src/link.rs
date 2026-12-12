@@ -1,11 +1,13 @@
 //! Le câblage posé par dotbox install (D317): le dossier racine de Radarr et de Sonarr
 //! (root_folder:), Radarr et Sonarr dans Settings, Apps de Prowlarr, et qBittorrent dans leurs
-//! Settings, Download Clients (links:, D338), dans les deux sens: l'autre app installée avant ou
-//! après. dotbox remove retire l'app des Apps de Prowlarr, ou qBittorrent de leurs clients.
+//! Settings, Download Clients (links:, D338), et qBittorrent dans les instances de qui (D340),
+//! dans les deux sens: l'autre app installée avant ou après. dotbox remove retire l'app des Apps
+//! de Prowlarr, ou qBittorrent de leurs clients et de qui.
 //!
 //! Chaque appel passe par curl dans le container de l'app (docker exec, l'API sur localhost),
 //! la clé d'API lue dans /opt/<app>/config/config.xml et donnée à curl par son entrée (-K -):
-//! jamais sur la ligne de commande ni dans le log, la réponse non plus.
+//! jamais sur la ligne de commande ni dans le log, la réponse non plus. qui n'a pas de clé: sa
+//! connexion est coupée pour le seul réseau dotbox, il s'appelle par son nom sur ce réseau.
 
 use std::path::Path;
 
@@ -37,12 +39,22 @@ fn quoted(v: &str) -> String {
 
 /// Ce que curl lit sur son entrée (-K -): la clé, et le corps de la requête s'il y en a un.
 fn curl_config(key: &str, body: Option<&str>) -> String {
-    let mut c = format!("header = {}\n", quoted(&format!("X-Api-Key: {key}")));
-    if let Some(b) = body {
-        c.push_str("header = \"Content-Type: application/json\"\n");
-        c.push_str(&format!("data-binary = {}\n", quoted(b)));
+    format!(
+        "header = {}\n{}",
+        quoted(&format!("X-Api-Key: {key}")),
+        body_config(body)
+    )
+}
+
+/// Le corps de la requête, pour l'entrée de curl.
+fn body_config(body: Option<&str>) -> String {
+    match body {
+        Some(b) => format!(
+            "header = \"Content-Type: application/json\"\ndata-binary = {}\n",
+            quoted(b)
+        ),
+        None => String::new(),
     }
-    c
 }
 
 /// La sortie de curl -w '\n%{http_code}': la réponse, puis son code.
@@ -64,6 +76,24 @@ fn call(
 ) -> Result<(u16, String), String> {
     let url = format!("http://localhost:{port}{path}");
     let body = body.map(Value::to_string);
+    curl(app, method, &url, &curl_config(key, body.as_deref()))
+}
+
+/// Un appel à l'API de qui, sans clé (D340): par son nom sur le réseau dotbox, depuis son
+/// container. Sur localhost, qui ne laisse passer que /health quand sa connexion est coupée.
+fn call_open(
+    app: &str,
+    port: u16,
+    method: &str,
+    path: &str,
+    body: Option<&Value>,
+) -> Result<(u16, String), String> {
+    let url = format!("http://{app}:{port}{path}");
+    let body = body.map(Value::to_string);
+    curl(app, method, &url, &body_config(body.as_deref()))
+}
+
+fn curl(app: &str, method: &str, url: &str, config: &str) -> Result<(u16, String), String> {
     let out = system::run_secret(
         "docker",
         &[
@@ -78,9 +108,9 @@ fn call(
             method,
             "-w",
             "\n%{http_code}",
-            &url,
+            url,
         ],
-        &curl_config(key, body.as_deref()),
+        config,
     )?;
     let (body, code) = split_code(&out);
     Ok((code, body))
@@ -191,6 +221,7 @@ pub fn after_install(dir: &Path, m: &Manifest, cfg: &Config) -> Result<(), Strin
             match l.kind.as_str() {
                 "prowlarr-app" => prowlarr_app(&from, &to, port)?,
                 "download-client" => download_client(&from, &to, port)?,
+                "qui-instance" => qui_instance(&from, &to, port)?,
                 _ => {}
             }
         }
@@ -374,6 +405,7 @@ pub fn before_remove(app: &str) {
             let place = match l.kind.as_str() {
                 "prowlarr-app" => "its apps",
                 "download-client" => "its download clients",
+                "qui-instance" => "its instances",
                 _ => continue,
             };
             if !crate::apps::running(&traefik::container_state(&other)) {
@@ -385,7 +417,8 @@ pub fn before_remove(app: &str) {
             }
             let done = match l.kind.as_str() {
                 "prowlarr-app" => remove_prowlarr_app(&om, app, port),
-                _ => remove_download_client(&om, app, port),
+                "download-client" => remove_download_client(&om, app, port),
+                _ => remove_qui_instance(&om, app, port),
             };
             if let Err(e) = done {
                 say("skip", &format!("{e}, remove {app} from {place} by hand"));
@@ -563,6 +596,109 @@ fn remove_download_client(m: &Manifest, to: &str, port: u16) -> Result<(), Strin
     Ok(())
 }
 
+/// L'instance de qui qui vise `to` sur le réseau dotbox (http://qbittorrent:8080, que qui écrit
+/// avec son schéma), posée par dotbox ou à la main, et son numéro.
+fn find_instance(list: &[Value], to: &str, port: u16) -> Option<u64> {
+    let want = format!("{to}:{port}");
+    list.iter()
+        .find(|i| {
+            i.get("host").and_then(Value::as_str).is_some_and(|h| {
+                let h = h.trim().trim_end_matches('/');
+                let h = h
+                    .strip_prefix("http://")
+                    .or_else(|| h.strip_prefix("https://"))
+                    .unwrap_or(h);
+                h.eq_ignore_ascii_case(&want)
+            })
+        })
+        .and_then(|i| i.get("id")?.as_u64())
+}
+
+/// La réponse de POST /api/instances/<id>/test: connected, sinon son erreur.
+fn instance_test(body: &str) -> Result<(), String> {
+    let v: Value =
+        serde_json::from_str(body).map_err(|e| format!("its answer not understood: {e}"))?;
+    if v.get("connected").and_then(Value::as_bool) == Some(true) {
+        return Ok(());
+    }
+    let why = ["error", "message"]
+        .iter()
+        .find_map(|k| v.get(*k).and_then(Value::as_str).filter(|s| !s.is_empty()))
+        .unwrap_or("not connected");
+    Err(short(why))
+}
+
+/// `to` (qBittorrent) dans les instances de qui (D340): créée si elle manque, testée dans les
+/// deux cas, sans utilisateur ni mot de passe: qBittorrent laisse passer le réseau dotbox.
+fn qui_instance(m: &Manifest, to: &str, to_port: u16) -> Result<(), String> {
+    let app = m.name.as_str();
+    let at = format!("{to}:{to_port}");
+    let (code, body) = call_open(app, m.port, "GET", "/api/instances", None)?;
+    if !ok(code) {
+        return Err(format!(
+            "{app} refused its instances ({code}): {}",
+            short(&body)
+        ));
+    }
+    let list: Vec<Value> = serde_json::from_str(&body)
+        .map_err(|e| format!("{app}'s instances not understood: {e}"))?;
+    let (id, verb) = match find_instance(&list, to, to_port) {
+        Some(id) => (id, "check"),
+        None => {
+            let new = json!({ "name": to, "host": format!("http://{at}") });
+            let (code, body) = call_open(app, m.port, "POST", "/api/instances", Some(&new))?;
+            if !ok(code) {
+                return Err(format!(
+                    "{app} refused {to} as an instance ({code}): {}",
+                    short(&body)
+                ));
+            }
+            let v: Value = serde_json::from_str(&body)
+                .map_err(|e| format!("{app}'s new instance not understood: {e}"))?;
+            let id = v
+                .get("id")
+                .and_then(Value::as_u64)
+                .ok_or(format!("{app} gave no id for {to}"))?;
+            (id, "write")
+        }
+    };
+    let path = format!("/api/instances/{id}/test");
+    let (code, body) = call_open(app, m.port, "POST", &path, None)?;
+    if !ok(code) {
+        return Err(format!(
+            "{app} refused to test {to} ({code}): {}",
+            short(&body)
+        ));
+    }
+    instance_test(&body)
+        .map_err(|e| format!("{app}: its instance {to} ({at}) fails its test: {e}"))?;
+    say(verb, &format!("{app} drives {to} ({at})"));
+    Ok(())
+}
+
+/// Avant dotbox remove de `to` (D340): il quitte les instances de qui.
+fn remove_qui_instance(m: &Manifest, to: &str, port: u16) -> Result<(), String> {
+    let app = m.name.as_str();
+    let (code, body) = call_open(app, m.port, "GET", "/api/instances", None)?;
+    if !ok(code) {
+        return Err(format!("{app} refused its instances ({code})"));
+    }
+    let list: Vec<Value> = serde_json::from_str(&body)
+        .map_err(|e| format!("{app}'s instances not understood: {e}"))?;
+    let Some(id) = find_instance(&list, to, port) else {
+        return Ok(());
+    };
+    let path = format!("/api/instances/{id}");
+    let (code, _) = call_open(app, m.port, "DELETE", &path, None)?;
+    if !ok(code) {
+        return Err(format!(
+            "{app} refused to delete {to} from its instances ({code})"
+        ));
+    }
+    say("delete", &format!("{app}: {to} ({to}:{port})"));
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -580,6 +716,12 @@ mod tests {
             "header = \"X-Api-Key: k\"\nheader = \"Content-Type: application/json\"\ndata-binary = \"{\\\"path\\\":\\\"/data/media/movies\\\"}\"\n"
         );
         assert_eq!(curl_config("k", None), "header = \"X-Api-Key: k\"\n");
+        // qui, sans clé: le corps seul
+        assert_eq!(body_config(None), "");
+        assert_eq!(
+            body_config(Some("{}")),
+            "header = \"Content-Type: application/json\"\ndata-binary = \"{}\"\n"
+        );
         assert_eq!(split_code("[]\n200"), ("[]".to_string(), 200));
         assert_eq!(
             split_code("{\n  \"a\": 1\n}\n201"),
@@ -687,5 +829,29 @@ mod tests {
         assert_eq!(find_client(&clients, "qbittorrent", 8080), Some(7));
         assert_eq!(find_client(&clients, "qbittorrent", 8081), None);
         assert_eq!(find_client(&clients[..2], "qbittorrent", 8080), None);
+    }
+
+    #[test]
+    fn a_qui_instance() {
+        // qui écrit l'hôte avec son schéma, à la main on a pu mettre une barre à la fin
+        let list: Vec<Value> = serde_json::from_str(
+            r#"[{"id":3,"host":"http://other:8080"},{"id":5,"host":"http://qbittorrent:8080/"}]"#,
+        )
+        .unwrap();
+        assert_eq!(find_instance(&list, "qbittorrent", 8080), Some(5));
+        assert_eq!(find_instance(&list, "qbittorrent", 9090), None);
+        assert!(instance_test(r#"{"connected":true}"#).is_ok());
+        assert_eq!(
+            instance_test(r#"{"connected":false,"error":"connection refused"}"#),
+            Err("connection refused".to_string())
+        );
+        assert_eq!(
+            instance_test(r#"{"connected":false,"message":"Instance is disabled","error":""}"#),
+            Err("Instance is disabled".to_string())
+        );
+        assert_eq!(
+            instance_test(r#"{"connected":false}"#),
+            Err("not connected".to_string())
+        );
     }
 }

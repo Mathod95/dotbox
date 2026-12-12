@@ -2,7 +2,7 @@
 # Format: Journal, étape 7 (7.1). Les {{...}} sont remplis par dotbox à l'installation.
 name: qui
 description: Web interface for qBittorrent
-min_dotbox: 0.0.3
+min_dotbox: 0.0.13
 image: ghcr.io/autobrr/qui:v1.37.0
 port: 7476
 access: two_factor
@@ -13,5 +13,18 @@ env:
   PUID: "{{uid}}"
   PGID: "{{gid}}"
   TZ: "{{tz}}"
+  # D340: Authelia devant, la connexion de qui coupée pour le seul réseau dotbox, comme Radarr et
+  # Sonarr. qui ne la coupe qu'avec les deux premières, et refuse de démarrer sans la troisième.
+  # Il vérifie l'adresse avant de lire X-Forwarded-For: il voit Traefik, pas le navigateur.
+  QUI__AUTH_DISABLED: "true"
+  QUI__I_ACKNOWLEDGE_THIS_IS_A_BAD_IDEA: "true"
+  QUI__AUTH_DISABLED_ALLOWED_CIDRS: "{{subnet}}"
+  # les noms qu'il accepte: l'adresse de l'app et le container, pour Dotbox (il ajoute localhost)
+  QUI__ALLOWED_HOSTS: "{{host}},{{app}}"
 volumes:
   - config:/config
+# D340: qBittorrent ajouté à qui (Settings, Instances), sans utilisateur ni mot de passe:
+# qBittorrent laisse passer le réseau dotbox. Journal, Q168.
+links:
+  - kind: qui-instance
+    to: qbittorrent

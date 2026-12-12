@@ -585,7 +585,7 @@
     {
       "stage": "apps",
       "domain": "engine",
-      "status": "planned",
+      "status": "progress",
       "en": "qui: Authelia as its only login, like Radarr, Sonarr and Prowlarr, and `dotbox install` adds qBittorrent to it, in both directions",
       "doc": "qui",
       "journal": [

@@ -11,7 +11,8 @@
         { "en": "CLI: `sudo dotbox add` takes a compose with up to four services alongside the app, like a database: each needs a healthcheck, runs on a network of its own and keeps its files in `/opt/<app>`" },
         { "en": "Engine: `dotbox install` sets the root folder of Radarr (`/data/media/movies`) and Sonarr (`/data/media/tv`), and adds both to Prowlarr's apps in full sync, whichever is installed first. `dotbox remove` takes them out of Prowlarr" },
         { "en": "Engine: `dotbox install` adds qBittorrent as the download client of Radarr and Sonarr, without a username or password, in each app's own category (`radarr`, `tv-sonarr`), whichever is installed first. `dotbox remove qbittorrent` takes it out of both" },
-        { "en": "Manifest: `root_folder` and `links` (`prowlarr-app`, `download-client`), set through the app's API" },
+        { "en": "Engine: `dotbox install` adds qBittorrent to qui's instances, without a username or password, whichever is installed first. `dotbox remove qbittorrent` takes it out" },
+        { "en": "Manifest: `root_folder` and `links` (`prowlarr-app`, `download-client`, `qui-instance`), set through the app's API" },
         { "en": "Web UI: Settings shows your address as Traefik sees it, the trusted network it belongs to, or the command that trusts it (`GET /api/v1/trust/here`)" }
       ],
       "changed": [
@@ -19,6 +20,7 @@
         { "en": "CLI: `sudo dotbox restore` on a server without `dotbox init`, `install.sh --help` for `--no-init` and two errors of `dotbox config` no longer announce what comes later" },
         { "en": "Web UI: the name in the header is written DOTBOX, in one word" },
         { "en": "Prowlarr: no account of its own to create, Authelia is its login. `dotbox install prowlarr` writes the same settings as for Radarr in `config.xml` (`AuthenticationMethod`, `AllowedHosts`, `TrustedNetworks`)" },
+        { "en": "qui: no account of its own to create, Authelia is its login. Its own login is turned off for the `dotbox` network only, and it accepts only its address and its container name" },
         { "en": "CLI: `sudo dotbox restart` also restarts a container of the core (`traefik`, `authelia`, `crowdsec`...), without the Dotbox service, and waits until it is healthy. `start` and `stop` still refuse the core and give the command. The API refuses all three on the core (403)" }
       ],
       "fixed": [],
