@@ -4,4 +4,4 @@
 name: rclone
 min_dotbox: 0.0.6
 images:
-  rclone: rclone/rclone:1.76.0
+  rclone: rclone/rclone:1.76.1
