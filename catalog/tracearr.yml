@@ -54,7 +54,7 @@ services:
     health: [pg_isready, -U, tracearr]
   # le cache, écrit sur disque (appendonly) pour garder ses files d'attente à un redémarrage
   redis:
-    image: redis:8.12.1-alpine
+    image: redis:8.12.2-alpine
     user: "{{uid}}:{{gid}}"
     command: [redis-server, --appendonly, "yes"]
     volumes:
