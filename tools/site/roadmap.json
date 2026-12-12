@@ -585,6 +585,18 @@
     {
       "stage": "apps",
       "domain": "engine",
+      "status": "planned",
+      "en": "qui: Authelia as its only login, like Radarr, Sonarr and Prowlarr, and `dotbox install` adds qBittorrent to it, in both directions",
+      "doc": "qui",
+      "journal": [
+        "D340",
+        "Q168",
+        "9.15-9.20"
+      ]
+    },
+    {
+      "stage": "apps",
+      "domain": "engine",
       "status": "done",
       "en": "Engine: a manifest may publish a port that is not web, TCP or UDP (qBittorrent's peer port), never a web port",
       "journal": [

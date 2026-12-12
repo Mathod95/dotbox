@@ -5682,7 +5682,7 @@ volumes:
                   l: ["Laisser sa connexion: le plus sûr, deux mots de passe.",
                       "La couper pour le seul réseau dotbox, comme AuthenticationMethod External pour Radarr: Authelia protège seul.",
                       "qui sait aussi se connecter en OIDC, et Authelia est un fournisseur OIDC: une seule connexion, celle d'Authelia. À étudier."] },
-                { h: "À trancher", p: "Par Mathod95." }
+                { h: "À trancher", p: "Par Mathod95. Tranché le 12 décembre 2026: la couper pour le seul réseau dotbox, Authelia seul (D340, Q168)." }
               ] }
           ] },
         { id: "8.6", status: "valide", kind: "ecriture", where: "PC → Serveur", title: "Jellyfin (après CrowdSec)",
@@ -5918,7 +5918,7 @@ volumes:
         { id: "9.14", status: "fait", kind: "ecriture", where: "PC", title: "La doc, Releases et Roadmap",
           does: "Écrit le 12 décembre 2026, code relu avant (download_client, new_client, find_client, before_remove): #403 et 395C, 396C (Radarr), #404, 398B et #405 (Sonarr), #406, #407 et #408 (qBittorrent), #409 (la carte Link), à valider par Mathod95. Releases: une ligne Engine dans new de next, la ligne Manifest corrigée (les deux sortes de liens). Roadmap: la feature cochée (D338, 9.9-9.13). Plan: En blue/green: les pages Radarr, Sonarr et qBittorrent (ce que fait l'installation, après l'installation, le dépannage), la carte Link de l'accueil. La ligne de next dans Releases, la feature cochée dans la Roadmap.",
           effect: "PC: pages Getting Started, tools/site/index.html, tools/site/releases.json, tools/site/roadmap.json." },
-        { id: "9.15", kind: "ecriture", where: "PC", title: "qui: trancher sa connexion (8.5.1, Q168)",
+        { id: "9.15", status: "fait", ref: "D340", kind: "ecriture", where: "PC", title: "qui: trancher sa connexion (8.5.1, Q168)",
           does: "Avant tout code: Dotbox ne peut appeler l'API de qui qu'avec une clé d'API, créée par l'utilisateur après son compte, ou sans connexion (QUI__AUTH_DISABLED). Lu dans le code de qui v1.37.0 (Q168).",
           effect: "Rien (une décision de Mathod95)." },
         { id: "9.16", kind: "ecriture", where: "PC (code)", title: "qui: le lien déclaré",
@@ -7897,7 +7897,19 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Push de main sans tag, puis dotbox update pour les essais 3 et 4 (Q165)",
       p: "Mathod95, le 12 décembre 2026: « Oui, reprends Renovate et pousse sur main sans tag », puis « Oui, lance dotbox update puis les essais 3 et 4 ».",
       reco: "Le chemin d'un vrai serveur, comme 9.8: les trois commits de Renovate repris, main poussé (J502), le catalogue rangé relu par dotbox update (J503), puis les essais 3 et 4 (J504, J505). Le tag reste à trancher (Q167).",
-      refs: "Q165, Q167, J502-J505" }
+      refs: "Q165, Q167, J502-J505" },
+    { t: "Toutes les apps derrière Authelia, jamais leur propre connexion: qui en A (Q168, 8.5.1)",
+      p: "Mathod95, le 12 décembre 2026: « On voudra toujours le même comportement que Radarr, Prowlarr et Sonarr! Jamais leur login à eux et toujours Authelia devant, donc A me semble le bon choix! »",
+      reco: "La règle pour toutes les apps: Authelia devant, leur propre connexion coupée pour le seul réseau dotbox, comme Radarr, Sonarr et Prowlarr (D322). Pour qui: QUI__AUTH_DISABLED, QUI__I_ACKNOWLEDGE_THIS_IS_A_BAD_IDEA et QUI__AUTH_DISABLED_ALLOWED_CIDRS (le réseau dotbox), puis le lien avec qBittorrent (9.16 à 9.20). #380 (« Dotbox leaves it on ») à refaire en 9.20. Les apps au niveau app (Jellyfin, Plex, Vaultwarden), sans Authelia devant à cause de leurs apps TV et mobiles, ne sont pas concernées. Reporté dans Décisions produit de CLAUDE.md.",
+      refs: "Q168, 8.5.1, D322, D338" },
+    { t: "Le titre de next dans Releases: Links",
+      p: "Mathod95, le 12 décembre 2026: « Link ou Links, celui qui te semble le mieux! »",
+      reco: "« Links, apps with a database »: la version en livre plusieurs (Prowlarr avec Radarr et Sonarr, qBittorrent avec les deux), là où la carte de l'accueil nomme la fonction, Link. Appliqué dans releases.json.",
+      refs: "Q167, D336" },
+    { t: "Chaque choix proposé est noté dans le Journal",
+      p: "Mathod95, le 12 décembre 2026: « Note les choix, toujours! Je ne sais pas si tu le fais, mais chaque choix proposé doit être sauvegardé dans le Journal! »",
+      reco: "Déjà la règle depuis D85: chaque choix proposé dans le chat est une Q avec ses options et l'avis de Claude (Q165 à Q168 ce jour), et chaque réponse de Mathod95 une D, la Q marquée tranchée (D339 pour Q165, D340 pour Q168). Claude le dit dans sa réponse, avec les numéros.",
+      refs: "D85" }
   ];
 
   var QUESTIONS = [
@@ -8997,7 +9009,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "Le lien de qBittorrent n'est pas fini: les essais 3 et 4 de 9.13 (Q165), la doc en blue/green et la ligne de Releases (9.14).",
           "origin/main a trois commits de Renovate pas encore repris en local (CrowdSec 1.8.3, son plugin 1.8.4, Tautulli 2.19.2)."],
       reco: "Avis de Claude: push sur main sans tag maintenant (après avoir repris les trois commits de Renovate), les essais 3 et 4 par dotbox update, puis 9.14, puis le tag v0.0.13 sans attendre plus: chaque jour sans lui, Radarr, Sonarr et Prowlarr ne s'installent pas sur un serveur neuf." },
-    { n: 168, t: "qui: comment Dotbox l'appelle, et sa connexion (8.5.1)",
+    { n: 168, done: "D340", t: "qui: comment Dotbox l'appelle, et sa connexion (8.5.1)",
       p: "Mathod95, le 12 décembre 2026: « commencer à ajouter qui à qBittorrent ». Lu dans le code de qui v1.37.0 et de go-qbittorrent (a9e81f9), sa bibliothèque.",
       l: ["Côté qBittorrent, rien à faire: une instance de qui n'a besoin que d'un nom et d'une adresse (CreateInstance), et sans utilisateur ni mot de passe, go-qbittorrent ne se connecte pas (LoginCtx): le réseau dotbox suffit, comme pour Radarr et Sonarr.",
           "Côté qui, son API demande une session (son compte), ou une clé d'API (X-API-Key), créée dans ses réglages après le compte (internal/api/middleware/auth.go). Avant la première visite, Dotbox n'a rien pour l'appeler.",
@@ -9005,7 +9017,12 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "B. Dotbox crée lui-même le compte de qui (qui create-user --username --password, dans le container), garde le mot de passe dans /opt/dotbox/secrets et s'en sert pour une session. Deux connexions restent, et il faut te donner ce mot de passe.",
           "C. OIDC avec Authelia, une seule connexion: plus long, avec Q137 (l'OIDC d'Authelia, pas encore essayé).",
           "Sur le serveur, qui a déjà son compte, créé à ta première visite (pas vérifié): avec A, il reste dans sa base, ignoré."],
-      reco: "Avis de Claude: A, le modèle des autres apps de Dotbox, derrière Authelia. #380 (« Dotbox leaves it on ») serait à refaire. Le plan est dans 9.15 à 9.20, rien n'est codé avant ton choix." }
+      reco: "Avis de Claude: A, le modèle des autres apps de Dotbox, derrière Authelia. #380 (« Dotbox leaves it on ») serait à refaire. Le plan est dans 9.15 à 9.20, rien n'est codé avant ton choix." },
+    { n: 169, done: "D222", t: "Le nom d'utilisateur dans le Journal (su - mathod)",
+      p: "Vu par Claude le 12 décembre 2026, puis Mathod95: « C'est dans le Journal, donc pas visible pour le su - mathod, donc osef? »",
+      l: ["Le Journal n'est pas sur le site public (D125), mais son fichier est dans le repo, public: on le lit sur GitHub.",
+          "Mathod95 l'a déjà permis le 4 décembre 2026 (D222: « Mon user, tu peux laisser mathod »), pour les enregistrements. Le nom est dans 17 lignes du Journal et dans Walkthrough."],
+      reco: "Rien à changer: c'est conforme à D222." }
   ];
 
 
@@ -9333,11 +9350,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213, 214, 295], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39, 215],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269, 322], "9": [45, 317, 318, 319, 320, 321, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122, 307], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294, 309], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 308, 310, 311, 312, 313, 314, 315, 316]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269, 322], "9": [45, 317, 318, 319, 320, 321, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122, 307], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294, 309], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 308, 310, 311, 312, 313, 314, 315, 316]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100, 163, 164, 165, 166, 167, 168], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118, 156], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
+    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100, 163, 164, 165, 166, 167, 168, 169], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118, 156], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
   };
   var NHOME = { "6": [39], "sans": [34, 40, 41, 42], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20], "9": [43, 44, 45] };
   var placed = {};
