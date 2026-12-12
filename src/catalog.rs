@@ -159,8 +159,10 @@ struct RawLink {
     to: String,
 }
 
-/// Les sortes de liens connues (D317): l'app de `to` dans Settings, Apps de Prowlarr.
-pub const LINK_KINDS: &[&str] = &["prowlarr-app"];
+/// Les sortes de liens connues: l'app de `to` dans Settings, Apps de Prowlarr (D317), et `to`
+/// comme client de téléchargement de l'app, dans Settings, Download Clients de Radarr et de
+/// Sonarr (D338).
+pub const LINK_KINDS: &[&str] = &["prowlarr-app", "download-client"];
 
 /// Un lien de l'app vers une autre (D317).
 #[derive(Debug, PartialEq, Eq)]
@@ -799,7 +801,7 @@ pub fn parse(text: &str) -> Result<Manifest, String> {
         }
         if !key_in_config {
             return Err(format!(
-                "links: {}: for apps that keep their API key in config.xml, like Prowlarr",
+                "links: {}: for apps that keep their API key in config.xml, like Prowlarr or Radarr",
                 l.kind
             ));
         }
@@ -1536,6 +1538,15 @@ mod tests {
         let to: Vec<&str> = prowlarr.links.iter().map(|l| l.to.as_str()).collect();
         assert_eq!(to, ["radarr", "sonarr"]);
         assert!(prowlarr.links.iter().all(|l| l.kind == "prowlarr-app"));
+        // qBittorrent, client de téléchargement de Radarr et de Sonarr (D338)
+        for app in [&radarr, &sonarr] {
+            let l: Vec<(&str, &str)> = app
+                .links
+                .iter()
+                .map(|l| (l.kind.as_str(), l.to.as_str()))
+                .collect();
+            assert_eq!(l, [("download-client", "qbittorrent")]);
+        }
 
         let with = |extra: &str| parse(&format!("{OK}{extra}"));
         let data = "volumes:\n  - config:/config\n  - /data:/data\ndata:\n  - media/movies\n";
@@ -1552,10 +1563,11 @@ mod tests {
         assert!(with(no_config).unwrap_err().contains("config.xml"));
         let link = |l: &str| with(&format!("volumes:\n  - config:/config\nlinks:\n{l}"));
         assert!(link("  - kind: prowlarr-app\n    to: radarr\n").is_ok());
+        assert!(link("  - kind: download-client\n    to: qbittorrent\n").is_ok());
         assert!(
             link("  - kind: wire\n    to: radarr\n")
                 .unwrap_err()
-                .contains("one of prowlarr-app")
+                .contains("one of prowlarr-app, download-client")
         );
         assert!(
             link("  - kind: prowlarr-app\n    to: demo\n")

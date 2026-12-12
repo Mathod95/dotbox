@@ -17,6 +17,12 @@ volumes:
 data:
   - media/movies
 root_folder: /data/media/movies
+# D338: qBittorrent comme client de téléchargement (Settings, Download Clients), posé par dotbox
+# install dans les deux sens (qBittorrent d'abord ou après), sans mot de passe: qBittorrent laisse
+# passer le réseau dotbox (WebUI/AuthSubnetWhitelist). Journal, N43.
+links:
+  - kind: download-client
+    to: qbittorrent
 # Journal, N11: la connexion confiée à Authelia, les noms acceptés (l'adresse
 # de l'app et le nom de son container) et le réseau de Traefik, dont Radarr croit les en-têtes
 # X-Forwarded-*.

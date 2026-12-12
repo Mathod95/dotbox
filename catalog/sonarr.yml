@@ -17,6 +17,12 @@ volumes:
 data:
   - media/tv
 root_folder: /data/media/tv
+# D338: qBittorrent comme client de téléchargement (Settings, Download Clients), posé par dotbox
+# install dans les deux sens (qBittorrent d'abord ou après), sans mot de passe: qBittorrent laisse
+# passer le réseau dotbox (WebUI/AuthSubnetWhitelist). Journal, N43.
+links:
+  - kind: download-client
+    to: qbittorrent
 # Comme Radarr (page Radarr, Journal N11), vérifiés dans le code de Sonarr 4.0.20: la connexion
 # confiée à Authelia, les noms acceptés et le réseau de Traefik.
 settings:

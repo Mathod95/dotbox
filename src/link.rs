@@ -1,6 +1,7 @@
 //! Le câblage posé par dotbox install (D317): le dossier racine de Radarr et de Sonarr
-//! (root_folder:), et Radarr et Sonarr dans Settings, Apps de Prowlarr (links:), dans les deux
-//! sens: Prowlarr installé avant ou après eux. dotbox remove retire l'app des Apps de Prowlarr.
+//! (root_folder:), Radarr et Sonarr dans Settings, Apps de Prowlarr, et qBittorrent dans leurs
+//! Settings, Download Clients (links:, D338), dans les deux sens: l'autre app installée avant ou
+//! après. dotbox remove retire l'app des Apps de Prowlarr, ou qBittorrent de leurs clients.
 //!
 //! Chaque appel passe par curl dans le container de l'app (docker exec, l'API sur localhost),
 //! la clé d'API lue dans /opt/<app>/config/config.xml et donnée à curl par son entrée (-K -):
@@ -187,8 +188,10 @@ pub fn after_install(dir: &Path, m: &Manifest, cfg: &Config) -> Result<(), Strin
             continue;
         }
         for l in from.links.iter().filter(|l| l.to == to) {
-            if l.kind == "prowlarr-app" {
-                prowlarr_app(&from, &to, port)?;
+            match l.kind.as_str() {
+                "prowlarr-app" => prowlarr_app(&from, &to, port)?,
+                "download-client" => download_client(&from, &to, port)?,
+                _ => {}
             }
         }
     }
@@ -364,25 +367,29 @@ pub fn before_remove(app: &str) {
         let Some(om) = manifest(dir, &other) else {
             continue;
         };
-        if !om
-            .links
-            .iter()
-            .any(|l| l.to == app && l.kind == "prowlarr-app")
-        {
-            continue;
-        }
         let Some(port) = port else {
             continue;
         };
-        if !crate::apps::running(&traefik::container_state(&other)) {
-            say(
-                "skip",
-                &format!("{other}: stopped, remove {app} from its apps by hand"),
-            );
-            continue;
-        }
-        if let Err(e) = remove_prowlarr_app(&om, app, port) {
-            say("skip", &format!("{e}, remove {app} from its apps by hand"));
+        for l in om.links.iter().filter(|l| l.to == app) {
+            let place = match l.kind.as_str() {
+                "prowlarr-app" => "its apps",
+                "download-client" => "its download clients",
+                _ => continue,
+            };
+            if !crate::apps::running(&traefik::container_state(&other)) {
+                say(
+                    "skip",
+                    &format!("{other}: stopped, remove {app} from {place} by hand"),
+                );
+                continue;
+            }
+            let done = match l.kind.as_str() {
+                "prowlarr-app" => remove_prowlarr_app(&om, app, port),
+                _ => remove_download_client(&om, app, port),
+            };
+            if let Err(e) = done {
+                say("skip", &format!("{e}, remove {app} from {place} by hand"));
+            }
         }
     }
 }
@@ -408,6 +415,151 @@ fn remove_prowlarr_app(p: &Manifest, app: &str, port: u16) -> Result<(), String>
         ));
     }
     say("delete", &format!("{pname}: {app} ({base})"));
+    Ok(())
+}
+
+/// Le client de téléchargement `to` (qBittorrent) dans l'app, par son hôte et son port sur le
+/// réseau dotbox, et son numéro. L'implémentation se compare sans la casse: QBittorrent.
+fn find_client(clients: &[Value], to: &str, port: u16) -> Option<u64> {
+    clients
+        .iter()
+        .find(|c| {
+            c.get("implementation")
+                .and_then(Value::as_str)
+                .is_some_and(|i| i.eq_ignore_ascii_case(to))
+                && field(c, "host").and_then(Value::as_str) == Some(to)
+                && field(c, "port").and_then(Value::as_u64) == Some(u64::from(port))
+        })
+        .and_then(|c| c.get("id")?.as_u64())
+}
+
+/// Un client de téléchargement à créer, à partir du schéma de l'app (D338): son hôte et son port
+/// sur le réseau dotbox, sans utilisateur ni mot de passe (qBittorrent laisse passer le réseau
+/// dotbox), la catégorie et les autres valeurs du schéma gardées.
+fn new_client(schema: &[Value], app: &str, to: &str, port: u16) -> Result<Value, String> {
+    let mut c = schema
+        .iter()
+        .find(|s| {
+            s.get("implementation")
+                .and_then(Value::as_str)
+                .is_some_and(|i| i.eq_ignore_ascii_case(to))
+        })
+        .cloned()
+        .ok_or(format!("{app} does not know {to}"))?;
+    if !c
+        .get("fields")
+        .and_then(Value::as_array)
+        .is_some_and(|f| !f.is_empty())
+    {
+        return Err(format!("{app}'s schema for {to} has no fields"));
+    }
+    c["name"] = json!(to);
+    c["enable"] = json!(true);
+    set_field(&mut c, "host", json!(to));
+    set_field(&mut c, "port", json!(port));
+    set_field(&mut c, "useSsl", json!(false));
+    set_field(&mut c, "username", json!(""));
+    set_field(&mut c, "password", json!(""));
+    Ok(c)
+}
+
+/// `to` dans Settings, Download Clients de l'app (D338): créé s'il manque, testé s'il est là,
+/// posé par dotbox ou à la main. Les autres clients ne sont jamais touchés.
+fn download_client(m: &Manifest, to: &str, to_port: u16) -> Result<(), String> {
+    let app = m.name.as_str();
+    let key = api_key(app)?;
+    let at = format!("{to}:{to_port}");
+    let (code, body) = call(app, m.port, &key, "GET", "/api/v3/downloadclient", None)?;
+    if !ok(code) {
+        return Err(format!(
+            "{app} refused its download clients ({code}): {}",
+            short(&body)
+        ));
+    }
+    let clients: Vec<Value> = serde_json::from_str(&body)
+        .map_err(|e| format!("{app}'s download clients not understood: {e}"))?;
+    if let Some(id) = find_client(&clients, to, to_port) {
+        let path = format!("/api/v3/downloadclient/{id}");
+        let (code, body) = call(app, m.port, &key, "GET", &path, None)?;
+        if !ok(code) {
+            return Err(format!("{app} refused {to} ({code}): {}", short(&body)));
+        }
+        let client: Value = serde_json::from_str(&body)
+            .map_err(|e| format!("{app}'s download client not understood: {e}"))?;
+        let (code, body) = call(
+            app,
+            m.port,
+            &key,
+            "POST",
+            "/api/v3/downloadclient/test",
+            Some(&client),
+        )?;
+        if !ok(code) {
+            return Err(format!(
+                "{app}: its download client {to} ({at}) fails its test ({code}): {}",
+                short(&body)
+            ));
+        }
+        say("check", &format!("{app} downloads with {to} ({at})"));
+        return Ok(());
+    }
+    let (code, body) = call(
+        app,
+        m.port,
+        &key,
+        "GET",
+        "/api/v3/downloadclient/schema",
+        None,
+    )?;
+    if !ok(code) {
+        return Err(format!(
+            "{app} refused its schema ({code}): {}",
+            short(&body)
+        ));
+    }
+    let schema: Vec<Value> =
+        serde_json::from_str(&body).map_err(|e| format!("{app}'s schema not understood: {e}"))?;
+    let client = new_client(&schema, app, to, to_port)?;
+    // sans forceSave: l'app teste le client avant de l'enregistrer, et crée sa catégorie
+    let (code, body) = call(
+        app,
+        m.port,
+        &key,
+        "POST",
+        "/api/v3/downloadclient",
+        Some(&client),
+    )?;
+    if !ok(code) {
+        return Err(format!(
+            "{app} refused {to} as its download client ({code}): {}",
+            short(&body)
+        ));
+    }
+    say("write", &format!("{app} downloads with {to} ({at})"));
+    Ok(())
+}
+
+/// Avant dotbox remove de `to` (D338): il quitte les clients de téléchargement de l'app.
+fn remove_download_client(m: &Manifest, to: &str, port: u16) -> Result<(), String> {
+    let app = m.name.as_str();
+    let key = api_key(app)?;
+    let (code, body) = call(app, m.port, &key, "GET", "/api/v3/downloadclient", None)?;
+    if !ok(code) {
+        return Err(format!("{app} refused its download clients ({code})"));
+    }
+    let clients: Vec<Value> = serde_json::from_str(&body)
+        .map_err(|e| format!("{app}'s download clients not understood: {e}"))?;
+    let Some(id) = find_client(&clients, to, port) else {
+        return Ok(());
+    };
+    let path = format!("/api/v3/downloadclient/{id}");
+    let (code, _) = call(app, m.port, &key, "DELETE", &path, None)?;
+    if !ok(code) {
+        return Err(format!(
+            "{app} refused to delete {to} from its download clients ({code})"
+        ));
+    }
+    say("delete", &format!("{app}: {to} ({to}:{port})"));
     Ok(())
 }
 
@@ -488,5 +640,52 @@ mod tests {
         assert_eq!(find_app(&apps, "http://radarr:7878"), Some(1));
         assert_eq!(find_app(&apps, "http://sonarr:8989"), Some(3));
         assert_eq!(find_app(&apps, "http://lidarr:8686"), None);
+    }
+
+    #[test]
+    fn a_download_client() {
+        let schema: Vec<Value> = serde_json::from_str(
+            r#"[{"implementation":"Transmission","fields":[{"name":"host","value":"localhost"}]},
+                {"implementation":"QBittorrent","enable":false,"priority":1,"fields":[
+                  {"name":"host","value":"localhost"},
+                  {"name":"port","value":8080},
+                  {"name":"useSsl","value":false},
+                  {"name":"username"},
+                  {"name":"password"},
+                  {"name":"movieCategory","value":"radarr"}]}]"#,
+        )
+        .unwrap();
+        let c = new_client(&schema, "radarr", "qbittorrent", 8080).unwrap();
+        assert_eq!(c["name"], "qbittorrent");
+        assert_eq!(c["enable"], true);
+        assert_eq!(field(&c, "host").unwrap(), "qbittorrent");
+        assert_eq!(field(&c, "port").unwrap(), 8080);
+        assert_eq!(field(&c, "username").unwrap(), "");
+        assert_eq!(field(&c, "password").unwrap(), "");
+        // la catégorie de l'app et les autres valeurs du schéma restent
+        assert_eq!(field(&c, "movieCategory").unwrap(), "radarr");
+        assert_eq!(c["priority"], 1);
+        assert_eq!(
+            new_client(&schema, "radarr", "deluge", 8112).unwrap_err(),
+            "radarr does not know deluge"
+        );
+        let empty: Vec<Value> =
+            serde_json::from_str(r#"[{"implementation":"QBittorrent","fields":[]}]"#).unwrap();
+        assert_eq!(
+            new_client(&empty, "sonarr", "qbittorrent", 8080).unwrap_err(),
+            "sonarr's schema for qbittorrent has no fields"
+        );
+        // retrouvé par son hôte et son port, un autre qBittorrent ou un autre client laissés
+        let clients = vec![
+            json!({"id": 2, "implementation": "QBittorrent", "fields": [
+                {"name": "host", "value": "10.0.0.5"}, {"name": "port", "value": 8080}]}),
+            json!({"id": 4, "implementation": "Transmission", "fields": [
+                {"name": "host", "value": "qbittorrent"}, {"name": "port", "value": 8080}]}),
+            json!({"id": 7, "implementation": "QBittorrent", "fields": [
+                {"name": "host", "value": "qbittorrent"}, {"name": "port", "value": 8080}]}),
+        ];
+        assert_eq!(find_client(&clients, "qbittorrent", 8080), Some(7));
+        assert_eq!(find_client(&clients, "qbittorrent", 8081), None);
+        assert_eq!(find_client(&clients[..2], "qbittorrent", 8080), None);
     }
 }
