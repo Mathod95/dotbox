@@ -32,6 +32,7 @@
     <li>It writes its settings into <code>config.xml</code> (below), without touching the rest.</li>
     <li>It writes <code>/opt/sonarr/compose.yml</code>, starts Sonarr and waits until it answers.</li>
     <li class="prop-new" data-prop="397" data-date="2026-12-11">It adds <code>/data/media/tv</code> as Sonarr's root folder, through Sonarr's API, and Sonarr to Prowlarr's apps when Prowlarr is installed.</li>
+    <li class="prop-new" data-prop="404" data-date="2026-12-12">If <a href="__DOC_QBITTORRENT__"__DOC_QBITTORRENT_TARGET__>qBittorrent</a> is installed, it adds qBittorrent as Sonarr's download client (Settings, Download Clients), named <code>qbittorrent</code>: host <code>qbittorrent</code>, port <code>8080</code>, no username or password, and Sonarr's own category, <code>tv-sonarr</code>. Sonarr tests it before saving it, and the test creates the category in qBittorrent. A qBittorrent client already there with the same host and port, added by hand or by Dotbox, is kept and tested. qBittorrent installed after Sonarr? Its own install adds it.</li>
   </ul>
 
   <h2 id="en-files">Where the files are</h2>
@@ -78,6 +79,9 @@
     <li><b>qBittorrent.</b> Settings, Download Clients, add qBittorrent. Host <code>qbittorrent</code>, port <code>8080</code>, no username or password: qBittorrent trusts the <code>dotbox</code> network, and Authelia guards its address. Category <code>sonarr</code>, which keeps Sonarr's downloads apart in qBittorrent. Test, then Save.</li>
   </ol>
   </div>
+  <div class="prop-new" data-prop="398B" data-date="2026-12-12">
+  <p>Once installed, Sonarr already knows where to file your shows, <code>/data/media/tv</code>, and where to send them to be downloaded: <a href="__DOC_QBITTORRENT__"__DOC_QBITTORRENT_TARGET__>qBittorrent</a>, if it is installed. If <a href="__DOC_PROWLARR__"__DOC_PROWLARR_TARGET__>Prowlarr</a> is installed, Sonarr is in its apps and gets its indexers from it: add your indexers in Prowlarr, not in Sonarr. One setting is left in its interface: Settings, Media Management, turn on <b>Rename Episodes</b>. The default formats give <code>Show Name/Season 01/Show Name - S01E01 - Title</code>.</p>
+  </div>
   <p>The apps reach each other by their container name, on the <code>dotbox</code> network, without going through Traefik or Authelia.<span class="prop-old" data-prop="384" data-date="2026-12-09"> A Dotbox command will link them for you later.</span></p>
 
 
@@ -104,7 +108,8 @@
   <h2 id="en-trouble">If something goes wrong</h2>
   <ul>
     <li><b>The address does not open.</b> <code>dotbox status</code>, then <code>dotbox logs sonarr</code>.</li>
-    <li><b>Nothing is downloaded.</b> Settings, Download Clients and Indexers: the Test button of each. An empty indexer list means Sonarr is missing in Prowlarr (After the install, step 4).</li>
+    <li class="prop-old" data-prop="405" data-date="2026-12-12"><b>Nothing is downloaded.</b> Settings, Download Clients and Indexers: the Test button of each. An empty indexer list means Sonarr is missing in Prowlarr (After the install, step 4).</li>
+    <li class="prop-new" data-prop="405" data-date="2026-12-12"><b>Nothing is downloaded.</b> In Sonarr, click the Test button of each download client (Settings, Download Clients) and each indexer (Settings, Indexers). No qBittorrent in the download clients, or no indexer at all? Run <code>dotbox install sonarr</code> again, with qBittorrent and Prowlarr running: it adds qBittorrent, puts Sonarr back in Prowlarr's apps, or gives Prowlarr Sonarr's new API key.</li>
     <li><b>The download ends but the episode stays in <code>/data/torrents</code>.</b> Activity, Queue says why. Often the category of qBittorrent, or a show that is not monitored.</li>
     <li><b>The episode is copied, not hardlinked.</b> <code>/data/torrents</code> and <code>/data/media</code> must be on the same disk: <code>dotbox install sonarr</code> checks it.</li>
     <li><b>The database is damaged.</b> <code>sudo dotbox restore latest --app sonarr</code>, or one of Sonarr's own backups (System, Backup, Restore).</li>

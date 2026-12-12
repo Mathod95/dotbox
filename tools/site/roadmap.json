@@ -575,6 +575,17 @@
       "stage": "apps",
       "domain": "engine",
       "status": "done",
+      "en": "Engine: `dotbox install` adds qBittorrent as the download client of Radarr and Sonarr, in both directions, `dotbox remove qbittorrent` takes it out",
+      "doc": "qbittorrent",
+      "journal": [
+        "D338",
+        "9.9-9.13"
+      ]
+    },
+    {
+      "stage": "apps",
+      "domain": "engine",
+      "status": "done",
       "en": "Engine: a manifest may publish a port that is not web, TCP or UDP (qBittorrent's peer port), never a web port",
       "journal": [
         "D44",

@@ -5052,7 +5052,42 @@ sudo: la section [WebUI] de qBittorrent.conf (adresses et domaine masqués), gre
       does: "9.10, l'autre sens: l'install de qBittorrent l'ajoute à chaque Radarr et Sonarr installé.",
       effect: "Serveur: qBittorrent réinstallé avec sa configuration, le client qbittorrent ajouté à Radarr et à Sonarr (id 2).",
       result: "Réussi. « check qBittorrent.conf » (ses réglages gardés), « write sonarr downloads with qbittorrent (qbittorrent:8080) », « write radarr downloads with qbittorrent (qbittorrent:8080) ». Les catégories radarr et tv-sonarr toujours dans qBittorrent.",
-      undo: "Rien." }
+      undo: "Rien." },
+    { id: "J506", time: "16:22", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "Essai 7: l'état avant le film",
+      cmd: `sudo sh /tmp/r7.sh (écrit par Claude: df -h /data, ls de /data, les profils de qualité, les films, le dossier racine et la gestion des médias de Radarr, le nombre d'indexeurs de Prowlarr, /data dans les deux compose.yml, les chemins de qBittorrent)`,
+      does: "Mathod95, le 12 décembre 2026: « Tu peux faire l'essai 7 oui! Je te laisse ajouter un film libre de droits, genre Big Buck Bunny? »",
+      effect: "Aucun (lecture).",
+      result: "94 Go libres, /data/torrents et /data/media/movies vides, à <user>. Radarr: aucun film, le profil Any (id 1), le dossier racine /data/media/movies, copyUsingHardlinks true. Prowlarr: 0 indexeur, Radarr ne peut donc rien chercher. /data:/data dans les deux compose.yml, qBittorrent enregistre dans /data/torrents, sans dossier temporaire.",
+      undo: "Rien à annuler." },
+    { id: "J507", time: "16:23", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Essai 7: Big Buck Bunny ajouté à Radarr, puis le torrent poussé à Radarr",
+      cmd: `Sur le PC: curl du .torrent public de WebTorrent (webtorrent.io/torrents/big-buck-bunny.torrent), lu: infohash dd8255ec…, Big Buck Bunny.mp4 (276 Mo), une source web. Sur le serveur, sudo sh /tmp/r7b.sh: GET /api/v3/movie/lookup/tmdb?tmdbId=10378 ; POST /api/v3/movie (profil Any, /data/media/movies, suivi, sans recherche) ; POST /api/v3/release/push (titre Big.Buck.Bunny.2008.1080p.WEB-DL.x264, downloadUrl du .torrent, torrent, downloadClient qbittorrent)`,
+      does: "Sans indexeur, release/push (l'API qu'utilise autobrr): Radarr juge la release, l'envoie lui-même à son client qbittorrent et suit le téléchargement, comme après une recherche. Lu dans le code de Radarr avant: ReleasePushController, la taille 0 passe la vérification de taille (AcceptableSizeSpecification), un film de 8 minutes n'est un extrait qu'en dessous de 90 secondes (DetectSample).",
+      effect: "Serveur: le film Big Buck Bunny (2008) dans Radarr, le torrent dans qBittorrent (catégorie radarr), téléchargé dans /data/torrents/Big Buck Bunny.",
+      result: "Réussi. lookup: Big Buck Bunny, 2008, 8 min. POST movie: 201. push: 200, approved, WEBDL-1080p.",
+      undo: "Dans Radarr, retirer le film (avec ses fichiers), dans qBittorrent, retirer le torrent et ses fichiers." },
+    { id: "J508", time: "16:24", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "Essai 7: attendre l'import (jusqu'à 10 minutes), et l'état à 16:27",
+      cmd: `sudo: une boucle find de *.mp4 dans /data/media/movies/Big Buck Bunny (2008) toutes les 10 secondes, en tâche de fond ; à 16:27, /api/v2/torrents/info de qBittorrent (vu de Radarr) et /api/v3/queue de Radarr`,
+      does: "Voir le téléchargement et l'import se faire.",
+      effect: "Aucun (lecture).",
+      result: "À 16:27: le torrent à 100 %, en partage (stalledUP), dans /data/torrents. Radarr: completed, importPending, « Unable to parse file ». Lu dans son code (ImportDecisionMaker, GetDecision): Radarr lit le nom du torrent dans qBittorrent, « Big Buck Bunny », sans année, ni le dossier ni le fichier ne donnent le film. Le titre poussé ne sert pas à l'import. Un vrai torrent d'indexeur porte un nom complet. La boucle s'est arrêtée à 16:28:20 sur le fichier importé (J510).",
+      undo: "Rien à annuler." },
+    { id: "J509", time: "16:27", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Essai 7: le torrent renommé dans qBittorrent",
+      cmd: `sudo docker exec radarr curl -d "hash=dd8255ec…&name=Big.Buck.Bunny.2008.1080p.WEB-DL.x264" http://qbittorrent:8080/api/v2/torrents/rename ; torrents/info`,
+      does: "Le nom d'un vrai torrent d'indexeur, pour que Radarr importe tout seul. torrents/rename change le nom affiché du torrent, pas ses fichiers.",
+      effect: "Serveur: le nom du torrent dans qBittorrent. Le dossier reste /data/torrents/Big Buck Bunny.",
+      result: "Réussi: 200, le nom Big.Buck.Bunny.2008.1080p.WEB-DL.x264, content_path inchangé.",
+      undo: "torrents/rename avec name=Big Buck Bunny." },
+    { id: "J510", time: "16:28", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "Essai 7: le film rangé en hardlink, le critère de réussite de la méthode",
+      cmd: `sudo stat -c "%i %h %s" du fichier de /data/torrents et de celui de /data/media/movies ; df -h /data ; /api/v3/movie et /api/v3/history de Radarr`,
+      does: "Le critère de la méthode: un film va de Radarr à qBittorrent puis dans /data/media en hardlink (même inode).",
+      effect: "Aucun (lecture).",
+      result: "Réussi. Importé seul par Radarr à 16:28 (downloadFolderImported, après grabbed): /data/media/movies/Big Buck Bunny (2008)/Big.Buck.Bunny.2008.1080p.WEB-DL.x264.mp4. Les deux fichiers: inode 5242887, 2 liens, 276134947 octets. df: 17 Go utilisés avant, 18 Go après, pour un fichier de 276 Mo, une seule fois sur le disque. Radarr: hasFile, WEBDL-1080p. Le torrent reste en partage dans qBittorrent.",
+      undo: "Comme J507, si Mathod95 veut le retirer." }
   ];
 
   var PLAN = [
@@ -5877,12 +5912,30 @@ volumes:
         { id: "9.12", status: "fait", kind: "ecriture", where: "PC", title: "Les tests sur le PC",
           does: "Fait le 12 décembre 2026: cargo fmt --check, clippy sans avertissement, 233 tests passent (a_download_client, root_folder_and_links), binaire musl 0.0.13 (sha256 ca8c2765…). Des tests unitaires: le client tiré du schéma (hôte, port, sans utilisateur, catégorie gardée), retrouver un client par son hôte et son port, le manifest qui refuse une sorte de lien inconnue. Puis cargo fmt --check, cargo clippy --all-targets -- -D warnings, cargo test, le binaire statique musl.",
           effect: "PC: src/link.rs, src/catalog.rs (tests)." },
-        { id: "9.13", kind: "ecriture", where: "PC → Serveur", title: "Les essais sur le serveur",
-          does: "Le 12 décembre 2026: essais 1 à 6 réussis (J496 à J505, l'essai 5 en deux remove, J499), 7 attend l'accord de Mathod95. Plan: Avec le binaire et le catalogue du PC (--local --catalog), comme 9.8: 1) dotbox install radarr, qBittorrent déjà là: le client ajouté, son test vert dans Radarr. 2) Relancé: rien ne change. 3) dotbox remove qbittorrent: retiré de Radarr et de Sonarr. 4) dotbox install qbittorrent: ajouté aux deux. 5) Tout d'un coup: dotbox remove radarr sonarr, puis dotbox install radarr sonarr qbittorrent. 6) qBittorrent arrêté: la ligne skip, Radarr installé quand même. 7) Le critère de réussite de la méthode, si Mathod95 le veut: un film libre de droits demandé à Radarr, téléchargé par qBittorrent dans /data/torrents, rangé dans /data/media/movies avec le même inode (stat). Chaque essai noté en J.",
+        { id: "9.13", status: "fait", ref: "J496-J510", kind: "ecriture", where: "PC → Serveur", title: "Les essais sur le serveur",
+          does: "Le 12 décembre 2026: essais 1 à 6 réussis (J496 à J505, l'essai 5 en deux remove, J499). Essai 7 réussi à la demande de Mathod95 (« Tu peux faire l'essai 7 oui! »): Big Buck Bunny poussé à Radarr, téléchargé par qBittorrent, rangé en hardlink, même inode (J506 à J510). Plan: Avec le binaire et le catalogue du PC (--local --catalog), comme 9.8: 1) dotbox install radarr, qBittorrent déjà là: le client ajouté, son test vert dans Radarr. 2) Relancé: rien ne change. 3) dotbox remove qbittorrent: retiré de Radarr et de Sonarr. 4) dotbox install qbittorrent: ajouté aux deux. 5) Tout d'un coup: dotbox remove radarr sonarr, puis dotbox install radarr sonarr qbittorrent. 6) qBittorrent arrêté: la ligne skip, Radarr installé quand même. 7) Le critère de réussite de la méthode, si Mathod95 le veut: un film libre de droits demandé à Radarr, téléchargé par qBittorrent dans /data/torrents, rangé dans /data/media/movies avec le même inode (stat). Chaque essai noté en J.",
           effect: "Serveur: le binaire dans /usr/local/bin, le client qBittorrent dans Radarr et Sonarr, les catégories radarr et tv-sonarr dans qBittorrent." },
-        { id: "9.14", kind: "ecriture", where: "PC", title: "La doc, Releases et Roadmap",
-          does: "En blue/green: les pages Radarr, Sonarr et qBittorrent (ce que fait l'installation, après l'installation, le dépannage), la carte Link de l'accueil. La ligne de next dans Releases, la feature cochée dans la Roadmap.",
-          effect: "PC: pages Getting Started, tools/site/index.html, tools/site/releases.json, tools/site/roadmap.json." }
+        { id: "9.14", status: "fait", kind: "ecriture", where: "PC", title: "La doc, Releases et Roadmap",
+          does: "Écrit le 12 décembre 2026, code relu avant (download_client, new_client, find_client, before_remove): #403 et 395C, 396C (Radarr), #404, 398B et #405 (Sonarr), #406, #407 et #408 (qBittorrent), #409 (la carte Link), à valider par Mathod95. Releases: une ligne Engine dans new de next, la ligne Manifest corrigée (les deux sortes de liens). Roadmap: la feature cochée (D338, 9.9-9.13). Plan: En blue/green: les pages Radarr, Sonarr et qBittorrent (ce que fait l'installation, après l'installation, le dépannage), la carte Link de l'accueil. La ligne de next dans Releases, la feature cochée dans la Roadmap.",
+          effect: "PC: pages Getting Started, tools/site/index.html, tools/site/releases.json, tools/site/roadmap.json." },
+        { id: "9.15", kind: "ecriture", where: "PC", title: "qui: trancher sa connexion (8.5.1, Q168)",
+          does: "Avant tout code: Dotbox ne peut appeler l'API de qui qu'avec une clé d'API, créée par l'utilisateur après son compte, ou sans connexion (QUI__AUTH_DISABLED). Lu dans le code de qui v1.37.0 (Q168).",
+          effect: "Rien (une décision de Mathod95)." },
+        { id: "9.16", kind: "ecriture", where: "PC (code)", title: "qui: le lien déclaré",
+          does: "Si Mathod95 choisit A (Q168): dans qui.yml, env QUI__AUTH_DISABLED et QUI__I_ACKNOWLEDGE_THIS_IS_A_BAD_IDEA à true, QUI__AUTH_DISABLED_ALLOWED_CIDRS à {{subnet}} (le réseau dotbox), QUI__ALLOWED_HOSTS à {{host}},{{app}}, et links: kind qui-instance (nom à trancher), to: qbittorrent. Une nouvelle sorte de lien dans LINK_KINDS. min_dotbox 0.0.13. Avant de coder: relire loadAllowedHosts et le reste de la chaîne de qui (CORS, Origin).",
+          effect: "PC: catalog/qui.yml, src/catalog.rs." },
+        { id: "9.17", kind: "ecriture", where: "PC (code)", title: "qui: poser et retirer le lien",
+          does: "Dans src/link.rs, sans clé d'API: les appels passent par http://qui:7476 depuis le container de qui (curl est dans l'image), pas par localhost, refusé sans connexion sauf /health. GET /api/instances: une instance dont l'hôte est http://qbittorrent:8080 est gardée et testée (POST /api/instances/<id>/test), sinon POST /api/instances (name qbittorrent, host http://qbittorrent:8080, sans utilisateur ni mot de passe: la bibliothèque de qui ne se connecte pas quand les deux sont vides). Dans les deux sens, comme qBittorrent dans Radarr. dotbox remove qbittorrent: DELETE /api/instances/<id>.",
+          effect: "PC: src/link.rs." },
+        { id: "9.18", kind: "ecriture", where: "PC", title: "qui: les tests sur le PC",
+          does: "Tests unitaires (l'instance retrouvée par son hôte, le corps de la création), cargo fmt --check, clippy, cargo test, le binaire musl.",
+          effect: "PC: src/link.rs (tests)." },
+        { id: "9.19", kind: "ecriture", where: "PC → Serveur", title: "qui: les essais sur le serveur",
+          does: "qui réinstallé avec ses nouveaux réglages (plus de compte à l'ouverture), qBittorrent ajouté, relancé, qBittorrent retiré puis remis, qui arrêté. Avant: lire si qui a déjà une instance sur le serveur (pas vérifié).",
+          effect: "Serveur: /opt/qui/compose.yml, l'instance qbittorrent dans qui." },
+        { id: "9.20", kind: "ecriture", where: "PC", title: "qui: la doc, Releases et Roadmap",
+          does: "En blue/green: la page qui (sa connexion, ce que fait l'installation, après l'installation), et #380 à reprendre. Releases et Roadmap.",
+          effect: "PC: tools/site/docs/qui.html, releases.json, roadmap.json." }
       ] },
     { phase: "2-brouillon", draft: true, under: "2", title: "Accès root",
       intro: "Remplacée: c'est dotbox init, lancé par install.sh, qui installe sudo et prépare l'utilisateur (D8).",
@@ -8943,7 +8996,16 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "main sur GitHub a déjà Radarr, Sonarr et Prowlarr en min_dotbox 0.0.13 (poussés en J483), la dernière release est v0.0.12: un serveur installé aujourd'hui par install.sh refuse d'installer ces trois apps (« needs Dotbox 0.0.13 or newer », J492). Pousser le lien de qBittorrent n'y change rien.",
           "Le lien de qBittorrent n'est pas fini: les essais 3 et 4 de 9.13 (Q165), la doc en blue/green et la ligne de Releases (9.14).",
           "origin/main a trois commits de Renovate pas encore repris en local (CrowdSec 1.8.3, son plugin 1.8.4, Tautulli 2.19.2)."],
-      reco: "Avis de Claude: push sur main sans tag maintenant (après avoir repris les trois commits de Renovate), les essais 3 et 4 par dotbox update, puis 9.14, puis le tag v0.0.13 sans attendre plus: chaque jour sans lui, Radarr, Sonarr et Prowlarr ne s'installent pas sur un serveur neuf." }
+      reco: "Avis de Claude: push sur main sans tag maintenant (après avoir repris les trois commits de Renovate), les essais 3 et 4 par dotbox update, puis 9.14, puis le tag v0.0.13 sans attendre plus: chaque jour sans lui, Radarr, Sonarr et Prowlarr ne s'installent pas sur un serveur neuf." },
+    { n: 168, t: "qui: comment Dotbox l'appelle, et sa connexion (8.5.1)",
+      p: "Mathod95, le 12 décembre 2026: « commencer à ajouter qui à qBittorrent ». Lu dans le code de qui v1.37.0 et de go-qbittorrent (a9e81f9), sa bibliothèque.",
+      l: ["Côté qBittorrent, rien à faire: une instance de qui n'a besoin que d'un nom et d'une adresse (CreateInstance), et sans utilisateur ni mot de passe, go-qbittorrent ne se connecte pas (LoginCtx): le réseau dotbox suffit, comme pour Radarr et Sonarr.",
+          "Côté qui, son API demande une session (son compte), ou une clé d'API (X-API-Key), créée dans ses réglages après le compte (internal/api/middleware/auth.go). Avant la première visite, Dotbox n'a rien pour l'appeler.",
+          "A. Couper sa connexion pour le seul réseau dotbox: QUI__AUTH_DISABLED et QUI__I_ACKNOWLEDGE_THIS_IS_A_BAD_IDEA à true, QUI__AUTH_DISABLED_ALLOWED_CIDRS au réseau dotbox (sans elle, qui refuse de démarrer). qui vérifie l'adresse avant de lire X-Forwarded-For (server.go: l'allowlist avant RealIP): il voit Traefik, pas le navigateur, une en-tête forgée n'y change rien. Authelia devient sa seule connexion, comme Radarr, Sonarr et Prowlarr (D322), et sa doc cite Authelia pour ce mode. Dotbox l'appelle alors depuis le réseau dotbox, sans clé.",
+          "B. Dotbox crée lui-même le compte de qui (qui create-user --username --password, dans le container), garde le mot de passe dans /opt/dotbox/secrets et s'en sert pour une session. Deux connexions restent, et il faut te donner ce mot de passe.",
+          "C. OIDC avec Authelia, une seule connexion: plus long, avec Q137 (l'OIDC d'Authelia, pas encore essayé).",
+          "Sur le serveur, qui a déjà son compte, créé à ta première visite (pas vérifié): avec A, il reste dans sa base, ignoré."],
+      reco: "Avis de Claude: A, le modèle des autres apps de Dotbox, derrière Authelia. #380 (« Dotbox leaves it on ») serait à refaire. Le plan est dans 9.15 à 9.20, rien n'est codé avant ton choix." }
   ];
 
 
@@ -9246,7 +9308,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   // Où ranger chaque entrée J (D48): l'étape 0 (notre environnement de travail) ou une autre étape.
   // Chaque J est rangée une seule fois. Une J oubliée ici apparaît dans « Non rangées ».
   var HOME = {
-    "9": [478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505],
+    "9": [478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510],
     "23": [424, 425, 426, 427, 428, 429, 430, 431, 432, 433],
     "0": [1, 2, 3, 4, 5, 13, 28, 29, 44, 72, 114, 194, 195, 254, 299],
     "11": [197, 198, 201, 202, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 470],
@@ -9275,7 +9337,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100, 163, 164, 165, 166, 167], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118, 156], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
+    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100, 163, 164, 165, 166, 167, 168], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118, 156], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
   };
   var NHOME = { "6": [39], "sans": [34, 40, 41, 42], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20], "9": [43, 44, 45] };
   var placed = {};

@@ -31,6 +31,7 @@
     <li>It checks that port 56881 is free on the server, in TCP and UDP.</li>
     <li>It writes its settings into <code>qBittorrent.conf</code> before the first start (below). The image then does not write its own default configuration.</li>
     <li>It writes <code>/opt/qbittorrent/compose.yml</code>, starts qBittorrent and waits for it to answer.</li>
+    <li class="prop-new" data-prop="406" data-date="2026-12-12">If <a href="__DOC_RADARR__"__DOC_RADARR_TARGET__>Radarr</a> or <a href="__DOC_SONARR__"__DOC_SONARR_TARGET__>Sonarr</a> is installed, it adds qBittorrent as their download client (Settings, Download Clients), with no username or password, and each app's own category: <code>radarr</code> and <code>tv-sonarr</code>. Each app tests it before saving it, and the test creates its category in qBittorrent. Radarr or Sonarr installed after qBittorrent? Their own install adds it. <code>dotbox remove qbittorrent</code> takes it out of their download clients first, the categories and torrents stay.</li>
   </ul>
   <p>Run again, the install only does what is missing. If a Dotbox setting changed, qBittorrent is stopped first, because it rewrites its file when it stops, then started again.</p>
 
@@ -66,13 +67,19 @@
   <p>In the compose: port 56881 published in TCP and UDP, no web port, <code>/data</code> at the same path as on the server (for hardlinks), your user's <code>PUID</code> and <code>PGID</code>, <code>no-new-privileges</code>, and an automatic restart. The CrowdSec bouncer also blocks banned IPs on port 56881.</p>
 
   <h2 id="en-next">After the install</h2>
+  <div class="prop-old" data-prop="407" data-date="2026-12-12">
   <p>Open its address: Authelia asks you to log in, then qBittorrent opens with no other password. It does not know Radarr or Sonarr yet. In Radarr and Sonarr, add it as a download client (Settings, Download Clients): host <code>qbittorrent</code>, port <code>8080</code>, no username or password, one category per app (<code>radarr</code>, <code>sonarr</code>).</p>
+  </div>
+  <div class="prop-new" data-prop="407" data-date="2026-12-12">
+  <p>Open its address: Authelia asks you to log in, then qBittorrent opens with no other password. Nothing else to set: Radarr and Sonarr already send it their downloads, each in its own category.</p>
+  </div>
   <p>If your host has a firewall in front of the server, open port 56881 there in TCP and UDP: without it, qBittorrent still downloads, but slower.</p>
 
   <h2 id="en-trouble">If something goes wrong</h2>
   <ul>
     <li><b>The address does not open.</b> <code>dotbox status</code>, then <code>dotbox logs qbittorrent</code>.</li>
-    <li><b>Radarr or Sonarr cannot reach it.</b> Host <code>qbittorrent</code>, port <code>8080</code>, no username or password, never its public address: qBittorrent trusts the <code>dotbox</code> network, and Authelia guards its address.</li>
+    <li class="prop-old" data-prop="408" data-date="2026-12-12"><b>Radarr or Sonarr cannot reach it.</b> Host <code>qbittorrent</code>, port <code>8080</code>, no username or password, never its public address: qBittorrent trusts the <code>dotbox</code> network, and Authelia guards its address.</li>
+    <li class="prop-new" data-prop="408" data-date="2026-12-12"><b>Radarr or Sonarr does not send it anything.</b> In the app, Settings, Download Clients: qBittorrent missing, or its Test fails? Run <code>dotbox install qbittorrent</code> again, with Radarr and Sonarr running: it adds it where it is missing and tests it where it is there. A client added by hand needs host <code>qbittorrent</code>, port <code>8080</code>, no username or password, never its public address: qBittorrent trusts the <code>dotbox</code> network, and Authelia guards its address.</li>
     <li><b>Downloads are slow, few peers.</b> Port <code>56881</code> in TCP and UDP must be open in your host's firewall, if it has one in front of the server.</li>
     <li><b>A torrent is saved outside <code>/data/torrents</code>.</b> Radarr and Sonarr only see <code>/data</code>: keep the default save path, and categories without a path of their own.</li>
     <li><b>The settings are lost or damaged.</b> <code>sudo dotbox restore latest --app qbittorrent</code>.</li>
