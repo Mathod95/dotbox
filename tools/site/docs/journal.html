@@ -4960,7 +4960,29 @@ PC: src/init.rs, motd.rs, backup.rs, ssh.rs, trust.rs, authelia.rs et doctor.rs 
       does: "min_dotbox 0.0.13 (D319): un serveur resté en 0.0.12 doit refuser proprement, sans erreur de lecture du manifest.",
       effect: "Serveur: /tmp/dotbox-0012 et son .sha256 (dans /tmp, en mémoire). Rien d'installé.",
       result: "Réussi: « prowlarr needs Dotbox 0.0.13 or newer, this is 0.0.12 ». Prowlarr inchangé.",
-      undo: "rm /tmp/dotbox-0012 /tmp/dotbox-0012.sha256" }
+      undo: "rm /tmp/dotbox-0012 /tmp/dotbox-0012.sha256" },
+    { id: "J493", time: "09:58", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "D'où viennent les réglages de qBittorrent (questions de Mathod95, N44)",
+      cmd: `stat /opt/qbittorrent/config/qBittorrent/config/qBittorrent.conf /opt/qbittorrent/compose.yml
+sudo: la section [WebUI] de qBittorrent.conf (adresses et domaine masqués), grep de l'écriture de qBittorrent.conf dans /opt/dotbox/logs/install-*.log, docker network inspect dotbox (sous-réseau), docker inspect traefik (ses adresses), la liste blanche comparée au sous-réseau, les clés Username et Password_PBKDF2`,
+      does: "Mathod95 voit dans qBittorrent un « bypass » pour 172.18.0.0/16 et demande qui l'a posé, quand, et pourquoi son IP publique n'y est pas.",
+      effect: "Aucun (lecture).",
+      result: "Écrit par dotbox install qbittorrent le 4 décembre 2026 vers 17:56 (install-2026-12-04-1753.log, la ligne write … qBittorrent.conf avec les 12 clés du manifest, J de l'installation des 11 apps), avec le catalogue 0ae3044. AuthSubnetWhitelist est égal au sous-réseau du réseau dotbox, 172.18.0.0/16, où Traefik a son adresse. ReverseProxySupportEnabled=false, ServerDomains = l'adresse de l'app, qbittorrent et localhost. Aucun Username ni Password_PBKDF2 dans le fichier: qBittorrent n'a pas de compte. Le fichier a été réécrit par qBittorrent lui-même le 12 décembre à 04:01 (la sauvegarde de nuit l'arrête et le relance), compose.yml date du 4 décembre.",
+      undo: "Rien à annuler." },
+    { id: "J494", time: "10:00", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "Les apps installées, avant le plan du lien de qBittorrent (D338)",
+      cmd: `ssh dotbox-test 'dotbox list'`,
+      does: "Savoir sur quoi essayer le lien de qBittorrent avec Radarr et Sonarr.",
+      effect: "Aucun (lecture).",
+      result: "Installées: homarr, jellyfin, plex, prowlarr, qbittorrent, qui, radarr, seerr, sonarr, tracearr, wg-easy, wizarr.",
+      undo: "Rien à annuler." },
+    { id: "J495", time: "10:01", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "Le fichier de qBittorrent après trois semaines: ce qu'il y a ajouté lui-même (N45)",
+      cmd: `sudo sed -n 1,24p /opt/qbittorrent/config/qBittorrent/config/qBittorrent.conf`,
+      does: "Mathod95 demande si qBittorrent pose son propre fichier, pour suivre ses mises à jour.",
+      effect: "Aucun (lecture).",
+      result: "En plus des 12 clés de Dotbox, qBittorrent a écrit les siennes: Meta/MigrationVersion=12, BitTorrent/Session/QueueingSystemEnabled=true, Session/SSL/Port, Network/Cookies, les Proxy/Profiles, Preferences/Connection/ResolvePeerCountries.",
+      undo: "Rien à annuler." }
   ];
 
   var PLAN = [
@@ -5772,7 +5794,25 @@ volumes:
           effect: "PC: src/link.rs, src/catalog.rs, src/apps.rs, src/system.rs, catalog/radarr.yml, sonarr.yml, prowlarr.yml." },
         { id: "9.8", status: "fait", ref: "J484-J492", kind: "ecriture", where: "PC → Serveur", title: "Le code réécrit et les réglages de Prowlarr essayés sur le serveur (D324)",
           does: "La série de J478 à J480 refaite avec le binaire 0.0.13: Prowlarr avant et après, retrait, Prowlarr arrêté, la clé changée, par le service, et le refus d'un binaire 0.0.12. Plus les réglages de Prowlarr (D322), à neuf et sur un Prowlarr installé.",
-          effect: "Serveur: le binaire 0.0.13 dans /usr/local/bin, le catalogue rangé de main 4c2c7c7, Prowlarr et Sonarr réinstallés à neuf." }
+          effect: "Serveur: le binaire 0.0.13 dans /usr/local/bin, le catalogue rangé de main 4c2c7c7, Prowlarr et Sonarr réinstallés à neuf." },
+        { id: "9.9", kind: "ecriture", where: "PC (code)", title: "qBittorrent dans Radarr et Sonarr: le lien déclaré (D338, N43)",
+          does: "Une nouvelle sorte de lien, download-client, dans LINK_KINDS (src/catalog.rs), déclarée par radarr.yml et sonarr.yml vers qbittorrent (links: kind: download-client, to: qbittorrent). Le manifest de qBittorrent ne change pas: il laisse déjà passer le réseau dotbox sans mot de passe (D66) et accepte le nom qbittorrent (ServerDomains). min_dotbox reste 0.0.13, la version pas encore publiée.",
+          effect: "PC: src/catalog.rs, catalog/radarr.yml, catalog/sonarr.yml." },
+        { id: "9.10", kind: "ecriture", where: "PC (code)", title: "Poser le lien, dans un ordre comme dans l'autre",
+          does: "Dans src/link.rs, à côté de prowlarr_app, et lancé par after_install comme lui: à l'installation de Radarr ou de Sonarr si qBittorrent est installé, et à celle de qBittorrent pour chaque Radarr ou Sonarr installé. GET /api/v3/downloadclient. Un client QBittorrent qui vise déjà qbittorrent:8080 (posé par dotbox ou à la main) est gardé tel quel et testé (POST /api/v3/downloadclient/test): ligne check. Sinon, le client pris dans GET /api/v3/downloadclient/schema (implémentation QBittorrent), nommé qBittorrent, activé, hôte qbittorrent, port 8080, sans utilisateur ni mot de passe, la catégorie par défaut de l'app (radarr, tv-sonarr), les autres valeurs par défaut gardées, puis POST /api/v3/downloadclient: Radarr et Sonarr le testent avant de l'enregistrer et créent la catégorie dans qBittorrent. Les autres clients de téléchargement ne sont jamais touchés. Une app arrêtée: la ligne skip, comme pour Prowlarr. Pas de clé à remettre à jour: qBittorrent n'en demande pas.",
+          effect: "PC: src/link.rs." },
+        { id: "9.11", kind: "ecriture", where: "PC (code)", title: "Retirer le lien",
+          does: "dotbox remove qbittorrent: avant l'arrêt, before_remove retire de Radarr et de Sonarr le client QBittorrent qui vise qbittorrent:8080 (DELETE /api/v3/downloadclient/<id>), sans bloquer le retrait (une app arrêtée: la ligne skip). dotbox remove radarr ou sonarr ne touche pas à qBittorrent: la catégorie et ses torrents restent.",
+          effect: "PC: src/link.rs." },
+        { id: "9.12", kind: "ecriture", where: "PC", title: "Les tests sur le PC",
+          does: "Des tests unitaires: le client tiré du schéma (hôte, port, sans utilisateur, catégorie gardée), retrouver un client par son hôte et son port, le manifest qui refuse une sorte de lien inconnue. Puis cargo fmt --check, cargo clippy --all-targets -- -D warnings, cargo test, le binaire statique musl.",
+          effect: "PC: src/link.rs, src/catalog.rs (tests)." },
+        { id: "9.13", kind: "ecriture", where: "PC → Serveur", title: "Les essais sur le serveur",
+          does: "Avec le binaire et le catalogue du PC (--local --catalog), comme 9.8: 1) dotbox install radarr, qBittorrent déjà là: le client ajouté, son test vert dans Radarr. 2) Relancé: rien ne change. 3) dotbox remove qbittorrent: retiré de Radarr et de Sonarr. 4) dotbox install qbittorrent: ajouté aux deux. 5) Tout d'un coup: dotbox remove radarr sonarr, puis dotbox install radarr sonarr qbittorrent. 6) qBittorrent arrêté: la ligne skip, Radarr installé quand même. 7) Le critère de réussite de la méthode, si Mathod95 le veut: un film libre de droits demandé à Radarr, téléchargé par qBittorrent dans /data/torrents, rangé dans /data/media/movies avec le même inode (stat). Chaque essai noté en J.",
+          effect: "Serveur: le binaire dans /usr/local/bin, le client qBittorrent dans Radarr et Sonarr, les catégories radarr et tv-sonarr dans qBittorrent." },
+        { id: "9.14", kind: "ecriture", where: "PC", title: "La doc, Releases et Roadmap",
+          does: "En blue/green: les pages Radarr, Sonarr et qBittorrent (ce que fait l'installation, après l'installation, le dépannage), la carte Link de l'accueil. La ligne de next dans Releases, la feature cochée dans la Roadmap.",
+          effect: "PC: pages Getting Started, tools/site/index.html, tools/site/releases.json, tools/site/roadmap.json." }
       ] },
     { phase: "2-brouillon", draft: true, under: "2", title: "Accès root",
       intro: "Remplacée: c'est dotbox init, lancé par install.sh, qui installe sudo et prépare l'utilisateur (D8).",
@@ -9044,7 +9084,25 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
           "Les valeurs par défaut gardées: Priority 1, RemoveCompletedDownloads et RemoveFailedDownloads vrais (Radarr retire un torrent seulement quand qBittorrent a fini de le partager).",
           "Le chemin: qBittorrent garde par défaut la gestion manuelle (DisableAutoTMMByDefault vrai, UseCategoryPathsInManualMode faux), un torrent va dans /data/torrents même avec une catégorie. /data est au même chemin dans les trois containers: aucune correspondance de chemins à poser, les hardlinks marchent."],
       reco: "Faisable comme le lien de Prowlarr: une sorte de lien posée par Radarr et Sonarr vers qBittorrent (hôte qbittorrent, port 8080, sans utilisateur, la catégorie par défaut), retrouvée par son hôte et son port, testée (POST /api/v3/downloadclient/test), retirée au dotbox remove qbittorrent. Pas de clé à remettre à jour, contrairement à Prowlarr. Rien de codé.",
-      refs: "D338, D66, D317" }
+      refs: "D338, D66, D317" },
+    { t: "qBittorrent: la liste blanche, le compte et l'IP publique",
+      p: "Mathod95, le 12 décembre 2026: « Tu as ajouté des réglages en plus dans qBittorrent? Je vois un bypass avec 172.18.0.0/16?? qBittorrent demande de créer un compte pour accéder à son interface de base? Pourquoi dans le bypass il n'y a pas mon IP publique aussi? Qui a fait ces réglages et quand? C'est pendant l'installation de qBittorrent? »",
+      l: ["Rien d'ajouté: le manifest de qBittorrent n'a pas changé depuis le 28 novembre (seulement la version de l'image). Les 12 réglages y sont depuis le 19 novembre 2026 (commit 83e1a56, D66), écrits par dotbox install qbittorrent avant son premier démarrage, sur le serveur le 4 décembre 2026 (J493).",
+          "172.18.0.0/16 est le sous-réseau du réseau Docker dotbox (vérifié, J493), où sont Traefik et les apps. « Bypass authentication for clients in whitelisted IP subnets »: ces adresses n'ont pas à se connecter à qBittorrent.",
+          "qBittorrent ne crée pas de compte: il n'en a aucun dans son fichier. Sans la liste blanche, il demanderait un utilisateur et un mot de passe à chaque visite (un mot de passe temporaire, écrit dans ses logs à chaque démarrage). Avec elle, pas de page de connexion: Authelia est la connexion, comme pour Radarr (D66).",
+          "L'IP publique ne servirait à rien: qBittorrent ne la voit jamais. Le navigateur passe par Traefik, et ReverseProxySupportEnabled=false: qBittorrent voit l'adresse de Traefik, dans 172.18.0.0/16. Ajouter une IP publique à la liste blanche n'aurait d'effet que si qBittorrent croyait les en-têtes de Traefik, et ce serait alors une porte sans mot de passe pour cette IP.",
+          "Le même réglage laisse passer Radarr et Sonarr sans mot de passe: c'est lui qui rend possible le lien de D338."],
+      refs: "D66, D338, J493, 8.4" },
+    { t: "qBittorrent: notre fichier avant son premier démarrage, et ses mises à jour",
+      p: "Mathod95, le 12 décembre 2026, sur la page qBittorrent (« It writes its settings into qBittorrent.conf before the first start. The image then does not write its own default configuration. »): « Ça veut dire qu'il ne dépose pas son propre fichier en premier lieu? Et que c'est nous qui poussons un fichier de configuration?? Normalement il doit pousser son fichier à lui au cas où, lors d'une mise à jour, des champs se rajoutent ou disparaissent! Valide-moi ce comportement aussi. » Lu par Claude dans docker-qbittorrent-nox (entrypoint.sh, main) et qBittorrent release-5.3.1 (app/application.cpp, app/upgrade.cpp, base/settingsstorage.cpp), et dans write_settings (src/apps.rs).",
+      l: ["Ce que fait l'image sans fichier: entrypoint.sh écrit un fichier de 9 lignes (DefaultSavePath=/downloads, Port=6881, TempPath, TempPathEnabled=true, MigrationVersion=9999, WebUI Port=8080), pas une configuration complète. Avec notre fichier, elle n'écrit rien. Dans les deux cas, qBittorrent démarre sur un petit fichier.",
+          "Ce que fait qBittorrent: il charge tout le fichier en mémoire (SettingsStorage), prend la valeur de son code pour chaque clé absente, et réécrit tout le fichier, ses clés à lui comprises, quand un réglage change (writeNativeSettings). Vu sur le serveur (J495): il a ajouté ses propres clés aux nôtres.",
+          "Une nouvelle clé dans une mise à jour: sa valeur par défaut est dans le code de qBittorrent, pas dans le fichier, une clé absente prend cette valeur. Une clé renommée ou retirée: les migrations de qBittorrent (upgrade.cpp, Meta/MigrationVersion, 12 en 5.3.1) la déplacent au démarrage. Ça marche quel que soit celui qui a écrit le fichier en premier.",
+          "Ce que fait Dotbox: write_settings ne remplace que ses 12 clés (merge_ini) et garde tout le reste, à chaque dotbox install. Si qBittorrent tourne, il est arrêté d'abord, le fichier relu, puis écrit: les clés que qBittorrent y a mises restent.",
+          "Une différence avec le fichier de l'image: il porte MigrationVersion=9999, pour sauter les migrations, le nôtre non. qBittorrent les passe donc toutes une fois sur notre fichier: elles ne font que déplacer d'anciennes clés, absentes du nôtre, sans effet. Et comme le fichier n'est pas vide, qBittorrent garde l'ancienne valeur par défaut de QueueingSystemEnabled (true, la file d'attente des torrents allumée) au lieu de la nouvelle (false). C'est la même chose avec le fichier de l'image: seul un profil vide donne false.",
+          "Le manifest sait déjà faire l'inverse (created_by_app: l'app démarre, écrit son fichier, puis Dotbox y met ses clés), utilisé pour d'autres apps. Pour qBittorrent, le résultat serait le même fichier, avec un premier démarrage sans la liste blanche."],
+      reco: "Avis de Claude: le comportement est bon, rien à changer pour les mises à jour. À trancher par Mathod95: garder la file d'attente allumée (l'ancienne valeur par défaut, comme avec l'image) ou poser BitTorrent/Session/QueueingSystemEnabled dans le manifest. La phrase de la page qBittorrent prête à confusion: une proposition seulement s'il la demande.",
+      refs: "D66, D130, J495, 8.4" }
   ];
 
   var LABELS = { fait: "fait", echec: "échec", propose: "proposé", valide: "validé", refuse: "refusé", remplace: "remplacé", backlog: "backlog" };
@@ -9096,7 +9154,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   // Où ranger chaque entrée J (D48): l'étape 0 (notre environnement de travail) ou une autre étape.
   // Chaque J est rangée une seule fois. Une J oubliée ici apparaît dans « Non rangées ».
   var HOME = {
-    "9": [478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492],
+    "9": [478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495],
     "23": [424, 425, 426, 427, 428, 429, 430, 431, 432, 433],
     "0": [1, 2, 3, 4, 5, 13, 28, 29, 44, 72, 114, 194, 195, 254, 299],
     "11": [197, 198, 201, 202, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 470],
@@ -9127,7 +9185,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
     "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100, 163, 164], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118, 156], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
   };
-  var NHOME = { "6": [39], "sans": [34, 40, 41, 42], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20], "9": [43] };
+  var NHOME = { "6": [39], "sans": [34, 40, 41, 42], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20], "9": [43, 44, 45] };
   var placed = {};
   function jOf(key) {
     var nums = HOME[key] || [];
