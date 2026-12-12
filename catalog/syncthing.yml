@@ -5,7 +5,7 @@
 name: syncthing
 description: File synchronization between your devices
 min_dotbox: 0.0.4
-image: syncthing/syncthing:2.1.7
+image: syncthing/syncthing:2.2.0
 port: 8384
 access: two_factor
 # la même adresse que le healthcheck de l'image, lu toutes les 30 s au lieu d'une minute
