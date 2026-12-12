@@ -5031,7 +5031,28 @@ sudo: la section [WebUI] de qBittorrent.conf (adresses et domaine masqués), gre
       does: "Mathod95, le 12 décembre 2026: « Oui, reprends Renovate et pousse sur main sans tag ». Pour les essais 3 et 4 de 9.13 par dotbox update (Q165).",
       effect: "GitHub: main de 61d8d96 à d2b0b83 (24 commits, dont le lien de qBittorrent). En local, les trois commits de Renovate repris sous les nôtres: CrowdSec 1.8.3, son plugin 1.8.4, Tautulli 2.19.2. Le site public republié par pages.yml. Pas de tag: install.sh installe toujours la v0.0.12.",
       result: "Poussé. Rebase sans conflit, fmt, clippy et les 233 tests passent, le site se construit. L'état des workflows n'est pas vérifié (gh n'est pas connecté sur le PC).",
-      undo: "Rien à annuler: un push se corrige par un nouveau commit." }
+      undo: "Rien à annuler: un push se corrige par un nouveau commit." },
+    { id: "J503", time: "15:33", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Le catalogue rangé relu sur GitHub (dotbox update, sans app)",
+      cmd: `sudo cat /opt/dotbox/catalog/catalog.yml ; sudo grep links: dans radarr.yml et sonarr.yml ; dotbox update ; les mêmes lectures`,
+      does: "dotbox remove lit les liens dans le catalogue rangé (Q165, D339). dotbox update sans app relit le catalogue et ne met à jour que les apps nommées (ou toutes avec --all): aucune (relu dans manage.rs avant).",
+      effect: "Serveur: /opt/dotbox/catalog remplacé par celui de main 403e25a. Aucune app mise à jour.",
+      result: "Réussi: « Catalog 403e25a of 2026-12-12 », les 12 apps up to date. Avant: commit b987c25 (lu à 05:12 par la relecture de nuit), sans le lien, après: radarr.yml et sonarr.yml avec links: kind: download-client, to: qbittorrent.",
+      undo: "Rien: le catalogue rangé suit main." },
+    { id: "J504", time: "15:34", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Essai 3: qBittorrent retiré",
+      cmd: `sudo dotbox remove qbittorrent -y --local ; grep dans le log ; sudo sh /tmp/qstate.sh`,
+      does: "9.11: remove retire qBittorrent des clients de Radarr et de Sonarr avant de l'arrêter.",
+      effect: "Serveur: qBittorrent arrêté et retiré (configuration gardée dans /opt/qbittorrent), le client qbittorrent retiré de Radarr et de Sonarr.",
+      result: "Réussi. Log: « delete radarr: qbittorrent (qbittorrent:8080) », « delete sonarr: qbittorrent (qbittorrent:8080) », puis « stop qbittorrent ». Radarr et Sonarr: plus aucun client.",
+      undo: "dotbox install qbittorrent (J505)." },
+    { id: "J505", time: "15:34", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Essai 4: qBittorrent installé, Radarr et Sonarr déjà là",
+      cmd: `sudo dotbox install qbittorrent --local --catalog /tmp/dotbox-catalog ; grep dans le log ; sudo sh /tmp/qstate.sh`,
+      does: "9.10, l'autre sens: l'install de qBittorrent l'ajoute à chaque Radarr et Sonarr installé.",
+      effect: "Serveur: qBittorrent réinstallé avec sa configuration, le client qbittorrent ajouté à Radarr et à Sonarr (id 2).",
+      result: "Réussi. « check qBittorrent.conf » (ses réglages gardés), « write sonarr downloads with qbittorrent (qbittorrent:8080) », « write radarr downloads with qbittorrent (qbittorrent:8080) ». Les catégories radarr et tv-sonarr toujours dans qBittorrent.",
+      undo: "Rien." }
   ];
 
   var PLAN = [
@@ -5857,7 +5878,7 @@ volumes:
           does: "Fait le 12 décembre 2026: cargo fmt --check, clippy sans avertissement, 233 tests passent (a_download_client, root_folder_and_links), binaire musl 0.0.13 (sha256 ca8c2765…). Des tests unitaires: le client tiré du schéma (hôte, port, sans utilisateur, catégorie gardée), retrouver un client par son hôte et son port, le manifest qui refuse une sorte de lien inconnue. Puis cargo fmt --check, cargo clippy --all-targets -- -D warnings, cargo test, le binaire statique musl.",
           effect: "PC: src/link.rs, src/catalog.rs (tests)." },
         { id: "9.13", kind: "ecriture", where: "PC → Serveur", title: "Les essais sur le serveur",
-          does: "Le 12 décembre 2026: essais 1, 2, 5 et 6 réussis (J496 à J501), 3 et 4 attendent le catalogue rangé (Q165), 7 attend l'accord de Mathod95. Plan: Avec le binaire et le catalogue du PC (--local --catalog), comme 9.8: 1) dotbox install radarr, qBittorrent déjà là: le client ajouté, son test vert dans Radarr. 2) Relancé: rien ne change. 3) dotbox remove qbittorrent: retiré de Radarr et de Sonarr. 4) dotbox install qbittorrent: ajouté aux deux. 5) Tout d'un coup: dotbox remove radarr sonarr, puis dotbox install radarr sonarr qbittorrent. 6) qBittorrent arrêté: la ligne skip, Radarr installé quand même. 7) Le critère de réussite de la méthode, si Mathod95 le veut: un film libre de droits demandé à Radarr, téléchargé par qBittorrent dans /data/torrents, rangé dans /data/media/movies avec le même inode (stat). Chaque essai noté en J.",
+          does: "Le 12 décembre 2026: essais 1 à 6 réussis (J496 à J505, l'essai 5 en deux remove, J499), 7 attend l'accord de Mathod95. Plan: Avec le binaire et le catalogue du PC (--local --catalog), comme 9.8: 1) dotbox install radarr, qBittorrent déjà là: le client ajouté, son test vert dans Radarr. 2) Relancé: rien ne change. 3) dotbox remove qbittorrent: retiré de Radarr et de Sonarr. 4) dotbox install qbittorrent: ajouté aux deux. 5) Tout d'un coup: dotbox remove radarr sonarr, puis dotbox install radarr sonarr qbittorrent. 6) qBittorrent arrêté: la ligne skip, Radarr installé quand même. 7) Le critère de réussite de la méthode, si Mathod95 le veut: un film libre de droits demandé à Radarr, téléchargé par qBittorrent dans /data/torrents, rangé dans /data/media/movies avec le même inode (stat). Chaque essai noté en J.",
           effect: "Serveur: le binaire dans /usr/local/bin, le client qBittorrent dans Radarr et Sonarr, les catégories radarr et tv-sonarr dans qBittorrent." },
         { id: "9.14", kind: "ecriture", where: "PC", title: "La doc, Releases et Roadmap",
           does: "En blue/green: les pages Radarr, Sonarr et qBittorrent (ce que fait l'installation, après l'installation, le dépannage), la carte Link de l'accueil. La ligne de next dans Releases, la feature cochée dans la Roadmap.",
@@ -7819,7 +7840,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Le lien de qBittorrent avec Radarr et Sonarr",
       p: "Mathod95, le 12 décembre 2026: « Ok, on va faire le link avec qBittorrent et Radarr et Sonarr! Il faut faire un link aussi avec qui? Dans quel ordre on doit procéder? »",
       reco: "Avis de Claude, rien de codé: qBittorrent ajouté comme client de téléchargement de Radarr et de Sonarr (Settings, Download Clients), par leur API, dans les deux sens et retiré au remove, comme D317. Pas de mot de passe à donner: qBittorrent n'en demande pas au réseau dotbox (WebUI/AuthSubnetWhitelist, D66). Ordre proposé, la méthode de D13: 1) lire le code de Radarr et de Sonarr (le schéma du client QBittorrent: hôte, port, catégorie) et de qBittorrent (la liste blanche, les catégories), 2) le plan en sous-étapes de l'étape 9 dans le Journal, accord de Mathod95, 3) le code: une nouvelle sorte de lien dans catalog.rs et link.rs (posé, vérifié, remis, retiré), les manifests de Radarr et de Sonarr, min_dotbox, les tests, 4) les essais sur le serveur: les deux ordres, d'un coup, le remove, 5) la doc en blue/green (Radarr, Sonarr, qBittorrent, l'accueil), Releases et Roadmap. qui à part, Q164.",
-      refs: "D317, D66, D13, Q164" }
+      refs: "D317, D66, D13, Q164" },
+    { t: "Push de main sans tag, puis dotbox update pour les essais 3 et 4 (Q165)",
+      p: "Mathod95, le 12 décembre 2026: « Oui, reprends Renovate et pousse sur main sans tag », puis « Oui, lance dotbox update puis les essais 3 et 4 ».",
+      reco: "Le chemin d'un vrai serveur, comme 9.8: les trois commits de Renovate repris, main poussé (J502), le catalogue rangé relu par dotbox update (J503), puis les essais 3 et 4 (J504, J505). Le tag reste à trancher (Q167).",
+      refs: "Q165, Q167, J502-J505" }
   ];
 
   var QUESTIONS = [
@@ -8901,7 +8926,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       l: ["qui pilote un ou plusieurs qBittorrent: on lui donne leur adresse, leur utilisateur et leur mot de passe (page qui, After the install).",
           "qui a son propre compte, créé à la première visite, et son API demande ce compte ou une clé créée dans ses réglages: avant cette visite, Dotbox n'a rien pour l'appeler (pas vérifié dans le code de qui)."],
       reco: "Avis de Claude: oui, mais après Radarr et Sonarr, et seulement après avoir lu le code de qui (son API, si une instance s'ajoute sans utilisateur quand qBittorrent n'en demande pas au réseau dotbox, comment Dotbox aurait une clé). Sans doute par setup: (D71), un second dotbox install qui après la création du compte." },
-    { n: 165, t: "Les essais 3 et 4 de 9.13: dotbox remove lit les liens dans le catalogue rangé",
+    { n: 165, done: "D339", t: "Les essais 3 et 4 de 9.13: dotbox remove lit les liens dans le catalogue rangé",
       p: "Vu le 12 décembre 2026 pendant les essais de 9.13 (J496 à J501).",
       l: ["dotbox install lit les manifests dans --catalog, mais dotbox remove lit les liens dans /opt/dotbox/catalog (before_remove, src/link.rs), le catalogue rangé de main 4c2c7c7, où radarr.yml et sonarr.yml n'ont pas le lien download-client. dotbox remove qbittorrent (essai 3) ne retirerait donc rien de Radarr ni de Sonarr.",
           "Deux façons de faire les essais 3 et 4: pousser le commit du lien sur main puis dotbox update (comme 9.8, J483 et J485), ou copier à la main radarr.yml et sonarr.yml du PC dans /opt/dotbox/catalog (le prochain dotbox update le remet d'aplomb).",
@@ -9221,7 +9246,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   // Où ranger chaque entrée J (D48): l'étape 0 (notre environnement de travail) ou une autre étape.
   // Chaque J est rangée une seule fois. Une J oubliée ici apparaît dans « Non rangées ».
   var HOME = {
-    "9": [478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502],
+    "9": [478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505],
     "23": [424, 425, 426, 427, 428, 429, 430, 431, 432, 433],
     "0": [1, 2, 3, 4, 5, 13, 28, 29, 44, 72, 114, 194, 195, 254, 299],
     "11": [197, 198, 201, 202, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 470],
@@ -9246,7 +9271,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213, 214, 295], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39, 215],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269, 322], "9": [45, 317, 318, 319, 320, 321, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122, 307], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294, 309], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 308, 310, 311, 312, 313, 314, 315, 316]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269, 322], "9": [45, 317, 318, 319, 320, 321, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122, 307], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294, 309], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 308, 310, 311, 312, 313, 314, 315, 316]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
