@@ -135,6 +135,11 @@ pub const GROUPS: &[(&str, &[Entry])] = &[
                 "The last code Authelia sent (sudo)",
             ),
             (
+                "password",
+                "<app>",
+                "The password of an app account Dotbox made (sudo)",
+            ),
+            (
                 "trust",
                 "add|list|remove [<name>]",
                 "Trusted networks: home, VPN (sudo)",

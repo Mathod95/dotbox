@@ -118,6 +118,10 @@ struct Raw {
     /// l'assistant de premier démarrage: derrière Authelia tant qu'il n'est pas fini (D71)
     #[serde(default)]
     setup: Option<RawSetup>,
+    /// l'assistant de premier démarrage rempli par dotbox install, par l'API de l'app (D349,
+    /// Journal étape 24): ce qu'il y écrit
+    #[serde(default)]
+    wizard: Option<RawWizard>,
     /// CrowdSec lit les logs du container (D72, 10.9)
     #[serde(default)]
     crowdsec: Option<RawWatch>,
@@ -163,6 +167,69 @@ struct RawLink {
 /// comme client de téléchargement de l'app, dans Settings, Download Clients de Radarr et de
 /// Sonarr (D338), et `to` comme instance de qui (D340).
 pub const LINK_KINDS: &[&str] = &["prowlarr-app", "download-client", "qui-instance"];
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawWizard {
+    kind: String,
+    name: String,
+    language: String,
+    #[serde(default)]
+    libraries: Vec<RawLibrary>,
+    languages: Vec<[String; 3]>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawLibrary {
+    name: String,
+    #[serde(rename = "type")]
+    kind: String,
+    path: String,
+}
+
+/// Les assistants que dotbox sait remplir (wizard.rs): celui de Jellyfin (D349).
+pub const WIZARD_KINDS: &[&str] = &["jellyfin"];
+
+/// Les types de bibliothèque de Jellyfin (CollectionTypeOptions.cs, Jellyfin 12.4).
+pub const LIBRARY_TYPES: &[&str] = &[
+    "movies",
+    "tvshows",
+    "music",
+    "musicvideos",
+    "homevideos",
+    "boxsets",
+    "books",
+    "mixed",
+];
+
+/// L'assistant de premier démarrage, rempli par dotbox install (D349): le nom du serveur
+/// (D345), sa langue (D347), ses bibliothèques, et les langues des titres proposées (D348).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Wizard {
+    pub kind: String,
+    pub name: String,
+    pub language: String,
+    pub libraries: Vec<Library>,
+    pub languages: Vec<Language>,
+}
+
+/// Une bibliothèque de l'app: son nom, son type et son dossier dans le container.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Library {
+    pub name: String,
+    pub kind: String,
+    pub path: String,
+}
+
+/// Une langue des titres: son code (fr), son nom en anglais (French) et en français (français),
+/// comme dans la liste de Jellyfin (iso6392.txt).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, Deserialize)]
+pub struct Language {
+    pub code: String,
+    pub english: String,
+    pub french: String,
+}
 
 /// Un lien de l'app vers une autre (D317).
 #[derive(Debug, PartialEq, Eq)]
@@ -371,6 +438,7 @@ pub struct Manifest {
     /// ce qui tourne à côté de l'app (D159), dans l'ordre du fichier
     pub services: Vec<Service>,
     pub setup: Option<Setup>,
+    pub wizard: Option<Wizard>,
     pub crowdsec: Option<Watch>,
     /// des chemins derrière Authelia, en plus du niveau de l'app (/admin de Vaultwarden)
     pub authelia_paths: Vec<String>,
@@ -680,6 +748,10 @@ pub fn parse(text: &str) -> Result<Manifest, String> {
             }
         }
     };
+    let wizard = match raw.wizard {
+        None => None,
+        Some(w) => Some(parse_wizard(w, &setup, &volumes)?),
+    };
     let crowdsec = match raw.crowdsec {
         None => None,
         Some(w) => {
@@ -833,6 +905,7 @@ pub fn parse(text: &str) -> Result<Manifest, String> {
         composed,
         services,
         setup,
+        wizard,
         crowdsec,
         authelia_paths: raw.authelia_paths,
         cap_add: raw.cap_add,
@@ -842,6 +915,88 @@ pub fn parse(text: &str) -> Result<Manifest, String> {
         host_network,
         root_folder: raw.root_folder,
         links,
+    })
+}
+
+/// wizard: une sorte connue, avec setup: file pour savoir quand l'assistant est fini, des
+/// bibliothèques dans un volume de l'app, des langues à code unique, English en premier.
+fn parse_wizard(w: RawWizard, setup: &Option<Setup>, volumes: &[Volume]) -> Result<Wizard, String> {
+    if !WIZARD_KINDS.contains(&w.kind.as_str()) {
+        return Err(format!(
+            "wizard: kind {:?}, one of {}",
+            w.kind,
+            WIZARD_KINDS.join(", ")
+        ));
+    }
+    if !matches!(setup, Some(Setup::File { .. })) {
+        return Err("wizard: needs setup: file and done, to know when it is done".into());
+    }
+    if w.name.trim().is_empty() || w.language.trim().is_empty() {
+        return Err("wizard: name and language, like Dotbox and en-US".into());
+    }
+    let mut libraries: Vec<Library> = Vec::new();
+    for l in w.libraries {
+        if l.name.trim().is_empty() || l.name.trim() != l.name {
+            return Err(format!(
+                "wizard: library {:?}, a name without spaces around it",
+                l.name
+            ));
+        }
+        if libraries.iter().any(|o| o.name == l.name) {
+            return Err(format!("wizard: library {} twice", l.name));
+        }
+        if !LIBRARY_TYPES.contains(&l.kind.as_str()) {
+            return Err(format!(
+                "wizard: library {}: type {:?}, one of {}",
+                l.name,
+                l.kind,
+                LIBRARY_TYPES.join(", ")
+            ));
+        }
+        let mounted = volumes
+            .iter()
+            .any(|v| l.path == v.container || l.path.starts_with(&format!("{}/", v.container)));
+        if !l.path.starts_with('/') || l.path.contains("..") || !mounted {
+            return Err(format!(
+                "wizard: library {}: path {:?}, a folder in one of the volumes",
+                l.name, l.path
+            ));
+        }
+        libraries.push(Library {
+            name: l.name,
+            kind: l.kind,
+            path: l.path,
+        });
+    }
+    let mut languages: Vec<Language> = Vec::new();
+    for [code, english, french] in w.languages {
+        let ok = !code.is_empty()
+            && code
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+        if !ok || english.trim().is_empty() || french.trim().is_empty() {
+            return Err(format!(
+                "wizard: language {code:?}: a code like fr, its English and French names"
+            ));
+        }
+        if languages.iter().any(|o| o.code == code) {
+            return Err(format!("wizard: language {code} twice"));
+        }
+        languages.push(Language {
+            code,
+            english,
+            french,
+        });
+    }
+    if languages.first().map(|l| l.code.as_str()) != Some("en") {
+        return Err("wizard: languages, English (en) first".into());
+    }
+    Ok(Wizard {
+        kind: w.kind,
+        name: w.name,
+        language: w.language,
+        libraries,
+        languages,
     })
 }
 

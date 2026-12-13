@@ -37,6 +37,18 @@ pub struct InstallArgs {
     #[arg(long, value_name = "POLICY", requires = "vpn_device")]
     pub vpn_policy: Option<String>,
 
+    /// With Jellyfin: the language of the titles, like fr (asked when not given, English with -y)
+    #[arg(long, value_name = "CODE")]
+    pub language: Option<String>,
+
+    /// With Jellyfin: its admin password, generated or authelia (asked when not given)
+    #[arg(long, value_name = "HOW")]
+    pub admin_password: Option<String>,
+
+    /// The admin password typed in the terminal (D349): never an option, the shell would keep it
+    #[arg(skip)]
+    pub typed_password: Option<String>,
+
     /// Show every sub-step as it happens (they are always in the log)
     #[arg(long)]
     pub verbose: bool,
@@ -231,6 +243,37 @@ pub fn install(args: &InstallArgs) -> Result<(), String> {
                 }
             }
         }
+        // l'assistant (D349): ses options vont avec une app dont dotbox le remplit
+        let wizards: Vec<catalog::Manifest> = apps
+            .iter()
+            .filter_map(|a| catalog::load(&crate::add::manifest_dir(dir, a), a).ok())
+            .filter(|m| m.wizard.is_some())
+            .collect();
+        let asked = args.language.is_some()
+            || args.admin_password.is_some()
+            || args.typed_password.is_some();
+        if asked && wizards.is_empty() {
+            return Err("--language and --admin-password go with an app whose first-run setup Dotbox fills, like jellyfin".into());
+        }
+        if let Some(p) = &args.admin_password {
+            if !crate::wizard::PASSWORDS.contains(&p.as_str()) {
+                return Err(format!(
+                    "--admin-password {p:?}: {}",
+                    crate::wizard::PASSWORDS.join(" or ")
+                ));
+            }
+        }
+        for m in &wizards {
+            if let Some(w) = &m.wizard {
+                crate::wizard::language(w, args.language.as_deref())?;
+            }
+            // tapé dans le terminal, avec --local: rangé ici (par le service sinon)
+            if let Some(p) = &args.typed_password {
+                let name = crate::wizard::secret(&m.name);
+                crate::secrets::store(&name, p)?;
+                say("create", &crate::secrets::path(&name));
+            }
+        }
         if !authelia::apps_rule_present(&domain) {
             return Err(
                 "the Authelia rule for the apps is missing: run sudo dotbox init, then try again"
@@ -258,7 +301,19 @@ pub fn install(args: &InstallArgs) -> Result<(), String> {
                     );
                 }
             }
-            ready.push(install_one(dir, app, &domain, &user, None, true)?);
+            let answers = Answers {
+                language: args.language.as_deref(),
+                password: args.admin_password.as_deref(),
+            };
+            ready.push(install_one(
+                dir,
+                app,
+                &domain,
+                &user,
+                None,
+                true,
+                Some(answers),
+            )?);
         }
         // l'appareil de confiance du VPN (D234): créé par dotbox, sa configuration pour toi
         if let Some(name) = &args.vpn_device {
@@ -354,6 +409,78 @@ pub fn ask_vpn_device(args: &mut InstallArgs, yes: bool) -> Result<(), String> {
     Ok(())
 }
 
+/// Les questions de l'assistant que dotbox remplit (D348, D349), avant d'envoyer quoi que ce
+/// soit: la langue des titres dans une liste avec recherche, puis le mot de passe du compte.
+/// Pas de question sans terminal, avec --yes, avec les options qui y répondent, quand
+/// l'assistant est déjà fait, ni pour le mot de passe quand dotbox en garde déjà un.
+pub fn ask_wizard(args: &mut InstallArgs, yes: bool, local: bool) -> Result<(), String> {
+    if yes || !prompt::is_terminal() {
+        return Ok(());
+    }
+    for app in args.apps.clone() {
+        let info = if local {
+            let dir = args
+                .catalog
+                .clone()
+                .unwrap_or_else(|| PathBuf::from(crate::github::DIR));
+            crate::wizard::info(&dir, &app).ok().flatten()
+        } else {
+            crate::client::wizard(&app)?
+        };
+        let Some(info) = info.filter(|i| i.pending) else {
+            continue;
+        };
+        if args.language.is_none() {
+            let items: Vec<(String, String)> = info
+                .languages
+                .iter()
+                .map(|l| (l.code.clone(), crate::wizard::label(l)))
+                .collect();
+            args.language = Some(prompt::search(
+                &format!("Language of the {} titles", title(&app)),
+                "type to search: fr, French or français",
+                &items,
+            )?);
+        }
+        if args.admin_password.is_none() && args.typed_password.is_none() && !info.password_kept {
+            let mut options = vec![(
+                "generated",
+                "Dotbox makes one, then sudo dotbox password shows it",
+            )];
+            if info.authelia {
+                options.push(("authelia", "the one of your Authelia account"));
+            }
+            options.push(("type", "you type it, twice"));
+            let how = prompt::select(
+                &format!("{} admin password", title(&app)),
+                "the account has the name of your user",
+                &options,
+            )?;
+            if how == "type" {
+                let first = prompt::password("Password", "for the admin account", |p| {
+                    if p.is_empty() {
+                        Err("a password is needed".into())
+                    } else {
+                        Ok(())
+                    }
+                })?;
+                let again = first.clone();
+                prompt::password("Again", "the same password", move |p| {
+                    if p == again {
+                        Ok(())
+                    } else {
+                        Err("not the same password".into())
+                    }
+                })?;
+                args.typed_password = Some(first);
+            } else {
+                args.admin_password = Some(how);
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Le résumé de la fin: l'adresse de chaque app, et ce qu'il reste à faire pour celles qui
 /// attendent leur assistant de premier démarrage.
 pub fn print_ready(ready: &[Ready]) {
@@ -378,6 +505,18 @@ pub fn print_ready(ready: &[Ready]) {
     for r in ready {
         if let Some(path) = &r.vpn_device {
             print_vpn_device(path);
+        }
+    }
+    for r in ready {
+        if let Some(user) = &r.account {
+            eprintln!(
+                "  {} {}: your account {user}, admin. Its password: sudo dotbox password {}",
+                console::style("→").cyan(),
+                title(&r.app),
+                r.app
+            );
+            eprintln!("    On a TV, Quick Connect logs you in with a code, no password to type.");
+            eprintln!();
         }
     }
     for r in ready.iter().filter(|r| r.setup_pending) {
@@ -524,6 +663,14 @@ pub fn wanted(
     })
 }
 
+/// Les réponses aux questions de l'assistant (D349), seulement pour dotbox install: sync,
+/// update et restore ne remplissent jamais un assistant laissé en plan.
+#[derive(Clone, Copy, Default)]
+pub struct Answers<'a> {
+    pub language: Option<&'a str>,
+    pub password: Option<&'a str>,
+}
+
 /// Installe une app (ou la remet d'aplomb si elle l'est déjà). Rend son nom, son adresse et
 /// son niveau d'accès.
 /// `image`: voir wanted. `start`: false pour une app arrêtée exprès (D81): tout est écrit, elle
@@ -535,6 +682,7 @@ pub fn install_one(
     user: &str,
     image: Option<&Pins>,
     start: bool,
+    wizard: Option<Answers>,
 ) -> Result<Ready, String> {
     let from = crate::add::manifest_dir(dir, app);
     let doing = match image.and_then(|p| pinned(p, app)) {
@@ -620,6 +768,7 @@ pub fn install_one(
             access: access.as_str().to_string(),
             setup_pending,
             vpn_device: None,
+            account: None,
         });
     }
     // de nouveaux réglages: write_settings a arrêté l'app, elle repart ici et les relit
@@ -650,15 +799,21 @@ pub fn install_one(
     if app == crate::vpn::APP {
         crate::vpn::setup(user, &format!("{sub}.{domain}"))?;
     }
+    // l'assistant rempli par dotbox (D349, Jellyfin): par son API, dès qu'il tourne
+    let mut filled = false;
+    if let (true, Some(a), Some(_)) = (setup_pending, wizard, &m.wizard) {
+        filled =
+            crate::wizard::run(&m, user, a.language, a.password)? == crate::wizard::Outcome::Done;
+    }
     // l'assistant demandé à l'app (Wizarr): elle ne pouvait pas répondre avant de démarrer.
-    // Déjà fait (une réinstallation): elle passe tout de suite au niveau voulu.
-    if setup_pending
-        && matches!(m.setup, Some(catalog::Setup::Probe { .. }))
-        && setup_done(&m) == Some(true)
-    {
+    // Déjà fait (une réinstallation), ou rempli juste avant: elle passe au niveau voulu.
+    let probed = matches!(m.setup, Some(catalog::Setup::Probe { .. }));
+    if setup_pending && (probed || filled) && setup_done(&m) == Some(true) {
         setup_pending = false;
         ctx.access = access;
-        say("check", &format!("{app}: first-run setup already done"));
+        if probed {
+            say("check", &format!("{app}: first-run setup already done"));
+        }
         write_route(&m, &ctx)?;
         if system::write_if_changed(&path, &engine::compose(&m, &ctx), 0o644)? {
             say("write", &path);
@@ -687,6 +842,7 @@ pub fn install_one(
         access: access.as_str().to_string(),
         setup_pending,
         vpn_device: None,
+        account: filled.then(|| user.to_string()),
     })
 }
 
@@ -782,7 +938,7 @@ fn load_modules(m: &catalog::Manifest) -> Result<(), String> {
 
 /// L'assistant de premier démarrage est-il fini? None: on ne peut pas encore le savoir (l'app
 /// ne tourne pas, pour un assistant demandé à l'app).
-fn setup_done(m: &catalog::Manifest) -> Option<bool> {
+pub(crate) fn setup_done(m: &catalog::Manifest) -> Option<bool> {
     match m.setup.as_ref()? {
         catalog::Setup::File { file, done } => {
             let path = format!("{}/{}", engine::dir(&m.name), file);
@@ -825,6 +981,9 @@ pub struct Ready {
     /// wg-easy: la configuration de l'appareil de confiance que dotbox vient de créer (D234)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vpn_device: Option<String>,
+    /// le compte que l'assistant rempli par dotbox vient de créer (D349): son nom
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account: Option<String>,
 }
 
 /// Le container tourne (avec ou sans healthcheck).
@@ -1049,6 +1208,12 @@ fn remove_steps(app: &str, purge: bool, yes: bool) -> Result<(), String> {
         if Path::new(&dir).exists() {
             std::fs::remove_dir_all(&dir).map_err(|e| format!("cannot delete {dir}: {e}"))?;
             say("delete", &dir);
+        }
+        // son compte part avec /opt/<app>: le mot de passe que dotbox gardait aussi (D349)
+        let pw = crate::secrets::path(&crate::wizard::secret(app));
+        if Path::new(&pw).exists() {
+            std::fs::remove_file(&pw).map_err(|e| format!("cannot delete {pw}: {e}"))?;
+            say("delete", &pw);
         }
         ui::done(&format!("removed, {dir} deleted"));
     } else {

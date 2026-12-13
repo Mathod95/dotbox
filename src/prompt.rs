@@ -121,6 +121,23 @@ pub fn select(question: &str, hint_text: &str, options: &[(&str, &str)]) -> Resu
     Ok(answer)
 }
 
+/// Un choix dans une longue liste (valeur, ce qui s'affiche), le premier par défaut: on tape
+/// et la liste se réduit, une recherche floue dans ce qui s'affiche (D348), 8 lignes à la fois.
+pub fn search(
+    question: &str,
+    hint_text: &str,
+    options: &[(String, String)],
+) -> Result<String, String> {
+    hint(hint_text);
+    let mut q = cliclack::select(question).filter_mode().max_rows(8);
+    for (value, label) in options {
+        q = q.item(value.clone(), label, "");
+    }
+    let answer: String = q.interact().map_err(cancelled)?;
+    crate::ui::prompted(lines_left(question));
+    Ok(answer)
+}
+
 /// Oui ou non, non par défaut. Sans terminal: non.
 pub fn confirm(question: &str, hint_text: &str) -> Result<bool, String> {
     if !is_terminal() {

@@ -33,7 +33,7 @@ fn key_in(xml: &str) -> Option<String> {
 }
 
 /// Une valeur entre guillemets dans la config de curl.
-fn quoted(v: &str) -> String {
+pub(crate) fn quoted(v: &str) -> String {
     format!("\"{}\"", v.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
@@ -93,7 +93,12 @@ fn call_open(
     curl(app, method, &url, &body_config(body.as_deref()))
 }
 
-fn curl(app: &str, method: &str, url: &str, config: &str) -> Result<(u16, String), String> {
+pub(crate) fn curl(
+    app: &str,
+    method: &str,
+    url: &str,
+    config: &str,
+) -> Result<(u16, String), String> {
     let out = system::run_secret(
         "docker",
         &[
@@ -116,12 +121,12 @@ fn curl(app: &str, method: &str, url: &str, config: &str) -> Result<(u16, String
     Ok((code, body))
 }
 
-fn ok(code: u16) -> bool {
+pub(crate) fn ok(code: u16) -> bool {
     (200..300).contains(&code)
 }
 
 /// La réponse d'une erreur, sur une ligne et pas trop longue.
-fn short(body: &str) -> String {
+pub(crate) fn short(body: &str) -> String {
     let one: String = body.split_whitespace().collect::<Vec<_>>().join(" ");
     one.chars().take(200).collect()
 }

@@ -212,6 +212,16 @@ pub fn install(args: &apps::InstallArgs) -> Result<(), String> {
     if let Some(p) = &args.vpn_policy {
         body["vpn_policy"] = json!(p);
     }
+    if let Some(l) = &args.language {
+        body["language"] = json!(l);
+    }
+    if let Some(p) = &args.admin_password {
+        body["admin_password"] = json!(p);
+    }
+    // tapé dans le terminal (D349): par le socket du service, rangé par lui dans ses secrets
+    if let Some(p) = &args.typed_password {
+        body["typed_password"] = json!(p);
+    }
     let result =
         runtime()?.block_on(job(Method::POST, "/api/v1/apps", Some(body), args.verbose))?;
     if let Some(v) = result {
@@ -219,6 +229,16 @@ pub fn install(args: &apps::InstallArgs) -> Result<(), String> {
         apps::print_ready(&ready);
     }
     Ok(())
+}
+
+/// L'assistant que dotbox remplit pour une app (D349), pour les questions de la CLI: None si
+/// l'app n'en a pas, ou n'est pas dans le catalogue (install le dira).
+pub fn wizard(app: &str) -> Result<Option<crate::wizard::Info>, String> {
+    match get(&format!("/api/v1/apps/{app}/wizard")) {
+        Ok(Value::Null) => Ok(None),
+        Ok(v) => Ok(serde_json::from_value(v).ok()),
+        Err(_) => Ok(None),
+    }
 }
 
 pub fn remove(args: &apps::RemoveArgs) -> Result<(), String> {

@@ -781,7 +781,7 @@ fn apply(targets: &[String]) -> Result<(), String> {
         if targets.contains(&app) {
             let image = kept_image(&list, &app);
             let start = !cfg.app_stopped(&app);
-            apps::install_one(&dir, &app, &domain, &user, image.as_deref(), start)?;
+            apps::install_one(&dir, &app, &domain, &user, image.as_deref(), start, None)?;
         }
     }
     if targets.iter().any(|t| t == "dotbox") {

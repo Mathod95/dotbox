@@ -40,6 +40,7 @@ mod ui;
 mod uninstall;
 mod upgrade;
 mod vpn;
+mod wizard;
 
 use clap::{Parser, Subcommand};
 use std::process::ExitCode;
@@ -267,6 +268,12 @@ enum Command {
         action: ssh::Action,
     },
 
+    /// The password of an account Dotbox made in an app, like Jellyfin's (root only)
+    Password {
+        /// The app, like jellyfin
+        app: String,
+    },
+
     /// Authelia, the login page: web password and verification codes
     Authelia {
         #[command(subcommand)]
@@ -397,12 +404,12 @@ fn main() -> ExitCode {
         Command::Info { app } if local => local_root("info")
             .and_then(|_| manage::info(&app).map(|i| json_or(json, &i, manage::print_info))),
         Command::Info { app } => client::info(&app, json),
-        Command::Install(mut args) if local => {
-            apps::ask_vpn_device(&mut args, cli.yes).and_then(|_| apps::install(&args))
-        }
-        Command::Install(mut args) => {
-            apps::ask_vpn_device(&mut args, cli.yes).and_then(|_| client::install(&args))
-        }
+        Command::Install(mut args) if local => apps::ask_vpn_device(&mut args, cli.yes)
+            .and_then(|_| apps::ask_wizard(&mut args, cli.yes, true))
+            .and_then(|_| apps::install(&args)),
+        Command::Install(mut args) => apps::ask_vpn_device(&mut args, cli.yes)
+            .and_then(|_| apps::ask_wizard(&mut args, cli.yes, false))
+            .and_then(|_| client::install(&args)),
         Command::Remove(mut args) if local => {
             args.yes = cli.yes;
             apps::remove(&args)
@@ -521,6 +528,7 @@ fn main() -> ExitCode {
             let _ = std::io::stdout().write_all(script.as_bytes());
             Ok(())
         }
+        Command::Password { app } => wizard::show(&app),
         Command::Authelia { action } => authelia_cmd::run(&action),
         Command::Ssh { action } => ssh::run(&action),
         Command::Trust { action } => trust::run(&action, cli.yes),

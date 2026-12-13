@@ -367,7 +367,7 @@ fn one(
             return o;
         }
     };
-    let e = match apps::install_one(dir, &t.app, domain, user, None, start) {
+    let e = match apps::install_one(dir, &t.app, domain, user, None, start, None) {
         Ok(_) => {
             o.result = "updated".into();
             return o;
@@ -383,7 +383,7 @@ fn one(
     // l'image d'avant, une étape de plus
     ui::more_steps(1);
     say("rollback", &t.app);
-    match apps::install_one(dir, &t.app, domain, user, Some(&pins), start) {
+    match apps::install_one(dir, &t.app, domain, user, Some(&pins), start, None) {
         Ok(_) => o.result = "rolled back".into(),
         Err(e) => {
             ui::fail(&e);

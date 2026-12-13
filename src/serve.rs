@@ -337,6 +337,7 @@ async fn serve() -> Result<(), String> {
         .route("/api/v1/apps", post(install))
         .route("/api/v1/apps/{app}", get(info).delete(remove))
         .route("/api/v1/apps/{app}/logs", get(logs))
+        .route("/api/v1/apps/{app}/wizard", get(wizard))
         .route("/api/v1/apps/{app}/{action}", post(lifecycle))
         .route("/api/v1/catalog", get(catalog_list))
         .route("/api/v1/catalog/source", get(catalog_source))
@@ -446,6 +447,15 @@ async fn catalog_source() -> Response {
         Some(s) => Json(s).into_response(),
         None => problem(StatusCode::NOT_FOUND, "no catalog: run sudo dotbox init"),
     }
+}
+
+/// L'assistant que dotbox remplit pour l'app (D349), pour les questions de la CLI: null si
+/// elle n'en a pas.
+async fn wizard(Path(app): Path<String>) -> Response {
+    if !crate::catalog::valid_name(&app) {
+        return problem(StatusCode::BAD_REQUEST, "not an app name");
+    }
+    blocking(move || crate::wizard::info(std::path::Path::new(crate::github::DIR), &app)).await
 }
 
 async fn info(Path(app): Path<String>) -> Response {
@@ -775,6 +785,14 @@ struct InstallBody {
     vpn_device: Option<String>,
     #[serde(default)]
     vpn_policy: Option<String>,
+    /// l'assistant rempli par dotbox (D349): la langue des titres, le mot de passe du compte
+    #[serde(default)]
+    language: Option<String>,
+    #[serde(default)]
+    admin_password: Option<String>,
+    /// tapé dans la CLI: rangé ici dans les secrets, jamais dans les arguments de la tâche
+    #[serde(default)]
+    typed_password: Option<String>,
 }
 
 async fn install(State(jobs): State<Shared>, Json(body): Json<InstallBody>) -> Response {
@@ -817,6 +835,48 @@ async fn install(State(jobs): State<Shared>, Json(body): Json<InstallBody>) -> R
             args.push(p.clone());
             what.push_str(&format!(" --vpn-policy {p}"));
         }
+    }
+    if let Some(l) = &body.language {
+        let ok = !l.is_empty()
+            && l.chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+        if !ok {
+            return problem(StatusCode::BAD_REQUEST, "language: a code like fr");
+        }
+        args.push("--language".into());
+        args.push(l.clone());
+        what.push_str(&format!(" --language {l}"));
+    }
+    if let Some(p) = &body.admin_password {
+        if !crate::wizard::PASSWORDS.contains(&p.as_str()) {
+            return problem(
+                StatusCode::BAD_REQUEST,
+                "admin_password: generated or authelia",
+            );
+        }
+        args.push("--admin-password".into());
+        args.push(p.clone());
+        what.push_str(&format!(" --admin-password {p}"));
+    }
+    if let Some(p) = body.typed_password.as_deref().filter(|p| !p.is_empty()) {
+        let dir = std::path::Path::new(crate::github::DIR);
+        let mut kept = false;
+        for app in &body.apps {
+            if let Ok(Some(_)) = crate::wizard::info(dir, app) {
+                let name = crate::wizard::secret(app);
+                if let Err(e) = crate::secrets::store(&name, p) {
+                    return problem(StatusCode::INTERNAL_SERVER_ERROR, &e);
+                }
+                kept = true;
+            }
+        }
+        if !kept {
+            return problem(
+                StatusCode::BAD_REQUEST,
+                "typed_password: with an app whose first-run setup Dotbox fills, like jellyfin",
+            );
+        }
+        what.push_str(" (admin password typed)");
     }
     start_job(&jobs, what, args)
 }

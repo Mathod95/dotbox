@@ -558,7 +558,15 @@ pub fn update(
         for t in &targets {
             keep_previous(&t.app)?;
             // arrêtée exprès: la nouvelle version est prête, l'app reste arrêtée (D81)
-            apps::install_one(&dir, &t.app, &domain, &user, None, !cfg.app_stopped(&t.app))?;
+            apps::install_one(
+                &dir,
+                &t.app,
+                &domain,
+                &user,
+                None,
+                !cfg.app_stopped(&t.app),
+                None,
+            )?;
         }
         report = versions(&dir, &cfg)?;
         Ok(())
@@ -586,7 +594,15 @@ fn roll_back(app: &str, verbose: bool) -> Result<(), String> {
         let cfg = Config::load()?;
         let (domain, user) = apps::server(&cfg)?;
         let start = !cfg.app_stopped(app);
-        apps::install_one(&catalog_dir(), app, &domain, &user, Some(&pins), start)?;
+        apps::install_one(
+            &catalog_dir(),
+            app,
+            &domain,
+            &user,
+            Some(&pins),
+            start,
+            None,
+        )?;
         // une seule marche en arrière
         let _ = std::fs::remove_file(previous_path(app));
         Ok(())
