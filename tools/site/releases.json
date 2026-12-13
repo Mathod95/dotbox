@@ -6,7 +6,6 @@
       "title": {
         "en": "Jellyfin set up in one command, links, apps with a database"
       },
-      "apps_prop": { "prop": 430, "date": "2026-12-13", "variants": ["C", "D", "E", "F"] },
       "new": [
         { "en": "CLI: at the end of `dotbox init`, a question proposes to trust the address of your SSH connection (`trusted_networks`), the address editable then the policy, No by default" },
         { "tags": ["Jellyfin"], "en": "CLI: `dotbox install jellyfin` asks the language of the titles, in a list you search by typing, and the admin password: generated, the one of your Authelia account, or typed twice (`--language`, `--admin-password`). English and a generated password without a terminal or with `-y`" },

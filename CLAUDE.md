@@ -191,6 +191,7 @@ Le premier code est poussé sur `main` le 15 novembre 2026, et `v0.0.1` est tagu
 - Catégories, dans cet ordre: `new` (Nouveau), `changed` (Changé), `fixed` (Corrigé), `removed` (Retiré). Une catégorie vide n'est pas affichée.
 - Chaque ligne est **en anglais seulement** (`en`, D302). Format: `Composant: description`, sans espace avant les deux-points, noms de fichiers et commandes entre backticks (rendus en `<code>`).
 - Composants: `Engine`, `CLI`, `Web UI`, `Core`, `Manifest`, `Catalog`, `MOTD`, ou le nom d'une app du catalogue (`Radarr`, `Jellyfin`...).
+- **`tags`** (D356, 13 décembre 2026): une ligne qui touche des apps du catalogue porte leur nom, `{ "tags": ["Radarr", "Sonarr"], "en": "..." }`. Dans chaque catégorie, la page montre la pastille de chaque app puis toutes ses lignes (une ligne de plusieurs apps répétée sous chacune), les lignes sans app à la fin.
 - La version taguée la plus récente reçoit automatiquement le badge « Dernière version ».
 
 ### À chaque commit et à chaque tag

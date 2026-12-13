@@ -96,20 +96,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .sec ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 6px; color: var(--label); font-size: 15px; }
 .sec li { padding-left: 4px; }
 .sec li::marker { color: #3a3a3a; }
-/* une app dans une pastille (#430C à F) */
-.app-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.app-row > span.lbl { font-family: var(--mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--lit); margin-right: 6px; }
+/* une app dans une pastille, puis ses lignes (#430E, D356) */
 .pill { display: inline-flex; align-items: center; font-family: var(--mono); font-size: 12px; letter-spacing: .06em; line-height: 1.6; color: var(--lit); padding: 1px 10px; border: 1px solid var(--accent); border-radius: 999px; background: #07130e; white-space: nowrap; }
-.sec li .pills { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-right: 8px; vertical-align: 1px; }
-.sec li.stacked .pills { display: flex; margin: 0 0 4px; }
 .app-grp { display: grid; gap: 6px; }
 .app-grp .pill { justify-self: start; }
 .sec .groups { display: grid; gap: 14px; }
-/* une proposition blue/green dans les données (comme la page CLI, D28) */
-.prop-old { position: relative; display: grid; gap: 16px; padding: 36px 18px 16px; border: 1px solid var(--changed); border-radius: 12px; background: #0a1219; }
-.prop-old::before { content: "#" attr(data-prop) " · " attr(data-date) " · Removed once approved"; position: absolute; top: 12px; left: 18px; font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--changed); }
-.prop-new { position: relative; display: grid; gap: 16px; padding: 36px 18px 16px; border: 1px solid var(--accent); border-radius: 12px; background: #07130e; }
-.prop-new::before { content: "#" attr(data-prop) " · " attr(data-date) " · Added once approved"; position: absolute; top: 12px; left: 18px; font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
 code { font-family: var(--mono); font-size: .88em; color: var(--lit); background: #161616; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
 .rel-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 18px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
 .rel-foot a { color: var(--accent); text-decoration: none; }
@@ -187,7 +178,7 @@ code { font-family: var(--mono); font-size: .88em; color: var(--lit); background
       lede: "What changed in Dotbox<i>●</i>newest first.",
       versions: "Versions", latest: "Latest release", next: "Next release",
       nextV: "On main", nextD: "not released yet",
-      planned: "Planned", new: "New", changed: "Changed", fixed: "Fixed", removed: "Removed", apps: "Apps",
+      planned: "Planned", new: "New", changed: "Changed", fixed: "Fixed", removed: "Removed",
       dl: "Download ↗", diff: "Changes ↗",
       empty: "No release yet: the first one will come with the first application code.",
       months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -278,76 +269,26 @@ code { font-family: var(--mono); font-size: .88em; color: var(--lit); background
         changedComps.forEach(function (c) { comps.appendChild(el("li", "", c)); });
         art.appendChild(comps);
       }
-      // les apps de chaque ligne, dans des pastilles (#430): en variantes tant que apps_prop est là
-      var prop = r.apps_prop, variants = prop && prop.variants || [];
-      function box(cls, num) {
-        var b = el("div", cls); b.setAttribute("data-prop", num); b.setAttribute("data-date", prop.date); return b;
-      }
-      function pill(name) { return el("span", "pill", name); }
-      function pills(names) { var ps = el("span", "pills"); names.forEach(function (n) { ps.appendChild(pill(n)); }); return ps; }
-      function line(it) { var li = el("li"), tx = el("span"); tx.innerHTML = inline(tr(it)); li.appendChild(tx); return li; }
-      // les apps de la version, dans l'ordre où les lignes les nomment
-      function allApps() {
-        var seen = [];
-        ["planned", "new", "changed", "fixed", "removed"].forEach(function (k) {
-          (r[k] || []).forEach(function (it) { (it.tags || []).forEach(function (n) { if (seen.indexOf(n) < 0) seen.push(n); }); });
+      // dans chaque section, la pastille d'une app, puis toutes ses lignes (#430E, D356): une
+      // ligne de plusieurs apps se répète sous chacune, les lignes sans app viennent à la fin
+      function line(it) { var li = el("li"); li.innerHTML = inline(tr(it)); return li; }
+      [["planned", "--planned"], ["new", "--new"], ["changed", "--changed"], ["fixed", "--fixed"], ["removed", "--removed"]].forEach(function (k) {
+        var items = r[k[0]] || [];
+        if (!items.length) return;
+        var sec = el("section", "sec"); sec.style.setProperty("--c", "var(" + k[1] + ")");
+        sec.appendChild(el("h3", "", t(k[0])));
+        var groups = el("div", "groups"), names = [];
+        items.forEach(function (it) { (it.tags || []).forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); }); });
+        names.forEach(function (n) {
+          var g = el("div", "app-grp"); g.appendChild(el("span", "pill", n));
+          var ul = el("ul");
+          items.filter(function (it) { return (it.tags || []).indexOf(n) >= 0; }).forEach(function (it) { ul.appendChild(line(it)); });
+          g.appendChild(ul); groups.appendChild(g);
         });
-        return seen;
-      }
-      function row() {
-        var rw = el("div", "app-row");
-        rw.appendChild(el("span", "lbl", t("apps")));
-        allApps().forEach(function (n) { rw.appendChild(pill(n)); });
-        return rw;
-      }
-      // mode: plain, tagged (C: les pastilles devant la ligne), grouped (E: une pastille, puis ses
-      // lignes), stacked (F: les pastilles, puis la ligne en dessous)
-      function sections(mode) {
-        var out = [];
-        [["planned", "--planned"], ["new", "--new"], ["changed", "--changed"], ["fixed", "--fixed"], ["removed", "--removed"]].forEach(function (k) {
-          var items = r[k[0]] || [];
-          if (!items.length) return;
-          var sec = el("section", "sec"); sec.style.setProperty("--c", "var(" + k[1] + ")");
-          sec.appendChild(el("h3", "", t(k[0])));
-          if (mode === "grouped") {
-            var groups = el("div", "groups"), names = [];
-            items.forEach(function (it) { (it.tags || []).forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); }); });
-            names.forEach(function (n) {
-              var g = el("div", "app-grp"); g.appendChild(pill(n));
-              var ul = el("ul");
-              items.filter(function (it) { return (it.tags || []).indexOf(n) >= 0; }).forEach(function (it) { ul.appendChild(line(it)); });
-              g.appendChild(ul); groups.appendChild(g);
-            });
-            var rest = items.filter(function (it) { return !(it.tags || []).length; });
-            if (rest.length) { var ur = el("ul"); rest.forEach(function (it) { ur.appendChild(line(it)); }); groups.appendChild(ur); }
-            sec.appendChild(groups);
-          } else {
-            var ul = el("ul");
-            items.forEach(function (it) {
-              var li = line(it), tagged = it.tags && it.tags.length;
-              if (tagged && mode === "tagged") li.insertBefore(pills(it.tags), li.firstChild);
-              if (tagged && mode === "stacked") { li.className = "stacked"; li.insertBefore(pills(it.tags), li.firstChild); }
-              ul.appendChild(li);
-            });
-            sec.appendChild(ul);
-          }
-          out.push(sec);
-        });
-        return out;
-      }
-      function add(to, list) { list.forEach(function (x) { to.appendChild(x); }); }
-      if (variants.length) {
-        var bOld = box("prop-old", variants.map(function (v) { return prop.prop + v; }).join(", "));
-        add(bOld, sections("plain")); art.appendChild(bOld);
-        variants.forEach(function (v) {
-          var b = box("prop-new", prop.prop + v);
-          if (v === "D") b.appendChild(row());
-          add(b, sections({ C: "tagged", D: "tagged", E: "grouped", F: "stacked" }[v]));
-          art.appendChild(b);
-        });
-      } else {
-        add(art, sections("plain"));
-      }
+        var rest = items.filter(function (it) { return !(it.tags || []).length; });
+        if (rest.length) { var ur = el("ul"); rest.forEach(function (it) { ur.appendChild(line(it)); }); groups.appendChild(ur); }
+        sec.appendChild(groups); art.appendChild(sec);
+      });
       // liens seulement pour les versions taguées et poussées ("tagged": true dans releases.json)
       var foot = el("div", "rel-foot");
       var lastTagged = DATA.filter(function (x) { return x.tagged; })[0];
