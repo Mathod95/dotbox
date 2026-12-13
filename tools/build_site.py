@@ -135,6 +135,17 @@ def links(page, urls, target):
     return page
 
 
+def prop_pages():
+    """Les pages qui ont des propositions blue/green: leur point de la barre de gauche en bleu.
+    Les encadrés prop-old et prop-new, ou une commande de la page CLI avec prop: (D28)."""
+    found = set()
+    for d in DOCS:
+        f = DOCS_SRC / (d["slug"] + ".html")
+        if f.exists() and re.search(r'class="prop-(?:old|new)\b|\bprop: \d', f.read_text(encoding="utf-8")):
+            found.add(d["slug"])
+    return found
+
+
 def spotted_count():
     """Le nombre d'apps repérées: les lignes du tableau Spotted apps de la page Apps."""
     text = (DOCS_SRC / "apps.html").read_text(encoding="utf-8")
@@ -262,6 +273,7 @@ def doc(slug, urls, target, title):
     nav = []
     section = None
     group = None
+    props = prop_pages()
     for d in DOCS:
         key = "__DOC_" + ukey(d["slug"]) + "__"
         if d.get("group") != group or d["section"] != section:
@@ -290,10 +302,11 @@ def doc(slug, urls, target, title):
                        + '</summary><ul class="nav-sub">')
         li = '<li class="sub">' if group else "<li>"
         name = d["name"].replace("&", "&amp;")
+        cls = ' class="has-prop"' if d["slug"] in props else ""
         if d["slug"] == slug:
-            nav.append("        " + li + '<a href="' + key + '" aria-current="page">' + name + '</a><ul class="toc" id="pageToc"></ul></li>')
+            nav.append("        " + li + '<a href="' + key + '"' + cls + ' aria-current="page">' + name + '</a><ul class="toc" id="pageToc"></ul></li>')
         else:
-            nav.append("        " + li + '<a href="' + key + '"__DOC_' + ukey(d["slug"]) + "_TARGET__>" + name + "</a></li>")
+            nav.append("        " + li + '<a href="' + key + '"' + cls + '__DOC_' + ukey(d["slug"]) + "_TARGET__>" + name + "</a></li>")
     if group:
         nav.append("        </ul></details></li>")
     nav.append("      </ul>")
