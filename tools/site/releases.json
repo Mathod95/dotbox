@@ -4,6 +4,7 @@
     {
       "version": "v0.0.13",
       "date": "2026-12-13",
+      "tagged": true,
       "title": {
         "en": "Jellyfin set up in one command, links, apps with a database"
       },
