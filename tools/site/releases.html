@@ -16,10 +16,10 @@
   --muted: #7d7b76;
   --accent: #10b981;
   --new: #10b981;
-  --changed: #5aa9e6;
-  --fixed: #f5b942;
+  --changed: #f5b942;
+  --fixed: #5aa9e6;
   --planned: #a78bfa;
-  --removed: #7d7b76;
+  --removed: #ef4444;
   --mono: "Fira Code", "Cascadia Mono", Consolas, monospace;
   --brand: "Segoe UI", Selawik, system-ui, sans-serif;
   color-scheme: dark;
@@ -86,7 +86,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .rel.latest .ver { border-color: var(--accent); color: var(--accent); }
 .badge { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); }
 .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.badge.next { color: var(--fixed); }
+.badge.next { color: #f5b942; }
 .rel h2 { margin: 0; font-size: clamp(22px, 2.6vw, 28px); font-weight: 700; letter-spacing: .01em; text-wrap: balance; }
 .comps { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; list-style: none; }
 .comps li { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--label); padding: 4px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
@@ -95,21 +95,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .sec h3::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 .sec ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 6px; color: var(--label); font-size: 15px; }
 .sec li { padding-left: 4px; }
-.sec li::marker { color: #3a3a3a; }
+.sec li::marker { color: var(--c); }
 /* une app dans une pastille, puis ses lignes (#430E, D356) */
 .pill { display: inline-flex; align-items: center; font-family: var(--mono); font-size: 12px; letter-spacing: .06em; line-height: 1.6; color: var(--lit); padding: 1px 10px; border: 1px solid var(--accent); border-radius: 999px; background: #07130e; white-space: nowrap; }
 .app-grp { display: grid; gap: 6px; }
 .app-grp .pill { justify-self: start; }
 .sec .groups { display: grid; gap: 14px; }
-/* une proposition blue/green dans les données (comme la page CLI, D28): ses variantes changent
-   les couleurs des catégories et peuvent colorer les puces (#431, #432) */
-.prop-old, .prop-new { position: relative; display: grid; gap: 16px; padding: 36px 18px 16px; border-radius: 12px; }
-.prop-old { border: 1px solid #5aa9e6; background: #0a1219; }
-.prop-new { border: 1px solid #10b981; background: #07130e; }
-.prop-old::before, .prop-new::before { position: absolute; top: 12px; left: 18px; font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
-.prop-old::before { content: "#" attr(data-prop) " · " attr(data-date) " · Removed once approved"; color: #5aa9e6; }
-.prop-new::before { content: "#" attr(data-prop) " · " attr(data-date) " · Added once approved"; color: #10b981; }
-.bullets .sec li::marker { color: var(--c); }
 code { font-family: var(--mono); font-size: .88em; color: var(--lit); background: #161616; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
 .rel-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 18px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
 .rel-foot a { color: var(--accent); text-decoration: none; }
@@ -281,7 +272,6 @@ code { font-family: var(--mono); font-size: .88em; color: var(--lit); background
       // dans chaque section, la pastille d'une app, puis toutes ses lignes (#430E, D356): une
       // ligne de plusieurs apps se répète sous chacune, les lignes sans app viennent à la fin
       function line(it) { var li = el("li"); li.innerHTML = inline(tr(it)); return li; }
-      function draw(to) {
       [["planned", "--planned"], ["new", "--new"], ["changed", "--changed"], ["fixed", "--fixed"], ["removed", "--removed"]].forEach(function (k) {
         var items = r[k[0]] || [];
         if (!items.length) return;
@@ -297,27 +287,8 @@ code { font-family: var(--mono); font-size: .88em; color: var(--lit); background
         });
         var rest = items.filter(function (it) { return !(it.tags || []).length; });
         if (rest.length) { var ur = el("ul"); rest.forEach(function (it) { ur.appendChild(line(it)); }); groups.appendChild(ur); }
-        sec.appendChild(groups); to.appendChild(sec);
+        sec.appendChild(groups); art.appendChild(sec);
       });
-      }
-      // une proposition (props): les sections d'aujourd'hui en bleu, puis une variante par vert
-      if (r.props && r.props.length) {
-        r.props.forEach(function (p) {
-          var names = Object.keys(p.variants);
-          var old = el("div", "prop-old");
-          old.setAttribute("data-prop", names.map(function (v) { return p.prop + v; }).join(", "));
-          old.setAttribute("data-date", p.date);
-          draw(old); art.appendChild(old);
-          names.forEach(function (v) {
-            var o = p.variants[v], box = el("div", "prop-new" + (o.bullets ? " bullets" : ""));
-            box.setAttribute("data-prop", p.prop + v); box.setAttribute("data-date", p.date);
-            Object.keys(o.colors || {}).forEach(function (c) { box.style.setProperty("--" + c, o.colors[c]); });
-            draw(box); art.appendChild(box);
-          });
-        });
-      } else {
-        draw(art);
-      }
       // liens seulement pour les versions taguées et poussées ("tagged": true dans releases.json)
       var foot = el("div", "rel-foot");
       var lastTagged = DATA.filter(function (x) { return x.tagged; })[0];
