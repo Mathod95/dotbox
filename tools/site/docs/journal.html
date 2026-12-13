@@ -5122,6 +5122,34 @@ sudo: la section [WebUI] de qBittorrent.conf (adresses et domaine masqués), gre
       does: "L'autre sens: qBittorrent installé quand qui est déjà là. L'instance retirée à la main, faute de pouvoir essayer dotbox remove qbittorrent (Q170).",
       effect: "Serveur: l'instance 1 retirée, l'instance 2 créée par dotbox.",
       result: "Réussi. DELETE 200, plus aucune instance. Puis « write qui drives qbittorrent (qbittorrent:8080) », l'instance 2 connected.",
+      undo: "Rien." },
+    { id: "J516", time: "11:41", status: "fait", where: "PC → GitHub", kind: "ecriture",
+      title: "Push de main, sans tag, avec les commits de Renovate repris (Q170)",
+      cmd: `git fetch origin ; git rebase origin/main ; cargo fmt --check ; cargo clippy --all-targets -- -D warnings ; cargo test ; python3 tools/build_site.py ; json.tool sur releases.json et roadmap.json ; git push origin main`,
+      does: "Mathod95, le 13 décembre 2026: « Oui, pousse sur main et fais l'essai du retrait » (D343). Pour l'essai du retrait de qui par dotbox update (Q170).",
+      effect: "GitHub: main de 2153856 à 08594a1 (5 commits: le lien de qBittorrent dans la doc, le hardlink, le lien de qui). En local, les trois commits de Renovate repris sous les nôtres: Redis 8.12.2, rclone 1.76.1, Prowlarr ls172. Le site public republié par pages.yml. Pas de tag (Q167).",
+      result: "Poussé. Rebase sans conflit, fmt, clippy et les 234 tests passent, le site se construit, les deux JSON se lisent. L'état des workflows n'est pas vérifié (gh n'est pas connecté sur le PC).",
+      undo: "Rien à annuler: un push se corrige par un nouveau commit." },
+    { id: "J517", time: "11:42", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "Le catalogue rangé relu sur GitHub (dotbox update, sans app)",
+      cmd: `dotbox update`,
+      does: "dotbox remove lit les liens dans le catalogue rangé (Q170, comme J503).",
+      effect: "Serveur: /opt/dotbox/catalog remplacé par celui de main 08594a1. Aucune app mise à jour.",
+      result: "Réussi: « Catalog 08594a1 of 2026-12-13 ». Deux mises à jour proposées, pas appliquées: Prowlarr ls171 vers ls172, tracearr-redis 8.12.1-alpine vers 8.12.2-alpine (les commits de Renovate de J516). Les autres apps up to date.",
+      undo: "Rien: le catalogue rangé suit main." },
+    { id: "J518", time: "11:42", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "9.19: qBittorrent retiré, de qui comme de Radarr et de Sonarr",
+      cmd: `sudo sh /tmp/qstate.sh ; sudo sh /tmp/quistate.sh ; sudo dotbox remove qbittorrent -y --local ; grep dans le log ; sudo sh /tmp/qstate.sh ; sudo sh /tmp/quistate.sh`,
+      does: "Le retrait de l'instance de qui (remove_qui_instance), qu'il restait à essayer (Q170), lu dans le catalogue rangé.",
+      effect: "Serveur: qBittorrent arrêté et retiré (configuration gardée dans /opt/qbittorrent), son instance retirée de qui, le client qbittorrent retiré de Radarr et de Sonarr.",
+      result: "Réussi. Avant: l'instance 2 de qui (http://qbittorrent:8080, connected), le client 2 de Radarr (catégorie radarr) et de Sonarr (tv-sonarr). Log: « delete qui: qbittorrent (qbittorrent:8080) », « delete sonarr: qbittorrent (qbittorrent:8080) », « delete radarr: qbittorrent (qbittorrent:8080) », puis « stop qbittorrent » et « delete /opt/qbittorrent/compose.yml ». Après: plus aucune instance dans qui, plus aucun client dans Radarr et Sonarr. qui toujours healthy, /api/instances en localhost 403, /health 200.",
+      undo: "dotbox install qbittorrent (J519)." },
+    { id: "J519", time: "11:43", status: "fait", where: "PC → Serveur", kind: "ecriture",
+      title: "9.19: qBittorrent réinstallé depuis le catalogue rangé, qui, Radarr et Sonarr déjà là",
+      cmd: `sudo dotbox install qbittorrent --local ; grep dans le log ; sudo sh /tmp/qstate.sh ; sudo sh /tmp/quistate.sh`,
+      does: "L'install sans --catalog, comme sur un vrai serveur: les trois liens lus dans le catalogue rangé de J517.",
+      effect: "Serveur: qBittorrent réinstallé avec sa configuration, l'instance 3 créée dans qui, le client 3 ajouté à Radarr et à Sonarr.",
+      result: "Réussi, en 14 s. « check qBittorrent.conf » (ses réglages gardés), « check qbittorrent healthy », puis « write qui drives qbittorrent (qbittorrent:8080) », « write sonarr downloads with qbittorrent (qbittorrent:8080) », « write radarr downloads with qbittorrent (qbittorrent:8080) ». L'instance 3 connected, les catégories radarr et tv-sonarr toujours dans qBittorrent.",
       undo: "Rien." }
   ];
 
@@ -5965,8 +5993,8 @@ volumes:
         { id: "9.18", status: "fait", kind: "ecriture", where: "PC", title: "qui: les tests sur le PC",
           does: "Fait le 12 décembre 2026: cargo fmt --check, clippy sans avertissement, 234 tests (a_qui_instance), binaire musl ac6799f4…. Plan: Tests unitaires (l'instance retrouvée par son hôte, le corps de la création), cargo fmt --check, clippy, cargo test, le binaire musl.",
           effect: "PC: src/link.rs (tests)." },
-        { id: "9.19", kind: "ecriture", where: "PC → Serveur", title: "qui: les essais sur le serveur",
-          does: "Le 12 décembre 2026: essais 1 à 5 réussis (J511 à J515). Reste dotbox remove qbittorrent, qui lit le catalogue rangé (Q170). Plan: qui réinstallé avec ses nouveaux réglages (plus de compte à l'ouverture), qBittorrent ajouté, relancé, qBittorrent retiré puis remis, qui arrêté. Avant: lire si qui a déjà une instance sur le serveur (pas vérifié).",
+        { id: "9.19", status: "fait", ref: "J511-J519", kind: "ecriture", where: "PC → Serveur", title: "qui: les essais sur le serveur",
+          does: "Le 12 décembre 2026: essais 1 à 5 réussis (J511 à J515). Le 13 décembre 2026, après le push (D343): dotbox remove qbittorrent retire son instance de qui (J518), dotbox install qbittorrent la remet (J519). Plan: qui réinstallé avec ses nouveaux réglages (plus de compte à l'ouverture), qBittorrent ajouté, relancé, qBittorrent retiré puis remis, qui arrêté. Avant: lire si qui a déjà une instance sur le serveur (pas vérifié).",
           effect: "Serveur: /opt/qui/compose.yml, l'instance qbittorrent dans qui." },
         { id: "9.20", kind: "ecriture", where: "PC", title: "qui: la doc, Releases et Roadmap",
           does: "En blue/green: la page qui (sa connexion, ce que fait l'installation, après l'installation), et #380 à reprendre. Releases et Roadmap.",
@@ -7944,7 +7972,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Chaque choix proposé est noté dans le Journal",
       p: "Mathod95, le 12 décembre 2026: « Note les choix, toujours! Je ne sais pas si tu le fais, mais chaque choix proposé doit être sauvegardé dans le Journal! »",
       reco: "Déjà la règle depuis D85: chaque choix proposé dans le chat est une Q avec ses options et l'avis de Claude (Q165 à Q168 ce jour), et chaque réponse de Mathod95 une D, la Q marquée tranchée (D339 pour Q165, D340 pour Q168). Claude le dit dans sa réponse, avec les numéros.",
-      refs: "D85" }
+      refs: "D85" },
+    { t: "Push de main sans tag, puis l'essai du retrait de qui (Q170)",
+      p: "Mathod95, le 13 décembre 2026: « Oui, pousse sur main et fais l'essai du retrait ».",
+      reco: "Le même chemin que D339: les trois commits de Renovate repris, main poussé (J516), le catalogue rangé relu par dotbox update (J517), puis dotbox remove qbittorrent (J518) et dotbox install qbittorrent (J519). Le tag reste à trancher (Q167).",
+      refs: "Q170, Q167, D339, J516-J519" }
   ];
 
   var QUESTIONS = [
@@ -9058,7 +9090,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       l: ["Le Journal n'est pas sur le site public (D125), mais son fichier est dans le repo, public: on le lit sur GitHub.",
           "Mathod95 l'a déjà permis le 4 décembre 2026 (D222: « Mon user, tu peux laisser mathod »), pour les enregistrements. Le nom est dans 17 lignes du Journal et dans Walkthrough."],
       reco: "Rien à changer: c'est conforme à D222." },
-    { n: 170, t: "Essayer dotbox remove qbittorrent avec qui: le push d'abord",
+    { n: 170, done: "D343", t: "Essayer dotbox remove qbittorrent avec qui: le push d'abord",
       p: "Vu le 12 décembre 2026 pendant 9.19, comme Q165.",
       l: ["dotbox remove lit les liens dans le catalogue rangé du serveur (main 403e25a), où qui.yml n'a pas encore son lien: remove qbittorrent ne retirerait rien de qui.",
           "Le reste est essayé (J511 à J515). Le retrait de l'instance est codé (remove_qui_instance) et couvert par le même chemin que celui de Radarr et Sonarr (J504)."],
@@ -9365,7 +9397,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   // Où ranger chaque entrée J (D48): l'étape 0 (notre environnement de travail) ou une autre étape.
   // Chaque J est rangée une seule fois. Une J oubliée ici apparaît dans « Non rangées ».
   var HOME = {
-    "9": [478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515],
+    "9": [478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519],
     "23": [424, 425, 426, 427, 428, 429, 430, 431, 432, 433],
     "0": [1, 2, 3, 4, 5, 13, 28, 29, 44, 72, 114, 194, 195, 254, 299],
     "11": [197, 198, 201, 202, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 470],
@@ -9390,7 +9422,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213, 214, 295], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39, 215],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269, 322], "9": [45, 317, 318, 319, 320, 321, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122, 307], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294, 309], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 308, 310, 311, 312, 313, 314, 315, 316]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269, 322], "9": [45, 317, 318, 319, 320, 321, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122, 307], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294, 309], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 308, 310, 311, 312, 313, 314, 315, 316]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
