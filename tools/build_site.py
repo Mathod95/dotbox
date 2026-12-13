@@ -95,6 +95,7 @@ DOCS = [
     {"slug": "en-vrac", "name": "En vrac", "dots": "EN-VRAC", "section": "Travail"},
     {"slug": "walkthrough", "name": "Walkthrough", "dots": "WALKTHROUGH", "section": "Travail"},
     {"slug": "auto-connect", "name": "Auto-connect", "dots": "AUTO-CONNECT", "section": "Travail"},
+    {"slug": "template-apps", "name": "Template apps", "dots": "TEMPLATE-APPS", "section": "Travail"},
 ]
 
 # artefacts claude.ai : les pages se répondent par leurs boutons
@@ -118,7 +119,7 @@ ARTIFACT_DOCS = {
 BLANK = ' target="_blank" rel="noopener"'
 # Les pages de travail, en français (D123, D125): dans le repo, mais seulement dans le site local
 # (--private). Sur GitHub Pages, ni ces pages, ni les liens qui y mènent.
-PRIVATE = {"journal", "cli-output", "en-vrac", "walkthrough", "auto-connect"}
+PRIVATE = {"journal", "cli-output", "en-vrac", "walkthrough", "auto-connect", "template-apps"}
 # les enregistrements asciinema bruts, pour la page Walkthrough en local (dans .gitignore)
 PRIVATE_CASTS = pathlib.Path(__file__).resolve().parent / "site" / "private-casts"
 REMOVED = set()
