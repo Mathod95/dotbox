@@ -6,6 +6,12 @@
       "title": {
         "en": "Jellyfin set up in one command, links, apps with a database"
       },
+      "props": [
+        { "prop": 431, "date": "2026-12-13", "variants": {
+          "A": { "colors": { "changed": "#f5b942", "removed": "#ef4444" }, "bullets": true },
+          "B": { "colors": { "changed": "#f5b942", "removed": "#ef4444" } }
+        } }
+      ],
       "new": [
         { "en": "CLI: at the end of `dotbox init`, a question proposes to trust the address of your SSH connection (`trusted_networks`), the address editable then the policy, No by default" },
         { "tags": ["Jellyfin"], "en": "CLI: `dotbox install jellyfin` asks the language of the titles, in a list you search by typing, and the admin password: generated, the one of your Authelia account, or typed twice (`--language`, `--admin-password`). English and a generated password without a terminal or with `-y`" },
@@ -40,6 +46,13 @@
       "title": {
         "en": "Trusted VPN and automatic app updates"
       },
+      "props": [
+        { "prop": 432, "date": "2026-12-13", "variants": {
+          "A": { "colors": { "changed": "#f5b942", "removed": "#ef4444", "fixed": "#5aa9e6" } },
+          "B": { "colors": { "changed": "#f5b942", "removed": "#ef4444", "fixed": "#f5b942" } },
+          "C": { "colors": { "changed": "#f5b942", "removed": "#ef4444", "fixed": "#fb923c" } }
+        } }
+      ],
       "new": [
         {
           "en": "Engine: automatic app updates, by `dotbox-update.timer` (`update.schedule`, Sunday at 06:00 by default). One app at a time: its backup, its update, then its previous image back if it does not start. The result in `dotbox status`, the MOTD and `dotbox doctor`"
