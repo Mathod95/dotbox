@@ -5839,10 +5839,10 @@ volumes:
               lede: "Sans GPU, Jellyfin transcode avec le processeur: une ou deux lectures à la fois sur un petit serveur. Saltbox active le GPU (jellyfin_role_docker_gpu_enabled), monte /dev/shm et met le transcodage dans un dossier à part.",
               sections: [ { h: "Ce que ça changerait", l: ["dotbox regarde si le serveur a /dev/dri (Intel ou AMD) et l'ajoute au compose (devices, et le groupe render pour l'utilisateur).", "NVIDIA demande ses pilotes et le runtime de NVIDIA: hors des prérequis pour l'instant (pas de pilotes NVIDIA).", "D'abord vérifier si le serveur de test a un GPU."] } ] },
             { id: "8.6.10", kind: "ecriture", where: "PC (code)", title: "Les réglages de system.xml que Saltbox pose",
-              lede: "Après l'assistant, Saltbox écrit dans system.xml le nom du serveur (ServerName), Quick Connect (se connecter sur une TV avec un code), la vue par dossiers (EnableFolderView) et l'accès à distance. Pour l'instant, ce sont les valeurs de Jellyfin.",
+              lede: "Après l'assistant, Saltbox écrit dans system.xml le nom du serveur (ServerName), Quick Connect (se connecter sur une TV avec un code), la vue par dossiers (EnableFolderView) et l'accès à distance. Pour l'instant, ce sont les valeurs de Jellyfin. Repris le 13 décembre 2026 dans l'étape 24 (le nom: D345).",
               sections: [ { h: "Ce que ça changerait", p: "À regarder un par un dans le code de Jellyfin 12.4: la valeur par défaut, et si elle gêne." } ] },
             { id: "8.6.11", kind: "ecriture", where: "PC (code)", title: "Les bibliothèques ajoutées par dotbox",
-              lede: "Dans l'assistant, tu ajoutes toi-même les bibliothèques (Films: /data/media/movies, Séries: /data/media/tv).",
+              lede: "Dans l'assistant, tu ajoutes toi-même les bibliothèques (Films: /data/media/movies, Séries: /data/media/tv). Repris le 13 décembre 2026 dans l'étape 24 (24.5: Movies et Shows, D347).",
               sections: [ { h: "Ce que ça changerait", p: "Le câblage (étape 9) pourrait les ajouter par l'API de Jellyfin, comme les dossiers racine de Radarr et Sonarr." } ] }
           ],
           does: "Le serveur média, au niveau app (sa propre connexion, pour les apps TV et mobiles). Image officielle jellyfin/jellyfin:12.4 (Jellyfin 12.4, 26 octobre 2026), port 8096, healthcheck de l'image (/health), /config et /cache, /data/media en lecture. Elle tourne en root sauf si le compose donne user: (7.11). Après CrowdSec (D40, D56).",
@@ -6733,6 +6733,43 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
         { id: "23.9", status: "fait", ref: "D229", kind: "ecriture", where: "PC (code)", title: "dotbox install --auto-update, et remove",
           does: "dotbox install <app>... --auto-update: les apps entrent dans update.apps après leur installation, sauf si elle vaut all; le minuteur posé s'il manquait. Par la CLI, --local et l'API (auto_update). dotbox remove retire l'app de la liste, et le minuteur s'il n'a plus rien à faire.",
           effect: "PC: src/apps.rs, src/client.rs, src/serve.rs, src/autoupdate.rs." }
+      ] },
+    { phase: "24", group: "encours", title: "L'assistant de Jellyfin fait par dotbox install",
+      intro: "Ajoutée le 13 décembre 2026, sur la demande de Mathod95 (« J'aimerais savoir à quel point on pourrait automatiser l'onboarding de la page web! », puis « Oui, écris le plan dans le Journal! »). Les choix: D345 (le nom Dotbox), D347 (le serveur en anglais), D348 (la langue des titres dans une liste avec recherche, le pays tiré du fuseau), D349 (le mot de passe au choix, A par défaut), D350 (l'essai final enregistré). Le parcours: Q171 à Q173, lu dans Jellyfin 12.4 et jellyfin-web v12.4, et fait à la main par l'API sur le serveur de test (J522, J523). Le modèle: l'assistant de wg-easy, déjà rempli par Dotbox (vpn::setup, D234). Une fois fini, plus de seconde install (D71): Jellyfin passe au niveau app dans la même commande. Rien n'est codé avant l'accord de Mathod95 sur ce plan et ses réponses à Q174 à Q176.",
+      steps: [
+        { id: "24.1", status: "fait", ref: "J520-J524", kind: "lecture", where: "PC → Serveur", title: "Lire l'assistant, dans le code et sur le serveur",
+          does: "Fait le 13 décembre 2026: les six écrans de jellyfin-web (src/apps/wizard), leurs appels (StartupController.cs, LibraryStructureController.cs), qui y a droit (FirstTimeSetupHandler.cs: tout le monde tant que l'assistant n'est pas fini), la langue (LocalizationManager.cs, iso6392.txt, countries.json, SeasonResolver.cs, CollectionManager.cs), le premier compte (UserManager.cs: MyJellyfinUser), puis l'assistant fait par l'API sur le serveur de test.",
+          effect: "Aucun (lecture), sauf J522." },
+        { id: "24.2", kind: "ecriture", where: "PC (code)", title: "Le manifest: wizard:",
+          does: "Dans catalog/jellyfin.yml, une section wizard: kind jellyfin (une sorte définie dans le code, comme les liens: prowlarr-app, download-client, qui-instance), name Dotbox (D345), language en-US pour le serveur (D347), libraries: Movies (movies, /data/media/movies) et Shows (tvshows, /data/media/tv), les dossiers racine de Radarr et de Sonarr, et la liste des langues des titres (Q174). Vérifiée par catalog.rs: une sorte connue, des dossiers sous /data/media, des types de bibliothèque connus de Jellyfin (movies, tvshows, music, musicvideos, homevideos, boxsets, books, mixed). min_dotbox à la version qui le code.",
+          effect: "PC: catalog/jellyfin.yml, src/catalog.rs, tests/expected/jellyfin." },
+        { id: "24.3", kind: "ecriture", where: "PC (code)", title: "Les deux questions, avant d'envoyer l'install",
+          does: "Comme ask_vpn_device (apps.rs, D234): posées par la CLI avant d'envoyer l'install au service, seulement si jellyfin est dans les apps, avec un terminal, sans -y, sans les options qui y répondent (Q175), et si son assistant n'est pas fini (demandé au service, la CLI ne lit pas /opt/jellyfin). 1) Language of titles: une liste avec recherche (filter_mode de cliclack 0.5.7, la recherche floue du libellé), English en premier, chaque ligne « French, fr, français » (D348). 2) Admin password: generated (par défaut), the one of your Authelia account (seulement si dotbox le garde, comme vpn::setup), type one (tapé deux fois, comme celui d'Authelia, D214). Sans question: English et generated.",
+          effect: "PC: src/apps.rs (ask_jellyfin), src/prompt.rs (une liste avec recherche), src/main.rs." },
+        { id: "24.4", kind: "ecriture", where: "PC (code)", title: "Les réponses jusqu'au service",
+          does: "Deux champs de plus dans InstallArgs, envoyés par client::install, lus par la route POST /api/v1/apps et par --local. Le mot de passe tapé passe par le socket du service (root et le groupe dotbox), jamais dans un log ni dans une commande. Le service le range dans /opt/dotbox/secrets/jellyfin_password (dans les trois cas, pour qu'une relance après un échec reprenne le même), lisible par root seul.",
+          effect: "PC: src/apps.rs, src/client.rs, src/serve.rs, src/secrets.rs." },
+        { id: "24.5", kind: "ecriture", where: "PC (code)", title: "L'assistant, rempli par dotbox",
+          does: "Un module src/wizard.rs, appelé par install après wait_ready, tant que setup: dit que l'assistant n'est pas fini. Par docker exec jellyfin curl sur localhost:8096, le corps par l'entrée standard (comme link.rs), une ligne de log par appel: 1) POST /Startup/Configuration: ServerName Dotbox, UICulture en-US, PreferredMetadataLanguage (la réponse), MetadataCountryCode (le pays du fuseau dans /usr/share/zoneinfo/zone.tab, US sinon, D348). 2) GET /Startup/User (crée le premier compte s'il manque), puis POST /Startup/User: le nom de l'utilisateur de dotbox.yml et le mot de passe. Un 403: le compte a déjà un mot de passe, l'assistant a été commencé dans un navigateur: dotbox s'arrête là, Jellyfin reste derrière Authelia, et la fin dit de finir l'assistant dans le navigateur. 3) GET /Library/VirtualFolders, puis POST pour chaque bibliothèque du manifest qui n'y est pas (refreshLibrary true). 4) POST /Startup/RemoteAccess, EnableRemoteAccess true (décochée, Jellyfin refuse tout ce qui passe par Traefik). 5) POST /Startup/Complete.",
+          effect: "PC: src/wizard.rs (nouveau), src/apps.rs." },
+        { id: "24.6", kind: "ecriture", where: "PC (code)", title: "Le niveau app dans la même commande",
+          does: "Aujourd'hui, seul un assistant demandé à l'app (setup: probe, Wizarr) fait passer l'app au niveau voulu dans la même install (apps.rs). La même branche pour setup: file: après 24.5, setup_done lit IsStartupWizardCompleted true dans system.xml, la route et le compose passent au niveau app, Jellyfin est relancé et attendu. La ligne de la fin devient « 12.4, app », plus « two_factor until set up ».",
+          effect: "PC: src/apps.rs." },
+        { id: "24.7", kind: "ecriture", where: "PC (code)", title: "La fin de l'install",
+          does: "Le résumé de la fin (print_ready) donne l'adresse, le compte, et pour un mot de passe généré, le mot de passe une seule fois, avec la commande pour le relire (Q176). La carte rappelle Quick Connect pour les TV (activé par défaut: un code sur la TV, validé depuis le téléphone).",
+          effect: "PC: src/apps.rs, src/main.rs, src/help.rs." },
+        { id: "24.8", kind: "ecriture", where: "PC (code)", title: "remove et --purge",
+          does: "dotbox remove jellyfin garde /opt/jellyfin/config (l'assistant reste fait) et le secret. --purge efface /opt/jellyfin: le secret jellyfin_password doit partir aussi, pour qu'une réinstallation reparte d'un compte neuf. À relire avant (pas vérifié): ce que --purge fait aujourd'hui des secrets d'une app.",
+          effect: "PC: src/apps.rs." },
+        { id: "24.9", kind: "ecriture", where: "PC", title: "Les tests sur le PC",
+          does: "Tests unitaires: le pays tiré du fuseau (Europe/Paris FR, Europe/Brussels BE, Etc/UTC US), les corps des appels, la liste des langues (lue, English en premier, la recherche par fr, french ou français), le cas du 403, le manifest vérifié. Puis cargo fmt --check, clippy sans avertissement, cargo test, le binaire musl.",
+          effect: "PC: src/*.rs (tests), target/." },
+        { id: "24.10", kind: "ecriture", where: "PC → Serveur", title: "Les essais sur le serveur de test",
+          does: "Avec l'accord de Mathod95, le binaire copié et le catalogue du PC (--catalog). 1) sudo dotbox remove jellyfin --purge (D346). 2) dotbox install jellyfin -y: English, un mot de passe généré, Jellyfin au niveau app d'un coup, les deux bibliothèques, Big Buck Bunny trouvé. 3) Relancé: tout en check. 4) Purgé, puis l'install en terminal (tty_run.py): French, un mot de passe tapé, les titres en français. 5) Purgé, puis le mot de passe d'Authelia. 6) Purgé, l'écran 2 fait à la main par l'API, puis l'install: le message du 403, Jellyfin derrière Authelia. 7) L'essai final, enregistré avec asciinema (D350): une install en terminal, du début à la fin, montrée dans Walkthrough. Chaque commande notée dans le Journal.",
+          effect: "Serveur: /opt/jellyfin, /opt/dotbox/secrets/jellyfin_password. PC: tools/site/private-casts/ (ignoré par Git)." },
+        { id: "24.11", kind: "ecriture", where: "PC", title: "La doc, Releases et Roadmap",
+          does: "En blue/green: la page Jellyfin (ce que fait l'installation, après l'installation, plus de seconde install), la page CLI (les options de Q175, la commande de Q176), Accessing Apps si elle parle de la seconde install (pas vérifié). Releases (next) et une feature de la Roadmap. Plex, Seerr et Wizarr ont aussi un assistant: une étape à part chacun, plus tard.",
+          effect: "PC: tools/site/docs/jellyfin.html, cli.html, releases.json, roadmap.json." }
       ] }
   ];
 
@@ -8035,7 +8072,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Jellyfin: le mot de passe du compte admin au choix pendant l'install, A par défaut (Q171)",
       p: "Mathod95, le 13 décembre 2026: « Oui, A par défaut avec le choix pendant l'install ».",
       reco: "dotbox install jellyfin pose une question à trois options, avant d'envoyer l'install au service, comme l'appareil VPN de wg-easy (D234): A) un mot de passe généré par Dotbox, gardé dans /opt/dotbox/secrets, montré à la fin et relu par une commande, B) celui du compte Authelia, C) un mot de passe tapé deux fois (D214). Sans terminal ou avec -y: A. Une option donne le choix sans question. Le compte porte le nom de l'utilisateur de dotbox.yml. Avec D345, D347 et D348, tout l'assistant de Jellyfin est fait par dotbox install, qui passe ensuite Jellyfin au niveau app dans la même commande. Rien n'est codé.",
-      refs: "Q171, D234, D214, D345, D347, D348" }
+      refs: "Q171, D234, D214, D345, D347, D348" },
+    { t: "Le test final de l'installation d'une app, enregistré avec asciinema",
+      p: "Mathod95, le 13 décembre 2026: « À partir de maintenant, quand tu fais un test final sur l'installation d'une app, tu peux créer un asciinema? Ça me permet de voir le process d'installation, comment sont posées les questions, etc. »",
+      reco: "À partir du 13 décembre 2026, pour chaque app: l'essai final de son installation est enregistré avec asciinema (le PC a asciinema 2.4.0), en terminal, les réponses tapées par tty_run.py ou un script comme rec_install.py (Q128, J410 à J413). Le fichier brut va dans tools/site/private-casts/ (ignoré par Git: il contient le vrai domaine) et se voit dans la page Walkthrough, en local. Une version nettoyée seulement si Mathod95 la demande. L'enregistrement est noté dans l'entrée J de l'essai. Premier: l'étape 24 (24.10).",
+      refs: "Q128, D222, 24.10" }
   ];
 
   var QUESTIONS = [
@@ -9197,7 +9238,26 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       l: ["Server name, l'écran 1 de l'assistant, requis. Jellyfin le montre aux apps qui s'y connectent (la liste des serveurs, l'écran d'accueil) et dans l'interface web.",
           "Sans lui, Jellyfin prend le nom de la machine: dans un container, son id (56d29121554a sur le serveur de test). Le compose de Dotbox ne pose pas de hostname.",
           "Options: A) Dotbox, le même partout. B) le domaine (example.com). C) une question pendant l'install, avec une valeur proposée. D) une clé dans dotbox.yml."],
-      reco: "Avis de Claude: C, dans la même série de questions que Q171 et Q172, avec Dotbox proposé, modifiable ensuite dans Jellyfin." }
+      reco: "Avis de Claude: C, dans la même série de questions que Q171 et Q172, avec Dotbox proposé, modifiable ensuite dans Jellyfin." },
+    { n: 174, t: "Jellyfin: où vit la liste des langues, et comment la CLI la lit",
+      p: "Vu par Claude le 13 décembre 2026 en écrivant 24.2 et 24.3.",
+      l: ["La question est posée par la CLI, qui tourne sans sudo: elle ne lit pas /opt/dotbox/catalog (root seul, vu en J517).",
+          "A) La liste dans catalog/jellyfin.yml (wizard: languages, 194 lignes: code, nom anglais, nom français), et une route du service qui donne la section wizard d'une app à la CLI. --local la lit lui-même. Elle suit le catalogue, sans nouvelle version de dotbox (D64).",
+          "B) La liste dans le binaire: rien à demander au service, mais une langue ajoutée par Jellyfin demande une nouvelle version de dotbox.",
+          "C) La CLI ne pose pas de liste: elle prend un code tapé (fr), et le service le vérifie contre le catalogue. Pas de recherche, contraire à D348."],
+      reco: "Avis de Claude: A." },
+    { n: 175, t: "Jellyfin: les options qui répondent aux deux questions sans les poser",
+      p: "Vu par Claude le 13 décembre 2026 en écrivant 24.3, comme --vpn-device et --vpn-policy pour wg-easy.",
+      l: ["A) --language <code> (fr) et --admin-password generated ou authelia. Le mot de passe tapé seulement dans un terminal: jamais dans une option, qui resterait dans l'historique du shell.",
+          "B) Les mêmes, préfixées par l'app: --jellyfin-language, --jellyfin-password. Plus long, mais clair si d'autres apps ont un jour leurs questions.",
+          "C) Aucune option: sans terminal ou avec -y, toujours English et generated."],
+      reco: "Avis de Claude: A, comme --vpn-device: une option n'a de sens qu'avec l'app qui la lit, et install refuse l'option sans jellyfin dans les apps." },
+    { n: 176, t: "Jellyfin: la commande pour relire le mot de passe généré",
+      p: "Vu par Claude le 13 décembre 2026 en écrivant 24.7. Aujourd'hui, sudo dotbox authelia password relit celui d'Authelia. Le mot de passe de wg-easy, aussi généré par Dotbox (vpn::setup), n'a pas de commande: il est dans /opt/dotbox/secrets/wg-easy_password.",
+      l: ["A) sudo dotbox password <app>: une commande pour toutes les apps dont Dotbox a fait le compte (jellyfin, wg-easy), en root seulement, comme exec et edit (D80).",
+          "B) sudo dotbox jellyfin password: une commande par app, comme authelia.",
+          "C) Pas de commande: le mot de passe à la fin de l'install, puis sudo cat /opt/dotbox/secrets/jellyfin_password."],
+      reco: "Avis de Claude: A, une seule commande, qui sert aussi à wg-easy." }
   ];
 
 
@@ -9501,7 +9561,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   // Chaque J est rangée une seule fois. Une J oubliée ici apparaît dans « Non rangées ».
   var HOME = {
     "9": [478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519],
-    "23": [424, 425, 426, 427, 428, 429, 430, 431, 432, 433],
+    "23": [424, 425, 426, 427, 428, 429, 430, 431, 432, 433], "24": [520, 521, 522, 523, 524],
     "0": [1, 2, 3, 4, 5, 13, 28, 29, 44, 72, 114, 194, 195, 254, 299],
     "11": [197, 198, 201, 202, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 470],
     "17": [291, 292, 293, 294, 295, 296, 297, 305, 306, 307, 308],
@@ -9518,18 +9578,18 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "5": [55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 74],
     "6": [71, 73, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98],
     "7": [99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155],
-    "8": [109, 110, 111, 112, 113, 115, 116, 117, 118, 119, 120, 121, 122, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 170, 171, 172, 173, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 300, 301, 302, 304, 313, 314, 315, 385, 393, 520, 521, 522, 523, 524],
+    "8": [109, 110, 111, 112, 113, 115, 116, 117, 118, 119, 120, 121, 122, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 170, 171, 172, 173, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 300, 301, 302, 304, 313, 314, 315, 385, 393],
     "10": [42, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 166, 167, 168, 169, 174, 175, 176, 177, 178]
   };
   // Où ranger chaque décision, question et note (D51). « sans » : pas encore d'étape.
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213, 214, 295], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39, 215],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269, 322], "9": [45, 317, 318, 319, 320, 321, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122, 307], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294, 309], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 308, 310, 311, 312, 313, 314, 315, 316]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269, 322], "9": [45, 317, 318, 319, 320, 321, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122, 307], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294, 309], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "24": [345, 346, 347, 348, 349, 350], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 308, 310, 311, 312, 313, 314, 315, 316]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117, 171, 172, 173], "9": [30, 100, 163, 164, 165, 166, 167, 168, 169, 170], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118, 156], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
+    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100, 163, 164, 165, 166, 167, 168, 169, 170], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118, 156], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98], "24": [171, 172, 173, 174, 175, 176]
   };
   var NHOME = { "6": [39], "sans": [34, 40, 41, 42], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20], "9": [43, 44, 45] };
   var placed = {};
