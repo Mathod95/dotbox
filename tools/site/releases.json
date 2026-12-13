@@ -6,7 +6,7 @@
       "title": {
         "en": "Jellyfin set up in one command, links, apps with a database"
       },
-      "apps_prop": { "prop": 430, "date": "2026-12-13" },
+      "apps_prop": { "prop": 430, "date": "2026-12-13", "variants": ["A", "B", "C", "D"] },
       "apps": [
         {
           "app": "Jellyfin",
@@ -63,24 +63,24 @@
       ],
       "new": [
         { "en": "CLI: at the end of `dotbox init`, a question proposes to trust the address of your SSH connection (`trusted_networks`), the address editable then the policy, No by default" },
-        { "en": "CLI: `dotbox install jellyfin` asks the language of the titles, in a list you search by typing, and the admin password: generated, the one of your Authelia account, or typed twice (`--language`, `--admin-password`). English and a generated password without a terminal or with `-y`" },
-        { "en": "CLI: `sudo dotbox password <app>` shows the password of an account Dotbox made in an app (Jellyfin, wg-easy)" },
+        { "tags": ["Jellyfin"], "en": "CLI: `dotbox install jellyfin` asks the language of the titles, in a list you search by typing, and the admin password: generated, the one of your Authelia account, or typed twice (`--language`, `--admin-password`). English and a generated password without a terminal or with `-y`" },
+        { "tags": ["Jellyfin", "wg-easy"], "en": "CLI: `sudo dotbox password <app>` shows the password of an account Dotbox made in an app (Jellyfin, wg-easy)" },
         { "en": "CLI: `sudo dotbox add` takes a compose with up to four services alongside the app, like a database: each needs a healthcheck, runs on a network of its own and keeps its files in `/opt/<app>`" },
-        { "en": "Engine: `dotbox install` sets the root folder of Radarr (`/data/media/movies`) and Sonarr (`/data/media/tv`), and adds both to Prowlarr's apps in full sync, whichever is installed first. `dotbox remove` takes them out of Prowlarr" },
-        { "en": "Engine: `dotbox install` adds qBittorrent as the download client of Radarr and Sonarr, without a username or password, in each app's own category (`radarr`, `tv-sonarr`), whichever is installed first. `dotbox remove qbittorrent` takes it out of both" },
-        { "en": "Engine: `dotbox install` adds qBittorrent to qui's instances, without a username or password, whichever is installed first. `dotbox remove qbittorrent` takes it out" },
-        { "en": "Jellyfin: `dotbox install` fills its first-run setup through its API: the server named Dotbox, in English, your user as its admin account, the Movies and Shows libraries, the titles in the language you pick, the country of the server's time zone. Jellyfin gets its own login in the same command, no second install" },
+        { "tags": ["Radarr", "Sonarr", "Prowlarr"], "en": "Engine: `dotbox install` sets the root folder of Radarr (`/data/media/movies`) and Sonarr (`/data/media/tv`), and adds both to Prowlarr's apps in full sync, whichever is installed first. `dotbox remove` takes them out of Prowlarr" },
+        { "tags": ["qBittorrent", "Radarr", "Sonarr"], "en": "Engine: `dotbox install` adds qBittorrent as the download client of Radarr and Sonarr, without a username or password, in each app's own category (`radarr`, `tv-sonarr`), whichever is installed first. `dotbox remove qbittorrent` takes it out of both" },
+        { "tags": ["qBittorrent", "qui"], "en": "Engine: `dotbox install` adds qBittorrent to qui's instances, without a username or password, whichever is installed first. `dotbox remove qbittorrent` takes it out" },
+        { "tags": ["Jellyfin"], "en": "Jellyfin: `dotbox install` fills its first-run setup through its API: the server named Dotbox, in English, your user as its admin account, the Movies and Shows libraries, the titles in the language you pick, the country of the server's time zone. Jellyfin gets its own login in the same command, no second install" },
         { "en": "Manifest: `wizard`, the first-run setup Dotbox fills through the app's API, with its libraries and the languages of the titles" },
         { "en": "Manifest: `root_folder` and `links` (`prowlarr-app`, `download-client`, `qui-instance`), set through the app's API" },
         { "en": "Web UI: Settings shows your address as Traefik sees it, the trusted network it belongs to, or the command that trusts it (`GET /api/v1/trust/here`)" }
       ],
       "changed": [
-        { "en": "CLI: `dotbox remove --purge` also deletes the password Dotbox kept for the account it made in the app" },
-        { "en": "CLI: the question of `dotbox install wg-easy` calls your VPN device a WireGuard configuration, no longer a certificate" },
+        { "tags": ["Jellyfin", "wg-easy"], "en": "CLI: `dotbox remove --purge` also deletes the password Dotbox kept for the account it made in the app" },
+        { "tags": ["wg-easy"], "en": "CLI: the question of `dotbox install wg-easy` calls your VPN device a WireGuard configuration, no longer a certificate" },
         { "en": "CLI: `sudo dotbox restore` on a server without `dotbox init`, `install.sh --help` for `--no-init` and two errors of `dotbox config` no longer announce what comes later" },
         { "en": "Web UI: the name in the header is written DOTBOX, in one word" },
-        { "en": "Prowlarr: no account of its own to create, Authelia is its login. `dotbox install prowlarr` writes the same settings as for Radarr in `config.xml` (`AuthenticationMethod`, `AllowedHosts`, `TrustedNetworks`)" },
-        { "en": "qui: no account of its own to create, Authelia is its login. Its own login is turned off for the `dotbox` network only, and it accepts only its address and its container name" },
+        { "tags": ["Prowlarr"], "en": "Prowlarr: no account of its own to create, Authelia is its login. `dotbox install prowlarr` writes the same settings as for Radarr in `config.xml` (`AuthenticationMethod`, `AllowedHosts`, `TrustedNetworks`)" },
+        { "tags": ["qui"], "en": "qui: no account of its own to create, Authelia is its login. Its own login is turned off for the `dotbox` network only, and it accepts only its address and its container name" },
         { "en": "CLI: `sudo dotbox restart` also restarts a container of the core (`traefik`, `authelia`, `crowdsec`...), without the Dotbox service, and waits until it is healthy. `start` and `stop` still refuse the core and give the command. The API refuses all three on the core (403)" }
       ],
       "fixed": [],
