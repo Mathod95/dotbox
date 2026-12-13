@@ -3,5 +3,5 @@
 name: traefik
 min_dotbox: 0.0.3
 images:
-  traefik: traefik:v3.8.0
+  traefik: traefik:v3.8.2
   socket-proxy: lscr.io/linuxserver/socket-proxy:3.4.9-r0-ls108
