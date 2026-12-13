@@ -5150,6 +5150,13 @@ sudo: la section [WebUI] de qBittorrent.conf (adresses et domaine masqués), gre
       does: "L'install sans --catalog, comme sur un vrai serveur: les trois liens lus dans le catalogue rangé de J517.",
       effect: "Serveur: qBittorrent réinstallé avec sa configuration, l'instance 3 créée dans qui, le client 3 ajouté à Radarr et à Sonarr.",
       result: "Réussi, en 14 s. « check qBittorrent.conf » (ses réglages gardés), « check qbittorrent healthy », puis « write qui drives qbittorrent (qbittorrent:8080) », « write sonarr downloads with qbittorrent (qbittorrent:8080) », « write radarr downloads with qbittorrent (qbittorrent:8080) ». L'instance 3 connected, les catégories radarr et tv-sonarr toujours dans qBittorrent.",
+      undo: "Rien." },
+    { id: "J520", time: "12:18", status: "fait", where: "PC → Serveur", kind: "lecture",
+      title: "8.6: Jellyfin et son assistant, avant de parler de l'automatiser (Q171)",
+      cmd: `sudo sh -c 'docker inspect jellyfin ; grep IsStartupWizardCompleted /opt/jellyfin/config/config/system.xml ; grep jellyfin: dans /opt/dotbox/dotbox.yml ; ls /data/media'`,
+      does: "Mathod95, le 13 décembre 2026: « On va regarder Jellyfin, j'aimerais savoir à quel point on pourrait automatiser l'onboarding de la page web! »",
+      effect: "Aucun (lecture).",
+      result: "Jellyfin 12.4 running, IsStartupWizardCompleted false: son assistant n'a jamais été fait, Jellyfin est donc toujours derrière Authelia (D71). dotbox.yml garde access: app. /data/media a movies et tv.",
       undo: "Rien." }
   ];
 
@@ -7976,7 +7983,11 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     { t: "Push de main sans tag, puis l'essai du retrait de qui (Q170)",
       p: "Mathod95, le 13 décembre 2026: « Oui, pousse sur main et fais l'essai du retrait ».",
       reco: "Le même chemin que D339: les trois commits de Renovate repris, main poussé (J516), le catalogue rangé relu par dotbox update (J517), puis dotbox remove qbittorrent (J518) et dotbox install qbittorrent (J519). Le tag reste à trancher (Q167).",
-      refs: "Q170, Q167, D339, J516-J519" }
+      refs: "Q170, Q167, D339, J516-J519" },
+    { t: "Big Buck Bunny reste sur le serveur de test",
+      p: "Mathod95, le 13 décembre 2026: « Toujours présent, on ne le retire pas, c'est bon pour tester des choses! »",
+      reco: "Le film de l'essai 7 (J506 à J510) reste dans Radarr, et son torrent dans qBittorrent s'il y est encore (pas vérifié depuis J519). L'annulation de J507 n'est pas faite.",
+      refs: "J506-J510, 9.13" }
   ];
 
   var QUESTIONS = [
@@ -9094,7 +9105,20 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       p: "Vu le 12 décembre 2026 pendant 9.19, comme Q165.",
       l: ["dotbox remove lit les liens dans le catalogue rangé du serveur (main 403e25a), où qui.yml n'a pas encore son lien: remove qbittorrent ne retirerait rien de qui.",
           "Le reste est essayé (J511 à J515). Le retrait de l'instance est codé (remove_qui_instance) et couvert par le même chemin que celui de Radarr et Sonarr (J504)."],
-      reco: "Avis de Claude: le même chemin que D339, pousser main sans tag (5 commits), dotbox update, puis remove qbittorrent et install qbittorrent. Il demande ton accord pour le push." }
+      reco: "Avis de Claude: le même chemin que D339, pousser main sans tag (5 commits), dotbox update, puis remove qbittorrent et install qbittorrent. Il demande ton accord pour le push." },
+    { n: 171, t: "Jellyfin: dotbox install fait son assistant de premier démarrage?",
+      p: "Mathod95, le 13 décembre 2026: « On va regarder Jellyfin, j'aimerais savoir à quel point on pourrait automatiser l'onboarding de la page web! » Lu dans le code de Jellyfin 12.4 (StartupController.cs, FirstTimeSetupHandler.cs, UserManager.cs, LibraryStructureController.cs, ServerConfiguration.cs, NetworkConfiguration.cs), et sur le serveur (J520).",
+      l: ["Tout l'assistant passe par l'API, sans connexion tant qu'il n'est pas fini (FirstTimeSetupOrElevated): c'est pour ça que D71 met Jellyfin derrière Authelia jusque-là. dotbox peut le faire depuis le container (curl est dans l'image), puis le marquer fini.",
+          "1) La langue: POST /Startup/Configuration (ServerName, UICulture, MetadataCountryCode, PreferredMetadataLanguage). Par défaut en-US, US et en.",
+          "2) Le compte admin: GET /Startup/User crée le premier utilisateur (le nom du système, sinon MyJellyfinUser, admin), POST /Startup/User le renomme et lui donne son mot de passe (refusé vide, refusé s'il en a déjà un).",
+          "3) Les bibliothèques: POST /Library/VirtualFolders?name=Movies&collectionType=movies&paths=/data/media/movies, puis Shows en tvshows sur /data/media/tv, les dossiers racine de Radarr et de Sonarr.",
+          "4) L'accès à distance: déjà activé par défaut (EnableRemoteAccess true), rien à envoyer.",
+          "5) La fin: POST /Startup/Complete écrit IsStartupWizardCompleted, le setup: du manifest. dotbox install passe alors Jellyfin au niveau app dans la même commande: plus de seconde install (D71).",
+          "Reste à la main: se connecter dans les apps TV et mobiles. Quick Connect est activé par défaut (QuickConnectAvailable true): l'app TV affiche un code, validé depuis le téléphone, sans taper le mot de passe.",
+          "Plus tard, un lien: une clé d'API de Jellyfin (POST /Auth/Keys, admin) pour Seerr, Jellystat, Tracearr et Wizarr, comme D317 et D338.",
+          "Le choix: le mot de passe du compte admin. A) généré par dotbox, gardé dans /opt/dotbox/secrets, montré à la fin de l'install et relu par une commande, comme dotbox authelia password. B) le même nom et le même mot de passe que le compte Authelia: un seul à retenir, mais Jellyfin est au niveau app, sans double authentification, et un mot de passe deviné sur Jellyfin donnerait le premier facteur d'Authelia. C) demandé pendant l'install: une question de plus, alors que l'install passe par le service.",
+          "Autre choix: la langue et le pays des métadonnées, laissés en anglais et US (modifiables dans Jellyfin), ou une clé dans dotbox.yml."],
+      reco: "Avis de Claude: A, avec le nom de l'utilisateur de dotbox.yml, la langue par défaut, Movies et Shows créées. Sur le serveur de test, l'assistant n'est pas fait (J520): un bon cas pour l'essayer. Rien n'est codé avant ton choix." }
   ];
 
 
@@ -9415,18 +9439,18 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
     "5": [55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 74],
     "6": [71, 73, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98],
     "7": [99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155],
-    "8": [109, 110, 111, 112, 113, 115, 116, 117, 118, 119, 120, 121, 122, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 170, 171, 172, 173, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 300, 301, 302, 304, 313, 314, 315, 385, 393],
+    "8": [109, 110, 111, 112, 113, 115, 116, 117, 118, 119, 120, 121, 122, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 170, 171, 172, 173, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 300, 301, 302, 304, 313, 314, 315, 385, 393, 520],
     "10": [42, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 166, 167, 168, 169, 174, 175, 176, 177, 178]
   };
   // Où ranger chaque décision, question et note (D51). « sans » : pas encore d'étape.
   var DHOME = {
     "0": [2, 7, 11, 14, 28, 40, 46, 47, 48, 49, 50, 51, 52, 53, 54, 85, 87, 88, 92, 95, 96, 98, 103, 110, 211, 212, 213, 214, 295], "1": [3, 8, 9], "2": [1, 4, 5, 6, 10], "3": [13],
     "4": [15, 16, 17, 18, 19, 20, 29, 118, 119], "5": [21, 22, 23, 24, 25, 27, 31, 35, 36, 111, 113], "6": [26, 30, 32, 33, 34, 37, 38, 39, 215],
-    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269, 322], "9": [45, 317, 318, 319, 320, 321, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122, 307], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294, 309], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 308, 310, 311, 312, 313, 314, 315, 316]
+    "7": [41, 42, 64, 65], "8": [43, 44, 55, 56, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 101, 104, 108, 120, 121, 129, 130, 131, 132, 151, 168, 181, 182, 269, 322], "9": [45, 317, 318, 319, 320, 321, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344], "10": [57, 58, 59, 60, 61, 62, 63, 69, 70], "11": [79, 100, 102, 105, 106, 109, 112, 150], "12": [78], "13": [80, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 265, 266, 267], "14": [84, 122, 307], "15": [81, 93, 94, 196, 197, 198, 200, 207, 208, 209], "16": [82, 83, 97, 99, 138, 157, 160, 162, 193, 194, 199, 210], "18": [159, 161, 163, 166, 167], "19": [178, 179, 180, 183, 203], "20": [184, 185, 186, 187, 233, 234, 235, 236, 237, 238, 239, 240, 262, 263, 264, 291, 292, 293, 294, 309], "21": [188, 189, 190, 191, 192, 195, 201, 202, 204, 205, 206], "22": [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227], "23": [228, 229, 230, 231], "17": [86, 89, 90, 107, 114, 115, 116, 117, 259, 260, 261], "sans": [12, 91, 123, 124, 125, 126, 127, 128, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 152, 153, 154, 155, 156, 158, 164, 165, 169, 170, 171, 172, 173, 174, 175, 176, 177, 232, 241, 253, 254, 255, 256, 257, 258, 268, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 308, 310, 311, 312, 313, 314, 315, 316]
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100, 163, 164, 165, 166, 167, 168, 169, 170], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118, 156], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
+    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117, 171], "9": [30, 100, 163, 164, 165, 166, 167, 168, 169, 170], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118, 156], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98]
   };
   var NHOME = { "6": [39], "sans": [34, 40, 41, 42], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20], "9": [43, 44, 45] };
   var placed = {};
