@@ -9,6 +9,8 @@
 //! celui d'Authelia, ou tapé dans la CLI (D349). Chaque appel passe par curl dans le container,
 //! le corps sur son entrée (link::curl): le mot de passe n'est jamais dans une commande ni un log.
 
+use std::time::{Duration, Instant};
+
 use serde_json::{Value, json};
 
 use crate::catalog::{Language, Manifest, Wizard};
@@ -161,6 +163,26 @@ fn call(
     link::curl(&m.name, method, &url, &config(body, token))
 }
 
+/// Attend le vrai serveur. Jellyfin démarre d'abord un serveur à lui (SetupServer.cs) qui
+/// répond 200 à /health et /System/Info/Public, et 503 à tout le reste, puis s'arrête avant que
+/// le vrai ouvre le port. Le vrai répond 503 jusqu'à la fin de son démarrage, mais après son
+/// contrôle d'accès (Startup.cs): une adresse ouverte à tous, que le premier ne connaît pas,
+/// répond 200 quand il est prêt, avant comme après l'assistant (J527 à J529, J536).
+fn ready(m: &Manifest) -> Result<(), String> {
+    let start = Instant::now();
+    loop {
+        let why = match call(m, "GET", "/Branding/Configuration", None, None) {
+            Ok((code, _)) if link::ok(code) => return Ok(()),
+            Ok((code, text)) => format!("{code}: {}", link::short(&text)),
+            Err(e) => e,
+        };
+        if start.elapsed() > Duration::from_secs(300) {
+            return Err(format!("{} did not finish starting ({why})", m.name));
+        }
+        std::thread::sleep(Duration::from_secs(2));
+    }
+}
+
 /// Un appel qui doit réussir: sinon, l'erreur dit ce que l'app a refusé.
 fn must(
     m: &Manifest,
@@ -204,6 +226,17 @@ fn password(app: &str, user: &str, choice: Option<&str>) -> Result<String, Strin
     Ok(p)
 }
 
+/// Oublie le mot de passe gardé pour le compte de l'app: il part avec /opt/<app> (--purge), ou
+/// il n'ouvre pas le compte, fait dans un navigateur (J539).
+pub fn forget(app: &str) -> Result<(), String> {
+    let pw = secrets::path(&secret(app));
+    if std::path::Path::new(&pw).exists() {
+        std::fs::remove_file(&pw).map_err(|e| format!("cannot delete {pw}: {e}"))?;
+        say("delete", &pw);
+    }
+    Ok(())
+}
+
 /// La langue des titres: le code donné, une des langues du manifest, English sans réponse.
 pub fn language<'a>(w: &'a Wizard, code: Option<&str>) -> Result<&'a Language, String> {
     let code = code.unwrap_or("en");
@@ -226,6 +259,7 @@ pub fn run(
     let titles = language(w, code)?;
     let pw = password(app, user, choice)?;
     let country = country();
+    ready(m)?;
 
     // 1 et 4: le nom, la langue du serveur, celle des titres et le pays
     must(
@@ -257,6 +291,8 @@ pub fn run(
     } else if code == 403 {
         // le compte a déjà un mot de passe: le sien, si dotbox entre avec (D351)
         if !signs_in(m, user, &pw)? {
+            // celui que dotbox garde n'ouvre pas le compte: sudo dotbox password le montrerait
+            forget(app)?;
             say(
                 "check",
                 &format!(
@@ -273,7 +309,8 @@ pub fn run(
         ));
     }
 
-    // 3: les bibliothèques qui manquent
+    // 3: les bibliothèques qui manquent, sans scan: install redémarre l'app juste après, ce qui
+    // l'annulerait (J535). scan le lance une fois l'app repartie.
     let list: Vec<Value> = serde_json::from_str(&must(
         m,
         "its libraries",
@@ -288,7 +325,7 @@ pub fn run(
             continue;
         }
         let path = format!(
-            "/Library/VirtualFolders?name={}&collectionType={}&paths={}&refreshLibrary=true",
+            "/Library/VirtualFolders?name={}&collectionType={}&paths={}&refreshLibrary=false",
             encode(&l.name),
             l.kind,
             encode(&l.path)
@@ -319,21 +356,50 @@ pub fn run(
     Ok(Outcome::Done)
 }
 
-/// dotbox entre-t-il dans le compte avec le mot de passe qu'il garde? La session ouverte pour
-/// le savoir est refermée.
-fn signs_in(m: &Manifest, user: &str, pw: &str) -> Result<bool, String> {
+/// Une session dans le compte, avec le mot de passe que dotbox garde: son jeton, ou None si
+/// l'app refuse le mot de passe.
+fn session(m: &Manifest, user: &str, pw: &str) -> Result<Option<String>, String> {
     let body = json!({ "Username": user, "Pw": pw });
     let (code, text) = call(m, "POST", "/Users/AuthenticateByName", Some(&body), None)?;
     if !link::ok(code) {
-        return Ok(false);
+        return Ok(None);
     }
-    let token = serde_json::from_str::<Value>(&text)
+    serde_json::from_str::<Value>(&text)
         .ok()
-        .and_then(|v| v["AccessToken"].as_str().map(str::to_string));
-    if let Some(t) = token {
-        let _ = call(m, "POST", "/Sessions/Logout", None, Some(&t));
-    }
+        .and_then(|v| v["AccessToken"].as_str().map(str::to_string))
+        .map(Some)
+        .ok_or(format!("{}: its sign-in gave no token", m.name))
+}
+
+/// dotbox entre-t-il dans le compte avec le mot de passe qu'il garde? La session ouverte pour
+/// le savoir est refermée.
+fn signs_in(m: &Manifest, user: &str, pw: &str) -> Result<bool, String> {
+    let Some(t) = session(m, user, pw)? else {
+        return Ok(false);
+    };
+    let _ = call(m, "POST", "/Sessions/Logout", None, Some(&t));
     Ok(true)
+}
+
+/// Le premier scan des bibliothèques, une fois l'app repartie à son niveau d'accès: par le
+/// compte de l'assistant, la session refermée ensuite (J535).
+pub fn scan(m: &Manifest, user: &str) -> Result<(), String> {
+    let app = m.name.as_str();
+    let pw = secrets::read(&secret(app)).ok_or(format!("{app}: no kept password to scan with"))?;
+    ready(m)?;
+    let token =
+        session(m, user, &pw)?.ok_or(format!("{app}: its account refused the kept password"))?;
+    let answer = call(m, "POST", "/Library/Refresh", None, Some(&token));
+    let _ = call(m, "POST", "/Sessions/Logout", None, Some(&token));
+    let (code, text) = answer?;
+    if !link::ok(code) {
+        return Err(format!(
+            "{app} refused the scan of its libraries ({code}): {}",
+            link::short(&text)
+        ));
+    }
+    say("start", &format!("{app}: scan of its libraries"));
+    Ok(())
 }
 
 /// Une bibliothèque déjà là: du même nom, ou sur le même dossier.

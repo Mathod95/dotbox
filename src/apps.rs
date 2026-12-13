@@ -823,6 +823,10 @@ pub fn install_one(
             state = wait_ready(app, m.health.is_some(), Duration::from_secs(180))?;
         }
     }
+    // le premier scan des bibliothèques, une fois l'app repartie (J535)
+    if filled {
+        crate::wizard::scan(&m, user)?;
+    }
     say("check", &format!("{app} {state} ({})", m.image));
     // son dossier racine et ses liens avec les apps installées (D317)
     crate::link::root_folder(&m)?;
@@ -1210,11 +1214,7 @@ fn remove_steps(app: &str, purge: bool, yes: bool) -> Result<(), String> {
             say("delete", &dir);
         }
         // son compte part avec /opt/<app>: le mot de passe que dotbox gardait aussi (D349)
-        let pw = crate::secrets::path(&crate::wizard::secret(app));
-        if Path::new(&pw).exists() {
-            std::fs::remove_file(&pw).map_err(|e| format!("cannot delete {pw}: {e}"))?;
-            say("delete", &pw);
-        }
+        crate::wizard::forget(app)?;
         ui::done(&format!("removed, {dir} deleted"));
     } else {
         ui::done(&format!("removed, configuration kept in {dir}"));
