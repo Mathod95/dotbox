@@ -96,6 +96,18 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .sec ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 6px; color: var(--label); font-size: 15px; }
 .sec li { padding-left: 4px; }
 .sec li::marker { color: #3a3a3a; }
+/* les apps de la version: un cartouche par app, ce qui change sur elle, la couleur de sa catégorie (#430) */
+.apps { display: grid; gap: 12px; }
+.apps > h3 { margin: 0; display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--lit); }
+.app-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.app-card { display: grid; align-content: start; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); min-width: 0; }
+.app-card b { font-family: var(--mono); font-size: 14px; letter-spacing: .06em; color: var(--lit); }
+.app-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--label); font-size: 14px; }
+.app-card li { position: relative; padding-left: 16px; }
+.app-card li::before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+/* une proposition blue/green dans les données (comme la page CLI, D28) */
+.prop-new { position: relative; padding: 36px 18px 16px; border: 1px solid var(--accent); border-radius: 12px; background: #07130e; }
+.prop-new::before { content: "#" attr(data-prop) " · " attr(data-date) " · Added once approved"; position: absolute; top: 12px; left: 18px; font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
 code { font-family: var(--mono); font-size: .88em; color: var(--lit); background: #161616; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
 .rel-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 18px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
 .rel-foot a { color: var(--accent); text-decoration: none; }
@@ -173,7 +185,7 @@ code { font-family: var(--mono); font-size: .88em; color: var(--lit); background
       lede: "What changed in Dotbox<i>●</i>newest first.",
       versions: "Versions", latest: "Latest release", next: "Next release",
       nextV: "On main", nextD: "not released yet",
-      planned: "Planned", new: "New", changed: "Changed", fixed: "Fixed", removed: "Removed",
+      planned: "Planned", new: "New", changed: "Changed", fixed: "Fixed", removed: "Removed", apps: "Apps",
       dl: "Download ↗", diff: "Changes ↗",
       empty: "No release yet: the first one will come with the first application code.",
       months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -263,6 +275,31 @@ code { font-family: var(--mono); font-size: .88em; color: var(--lit); background
         var comps = el("ul", "comps"); comps.setAttribute("aria-label", "Versions");
         changedComps.forEach(function (c) { comps.appendChild(el("li", "", c)); });
         art.appendChild(comps);
+      }
+      // ce qui change sur chaque app, d'un coup d'œil (#430)
+      if (r.apps && r.apps.length) {
+        var apps = el("section", "apps");
+        apps.appendChild(el("h3", "", t("apps")));
+        var cards = el("div", "app-cards");
+        r.apps.forEach(function (a) {
+          var card = el("div", "app-card");
+          card.appendChild(el("b", "", a.app));
+          var ul = el("ul");
+          a.items.forEach(function (it) {
+            var li = el("li"); li.innerHTML = inline(tr(it));
+            li.style.setProperty("--c", "var(--" + it.k + ")");
+            ul.appendChild(li);
+          });
+          card.appendChild(ul); cards.appendChild(card);
+        });
+        apps.appendChild(cards);
+        if (r.apps_prop) {
+          var box = el("div", "prop-new");
+          box.setAttribute("data-prop", r.apps_prop.prop); box.setAttribute("data-date", r.apps_prop.date);
+          box.appendChild(apps); art.appendChild(box);
+        } else {
+          art.appendChild(apps);
+        }
       }
       [["planned", "--planned"], ["new", "--new"], ["changed", "--changed"], ["fixed", "--fixed"], ["removed", "--removed"]].forEach(function (k) {
         var items = r[k[0]] || [];
