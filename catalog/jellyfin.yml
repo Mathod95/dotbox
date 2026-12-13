@@ -38,7 +38,9 @@ setup:
 # Le serveur s'appelle Dotbox (D345), il parle anglais (D347: ses saisons, Collections, ses
 # logs). Les titres et les résumés sont dans la langue choisie à l'install, dans languages:
 # (D348), la liste de Jellyfin 12.4 (iso6392.txt: les langues à code, sans doublon de nom,
-# English d'abord). Le pays vient du fuseau du serveur.
+# English d'abord). Les noms français des variantes régionales corrigés: french, chinois,
+# portugais (pt-br) devenus français (Canada), chinois (Hong Kong), portugais (Brésil)... (D353).
+# Le pays vient du fuseau du serveur.
 wizard:
   kind: jellyfin
   name: Dotbox
@@ -84,10 +86,10 @@ wizard:
     - ["ce", "Chechen", "tchétchène"]
     - ["ny", "Chichewa; Chewa; Nyanja", "chichewa; chewa; nyanja"]
     - ["zh", "Chinese", "chinois"]
-    - ["ze", "Chinese (Bilingual)", "chinois"]
-    - ["zh-hk", "Chinese (Hong Kong)", "chinois"]
-    - ["zh-cn", "Chinese (Simplified)", "chinois"]
-    - ["zh-tw", "Chinese (Traditional)", "chinois"]
+    - ["ze", "Chinese (Bilingual)", "chinois (bilingue)"]
+    - ["zh-hk", "Chinese (Hong Kong)", "chinois (Hong Kong)"]
+    - ["zh-cn", "Chinese (Simplified)", "chinois (simplifié)"]
+    - ["zh-tw", "Chinese (Traditional)", "chinois (traditionnel)"]
     - ["cu", "Church Slavic; Old Slavonic; Church Slavonic; Old Bulgarian; Old Church Slavonic", "slavon d'église; vieux slave; slavon liturgique; vieux bulgare"]
     - ["cv", "Chuvash", "tchouvache"]
     - ["kw", "Cornish", "cornique"]
@@ -106,7 +108,7 @@ wizard:
     - ["fj", "Fijian", "fidjien"]
     - ["fi", "Finnish", "finnois"]
     - ["fr", "French", "français"]
-    - ["fr-ca", "French (Canada)", "french"]
+    - ["fr-ca", "French (Canada)", "français (Canada)"]
     - ["ff", "Fulah", "peul"]
     - ["gd", "Gaelic; Scottish Gaelic", "gaélique; gaélique écossais"]
     - ["gl", "Galician", "galicien"]
@@ -186,8 +188,8 @@ wizard:
     - ["fa", "Persian", "persan"]
     - ["pl", "Polish", "polonais"]
     - ["pt", "Portuguese", "portugais"]
-    - ["pt-br", "Portuguese (Brazil)", "portugais (pt-br)"]
-    - ["pt-pt", "Portuguese (Portugal)", "portugais (pt-pt)"]
+    - ["pt-br", "Portuguese (Brazil)", "portugais (Brésil)"]
+    - ["pt-pt", "Portuguese (Portugal)", "portugais (Portugal)"]
     - ["ps", "Pushto; Pashto", "pachto"]
     - ["qu", "Quechua", "quechua"]
     - ["ro", "Romanian; Moldavian; Moldovan", "roumain; moldave"]

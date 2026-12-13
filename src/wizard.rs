@@ -261,28 +261,9 @@ pub fn run(
     let country = country();
     ready(m)?;
 
-    // 1 et 4: le nom, la langue du serveur, celle des titres et le pays
-    must(
-        m,
-        "its first settings",
-        "POST",
-        "/Startup/Configuration",
-        Some(&json!({
-            "ServerName": w.name,
-            "UICulture": w.language,
-            "PreferredMetadataLanguage": titles.code,
-            "MetadataCountryCode": country,
-        })),
-    )?;
-    say(
-        "write",
-        &format!(
-            "{app}: server {}, in {}, titles in {} ({country})",
-            w.name, w.language, titles.english
-        ),
-    );
-
-    // 2: le compte, créé par GET s'il manque, puis son nom et son mot de passe
+    // 2, d'abord: le compte, créé par GET s'il manque, puis son nom et son mot de passe. Fait
+    // dans un navigateur, dotbox n'écrit rien, l'assistant reste tel quel (D352). L'API de
+    // Jellyfin n'impose pas l'ordre des écrans.
     must(m, "its first account", "GET", "/Startup/User", None)?;
     let body = json!({ "Name": user, "Password": pw });
     let (code, text) = call(m, "POST", "/Startup/User", Some(&body), None)?;
@@ -308,6 +289,27 @@ pub fn run(
             link::short(&text)
         ));
     }
+
+    // 1 et 4, ensuite: le nom, la langue du serveur, celle des titres et le pays
+    must(
+        m,
+        "its first settings",
+        "POST",
+        "/Startup/Configuration",
+        Some(&json!({
+            "ServerName": w.name,
+            "UICulture": w.language,
+            "PreferredMetadataLanguage": titles.code,
+            "MetadataCountryCode": country,
+        })),
+    )?;
+    say(
+        "write",
+        &format!(
+            "{app}: server {}, in {}, titles in {} ({country})",
+            w.name, w.language, titles.english
+        ),
+    );
 
     // 3: les bibliothèques qui manquent, sans scan: install redémarre l'app juste après, ce qui
     // l'annulerait (J535). scan le lance une fois l'app repartie.
