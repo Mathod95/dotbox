@@ -96,20 +96,15 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .sec ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 6px; color: var(--label); font-size: 15px; }
 .sec li { padding-left: 4px; }
 .sec li::marker { color: #3a3a3a; }
-/* les apps de la version: un cartouche par app, ce qui change sur elle, la couleur de sa catégorie (#430) */
-.apps { display: grid; gap: 12px; }
-.apps > h3 { margin: 0; display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--lit); }
-.app-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-.app-card { display: grid; align-content: start; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); min-width: 0; }
-.app-card b { font-family: var(--mono); font-size: 14px; letter-spacing: .06em; color: var(--lit); }
-.app-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--label); font-size: 14px; }
-.app-card li { position: relative; padding-left: 16px; }
-.app-card li::before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
-/* une app dans une pastille (#430B, C, D) */
+/* une app dans une pastille (#430C à F) */
 .app-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .app-row > span.lbl { font-family: var(--mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--lit); margin-right: 6px; }
 .pill { display: inline-flex; align-items: center; font-family: var(--mono); font-size: 12px; letter-spacing: .06em; line-height: 1.6; color: var(--lit); padding: 1px 10px; border: 1px solid var(--accent); border-radius: 999px; background: #07130e; white-space: nowrap; }
 .sec li .pills { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-right: 8px; vertical-align: 1px; }
+.sec li.stacked .pills { display: flex; margin: 0 0 4px; }
+.app-grp { display: grid; gap: 6px; }
+.app-grp .pill { justify-self: start; }
+.sec .groups { display: grid; gap: 14px; }
 /* une proposition blue/green dans les données (comme la page CLI, D28) */
 .prop-old { position: relative; display: grid; gap: 16px; padding: 36px 18px 16px; border: 1px solid var(--changed); border-radius: 12px; background: #0a1219; }
 .prop-old::before { content: "#" attr(data-prop) " · " attr(data-date) " · Removed once approved"; position: absolute; top: 12px; left: 18px; font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--changed); }
@@ -283,73 +278,75 @@ code { font-family: var(--mono); font-size: .88em; color: var(--lit); background
         changedComps.forEach(function (c) { comps.appendChild(el("li", "", c)); });
         art.appendChild(comps);
       }
-      // ce qui change sur chaque app, d'un coup d'œil (#430): en variantes tant que apps_prop est là
+      // les apps de chaque ligne, dans des pastilles (#430): en variantes tant que apps_prop est là
       var prop = r.apps_prop, variants = prop && prop.variants || [];
       function box(cls, num) {
         var b = el("div", cls); b.setAttribute("data-prop", num); b.setAttribute("data-date", prop.date); return b;
       }
       function pill(name) { return el("span", "pill", name); }
-      function cards() {
-        var apps = el("section", "apps");
-        apps.appendChild(el("h3", "", t("apps")));
-        var wrap = el("div", "app-cards");
-        r.apps.forEach(function (a) {
-          var card = el("div", "app-card");
-          card.appendChild(el("b", "", a.app));
-          var ul = el("ul");
-          a.items.forEach(function (it) {
-            var li = el("li"); li.innerHTML = inline(tr(it));
-            li.style.setProperty("--c", "var(--" + it.k + ")");
-            ul.appendChild(li);
-          });
-          card.appendChild(ul); wrap.appendChild(card);
+      function pills(names) { var ps = el("span", "pills"); names.forEach(function (n) { ps.appendChild(pill(n)); }); return ps; }
+      function line(it) { var li = el("li"), tx = el("span"); tx.innerHTML = inline(tr(it)); li.appendChild(tx); return li; }
+      // les apps de la version, dans l'ordre où les lignes les nomment
+      function allApps() {
+        var seen = [];
+        ["planned", "new", "changed", "fixed", "removed"].forEach(function (k) {
+          (r[k] || []).forEach(function (it) { (it.tags || []).forEach(function (n) { if (seen.indexOf(n) < 0) seen.push(n); }); });
         });
-        apps.appendChild(wrap);
-        return apps;
+        return seen;
       }
       function row() {
         var rw = el("div", "app-row");
         rw.appendChild(el("span", "lbl", t("apps")));
-        (r.apps || []).forEach(function (a) { rw.appendChild(pill(a.app)); });
+        allApps().forEach(function (n) { rw.appendChild(pill(n)); });
         return rw;
       }
-      function sections(tagged) {
+      // mode: plain, tagged (C: les pastilles devant la ligne), grouped (E: une pastille, puis ses
+      // lignes), stacked (F: les pastilles, puis la ligne en dessous)
+      function sections(mode) {
         var out = [];
         [["planned", "--planned"], ["new", "--new"], ["changed", "--changed"], ["fixed", "--fixed"], ["removed", "--removed"]].forEach(function (k) {
           var items = r[k[0]] || [];
           if (!items.length) return;
           var sec = el("section", "sec"); sec.style.setProperty("--c", "var(" + k[1] + ")");
           sec.appendChild(el("h3", "", t(k[0])));
-          var ul = el("ul");
-          items.forEach(function (it) {
-            var li = el("li");
-            if (tagged && it.tags && it.tags.length) {
-              var ps = el("span", "pills");
-              it.tags.forEach(function (n) { ps.appendChild(pill(n)); });
-              li.appendChild(ps);
-            }
-            var tx = el("span"); tx.innerHTML = inline(tr(it)); li.appendChild(tx);
-            ul.appendChild(li);
-          });
-          sec.appendChild(ul); out.push(sec);
+          if (mode === "grouped") {
+            var groups = el("div", "groups"), names = [];
+            items.forEach(function (it) { (it.tags || []).forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); }); });
+            names.forEach(function (n) {
+              var g = el("div", "app-grp"); g.appendChild(pill(n));
+              var ul = el("ul");
+              items.filter(function (it) { return (it.tags || []).indexOf(n) >= 0; }).forEach(function (it) { ul.appendChild(line(it)); });
+              g.appendChild(ul); groups.appendChild(g);
+            });
+            var rest = items.filter(function (it) { return !(it.tags || []).length; });
+            if (rest.length) { var ur = el("ul"); rest.forEach(function (it) { ur.appendChild(line(it)); }); groups.appendChild(ur); }
+            sec.appendChild(groups);
+          } else {
+            var ul = el("ul");
+            items.forEach(function (it) {
+              var li = line(it), tagged = it.tags && it.tags.length;
+              if (tagged && mode === "tagged") li.insertBefore(pills(it.tags), li.firstChild);
+              if (tagged && mode === "stacked") { li.className = "stacked"; li.insertBefore(pills(it.tags), li.firstChild); }
+              ul.appendChild(li);
+            });
+            sec.appendChild(ul);
+          }
+          out.push(sec);
         });
         return out;
       }
       function add(to, list) { list.forEach(function (x) { to.appendChild(x); }); }
       if (variants.length) {
-        if (variants.indexOf("A") >= 0) { var bA = box("prop-new", prop.prop + "A"); bA.appendChild(cards()); art.appendChild(bA); }
-        if (variants.indexOf("B") >= 0) { var bB = box("prop-new", prop.prop + "B"); bB.appendChild(row()); art.appendChild(bB); }
-        var replacing = variants.filter(function (v) { return v === "C" || v === "D"; });
-        if (replacing.length) {
-          var bOld = box("prop-old", replacing.map(function (v) { return prop.prop + v; }).join(", "));
-          add(bOld, sections(false)); art.appendChild(bOld);
-        } else {
-          add(art, sections(false));
-        }
-        if (variants.indexOf("C") >= 0) { var bC = box("prop-new", prop.prop + "C"); add(bC, sections(true)); art.appendChild(bC); }
-        if (variants.indexOf("D") >= 0) { var bD = box("prop-new", prop.prop + "D"); bD.appendChild(row()); add(bD, sections(true)); art.appendChild(bD); }
+        var bOld = box("prop-old", variants.map(function (v) { return prop.prop + v; }).join(", "));
+        add(bOld, sections("plain")); art.appendChild(bOld);
+        variants.forEach(function (v) {
+          var b = box("prop-new", prop.prop + v);
+          if (v === "D") b.appendChild(row());
+          add(b, sections({ C: "tagged", D: "tagged", E: "grouped", F: "stacked" }[v]));
+          art.appendChild(b);
+        });
       } else {
-        add(art, sections(false));
+        add(art, sections("plain"));
       }
       // liens seulement pour les versions taguées et poussées ("tagged": true dans releases.json)
       var foot = el("div", "rel-foot");

@@ -6,61 +6,7 @@
       "title": {
         "en": "Jellyfin set up in one command, links, apps with a database"
       },
-      "apps_prop": { "prop": 430, "date": "2026-12-13", "variants": ["A", "B", "C", "D"] },
-      "apps": [
-        {
-          "app": "Jellyfin",
-          "items": [
-            { "k": "new", "en": "Set up in one command: `dotbox install jellyfin` fills its first-run setup and gives it its own login, no second install" },
-            { "k": "new", "en": "Two questions: the language of the titles, in a list you search by typing, and the admin password" },
-            { "k": "new", "en": "`sudo dotbox password jellyfin` shows the admin password, `dotbox remove jellyfin --purge` deletes it" }
-          ]
-        },
-        {
-          "app": "Radarr",
-          "items": [
-            { "k": "new", "en": "Root folder `/data/media/movies`, set by `dotbox install`" },
-            { "k": "new", "en": "In Prowlarr's apps, in full sync" },
-            { "k": "new", "en": "qBittorrent as its download client, category `radarr`" }
-          ]
-        },
-        {
-          "app": "Sonarr",
-          "items": [
-            { "k": "new", "en": "Root folder `/data/media/tv`, set by `dotbox install`" },
-            { "k": "new", "en": "In Prowlarr's apps, in full sync" },
-            { "k": "new", "en": "qBittorrent as its download client, category `tv-sonarr`" }
-          ]
-        },
-        {
-          "app": "Prowlarr",
-          "items": [
-            { "k": "changed", "en": "No account of its own to create, Authelia is its login" },
-            { "k": "new", "en": "Radarr and Sonarr in its apps, in full sync, whichever is installed first" }
-          ]
-        },
-        {
-          "app": "qBittorrent",
-          "items": [
-            { "k": "new", "en": "Download client of Radarr and Sonarr, and an instance of qui, without a username or password" },
-            { "k": "new", "en": "`dotbox remove qbittorrent` takes it out of all three" }
-          ]
-        },
-        {
-          "app": "qui",
-          "items": [
-            { "k": "changed", "en": "No account of its own to create, Authelia is its login" },
-            { "k": "new", "en": "qBittorrent in its instances" }
-          ]
-        },
-        {
-          "app": "wg-easy",
-          "items": [
-            { "k": "changed", "en": "The question of `dotbox install wg-easy` calls your VPN device a WireGuard configuration, no longer a certificate" },
-            { "k": "new", "en": "`sudo dotbox password wg-easy` shows its password, `dotbox remove wg-easy --purge` deletes it" }
-          ]
-        }
-      ],
+      "apps_prop": { "prop": 430, "date": "2026-12-13", "variants": ["C", "D", "E", "F"] },
       "new": [
         { "en": "CLI: at the end of `dotbox init`, a question proposes to trust the address of your SSH connection (`trusted_networks`), the address editable then the policy, No by default" },
         { "tags": ["Jellyfin"], "en": "CLI: `dotbox install jellyfin` asks the language of the titles, in a list you search by typing, and the admin password: generated, the one of your Authelia account, or typed twice (`--language`, `--admin-password`). English and a generated password without a terminal or with `-y`" },
