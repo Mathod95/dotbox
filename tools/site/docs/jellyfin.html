@@ -8,7 +8,7 @@
   <div class="table-scroll"><table>
     <tbody>
       <tr><td>Address</td><td><code>https://jellyfin.example.com</code></td></tr>
-      <tr><td>Access</td><td>app: Jellyfin's own login, with AppSec in front. Behind Authelia until its first-run setup is done.</td></tr>
+      <tr><td>Access</td><td><span class="prop-old" data-prop="413" data-date="2026-12-13">app: Jellyfin's own login, with AppSec in front. Behind Authelia until its first-run setup is done.</span><span class="prop-new" data-prop="413" data-date="2026-12-13">app: Jellyfin's own login, with AppSec in front. Behind Authelia only while the install does its first-run setup.</span></td></tr>
       <tr><td>Image</td><td><code>__IMAGE_jellyfin__</code></td></tr>
       <tr><td>Install</td><td><code>dotbox install jellyfin</code></td></tr>
     </tbody>
@@ -22,8 +22,14 @@
     <li>When a device cannot play a format, Jellyfin converts the video on the fly (transcoding).</li>
   </ul>
 
-  <h2 id="en-install">The install, step by step</h2>
+  <h2 id="en-install"><span class="prop-old" data-prop="429" data-date="2026-12-13">The install, step by step</span><span class="prop-new" data-prop="429" data-date="2026-12-13">The install</span></h2>
+  <div class="prop-old" data-prop="414" data-date="2026-12-13">
   <p>Jellyfin has its own login: its TV and mobile apps cannot go through Authelia. But until its first-run setup is done, anyone can create the admin account. So Dotbox keeps it behind Authelia until then, and the install takes three steps.</p>
+  </div>
+  <div class="prop-new" data-prop="414" data-date="2026-12-13">
+  <p>Jellyfin has its own login: its TV and mobile apps cannot go through Authelia. But until its first-run setup is done, anyone can create the admin account. So the install does that setup itself, behind Authelia, then opens Jellyfin to its apps, in one command.</p>
+  </div>
+  <div class="prop-old" data-prop="415" data-date="2026-12-13">
   <h3 id="en-step1">1. Install</h3>
   <pre><span class="p">$</span> dotbox install jellyfin
 <span class="ok">✓</span> [1/1] Jellyfin      12.4, two_factor until set up
@@ -32,14 +38,53 @@
 
   → Open https://jellyfin.example.com and finish its first-run setup (Authelia asks you to log in first).
     Then run dotbox install jellyfin again: Authelia steps aside (app).</pre>
+  </div>
+  <div class="prop-new" data-prop="415" data-date="2026-12-13">
+  <h3 id="en-questions">Two questions</h3>
+  <pre><span class="p">$</span> dotbox install jellyfin
+<span class="ok">◇</span>  Language of the Jellyfin titles
+│  French, fr, français
+│
+<span class="ok">◇</span>  Jellyfin admin password
+│  generated
+│
+<span class="ok">✓</span> [1/1] Jellyfin      12.4, app
+
+  jellyfin      https://jellyfin.example.com  app
+
+  → Jellyfin: your account admin, admin. Its password: sudo dotbox password jellyfin
+    On a TV, Quick Connect logs you in with a code, no password to type.</pre>
+  </div>
+  <div class="prop-new" data-prop="416" data-date="2026-12-13">
+  <p>The language of the titles: type a few letters of its code, its English or its French name (<code>fr</code>, <code>French</code>, <code>français</code>), then Enter. The admin password: <code>generated</code>, Dotbox makes one, <code>authelia</code>, the one of your Authelia account, offered when Dotbox keeps it, or <code>type</code>, you type it twice. Without a terminal, or with <code>-y</code>: English titles and a generated password. <code>--language</code> and <code>--admin-password</code> answer without asking (<a href="__DOC_CLI__"__DOC_CLI_TARGET__>CLI</a>).</p>
+  </div>
+  <div class="prop-old" data-prop="417" data-date="2026-12-13">
   <ul>
     <li>It creates <code>/opt/jellyfin/config</code> and <code>/opt/jellyfin/cache</code>, owned by your user, and prepares <code>/data/media</code> if it does not exist yet.</li>
     <li>It writes <code>network.xml</code> before the first start (see below), then <code>compose.yml</code>.</li>
     <li>It starts Jellyfin behind Authelia and waits for it to answer. The first start takes about a minute more: Jellyfin prepares its database.</li>
     <li>It asks CrowdSec to read Jellyfin's logs (see below). The first time, CrowdSec reloads its configuration: AppSec pauses for a few seconds.</li>
   </ul>
+  </div>
+  <div class="prop-new" data-prop="417" data-date="2026-12-13">
+  <ul>
+    <li>It creates <code>/opt/jellyfin/config</code> and <code>/opt/jellyfin/cache</code>, owned by your user, and prepares <code>/data/media</code> if it does not exist yet.</li>
+    <li>It writes <code>network.xml</code> before the first start (see below), then <code>compose.yml</code>.</li>
+    <li>It starts Jellyfin behind Authelia and waits until it has finished starting. The first start takes about a minute more: Jellyfin prepares its database.</li>
+    <li>It does the first-run setup through Jellyfin's API: the admin account first, with your user's name and the password of your answer, then the settings and the libraries (see below). The password is kept in <code>/opt/dotbox/secrets/jellyfin_password</code>.</li>
+    <li>It moves Jellyfin to the app level: no more Authelia in front, AppSec stays. Jellyfin restarts, then Dotbox has it scan its libraries.</li>
+    <li>It asks CrowdSec to read Jellyfin's logs (see below). The first time, CrowdSec reloads its configuration: AppSec pauses for a few seconds.</li>
+  </ul>
+  </div>
+  <div class="prop-old" data-prop="418" data-date="2026-12-13">
   <h3 id="en-step2">2. Run the setup</h3>
   <p>Open <code>https://jellyfin.example.com</code>. Authelia asks you to log in, then Jellyfin's setup opens:</p>
+  </div>
+  <div class="prop-new" data-prop="418" data-date="2026-12-13">
+  <h3 id="en-browser">A setup started in a browser</h3>
+  <p>If the admin account was already created in a browser, Dotbox writes nothing in the setup and keeps no password. Jellyfin stays behind Authelia: open <code>https://jellyfin.example.com</code>, log in to Authelia, finish the setup, then run <code>dotbox install jellyfin</code> again.</p>
+  </div>
+  <div class="prop-old" data-prop="419" data-date="2026-12-13">
   <ul>
     <li>The interface language.</li>
     <li>Your Jellyfin account: a name and a password. It is the admin account, and the one your apps will ask for. Pick a long password: once Jellyfin is open, it will be the only barrier.</li>
@@ -47,12 +92,20 @@
     <li>The metadata language and country (titles, summaries, posters).</li>
     <li>Remote access: leave it on, it lets your apps in from the Internet.</li>
   </ul>
+  </div>
+  <div class="prop-old" data-prop="420" data-date="2026-12-13">
   <h3 id="en-step3">3. Open Jellyfin to its apps</h3>
   <pre><span class="p">$</span> dotbox install jellyfin
 <span class="ok">✓</span> [1/1] Jellyfin      12.4, app
 
   jellyfin      https://jellyfin.example.com  app</pre>
+  </div>
+  <div class="prop-old" data-prop="421" data-date="2026-12-13">
   <p>dotbox sees that the setup is done (Jellyfin writes it in <code>config/config/system.xml</code>) and moves Jellyfin to the app level: no more Authelia in front, AppSec stays. Your apps can now connect with the address <code>https://jellyfin.example.com</code> and your Jellyfin account. Until you run the install again, Jellyfin stays behind Authelia, safely.</p>
+  </div>
+  <div class="prop-new" data-prop="421" data-date="2026-12-13">
+  <p>dotbox sees that the setup is done (Jellyfin writes it in <code>config/config/system.xml</code>) and moves Jellyfin to the app level. Until you run the install again, Jellyfin stays behind Authelia, safely.</p>
+  </div>
 
   <h2 id="en-security">What protects it</h2>
   <ul>
@@ -73,6 +126,7 @@
       <tr><td><code>/opt/jellyfin/config/log/</code></td><td><code>/config/log/</code></td><td>Jellyfin's logs.</td></tr>
       <tr><td><code>/opt/jellyfin/cache/</code></td><td><code>/cache/</code></td><td>The cache: resized images, running transcodes. Can be emptied.</td></tr>
       <tr><td><code>/data/media/</code></td><td><code>/data/media/</code></td><td>Your media, read-only.</td></tr>
+      <tr><td><span class="prop-new" data-prop="422" data-date="2026-12-13"><code>/opt/dotbox/secrets/jellyfin_password</code></span></td><td></td><td><span class="prop-new" data-prop="422" data-date="2026-12-13">The password of the admin account Dotbox made, readable by root only: <code>sudo dotbox password jellyfin</code>. <code>dotbox remove jellyfin --purge</code> deletes it.</span></td></tr>
     </tbody>
   </table></div>
 
@@ -84,13 +138,18 @@
       <tr><td><code>JELLYFIN_PublishedServerUrl</code></td><td><code>https://jellyfin.example.com</code></td><td>The address Jellyfin gives its apps, instead of its container's internal address.</td></tr>
       <tr><td><code>/data/media</code></td><td>read-only</td><td>Radarr and Sonarr put the media there, Jellyfin reads it. It can neither delete a movie nor write next to it: its images and subtitles go in <code>/opt/jellyfin/config</code>.</td></tr>
       <tr><td><code>user</code></td><td>your user</td><td>Without it, the image runs as root.</td></tr>
+      <tr><td><span class="prop-new" data-prop="423" data-date="2026-12-13">Server name</span></td><td><span class="prop-new" data-prop="423" data-date="2026-12-13"><code>Dotbox</code></span></td><td><span class="prop-new" data-prop="423" data-date="2026-12-13">The name Jellyfin's apps show when they find the server.</span></td></tr>
+      <tr><td><span class="prop-new" data-prop="424" data-date="2026-12-13">Server language</span></td><td><span class="prop-new" data-prop="424" data-date="2026-12-13">English</span></td><td><span class="prop-new" data-prop="424" data-date="2026-12-13">Only what Jellyfin names itself: season names, its logs. Each person picks the language of the interface in their browser or app.</span></td></tr>
+      <tr><td><span class="prop-new" data-prop="425" data-date="2026-12-13">Metadata language and country</span></td><td><span class="prop-new" data-prop="425" data-date="2026-12-13">your answer, the country of the server's time zone (US without one)</span></td><td><span class="prop-new" data-prop="425" data-date="2026-12-13">Titles, summaries and genres in that language. The country picks the age ratings, those of the United States when it has none.</span></td></tr>
+      <tr><td><span class="prop-new" data-prop="426" data-date="2026-12-13">Libraries</span></td><td><span class="prop-new" data-prop="426" data-date="2026-12-13">Movies on <code>/data/media/movies</code>, Shows on <code>/data/media/tv</code></span></td><td><span class="prop-new" data-prop="426" data-date="2026-12-13">Where Radarr and Sonarr put them. More can be added in the dashboard.</span></td></tr>
+      <tr><td><span class="prop-new" data-prop="427" data-date="2026-12-13">Remote access</span></td><td><span class="prop-new" data-prop="427" data-date="2026-12-13">on</span></td><td><span class="prop-new" data-prop="427" data-date="2026-12-13">Off, Jellyfin refuses every connection from outside its own network: everything that comes through Traefik.</span></td></tr>
     </tbody>
   </table></div>
   <p>In the compose too: no published port, <code>no-new-privileges</code>, and an automatic restart. Everything else is set in Jellyfin, from its dashboard.</p>
 
   <h2 id="en-next">After the install</h2>
   <ul>
-    <li>In a Jellyfin app (TV, phone), enter the address <code>https://jellyfin.example.com</code>, then your account.</li>
+    <li><span class="prop-old" data-prop="428" data-date="2026-12-13">In a Jellyfin app (TV, phone), enter the address <code>https://jellyfin.example.com</code>, then your account.</span><span class="prop-new" data-prop="428" data-date="2026-12-13">In a Jellyfin app (TV, phone), enter the address <code>https://jellyfin.example.com</code>, then your account: your user's name, and its password, given by <code>sudo dotbox password jellyfin</code>. On a TV, Quick Connect avoids typing it: the TV shows a code, enter it in Jellyfin on your phone or in the browser (your profile, Quick Connect).</span></li>
     <li>For family or friends: create an account for them in the dashboard, Users.</li>
     <li>Transcoding uses the processor. <span class="prop-old" data-prop="378" data-date="2026-12-09">Graphics card acceleration is not set up by Dotbox yet.</span><span class="prop-new" data-prop="378" data-date="2026-12-09">Dotbox does not set up graphics card acceleration.</span></li>
   </ul>

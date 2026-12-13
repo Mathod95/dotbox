@@ -245,7 +245,7 @@ pub fn language<'a>(w: &'a Wizard, code: Option<&str>) -> Result<&'a Language, S
     ))
 }
 
-/// Remplit l'assistant, écran par écran, dans l'ordre de sa page web.
+/// Remplit l'assistant, écran par écran: le compte d'abord (D352), puis l'ordre de sa page web.
 pub fn run(
     m: &Manifest,
     user: &str,

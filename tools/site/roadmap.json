@@ -597,13 +597,15 @@
     {
       "stage": "apps",
       "domain": "engine",
-      "status": "progress",
+      "status": "done",
       "en": "Jellyfin: `dotbox install` fills its first-run setup (server name, admin account, libraries, the language of the titles), then gives it its own login in the same command",
       "doc": "jellyfin",
       "journal": [
         "D349",
-        "Q171-Q176",
-        "24.1-24.11"
+        "D352",
+        "Q171-Q180",
+        "24.1-24.11",
+        "J525-J545"
       ]
     },
     {
