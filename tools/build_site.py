@@ -12,7 +12,7 @@
   <!-- LEDE -->, <!-- CONTENT -->, <!-- CSS --> et <!-- JS -->.
 
 Sans option : le site GitHub Pages dans site/ (pages complètes, liens relatifs) :
-  site/index.html, site/releases/, site/roadmap/, site/roadmap-1/ (local), site/getting-started/<page>/
+  site/index.html, site/releases/, site/roadmap/, site/roadmap-1/ (local), site/devlog/, site/getting-started/<page>/
 Publié par .github/workflows/pages.yml à chaque push sur main.
 
 Aperçus en artefacts claude.ai (pages sans en-tête HTML, liens vers les autres artefacts) :
@@ -343,15 +343,23 @@ def sections(text):
     # __DOTBOX_VERSION__: la dernière version publiée, pour les exemples (le MOTD, D257)
     text = images(text).replace("__DOTBOX_VERSION__", latest_version())
     # __CATALOG_APP_CARDS__ et __CORE_CARDS__: une tâche repliable par app du catalogue et par partie du core,
-    # ouverte (Devlog, D370, D374)
+    # ouverte (Devlog, D370, D374), les logos à un dossier de la racine, comme Devlog (D382)
     if "__CATALOG_APP_CARDS__" in text:
-        text = text.replace("__CATALOG_APP_CARDS__", task_cards(catalog_apps(2)))
+        text = text.replace("__CATALOG_APP_CARDS__", task_cards(catalog_apps(1)))
     if "__CORE_CARDS__" in text:
-        text = text.replace("__CORE_CARDS__", task_cards(core_parts(2)))
+        text = text.replace("__CORE_CARDS__", task_cards(core_parts(1)))
     if "__INTERFACE_CARDS__" in text:
-        text = text.replace("__INTERFACE_CARDS__", task_cards(named_parts(INTERFACE_PARTS, 2)))
+        text = text.replace("__INTERFACE_CARDS__", task_cards(named_parts(INTERFACE_PARTS, 1)))
     parts = re.split(r"<!-- (LEDE|CONTENT|CSS|JS) -->\n", text)
     return {parts[i]: parts[i + 1].strip("\n") for i in range(1, len(parts), 2)}
+
+
+# le dossier d'une page de la doc dans le site: getting-started/<page>/, sauf Devlog, à la racine (D382)
+ROOT_DOCS = {"devlog"}
+
+
+def doc_dir(slug):
+    return (slug if slug in ROOT_DOCS else "getting-started/" + slug) + "/"
 
 
 # des liens de la barre de gauche vers une page hors de la doc, à la fin de leur section (D375)
@@ -456,9 +464,9 @@ def document(full):
 def site_urls(depth):
     """Liens relatifs depuis une page située à `depth` dossiers de la racine du site."""
     up = "../" * depth
-    urls = {"HOME": up or "./", "RELEASES": up + "releases/", "ROADMAP": up + "roadmap/", "ROADMAP1": up + "roadmap-1/", "GS": up + "getting-started/" + DOCS[0]["slug"] + "/"}
+    urls = {"HOME": up or "./", "RELEASES": up + "releases/", "ROADMAP": up + "roadmap/", "ROADMAP1": up + "roadmap-1/", "GS": up + doc_dir(DOCS[0]["slug"])}
     for d in DOCS:
-        urls["DOC_" + ukey(d["slug"])] = up + "getting-started/" + d["slug"] + "/"
+        urls["DOC_" + ukey(d["slug"])] = up + doc_dir(d["slug"])
     return urls
 
 
@@ -538,7 +546,7 @@ def search_index():
         part = sections((DOCS_SRC / (d["slug"] + ".html")).read_text(encoding="utf-8"))
         parser = _Text()
         parser.feed(part.get("LEDE", "") + "\n" + part.get("CONTENT", ""))
-        url = "getting-started/" + d["slug"] + "/"
+        url = doc_dir(d["slug"])
         for anchor, title, text in parser.chunks:
             text, title = _clean("".join(text)), _clean(title)
             if text or title:
@@ -586,7 +594,7 @@ def site():
     if not REMOVED:
         pages["roadmap-1/index.html"] = roadmap(site_urls(1), "", "Roadmap 1.0 · Dotbox")
     for d in DOCS:
-        pages["getting-started/" + d["slug"] + "/index.html"] = doc(d["slug"], site_urls(2), "", d["name"] + " · Dotbox")
+        pages[doc_dir(d["slug"]) + "index.html"] = doc(d["slug"], site_urls(doc_dir(d["slug"]).count("/")), "", d["name"] + " · Dotbox")
     for path, html in pages.items():
         out = SITE / path
         out.parent.mkdir(parents=True, exist_ok=True)
