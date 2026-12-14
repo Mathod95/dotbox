@@ -3,7 +3,9 @@
 
 <!-- CONTENT -->
 <article class="prose">
-  <!-- les tâches, une card par catégorie, comme la Roadmap 2.0 (D370): chaque app est une tâche de Apps -->
+  <!-- les tâches, une card par catégorie, comme la Roadmap 2.0 (D370): chaque app est une tâche de Apps,
+       avec ses sous-tâches Lifecycle (installation, configuration, suppression) et Doc (D371).
+       Journal 2.0 porte le détail du travail, la Roadmap 2.0 en garde les grandes lignes. -->
   <section class="card"><h2 id="core">Core</h2></section>
   <section class="card"><h2 id="interfaces">Interfaces</h2></section>
   <section class="card"><h2 id="catalog">Catalog</h2></section>
@@ -28,4 +30,16 @@ __CATALOG_APP_CARDS__
 .doc .app:not([open]) summary::after { transform: rotate(-90deg); }
 .doc .app summary:hover::after { color: var(--lit); }
 .doc .app img { width: 22px; height: 22px; object-fit: contain; }
-.doc .app-body { padding: 0 16px 14px; }
+.doc .app-body { display: grid; gap: 8px; padding: 0 16px 14px; }
+/* les sous-tâches d'une app (D371): Lifecycle, repliable et ouverte, regroupe les siennes, puis Doc */
+.doc .group { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.doc .group summary { display: flex; align-items: center; padding: 8px 12px; cursor: pointer; list-style: none; font-family: var(--mono); font-size: 13px; color: var(--lit); }
+.doc .group summary::-webkit-details-marker { display: none; }
+.doc .group summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .15s ease; }
+.doc .group:not([open]) summary::after { transform: rotate(-90deg); }
+.doc .group .tasks { padding: 0 12px 10px; }
+.doc .tasks { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.doc .task { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-family: var(--mono); font-size: 13px; color: var(--lit); }
+.doc .group .task { background: var(--bg); }
+.doc .task .what { color: var(--muted); font-family: var(--brand); font-size: 14px; }
+.doc .task .what a { color: var(--label); }

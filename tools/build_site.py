@@ -203,13 +203,25 @@ def catalog_apps(depth):
     return sorted(apps, key=lambda a: a["name"].lower())
 
 
+# les sous-tâches de chaque app dans Journal 2.0 (D371): Lifecycle regroupe les siennes, puis Doc
+APP_LIFECYCLE = ["Installation", "Configuration", "Suppression"]
+
+
 def catalog_app_cards(depth):
-    """Les apps du catalogue en cards repliables, ouvertes par défaut, le logo et le nom dans le titre."""
+    """Les apps du catalogue en tâches repliables, ouvertes par défaut, le logo et le nom dans le titre,
+    avec leurs sous-tâches: Lifecycle (installation, configuration, suppression) et Doc."""
     out = []
+    slugs = {d["name"]: d["slug"] for d in DOCS}
     for a in catalog_apps(depth):
         img = '<img src="' + a["icon"] + '" alt="">' if a["icon"] else ""
-        out.append('    <details class="app" open><summary>' + img + a["name"].replace("&", "&amp;")
-                   + '</summary><div class="app-body"></div></details>')
+        name = a["name"].replace("&", "&amp;")
+        page = '<a href="__DOC_' + ukey(slugs.get(a["name"], "")) + '__">' + name + '</a>' if a["name"] in slugs else name
+        sub = "".join('<li class="task">' + t + "</li>" for t in APP_LIFECYCLE)
+        out.append('    <details class="app" open><summary>' + img + name + '</summary><div class="app-body">'
+                   + '<details class="group" open><summary>Lifecycle</summary><ul class="tasks">' + sub + '</ul></details>'
+                   + '<ul class="tasks"><li class="task">Doc<span class="what">la page ' + page
+                   + ' refaite d\'après <a href="__DOC_TEMPLATE_APPS__">Template apps</a></span></li></ul>'
+                   + '</div></details>')
     return "\n".join(out)
 
 
