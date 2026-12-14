@@ -1,0 +1,187 @@
+<title>__TITLE__</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%276%27 fill=%27%2310b981%27/%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap">
+<style>
+/* Roadmap 2.0 de Dotbox (D364): la nouvelle version de la page Roadmap, à côté de la première, jamais modifiée.
+   Le titre ROADMAP en points, la phrase dessous, puis une card: l'avancement des features, faites, en cours et à faire.
+   Données : tools/site/roadmap.json, les mêmes que la Roadmap. Un seul thème sombre. */
+:root {
+  --bg: #080808;
+  --panel: #0e0e0e;
+  --line: #1f1f1f;
+  --lit: #f2f0e9;
+  --label: #b8b6b0;
+  --muted: #7d7b76;
+  --accent: #10b981;
+  --new: #10b981;
+  --changed: #5aa9e6;
+  --fixed: #f5b942;
+  --planned: #a78bfa;
+  --done: #10b981;
+  --progress: #f5b942;
+  --removed: #7d7b76;
+  --mono: "Fira Code", "Cascadia Mono", Consolas, monospace;
+  --brand: "Segoe UI", Selawik, system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; scrollbar-gutter: stable; }
+/* la barre de défilement de la page, dans l'accent du site (D96) */
+html { scrollbar-width: thin; scrollbar-color: var(--accent) var(--bg); }
+html::-webkit-scrollbar { width: 10px; }
+html::-webkit-scrollbar-track { background: var(--bg); }
+html::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 999px; border: 3px solid var(--bg); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--lit);
+  font-family: var(--brand); font-size: 16px; line-height: 1.55;
+  background-image: radial-gradient(circle, #161616 1.2px, transparent 1.6px);
+  background-size: 22px 22px;
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1440px; margin: 0 auto; display: grid; gap: 48px; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* en-tête (identique à Dot Page) */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; height: 42px; font-weight: 700; letter-spacing: .22em; font-size: 15px; color: var(--lit); text-decoration: none; }
+.brand::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.topr { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.ext { font-family: var(--mono); font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--label); text-decoration: none; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+.ext:hover { color: var(--lit); border-color: #333; }
+.ext[aria-current="page"] { color: var(--bg); background: var(--lit); border-color: var(--lit); }
+/* la top banner, comme sur la page d'accueil (D153): une barre en verre dépoli qui regroupe la marque,
+   Docs, Roadmap, Releases, GitHub et Discord en logo. Les liens sans contour, la page en cours allumée. */
+.top { padding: 10px 12px 10px 22px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 18px; background: rgba(20, 20, 20, .2); -webkit-backdrop-filter: blur(2px) saturate(140%); backdrop-filter: blur(2px) saturate(140%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+.top .ext { border-color: transparent; background: transparent; }
+.top .ext:hover { border-color: transparent; background: #161616; }
+.top .ext[aria-current="page"] { color: var(--bg); background: var(--lit); border-color: var(--lit); }
+.ext.gh { display: inline-grid; place-items: center; width: 42px; height: 42px; padding: 0; }
+.ext.gh svg { width: 20px; height: 20px; fill: currentColor; }
+/* GitHub et Discord (D165): sans halo, blancs, leur couleur au survol, serrés l'un contre l'autre */
+.top .ext.gh, .top .ext.gh:hover { background: transparent; border-color: transparent; color: var(--lit); width: 32px; transition: color .15s ease; }
+.top .ext.gh + .ext.gh { margin-left: -10px; }
+.top .ext.gh.github:hover { color: #ffffff; }
+.top .ext.gh.discord:hover { color: #5865f2; }
+
+/* titre */
+.hero { display: grid; gap: 18px; }
+.hero canvas { display: block; max-width: min(100%, 760px); height: auto; justify-self: start; }
+.lede { margin: 0; font-family: var(--mono); font-size: clamp(15px, 1.8vw, 19px); color: var(--lit); text-wrap: balance; }
+.lede i { font-style: normal; color: var(--accent); padding: 0 .5em; }
+
+/* la card: le nombre de features faites, la légende Done, In progress, To do, un point par feature */
+.list { display: grid; gap: 18px; padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); border-radius: 20px; background: var(--panel); min-width: 0; }
+.list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--label); }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.legend li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.legend b { color: var(--lit); font-weight: 500; }
+.count { font-family: var(--mono); font-size: 13px; letter-spacing: .1em; color: var(--lit); }
+.dots { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.dots li { width: 10px; height: 10px; border-radius: 50%; background: #262626; }
+.dots li.done { background: var(--done); }
+.dots li.progress { background: var(--progress); }
+
+.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-family: var(--mono); font-size: 13px; letter-spacing: .24em; text-transform: uppercase; }
+.footer .red { color: var(--accent); }
+.footer a { color: var(--label); text-decoration: none; }
+</style>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="__HOME__"__HOME_TARGET__>DOTBOX</a>
+    <div class="topr">
+      <a class="ext" href="__GS__"__GS_TARGET__>Docs</a>
+      <a class="ext" href="__ROADMAP__"__ROADMAP_TARGET__>Roadmap</a>
+      <a class="ext" href="__RELEASES__"__RELEASES_TARGET__>Releases</a>
+      <a class="ext" href="#" aria-current="page">Roadmap 2.0</a>
+      <a class="ext gh github" href="https://github.com/Mathod95/dotbox" target="_blank" rel="noopener" aria-label="GitHub" title="github.com/Mathod95/dotbox"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <a class="ext gh discord" href="https://discord.gg/U6WVx2cRqM" target="_blank" rel="noopener" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a>
+    </div>
+  </div>
+
+  <section class="hero" aria-labelledby="title">
+    <h1 id="title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Roadmap 2.0</h1>
+    <canvas id="titleDots" width="1800" height="260" aria-hidden="true"></canvas>
+    <p class="lede" data-i18n-html="lede"></p>
+  </section>
+
+  <main class="list">
+    <div class="list-head">
+      <span class="count" id="count"></span>
+      <ul class="legend" id="legend"></ul>
+    </div>
+    <ul class="dots" id="dots" aria-hidden="true"></ul>
+  </main>
+
+  <footer class="footer">
+    <span class="red">Self-hosted · Rust · Docker Compose</span>
+    <span><a href="https://github.com/Mathod95/dotbox/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a> · <a href="https://github.com/Mathod95/dotbox" target="_blank" rel="noopener">Mathod95/dotbox</a></span>
+  </footer>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var STR = {
+    lede: "What is planned for Dotbox<i>●</i>checked off as it ships, versions are in Releases.",
+    done: "Done", progress: "In progress", planned: "To do", of: "done out of"
+  };
+  var STATES = ["done", "progress", "planned"];
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+  // titre ROADMAP en points (police 5 × 7 de Dot Page)
+  var F = {
+    R: ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+    O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+    A: [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+    D: ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+    M: ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
+    P: ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."]
+  };
+  function drawTitle(text) {
+    var cv = document.getElementById("titleDots"), ctx = cv.getContext("2d"), cols = [];
+    text.split("").forEach(function (ch, i) {
+      var g = F[ch];
+      for (var c = 0; c < g[0].length; c++) cols.push(g.map(function (r) { return r[c] === "#"; }));
+      if (i < text.length - 1) cols.push([false, false, false, false, false, false, false]);
+    });
+    var pad = 1, total = cols.length + pad * 2, rows = 7 + pad * 2;
+    // points tous les 14 px, comme la page Releases
+    cv.width = total * 14 * 2; cv.style.width = total * 14 + "px";
+    var pitch = cv.width / total, r = pitch * 0.36;
+    cv.height = Math.round(rows * pitch);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (var x = 0; x < total; x++) for (var y = 0; y < rows; y++) {
+      var col = cols[x - pad], on = col && y >= pad && y < 7 + pad && col[y - pad];
+      ctx.beginPath(); ctx.fillStyle = on ? "#f2f0e9" : "#171717";
+      ctx.arc(x * pitch + pitch / 2, y * pitch + pitch / 2, on ? r : r * 0.8, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function render() {
+    document.querySelectorAll("[data-i18n-html]").forEach(function (e) { e.innerHTML = STR[e.getAttribute("data-i18n-html")]; });
+    var all = D.features, n = function (s) { return all.filter(function (f) { return f.status === s; }).length; };
+    document.getElementById("count").textContent = n("done") + " " + STR.of + " " + all.length;
+    var legend = document.getElementById("legend"); legend.innerHTML = "";
+    STATES.forEach(function (s) {
+      var li = el("li"); li.style.setProperty("--c", "var(--" + s + ")");
+      li.appendChild(el("b", "", String(n(s)))); li.appendChild(document.createTextNode(STR[s])); legend.appendChild(li);
+    });
+    // un point par feature: vert fait, jaune en cours, gris à faire
+    var dots = document.getElementById("dots"); dots.innerHTML = "";
+    STATES.forEach(function (s) { all.forEach(function (f) { if (f.status === s) dots.appendChild(el("li", s)); }); });
+  }
+
+  drawTitle("ROADMAP");
+  render();
+})();
+</script>

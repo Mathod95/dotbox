@@ -4,6 +4,7 @@
 - tools/site/index.html : la homePage (accueil) ;
 - tools/site/releases.html : la releasePage, données dans tools/site/releases.json ;
 - tools/site/roadmap.html : la roadmap (gabarit de la releasePage), données dans tools/site/roadmap.json ;
+- tools/site/roadmap-2.html : la Roadmap 2.0 (D364), le titre, la phrase et la card d'avancement, mêmes données ;
 - tools/site/docs/ : la documentation :
   layout.html (en-tête, barre de navigation à gauche, article, pied de page)
   et une page par fichier (basics.html, cli.html), découpée en sections
@@ -40,6 +41,7 @@ RELEASES_TEMPLATE = SITE_SRC / "releases.html"
 RELEASES_DATA = SITE_SRC / "releases.json"
 ROADMAP_TEMPLATE = SITE_SRC / "roadmap.html"
 ROADMAP_DATA = SITE_SRC / "roadmap.json"
+ROADMAP2_TEMPLATE = SITE_SRC / "roadmap-2.html"  # Roadmap 2.0 (D364), les mêmes données
 DOCS_SRC = SITE_SRC / "docs"
 DOCS_LAYOUT = DOCS_SRC / "layout.html"
 
@@ -180,6 +182,12 @@ def roadmap(urls, target, title):
     docs = json.dumps({d["slug"]: urls["DOC_" + ukey(d["slug"])] for d in DOCS})
     page = (ROADMAP_TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", data).replace("__DOCURLS__", docs)
             .replace("__DOCBLANK__", "true" if target else "false").replace("__TITLE__", title))
+    return links(page, urls, target)
+
+
+def roadmap2(urls, target, title):
+    data = json.dumps(json.loads(ROADMAP_DATA.read_text(encoding="utf-8")), ensure_ascii=False).replace("</", "<\\/")
+    page = ROADMAP2_TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", data).replace("__TITLE__", title)
     return links(page, urls, target)
 
 
@@ -348,14 +356,14 @@ def document(full):
 def site_urls(depth):
     """Liens relatifs depuis une page située à `depth` dossiers de la racine du site."""
     up = "../" * depth
-    urls = {"HOME": up or "./", "RELEASES": up + "releases/", "ROADMAP": up + "roadmap/", "GS": up + "getting-started/" + DOCS[0]["slug"] + "/"}
+    urls = {"HOME": up or "./", "RELEASES": up + "releases/", "ROADMAP": up + "roadmap/", "ROADMAP2": up + "roadmap-2/", "GS": up + "getting-started/" + DOCS[0]["slug"] + "/"}
     for d in DOCS:
         urls["DOC_" + ukey(d["slug"])] = up + "getting-started/" + d["slug"] + "/"
     return urls
 
 
 def artifact_urls():
-    urls = {"HOME": ARTIFACT_PAGE, "RELEASES": ARTIFACT_RELEASE, "ROADMAP": ARTIFACT_ROADMAP, "GS": ARTIFACT_DOCS[DOCS[0]["slug"]]}
+    urls = {"HOME": ARTIFACT_PAGE, "RELEASES": ARTIFACT_RELEASE, "ROADMAP": ARTIFACT_ROADMAP, "ROADMAP2": "#", "GS": ARTIFACT_DOCS[DOCS[0]["slug"]]}
     for d in DOCS:
         urls["DOC_" + ukey(d["slug"])] = ARTIFACT_DOCS.get(d["slug"], "#")
     return urls
@@ -472,6 +480,7 @@ def site():
         "index.html": home(site_urls(0), "", "Dotbox"),
         "releases/index.html": releases(site_urls(1), "", "Releases · Dotbox"),
         "roadmap/index.html": roadmap(site_urls(1), "", "Roadmap · Dotbox"),
+        "roadmap-2/index.html": roadmap2(site_urls(1), "", "Roadmap 2.0 · Dotbox"),
     }
     for d in DOCS:
         pages["getting-started/" + d["slug"] + "/index.html"] = doc(d["slug"], site_urls(2), "", d["name"] + " · Dotbox")
