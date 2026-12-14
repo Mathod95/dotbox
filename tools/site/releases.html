@@ -100,6 +100,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .pill { display: inline-flex; align-items: center; font-family: var(--mono); font-size: 12px; letter-spacing: .06em; line-height: 1.6; color: var(--lit); padding: 1px 10px; border: 1px solid var(--accent); border-radius: 999px; background: #07130e; white-space: nowrap; }
 .app-grp { display: grid; gap: 6px; }
 .app-grp .pill { justify-self: start; }
+/* la pastille d'une app avec son logo, comme les cartouches de la Roadmap 2.0 (D373) */
+.pill img { width: 16px; height: 16px; object-fit: contain; margin: 0 7px 0 -4px; }
 .sec .groups { display: grid; gap: 14px; }
 code { font-family: var(--mono); font-size: .88em; color: var(--lit); background: #161616; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
 .rel-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 18px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
@@ -168,11 +170,14 @@ code { font-family: var(--mono); font-size: .88em; color: var(--lit); background
 </div>
 
 <script id="data" type="application/json">__DATA__</script>
+<script id="icons" type="application/json">__APP_ICONS__</script>
 <script>
 (function () {
   "use strict";
   var GH = "https://github.com/Mathod95/dotbox";
   var DATA = JSON.parse(document.getElementById("data").textContent).releases;
+  // le logo de chaque app du catalogue, par son nom (build_site.py, D373)
+  var ICONS = JSON.parse(document.getElementById("icons").textContent);
 
   var STR = {
     en: {
@@ -281,7 +286,9 @@ code { font-family: var(--mono); font-size: .88em; color: var(--lit); background
         var groups = el("div", "groups"), names = [];
         items.forEach(function (it) { (it.tags || []).forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); }); });
         names.forEach(function (n) {
-          var g = el("div", "app-grp"); g.appendChild(el("span", "pill", n));
+          var g = el("div", "app-grp"), pill = el("span", "pill");
+          if (ICONS[n]) { var img = el("img"); img.src = ICONS[n]; img.alt = ""; pill.appendChild(img); }
+          pill.appendChild(document.createTextNode(n)); g.appendChild(pill);
           var ul = el("ul");
           items.filter(function (it) { return (it.tags || []).indexOf(n) >= 0; }).forEach(function (it) { ul.appendChild(line(it)); });
           g.appendChild(ul); groups.appendChild(g);

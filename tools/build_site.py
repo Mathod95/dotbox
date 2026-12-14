@@ -174,7 +174,9 @@ def latest_version():
 
 def releases(urls, target, title):
     data = json.dumps(json.loads(RELEASES_DATA.read_text(encoding="utf-8")), ensure_ascii=False).replace("</", "<\\/")
-    page = RELEASES_TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", data).replace("__TITLE__", title)
+    icons = json.dumps({a["name"]: a["icon"] for a in catalog_apps(1) if a["icon"]}, ensure_ascii=False)
+    page = (RELEASES_TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", data).replace("__APP_ICONS__", icons)
+            .replace("__TITLE__", title))
     return links(page, urls, target)
 
 
