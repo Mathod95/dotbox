@@ -6,9 +6,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap">
 <style>
 /* Roadmap 2.0 de Dotbox (D364): la nouvelle version de la page Roadmap, à côté de la première, jamais modifiée.
-   Le titre ROADMAP en points, la phrase dessous, puis une card: l'avancement des features, faites, en cours et à faire.
-   Puis une card par partie de Dotbox (D365): Core, Interfaces (l'API, la CLI, l'interface web), Catalog, Apps, Website,
-   et To sort pour le moteur, la sauvegarde et les mises à jour, en attendant la décision de Mathod95 (Q186).
+   Le titre ROADMAP en points, la phrase dessous, puis une barre de progression pleine largeur (D366): vert fait,
+   jaune en cours, gris à faire, en pourcentage des features. Puis une card pleine largeur par partie de Dotbox,
+   seulement son titre pour l'instant (D365, D366): Core (le moteur, la sauvegarde et les mises à jour compris, Q186),
+   Interfaces (l'API, la CLI, l'interface web), Catalog, Apps, Website.
    Données : tools/site/roadmap.json, les mêmes que la Roadmap. Un seul thème sombre. */
 :root {
   --bg: #080808;
@@ -79,22 +80,20 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .lede i { font-style: normal; color: var(--accent); padding: 0 .5em; }
 
 /* la card: le nombre de features faites, la légende Done, In progress, To do, un point par feature */
-.list { display: grid; gap: 18px; padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); border-radius: 20px; background: var(--panel); min-width: 0; }
-.list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
-.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--label); }
+/* la barre de progression: une ligne pleine, un segment par état, sa largeur en pourcentage des features */
+.progress-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: #262626; }
+.progress-bar span { display: block; height: 100%; }
+.progress-bar .done { background: var(--done); }
+.progress-bar .progress { background: var(--progress); }
+.progress-bar .planned { background: #3a3a3a; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 12px 0 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--label); }
 .legend li { display: inline-flex; align-items: center; gap: 8px; }
 .legend li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 .legend b { color: var(--lit); font-weight: 500; }
-.count { font-family: var(--mono); font-size: 13px; letter-spacing: .1em; color: var(--lit); }
-.dots { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.dots li { width: 10px; height: 10px; border-radius: 50%; background: #262626; }
-.dots li.done { background: var(--done); }
-.dots li.progress { background: var(--progress); }
-/* les cards par partie, deux par ligne quand la place le permet */
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: 24px; }
+/* les cards par partie, chacune pleine largeur, seulement son titre */
+.cards { display: grid; gap: 24px; }
+.card { padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
 .card-name { margin: 0; font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--lit); }
-.list.unsorted { border-style: dashed; }
-.list.unsorted .card-name { color: var(--muted); }
 
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-family: var(--mono); font-size: 13px; letter-spacing: .24em; text-transform: uppercase; }
 .footer .red { color: var(--accent); }
@@ -119,7 +118,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
     <p class="lede" data-i18n-html="lede"></p>
   </section>
 
-  <main class="list" id="total"></main>
+  <main>
+    <div class="progress-bar" id="bar" role="img"></div>
+    <ul class="legend" id="legend"></ul>
+  </main>
   <div class="cards" id="cards"></div>
 
   <footer class="footer">
@@ -135,7 +137,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   var D = JSON.parse(document.getElementById("data").textContent);
   var STR = {
     lede: "What is planned for Dotbox<i>●</i>checked off as it ships, versions are in Releases.",
-    done: "Done", progress: "In progress", planned: "To do", of: "done out of"
+    done: "Done", progress: "In progress", planned: "To do"
   };
   var STATES = ["done", "progress", "planned"];
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
@@ -169,50 +171,29 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
     }
   }
 
-  // la card de chaque partie (D365): d'abord le site, les liens entre apps, puis le domaine et le début de la ligne.
-  // Le moteur, la sauvegarde et les mises à jour vont dans To sort tant que Q186 n'est pas tranchée.
-  var CARDS = [["core", "Core"], ["interfaces", "Interfaces"], ["catalog", "Catalog"], ["apps", "Apps"], ["website", "Website"], ["unsorted", "To sort"]];
-  function cardOf(f) {
-    var lead = f.en.split(":")[0];
-    if (f.stage === "site") return "website";
-    if (f.stage === "links") return "apps";
-    if (lead === "Catalog" || lead === "Manifest") return "catalog";
-    if (f.domain === "catalog") return lead === "CLI" ? "interfaces" : "apps";
-    if (f.domain === "engine" && ["Engine", "CLI", "Core"].indexOf(lead) < 0) return "apps";
-    if (f.domain === "core" || f.domain === "access") return "core";
-    if (f.domain === "cli" || f.domain === "web") return "interfaces";
-    return "unsorted";
-  }
-
-  // une card: son nom, le nombre de features faites, la légende avec les nombres, un point par feature
-  function card(box, name, list) {
-    var n = function (s) { return list.filter(function (f) { return f.status === s; }).length; };
-    var head = el("div", "list-head"), left = el("div", "");
-    if (name) left.appendChild(el("h2", "card-name", name));
-    left.appendChild(el("span", "count", n("done") + " " + STR.of + " " + list.length));
-    head.appendChild(left);
-    var legend = el("ul", "legend");
-    STATES.forEach(function (s) {
-      var li = el("li"); li.style.setProperty("--c", "var(--" + s + ")");
-      li.appendChild(el("b", "", String(n(s)))); li.appendChild(document.createTextNode(STR[s])); legend.appendChild(li);
-    });
-    head.appendChild(legend); box.appendChild(head);
-    // un point par feature: vert fait, jaune en cours, gris à faire
-    var dots = el("ul", "dots"); dots.setAttribute("aria-hidden", "true");
-    STATES.forEach(function (s) { list.forEach(function (f) { if (f.status === s) dots.appendChild(el("li", s)); }); });
-    box.appendChild(dots);
-  }
+  var CARDS = ["Core", "Interfaces", "Catalog", "Apps", "Website"];
 
   function render() {
     document.querySelectorAll("[data-i18n-html]").forEach(function (e) { e.innerHTML = STR[e.getAttribute("data-i18n-html")]; });
-    var total = document.getElementById("total"); total.innerHTML = "";
-    card(total, "", D.features);
+    // la barre: le pourcentage de chaque état, arrondi, le dernier complète à 100
+    var all = D.features, left = 100, pct = {};
+    STATES.forEach(function (s, i) {
+      var n = all.filter(function (f) { return f.status === s; }).length;
+      pct[s] = i < STATES.length - 1 ? Math.round(n * 100 / all.length) : left;
+      left -= pct[s];
+    });
+    var bar = document.getElementById("bar"), legend = document.getElementById("legend");
+    bar.innerHTML = ""; legend.innerHTML = "";
+    bar.setAttribute("aria-label", STATES.map(function (s) { return pct[s] + "% " + STR[s]; }).join(", "));
+    STATES.forEach(function (s) {
+      var seg = el("span", s); seg.style.width = pct[s] + "%"; seg.title = pct[s] + "% " + STR[s]; bar.appendChild(seg);
+      var li = el("li"); li.style.setProperty("--c", s === "planned" ? "#3a3a3a" : "var(--" + s + ")");
+      li.appendChild(el("b", "", pct[s] + "%")); li.appendChild(document.createTextNode(STR[s])); legend.appendChild(li);
+    });
     var cards = document.getElementById("cards"); cards.innerHTML = "";
-    CARDS.forEach(function (c) {
-      var list = D.features.filter(function (f) { return cardOf(f) === c[0]; });
-      if (!list.length) return;
-      var box = el("section", "list" + (c[0] === "unsorted" ? " unsorted" : "")); box.id = "card-" + c[0];
-      card(box, c[1], list); cards.appendChild(box);
+    CARDS.forEach(function (name) {
+      var box = el("section", "card"); box.id = "card-" + name.toLowerCase();
+      box.appendChild(el("h2", "card-name", name)); cards.appendChild(box);
     });
   }
 
