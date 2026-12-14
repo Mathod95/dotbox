@@ -229,7 +229,7 @@ def core_parts(depth):
 
 
 # les sous-tâches de chaque app dans Journal 2.0 (D371): Lifecycle regroupe les siennes, puis Doc
-APP_LIFECYCLE = ["Installation", "Configuration", "Suppression"]
+APP_LIFECYCLE = ["Installation", "Configuration", "Removal"]  # en anglais, comme toute la page (D379)
 
 
 def task_cards(items):
@@ -241,14 +241,14 @@ def task_cards(items):
         img = '<img src="' + a["icon"] + '" alt="">' if a["icon"] else ""
         name = a["name"].replace("&", "&amp;")
         if a["name"] in slugs:
-            what = 'la page <a href="__DOC_' + ukey(slugs[a["name"]]) + '__">' + name + '</a> refaite'
+            what = 'the <a href="__DOC_' + ukey(slugs[a["name"]]) + '__">' + name + '</a> page, redone'
         else:
-            what = "la page " + name + ", à créer"
+            what = "the " + name + " page, to be written"
         sub = "".join('<li class="task">' + t + "</li>" for t in APP_LIFECYCLE)
         out.append('    <details class="app" open><summary>' + img + name + '</summary><div class="app-body">'
                    + '<details class="group" open><summary>Lifecycle</summary><ul class="tasks">' + sub + '</ul></details>'
                    + '<ul class="tasks"><li class="task">Doc<span class="what">' + what
-                   + ' d\'après <a href="__DOC_TEMPLATE_APPS__">Template apps</a></span></li></ul>'
+                   + ' from <a href="__DOC_TEMPLATE_APPS__">Template apps</a></span></li></ul>'
                    + '</div></details>')
     return "\n".join(out)
 
