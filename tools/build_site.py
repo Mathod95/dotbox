@@ -4,7 +4,7 @@
 - tools/site/index.html : la homePage (accueil) ;
 - tools/site/releases.html : la releasePage, données dans tools/site/releases.json ;
 - tools/site/roadmap.html : la roadmap (gabarit de la releasePage), données dans tools/site/roadmap.json ;
-- tools/site/roadmap-2.html : la Roadmap 2.0 (D364), le titre, la phrase et la card d'avancement, mêmes données ;
+- tools/site/roadmap-2.html : la Roadmap 2.0 (D364), le condensé de Journal 2.0 (D371) ;
 - tools/site/docs/ : la documentation :
   layout.html (en-tête, barre de navigation à gauche, article, pied de page)
   et une page par fichier (basics.html, cli.html), découpée en sections
@@ -41,7 +41,7 @@ RELEASES_TEMPLATE = SITE_SRC / "releases.html"
 RELEASES_DATA = SITE_SRC / "releases.json"
 ROADMAP_TEMPLATE = SITE_SRC / "roadmap.html"
 ROADMAP_DATA = SITE_SRC / "roadmap.json"
-ROADMAP2_TEMPLATE = SITE_SRC / "roadmap-2.html"  # Roadmap 2.0 (D364), les mêmes données
+ROADMAP2_TEMPLATE = SITE_SRC / "roadmap-2.html"  # Roadmap 2.0 (D364), le condensé de Journal 2.0 (D371)
 DOCS_SRC = SITE_SRC / "docs"
 DOCS_LAYOUT = DOCS_SRC / "layout.html"
 
@@ -226,9 +226,8 @@ def catalog_app_cards(depth):
 
 
 def roadmap2(urls, target, title):
-    data = json.dumps(json.loads(ROADMAP_DATA.read_text(encoding="utf-8")), ensure_ascii=False).replace("</", "<\\/")
     apps = json.dumps(catalog_apps(1), ensure_ascii=False)
-    page = (ROADMAP2_TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", data).replace("__APPS__", apps)
+    page = (ROADMAP2_TEMPLATE.read_text(encoding="utf-8").replace("__APPS__", apps)
             .replace("__TITLE__", title))
     return links(page, urls, target)
 

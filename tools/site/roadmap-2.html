@@ -7,11 +7,11 @@
 <style>
 /* Roadmap 2.0 de Dotbox (D364): la nouvelle version de la page Roadmap, à côté de la première, jamais modifiée.
    Le titre ROADMAP en points, la phrase dessous, puis une barre de progression pleine largeur (D366): vert fait,
-   jaune en cours, gris à faire, en pourcentage des features. Puis une card pleine largeur par partie de Dotbox,
+   jaune en cours, gris à faire, en pourcentage des tâches, vide tant qu'il n'y en a pas (D372). Puis une card pleine largeur par partie de Dotbox,
    seulement son titre pour l'instant (D365, D366): Core (le moteur, la sauvegarde et les mises à jour compris, Q186),
    Interfaces (l'API, la CLI, l'interface web), Catalog, Apps, Website. Dans Apps, une card par app du catalogue,
    une par ligne, son logo et son nom, repliable et ouverte par défaut (D367, D368), lues dans catalog/ par build_site.py.
-   Données : tools/site/roadmap.json, les mêmes que la Roadmap. Un seul thème sombre. */
+   Un seul thème sombre. */
 :root {
   --bg: #080808;
   --panel: #0e0e0e;
@@ -141,12 +141,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   </footer>
 </div>
 
-<script id="data" type="application/json">__DATA__</script>
 <script id="apps" type="application/json">__APPS__</script>
 <script>
 (function () {
   "use strict";
-  var D = JSON.parse(document.getElementById("data").textContent);
+  // les tâches que la barre compte: aucune pour l'instant (D372). La Roadmap 2.0 sera le condensé de Journal 2.0 (D371),
+  // ses tâches viendront de là, plus de roadmap.json
+  var TASKS = [];
   var APPS = JSON.parse(document.getElementById("apps").textContent);
   var STR = {
     lede: "What is planned for Dotbox<i>●</i>checked off as it ships, versions are in Releases.",
@@ -188,11 +189,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 
   function render() {
     document.querySelectorAll("[data-i18n-html]").forEach(function (e) { e.innerHTML = STR[e.getAttribute("data-i18n-html")]; });
-    // la barre: le pourcentage de chaque état, arrondi, le dernier complète à 100
-    var all = D.features, left = 100, pct = {};
+    // la barre: le pourcentage de chaque état, arrondi, le dernier complète à 100. Sans tâche, tout à 0 et la barre vide
+    var all = TASKS, left = 100, pct = {};
     STATES.forEach(function (s, i) {
       var n = all.filter(function (f) { return f.status === s; }).length;
-      pct[s] = i < STATES.length - 1 ? Math.round(n * 100 / all.length) : left;
+      pct[s] = !all.length ? 0 : i < STATES.length - 1 ? Math.round(n * 100 / all.length) : left;
       left -= pct[s];
     });
     var bar = document.getElementById("bar"), legend = document.getElementById("legend");
