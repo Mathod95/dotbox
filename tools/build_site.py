@@ -203,6 +203,16 @@ def catalog_apps(depth):
     return sorted(apps, key=lambda a: a["name"].lower())
 
 
+def catalog_app_cards(depth):
+    """Les apps du catalogue en cards repliables, ouvertes par défaut, le logo et le nom dans le titre."""
+    out = []
+    for a in catalog_apps(depth):
+        img = '<img src="' + a["icon"] + '" alt="">' if a["icon"] else ""
+        out.append('    <details class="app" open><summary>' + img + a["name"].replace("&", "&amp;")
+                   + '</summary><div class="app-body"></div></details>')
+    return "\n".join(out)
+
+
 def roadmap2(urls, target, title):
     data = json.dumps(json.loads(ROADMAP_DATA.read_text(encoding="utf-8")), ensure_ascii=False).replace("</", "<\\/")
     apps = json.dumps(catalog_apps(1), ensure_ascii=False)
@@ -290,6 +300,9 @@ def sections(text):
     """Découpe un fichier de page en {LEDE, CONTENT, CSS, JS}."""
     # __DOTBOX_VERSION__: la dernière version publiée, pour les exemples (le MOTD, D257)
     text = images(text).replace("__DOTBOX_VERSION__", latest_version())
+    # __CATALOG_APP_CARDS__: une card repliable par app du catalogue, ouverte (Journal 2.0, D370)
+    if "__CATALOG_APP_CARDS__" in text:
+        text = text.replace("__CATALOG_APP_CARDS__", catalog_app_cards(2))
     parts = re.split(r"<!-- (LEDE|CONTENT|CSS|JS) -->\n", text)
     return {parts[i]: parts[i + 1].strip("\n") for i in range(1, len(parts), 2)}
 

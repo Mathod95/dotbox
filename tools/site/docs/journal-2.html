@@ -3,4 +3,29 @@
 
 <!-- CONTENT -->
 <article class="prose">
+  <!-- les tâches, une card par catégorie, comme la Roadmap 2.0 (D370): chaque app est une tâche de Apps -->
+  <section class="card"><h2 id="core">Core</h2></section>
+  <section class="card"><h2 id="interfaces">Interfaces</h2></section>
+  <section class="card"><h2 id="catalog">Catalog</h2></section>
+  <section class="card"><h2 id="apps">Apps</h2>
+    <div class="apps">
+__CATALOG_APP_CARDS__
+    </div>
+  </section>
+  <section class="card"><h2 id="website">Website</h2></section>
 </article>
+
+<!-- CSS -->
+/* Journal 2.0 (D370): une card pleine largeur par catégorie, son titre seul, comme la Roadmap 2.0 */
+.doc .card { padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
+.doc .card h2 { margin: 0; font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--lit); }
+/* une card par app, une par ligne, repliable par son titre, ouverte par défaut */
+.doc .apps { display: grid; gap: 12px; margin-top: 18px; }
+.doc .app { border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.doc .app summary { display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer; list-style: none; font-family: var(--mono); font-size: 14px; color: var(--lit); }
+.doc .app summary::-webkit-details-marker { display: none; }
+.doc .app summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .15s ease; }
+.doc .app:not([open]) summary::after { transform: rotate(-90deg); }
+.doc .app summary:hover::after { color: var(--lit); }
+.doc .app img { width: 22px; height: 22px; object-fit: contain; }
+.doc .app-body { padding: 0 16px 14px; }
