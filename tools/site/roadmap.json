@@ -29,6 +29,15 @@
       }
     },
     {
+      "id": "links",
+      "name": {
+        "en": "Links"
+      },
+      "desc": {
+        "en": "Apps that talk to each other, linked by Dotbox through their APIs."
+      }
+    },
+    {
       "id": "web",
       "name": {
         "en": "Web interface"
@@ -552,41 +561,8 @@
     {
       "stage": "apps",
       "domain": "engine",
-      "status": "planned",
-      "en": "Engine: wiring of qBittorrent, Radarr, Sonarr, Prowlarr and the media server (Jellyfin or Plex) through their APIs, with a separate command, never by `dotbox install`",
-      "doc": "basics",
-      "journal": [
-        "9.1-9.6",
-        "D45",
-        "Q30"
-      ]
-    },
-    {
-      "stage": "apps",
-      "domain": "engine",
       "status": "done",
-      "en": "Engine: `dotbox install` sets the root folders of Radarr and Sonarr and adds them to Prowlarr's apps, in both directions, `dotbox remove` takes them out",
-      "doc": "prowlarr",
-      "journal": [
-        "D317"
-      ]
-    },
-    {
-      "stage": "apps",
-      "domain": "engine",
-      "status": "done",
-      "en": "Engine: `dotbox install` adds qBittorrent as the download client of Radarr and Sonarr, in both directions, `dotbox remove qbittorrent` takes it out",
-      "doc": "qbittorrent",
-      "journal": [
-        "D338",
-        "9.9-9.13"
-      ]
-    },
-    {
-      "stage": "apps",
-      "domain": "engine",
-      "status": "done",
-      "en": "qui: Authelia as its only login, like Radarr, Sonarr and Prowlarr, and `dotbox install` adds qBittorrent to it, in both directions",
+      "en": "qui: Authelia as its only login, like Radarr, Sonarr and Prowlarr",
       "doc": "qui",
       "journal": [
         "D340",
@@ -924,6 +900,20 @@
       "stage": "apps",
       "domain": "catalog",
       "status": "done",
+      "en": "CLI: `dotbox add`, a compose file becomes a manifest in `/opt/dotbox/apps/`, with up to four services alongside the app (a database)",
+      "doc": "your-own-apps",
+      "journal": [
+        "14.3",
+        "J216",
+        "Q118",
+        "Q156",
+        "D307"
+      ]
+    },
+    {
+      "stage": "apps",
+      "domain": "catalog",
+      "status": "done",
       "en": "Jellystat: Jellyfin statistics and history",
       "doc": "jellystat",
       "journal": [
@@ -1105,6 +1095,60 @@
         "J373",
         "J385",
         "J393"
+      ]
+    },
+    {
+      "stage": "links",
+      "domain": "engine",
+      "status": "done",
+      "en": "Engine: `dotbox install` sets the root folders of Radarr and Sonarr and adds them to Prowlarr's apps, in both directions, `dotbox remove` takes them out",
+      "doc": "prowlarr",
+      "journal": [
+        "D317"
+      ]
+    },
+    {
+      "stage": "links",
+      "domain": "engine",
+      "status": "done",
+      "en": "Engine: `dotbox install` adds qBittorrent as the download client of Radarr and Sonarr, in both directions, `dotbox remove qbittorrent` takes it out",
+      "doc": "qbittorrent",
+      "journal": [
+        "D338",
+        "9.9-9.13"
+      ]
+    },
+    {
+      "stage": "links",
+      "domain": "engine",
+      "status": "done",
+      "en": "Engine: `dotbox install` adds qBittorrent to qui, in both directions",
+      "doc": "qui",
+      "journal": [
+        "D340",
+        "9.15-9.20"
+      ]
+    },
+    {
+      "stage": "links",
+      "domain": "engine",
+      "status": "planned",
+      "en": "Engine: `dotbox install` adds Sonarr and Radarr to autobrr as its clients, so a filter action sends each new release to them and they decide whether to grab it",
+      "doc": "autobrr",
+      "journal": [
+        "D363"
+      ]
+    },
+    {
+      "stage": "links",
+      "domain": "engine",
+      "status": "planned",
+      "en": "Engine: wiring of qBittorrent, Radarr, Sonarr, Prowlarr and the media server (Jellyfin or Plex) through their APIs, with a separate command, never by `dotbox install`",
+      "doc": "basics",
+      "journal": [
+        "9.1-9.6",
+        "D45",
+        "Q30"
       ]
     },
     {
@@ -1535,20 +1579,6 @@
         "Q144",
         "D270",
         "D149"
-      ]
-    },
-    {
-      "stage": "updates",
-      "domain": "catalog",
-      "status": "done",
-      "en": "CLI: `dotbox add`, a compose file becomes a manifest in `/opt/dotbox/apps/`, with up to four services alongside the app (a database)",
-      "doc": "your-own-apps",
-      "journal": [
-        "14.3",
-        "J216",
-        "Q118",
-        "Q156",
-        "D307"
       ]
     },
     {
