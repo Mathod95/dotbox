@@ -176,9 +176,8 @@ html[lang="fr"] .l-en, html[lang="en"] .l-fr { display: none !important; }
 .doc .blk pre { margin: 0; overflow-x: auto; }
 .doc .reco { color: var(--lit); }
 .doc .refs { font-size: 13px; color: var(--muted); }
-/* une sous-tâche faite (D394): un toast vert, replié */
-.doc .group.step.is-done { border-color: #134a36; background: #07130e; }
-.doc .group.step.is-done > summary, .doc .group.step.is-done > summary .id { color: var(--accent); }
+/* une sous-tâche faite (D394, D395): repliée, le vert seulement sur le bord gauche, comme les blocs Fait */
+.doc .group.step.is-done { border-left: 3px solid var(--accent); }
 /* les tickets (D390): leur numéro dans le titre, le comportement en points */
 .doc .tno { flex: none; margin-right: 10px; color: var(--accent); }
 .doc .behaviour { display: grid; gap: 8px; min-width: 0; }
