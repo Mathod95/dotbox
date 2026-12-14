@@ -12,7 +12,8 @@
    seulement son titre pour l'instant (D365, D366): Core (le moteur, la sauvegarde et les mises à jour compris, Q186),
    Interfaces (l'API, la CLI, l'interface web), Catalog, Apps, Website. Dans Apps, une card par app du catalogue,
    une par ligne, son logo et son nom, repliable et ouverte par défaut (D367, D368), lues dans catalog/ par build_site.py.
-   Pareil dans Core, une card par partie du core (D374): Docker, Traefik, Authelia, CrowdSec, CrowdSec plugin, rclone.
+   Pareil dans Core, une card par partie du core (D374): Docker, Traefik, Authelia, CrowdSec, CrowdSec plugin, rclone,
+   et dans Interfaces: API, CLI, Web UI (D378). Une card Script au-dessus de Core (D378).
    Un seul thème sombre. */
 :root {
   --bg: #080808;
@@ -145,6 +146,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 
 <script id="apps" type="application/json">__APPS__</script>
 <script id="core" type="application/json">__CORE__</script>
+<script id="interfaces" type="application/json">__INTERFACES__</script>
 <script>
 (function () {
   "use strict";
@@ -153,6 +155,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   var TASKS = [];
   var APPS = JSON.parse(document.getElementById("apps").textContent);
   var CORE = JSON.parse(document.getElementById("core").textContent);
+  var INTERFACES = JSON.parse(document.getElementById("interfaces").textContent);
   var STR = {
     lede: "What is planned for Dotbox<i>●</i>checked off as it ships, versions are in Releases.",
     done: "Done", progress: "In progress", planned: "To do"
@@ -189,7 +192,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
     }
   }
 
-  var CARDS = ["Core", "Interfaces", "Catalog", "Apps", "Website"];
+  var CARDS = ["Script", "Core", "Interfaces", "Catalog", "Apps", "Website"];
 
   function render() {
     document.querySelectorAll("[data-i18n-html]").forEach(function (e) { e.innerHTML = STR[e.getAttribute("data-i18n-html")]; });
@@ -212,8 +215,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
     CARDS.forEach(function (name) {
       var box = el("section", "card"); box.id = "card-" + name.toLowerCase();
       box.appendChild(el("h2", "card-name", name));
-      // une card repliable par app du catalogue dans Apps (D368), par partie du core dans Core (D374)
-      var parts = name === "Apps" ? APPS : name === "Core" ? CORE : null;
+      // une card repliable par app du catalogue dans Apps (D368), par partie du core dans Core (D374),
+      // par interface dans Interfaces (D378)
+      var parts = name === "Apps" ? APPS : name === "Core" ? CORE : name === "Interfaces" ? INTERFACES : null;
       if (parts) {
         var list = el("div", "apps");
         parts.forEach(function (a) {

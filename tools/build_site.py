@@ -214,9 +214,18 @@ CORE_PARTS = [("Docker", "docker"), ("Traefik", "traefik"), ("Authelia", "authel
               ("CrowdSec plugin", "crowdsec"), ("rclone", "rclone")]
 
 
-def core_parts(depth):
+# les interfaces, par où on parle à Dotbox (D378): sans logo
+INTERFACE_PARTS = [("API", ""), ("CLI", ""), ("Web UI", "")]
+
+
+def named_parts(items, depth):
+    """Des parties nommées, avec leur logo s'il existe dans tools/site/icons/."""
     up = "../" * depth
-    return [{"name": n, "icon": up + "icons/" + i + ".svg" if (ICONS / (i + ".svg")).exists() else ""} for n, i in CORE_PARTS]
+    return [{"name": n, "icon": up + "icons/" + i + ".svg" if i and (ICONS / (i + ".svg")).exists() else ""} for n, i in items]
+
+
+def core_parts(depth):
+    return named_parts(CORE_PARTS, depth)
 
 
 # les sous-tâches de chaque app dans Journal 2.0 (D371): Lifecycle regroupe les siennes, puis Doc
@@ -247,7 +256,9 @@ def task_cards(items):
 def roadmap2(urls, target, title):
     apps = json.dumps(catalog_apps(1), ensure_ascii=False)
     core = json.dumps(core_parts(1), ensure_ascii=False)
+    interfaces = json.dumps(named_parts(INTERFACE_PARTS, 1), ensure_ascii=False)
     page = (ROADMAP2_TEMPLATE.read_text(encoding="utf-8").replace("__APPS__", apps).replace("__CORE__", core)
+            .replace("__INTERFACES__", interfaces)
             .replace("__TITLE__", title))
     return links(page, urls, target)
 
@@ -337,6 +348,8 @@ def sections(text):
         text = text.replace("__CATALOG_APP_CARDS__", task_cards(catalog_apps(2)))
     if "__CORE_CARDS__" in text:
         text = text.replace("__CORE_CARDS__", task_cards(core_parts(2)))
+    if "__INTERFACE_CARDS__" in text:
+        text = text.replace("__INTERFACE_CARDS__", task_cards(named_parts(INTERFACE_PARTS, 2)))
     parts = re.split(r"<!-- (LEDE|CONTENT|CSS|JS) -->\n", text)
     return {parts[i]: parts[i + 1].strip("\n") for i in range(1, len(parts), 2)}
 
