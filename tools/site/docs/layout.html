@@ -372,12 +372,14 @@ __PN__
   // Alt ou Cmd. Le menu masqué reste dans le navigateur.
   function stored(k, dflt) { try { var v = localStorage.getItem(k); return v === null ? dflt : v; } catch (e) { return dflt; } }
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  // une page peut avoir son propre réglage, masqué par défaut (Journal 2.0, D376): data-wide-key et data-wide-default
   var layout = document.querySelector(".layout");
+  var wideKey = layout.getAttribute("data-wide-key") || "dotbox-wide", wideDefault = layout.getAttribute("data-wide-default") || "0";
   function setWide(wide) {
     layout.classList.toggle("wide", wide);
-    store("dotbox-wide", wide ? "1" : "0");
+    store(wideKey, wide ? "1" : "0");
   }
-  setWide(stored("dotbox-wide", "0") === "1");
+  setWide(stored(wideKey, wideDefault) === "1");
   window.DotBoxKeys = { list: [["n", "next page"], ["p", "previous page"], ["m", "hide or show the menu"]] };
   function go(cls) { var a = document.querySelector(".pn a." + cls); if (a) location.href = a.href; }
   document.addEventListener("keydown", function (e) {

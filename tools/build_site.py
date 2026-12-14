@@ -418,8 +418,10 @@ def doc(slug, urls, target, title):
             .replace("__PAGE_CSS__", part.get("CSS", ""))
             .replace("__PAGE_JS__", part.get("JS", "")))
     if slug == "journal-2":
-        # Journal 2.0 a son bouton dans la bannière (D375): lui allumé, pas Docs
+        # Journal 2.0 a son bouton dans la bannière (D375): lui allumé, pas Docs.
+        # Le menu de gauche masqué par défaut, son propre réglage pour la touche m (D376)
         page = (page.replace('__GS_TARGET__ aria-current="page">Docs', '__GS_TARGET__>Docs')
+                .replace('<div class="layout">', '<div class="layout wide" data-wide-key="dotbox-wide-journal-2" data-wide-default="1">', 1)
                 .replace('__DOC_JOURNAL_2_TARGET__>Journal', '__DOC_JOURNAL_2_TARGET__ aria-current="page">Journal'))
     return links(page, urls, target)
 
