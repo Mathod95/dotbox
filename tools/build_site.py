@@ -205,31 +205,46 @@ def catalog_apps(depth):
     return sorted(apps, key=lambda a: a["name"].lower())
 
 
+# le core dans la Roadmap 2.0 et Journal 2.0 (D374): ce qu'installe dotbox init et ce que lit catalog/core/,
+# le nom affiché et son logo (tools/site/icons/)
+CORE_PARTS = [("Docker", "docker"), ("Traefik", "traefik"), ("Authelia", "authelia"), ("CrowdSec", "crowdsec"),
+              ("CrowdSec plugin", "crowdsec"), ("rclone", "rclone")]
+
+
+def core_parts(depth):
+    up = "../" * depth
+    return [{"name": n, "icon": up + "icons/" + i + ".svg" if (ICONS / (i + ".svg")).exists() else ""} for n, i in CORE_PARTS]
+
+
 # les sous-tâches de chaque app dans Journal 2.0 (D371): Lifecycle regroupe les siennes, puis Doc
 APP_LIFECYCLE = ["Installation", "Configuration", "Suppression"]
 
 
-def catalog_app_cards(depth):
-    """Les apps du catalogue en tâches repliables, ouvertes par défaut, le logo et le nom dans le titre,
-    avec leurs sous-tâches: Lifecycle (installation, configuration, suppression) et Doc."""
+def task_cards(items):
+    """Des tâches repliables, ouvertes par défaut, le logo et le nom dans le titre, avec leurs sous-tâches:
+    Lifecycle (installation, configuration, suppression) et Doc, la page refaite ou à créer d'après Template apps."""
     out = []
     slugs = {d["name"]: d["slug"] for d in DOCS}
-    for a in catalog_apps(depth):
+    for a in items:
         img = '<img src="' + a["icon"] + '" alt="">' if a["icon"] else ""
         name = a["name"].replace("&", "&amp;")
-        page = '<a href="__DOC_' + ukey(slugs.get(a["name"], "")) + '__">' + name + '</a>' if a["name"] in slugs else name
+        if a["name"] in slugs:
+            what = 'la page <a href="__DOC_' + ukey(slugs[a["name"]]) + '__">' + name + '</a> refaite'
+        else:
+            what = "la page " + name + ", à créer"
         sub = "".join('<li class="task">' + t + "</li>" for t in APP_LIFECYCLE)
         out.append('    <details class="app" open><summary>' + img + name + '</summary><div class="app-body">'
                    + '<details class="group" open><summary>Lifecycle</summary><ul class="tasks">' + sub + '</ul></details>'
-                   + '<ul class="tasks"><li class="task">Doc<span class="what">la page ' + page
-                   + ' refaite d\'après <a href="__DOC_TEMPLATE_APPS__">Template apps</a></span></li></ul>'
+                   + '<ul class="tasks"><li class="task">Doc<span class="what">' + what
+                   + ' d\'après <a href="__DOC_TEMPLATE_APPS__">Template apps</a></span></li></ul>'
                    + '</div></details>')
     return "\n".join(out)
 
 
 def roadmap2(urls, target, title):
     apps = json.dumps(catalog_apps(1), ensure_ascii=False)
-    page = (ROADMAP2_TEMPLATE.read_text(encoding="utf-8").replace("__APPS__", apps)
+    core = json.dumps(core_parts(1), ensure_ascii=False)
+    page = (ROADMAP2_TEMPLATE.read_text(encoding="utf-8").replace("__APPS__", apps).replace("__CORE__", core)
             .replace("__TITLE__", title))
     return links(page, urls, target)
 
@@ -313,9 +328,12 @@ def sections(text):
     """Découpe un fichier de page en {LEDE, CONTENT, CSS, JS}."""
     # __DOTBOX_VERSION__: la dernière version publiée, pour les exemples (le MOTD, D257)
     text = images(text).replace("__DOTBOX_VERSION__", latest_version())
-    # __CATALOG_APP_CARDS__: une card repliable par app du catalogue, ouverte (Journal 2.0, D370)
+    # __CATALOG_APP_CARDS__ et __CORE_CARDS__: une tâche repliable par app du catalogue et par partie du core,
+    # ouverte (Journal 2.0, D370, D374)
     if "__CATALOG_APP_CARDS__" in text:
-        text = text.replace("__CATALOG_APP_CARDS__", catalog_app_cards(2))
+        text = text.replace("__CATALOG_APP_CARDS__", task_cards(catalog_apps(2)))
+    if "__CORE_CARDS__" in text:
+        text = text.replace("__CORE_CARDS__", task_cards(core_parts(2)))
     parts = re.split(r"<!-- (LEDE|CONTENT|CSS|JS) -->\n", text)
     return {parts[i]: parts[i + 1].strip("\n") for i in range(1, len(parts), 2)}
 
