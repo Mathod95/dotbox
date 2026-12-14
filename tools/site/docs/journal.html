@@ -9627,7 +9627,15 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
       l: ["A: une section à lui, en anglais (« Journal » par exemple), sur le site public comme en local.",
           "B: le garder sous Travail en local, et le sortir de la barre de gauche du site public (on y va par le bouton Journal).",
           "C: renommer la section Travail en anglais (« Work ») pour toutes les pages de travail."],
-      reco: "Avis de Claude: B. Le bouton Journal de la bannière y mène déjà depuis toutes les pages, et la barre de gauche du site public reste celle de la doc. A si Mathod95 veut le voir aussi dans la barre de gauche." }
+      reco: "Avis de Claude: B. Le bouton Journal de la bannière y mène déjà depuis toutes les pages, et la barre de gauche du site public reste celle de la doc. A si Mathod95 veut le voir aussi dans la barre de gauche." },
+    { n: 188, t: "Journal 2.0: quel nom, pour son titre en points et son bouton?",
+      p: "Mathod95, le 14 décembre 2026: « Tu peux remplacer, dans le Journal, le titre en dots! Le terme anglais serait Logs? Cette page servirait à voir l'avancée précise des tâches, c'est un peu comme un kanban, ou en tout cas un truc qui montre les choix et décisions, ce qui a été codé, etc.! Trouve un nom intéressant pour cette page, et on en parle pour la modifier par la suite. » Rien n'est changé avant sa réponse.",
+      l: ["Devlog: le journal de développement, le mot courant pour une page qui suit ce qui est codé, les choix et les décisions, au fil de l'eau. Court (6 lettres en points), sans confusion avec une commande.",
+          "Logbook: la traduction la plus proche de « journal » (le journal de bord), mais plus littéraire.",
+          "Board: met en avant le côté kanban (des cards par colonne ou par catégorie), moins les décisions.",
+          "Tracker: le suivi des tâches et de leur état, sans les décisions.",
+          "Logs: déconseillé, le mot est déjà pris dans Dotbox: la commande dotbox logs, les logs des containers et /opt/dotbox/logs, dont la doc parle partout. Sur le site public, une page Logs se confondrait avec eux."],
+      reco: "Avis de Claude: Devlog. Il dit ce que fait la page (les tâches, ce qui est codé, les choix et les décisions), il est en anglais comme la page (D379), court en points, et ne se confond avec rien dans Dotbox. À trancher aussi: le bouton de la bannière prend-il le même nom (Devlog au lieu de Journal), et la page change-t-elle d'adresse (getting-started/devlog/ au lieu de journal-2/)?" }
   ];
 
 
@@ -9959,7 +9967,7 @@ sudo docker exec crowdsec cscli decisions delete --ip 198.51.100.7`,
   };
   var QHOME = {
     "0": [2, 5, 10, 12, 21, 52, 58, 62, 82, 123, 127, 128, 129, 130, 131], "1": [8, 49], "2": [1], "3": [41], "4": [6, 7, 13, 14, 20, 76, 77], "5": [15, 16, 17, 18, 19, 24, 25, 26, 50, 71, 72],
-    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100, 163, 164, 165, 166, 167, 168, 169, 170], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118, 156], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162, 185, 186, 187], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98], "24": [171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184]
+    "6": [22, 23, 27, 124, 125, 126], "7": [4, 28, 34, 73, 75, 141, 142], "8": [29, 35, 36, 38, 39, 40, 78, 79, 80, 84, 85, 116, 117], "9": [30, 100, 163, 164, 165, 166, 167, 168, 169, 170], "10": [3, 11, 31, 32, 33, 37], "11": [44, 66, 67, 68, 69, 70], "13": [42, 57, 139, 140], "14": [118, 156], "15": [45, 56, 59, 60, 61, 120], "16": [46, 47, 63, 64, 65, 97, 101, 104, 109, 110, 121, 122], "17": [48, 53, 54, 55, 74], "sans": [9, 43, 51, 132, 133, 81, 83, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 102, 103, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162, 185, 186, 187, 188], "19": [119], "20": [105, 106, 115, 134, 135, 136, 137], "21": [107, 108, 111, 112, 113, 114, 138], "18": [96, 98], "24": [171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184]
   };
   var NHOME = { "6": [39], "sans": [34, 40, 41, 42], "20": [35], "21": [36], "19": [30, 31, 32, 33], "18": [26, 28, 29], "0": [5, 19, 22], "3": [4], "4": [6, 7, 21], "5": [8, 9], "7": [10], "8": [11, 12, 23, 24, 38], "10": [1, 2, 3], "11": [13], "16": [14, 15, 16, 17, 18, 25, 27, 37], "17": [20], "9": [43, 44, 45] };
   var placed = {};
