@@ -93,6 +93,7 @@ DOCS = [
     {"slug": "security", "name": "Security", "dots": "SECURITY", "section": "References"},
     {"slug": "renovate", "name": "Renovate", "dots": "RENOVATE", "section": "References"},
     {"slug": "journal", "name": "Journal", "dots": "JOURNAL", "section": "Travail"},
+    {"slug": "journal-2", "name": "Journal 2.0", "dots": "JOURNAL-2.0", "section": "Travail"},
     {"slug": "cli-output", "name": "CLI Output", "dots": "CLI-OUTPUT", "section": "Travail"},
     {"slug": "en-vrac", "name": "En vrac", "dots": "EN-VRAC", "section": "Travail"},
     {"slug": "walkthrough", "name": "Walkthrough", "dots": "WALKTHROUGH", "section": "Travail"},
@@ -121,7 +122,7 @@ ARTIFACT_DOCS = {
 BLANK = ' target="_blank" rel="noopener"'
 # Les pages de travail, en français (D123, D125): dans le repo, mais seulement dans le site local
 # (--private). Sur GitHub Pages, ni ces pages, ni les liens qui y mènent.
-PRIVATE = {"journal", "cli-output", "en-vrac", "walkthrough", "auto-connect", "template-apps"}
+PRIVATE = {"journal", "journal-2", "cli-output", "en-vrac", "walkthrough", "auto-connect", "template-apps"}
 # les enregistrements asciinema bruts, pour la page Walkthrough en local (dans .gitignore)
 PRIVATE_CASTS = pathlib.Path(__file__).resolve().parent / "site" / "private-casts"
 REMOVED = set()
