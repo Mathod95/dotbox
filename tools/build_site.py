@@ -229,7 +229,13 @@ def core_parts(depth):
 
 
 # les sous-tâches de chaque app dans Devlog (D371): Lifecycle regroupe les siennes, puis Doc
-APP_LIFECYCLE = ["Installation", "Configuration", "Removal"]  # en anglais, comme toute la page (D379)
+# en français et en anglais, comme toute la page (D384): le bouton FR / EN de Devlog montre l'une ou l'autre
+APP_LIFECYCLE = [("Installation", "Installation"), ("Configuration", "Configuration"), ("Suppression", "Removal")]
+
+
+def bi(fr, en):
+    """Un texte de Devlog en deux langues (D384), classes l-fr et l-en."""
+    return fr if fr == en else '<span class="l-fr">' + fr + '</span><span class="l-en">' + en + "</span>"
 
 
 def task_cards(items):
@@ -241,14 +247,15 @@ def task_cards(items):
         img = '<img src="' + a["icon"] + '" alt="">' if a["icon"] else ""
         name = a["name"].replace("&", "&amp;")
         if a["name"] in slugs:
-            what = 'the <a href="__DOC_' + ukey(slugs[a["name"]]) + '__">' + name + '</a> page, redone'
+            link = '<a href="__DOC_' + ukey(slugs[a["name"]]) + '__">' + name + '</a>'
+            what = bi("la page " + link + ", refaite", "the " + link + " page, redone")
         else:
-            what = "the " + name + " page, to be written"
-        sub = "".join('<li class="task">' + t + "</li>" for t in APP_LIFECYCLE)
+            what = bi("la page " + name + ", à écrire", "the " + name + " page, to be written")
+        sub = "".join('<li class="task">' + bi(*t) + "</li>" for t in APP_LIFECYCLE)
         out.append('    <details class="app" open><summary>' + img + name + '</summary><div class="app-body">'
-                   + '<details class="group" open><summary>Lifecycle</summary><ul class="tasks">' + sub + '</ul></details>'
+                   + '<details class="group" open><summary>' + bi("Cycle de vie", "Lifecycle") + '</summary><ul class="tasks">' + sub + '</ul></details>'
                    + '<ul class="tasks"><li class="task">Doc<span class="what">' + what
-                   + ' from <a href="__DOC_TEMPLATE_APPS__">Template apps</a></span></li></ul>'
+                   + bi(" d'après ", " from ") + '<a href="__DOC_TEMPLATE_APPS__">Template apps</a></span></li></ul>'
                    + '</div></details>')
     return "\n".join(out)
 
