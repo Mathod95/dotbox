@@ -251,10 +251,10 @@ def task_cards(items):
             what = bi("la page " + link + ", refaite", "the " + link + " page, redone")
         else:
             what = bi("la page " + name + ", à écrire", "the " + name + " page, to be written")
-        sub = "".join('<li class="task">' + bi(*t) + "</li>" for t in APP_LIFECYCLE)
+        sub = "".join('<li class="task" data-status="todo">' + bi(*t) + "</li>" for t in APP_LIFECYCLE)
         out.append('    <details class="app" open><summary>' + img + name + '</summary><div class="app-body">'
                    + '<details class="group" open><summary>' + bi("Cycle de vie", "Lifecycle") + '</summary><ul class="tasks">' + sub + '</ul></details>'
-                   + '<ul class="tasks"><li class="task">Doc<span class="what">' + what
+                   + '<ul class="tasks"><li class="task" data-status="todo">Doc<span class="what">' + what
                    + bi(" d'après ", " from ") + '<a href="__DOC_TEMPLATE_APPS__">Template apps</a></span></li></ul>'
                    + '</div></details>')
     return "\n".join(out)
