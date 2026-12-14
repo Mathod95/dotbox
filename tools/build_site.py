@@ -122,8 +122,8 @@ ARTIFACT_DOCS = {
 }
 BLANK = ' target="_blank" rel="noopener"'
 # Les pages de travail, en français (D123, D125): dans le repo, mais seulement dans le site local
-# (--private). Sur GitHub Pages, ni ces pages, ni les liens qui y mènent.
-PRIVATE = {"journal", "journal-2", "cli-output", "en-vrac", "walkthrough", "auto-connect", "template-apps"}
+# (--private). Sur GitHub Pages, ni ces pages, ni les liens qui y mènent. Journal 2.0, en anglais, est publié (D380).
+PRIVATE = {"journal", "cli-output", "en-vrac", "walkthrough", "auto-connect", "template-apps"}
 # les enregistrements asciinema bruts, pour la page Walkthrough en local (dans .gitignore)
 PRIVATE_CASTS = pathlib.Path(__file__).resolve().parent / "site" / "private-casts"
 REMOVED = set()
@@ -359,6 +359,8 @@ NAV_EXTRA = {"Travail": [("Roadmap 1.0", "ROADMAP1")]}
 
 
 def nav_extra(section):
+    if REMOVED:
+        return []  # le site public: Roadmap 1.0 n'y est pas (D375, D380)
     return ['        <li><a href="__' + k + '__"__' + k + '_TARGET__>' + n + "</a></li>" for n, k in NAV_EXTRA.get(section, [])]
 
 
@@ -433,7 +435,9 @@ def doc(slug, urls, target, title):
     if slug == "journal-2":
         # Journal 2.0 a son bouton dans la bannière (D375): lui allumé, pas Docs.
         # Le menu de gauche masqué par défaut, son propre réglage pour la touche m (D376)
+        # sans le nom de sa section au-dessus du titre (D380)
         page = (page.replace('__GS_TARGET__ aria-current="page">Docs', '__GS_TARGET__>Docs')
+                .replace('        <p class="crumb">' + page_def["section"] + '</p>\n', '', 1)
                 .replace('<div class="layout">', '<div class="layout wide" data-wide-key="dotbox-wide-journal-2" data-wide-default="1">', 1)
                 .replace('__DOC_JOURNAL_2_TARGET__>Journal', '__DOC_JOURNAL_2_TARGET__ aria-current="page">Journal'))
     return links(page, urls, target)
