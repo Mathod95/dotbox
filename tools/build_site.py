@@ -5,7 +5,7 @@
 - tools/site/releases.html : la releasePage, données dans tools/site/releases.json ;
 - tools/site/roadmap.html : Roadmap 1.0, l'ancienne roadmap (gabarit de la releasePage), données dans tools/site/roadmap.json,
   dans Travail, seulement dans le site local, à roadmap-1/ (D375) ;
-- tools/site/roadmap-2.html : la Roadmap 2.0 (D364), le condensé de Journal 2.0 (D371), la page Roadmap du site à roadmap/ (D375) ;
+- tools/site/roadmap-2.html : la Roadmap 2.0 (D364), le condensé de Devlog (D371), la page Roadmap du site à roadmap/ (D375) ;
 - tools/site/docs/ : la documentation :
   layout.html (en-tête, barre de navigation à gauche, article, pied de page)
   et une page par fichier (basics.html, cli.html), découpée en sections
@@ -42,7 +42,7 @@ RELEASES_TEMPLATE = SITE_SRC / "releases.html"
 RELEASES_DATA = SITE_SRC / "releases.json"
 ROADMAP_TEMPLATE = SITE_SRC / "roadmap.html"
 ROADMAP_DATA = SITE_SRC / "roadmap.json"
-ROADMAP2_TEMPLATE = SITE_SRC / "roadmap-2.html"  # Roadmap 2.0 (D364), le condensé de Journal 2.0 (D371)
+ROADMAP2_TEMPLATE = SITE_SRC / "roadmap-2.html"  # Roadmap 2.0 (D364), le condensé de Devlog (D371)
 DOCS_SRC = SITE_SRC / "docs"
 DOCS_LAYOUT = DOCS_SRC / "layout.html"
 
@@ -94,7 +94,7 @@ DOCS = [
     {"slug": "security", "name": "Security", "dots": "SECURITY", "section": "References"},
     {"slug": "renovate", "name": "Renovate", "dots": "RENOVATE", "section": "References"},
     {"slug": "journal", "name": "Journal", "dots": "JOURNAL", "section": "Travail"},
-    {"slug": "journal-2", "name": "Journal 2.0", "dots": "JOURNAL-2.0", "section": "Travail"},
+    {"slug": "devlog", "name": "Devlog", "dots": "DEVLOG", "section": "Travail"},
     {"slug": "cli-output", "name": "CLI Output", "dots": "CLI-OUTPUT", "section": "Travail"},
     {"slug": "en-vrac", "name": "En vrac", "dots": "EN-VRAC", "section": "Travail"},
     {"slug": "walkthrough", "name": "Walkthrough", "dots": "WALKTHROUGH", "section": "Travail"},
@@ -122,7 +122,7 @@ ARTIFACT_DOCS = {
 }
 BLANK = ' target="_blank" rel="noopener"'
 # Les pages de travail, en français (D123, D125): dans le repo, mais seulement dans le site local
-# (--private). Sur GitHub Pages, ni ces pages, ni les liens qui y mènent. Journal 2.0, en anglais, est publié (D380).
+# (--private). Sur GitHub Pages, ni ces pages, ni les liens qui y mènent. Devlog, en anglais, est publié (D380).
 PRIVATE = {"journal", "cli-output", "en-vrac", "walkthrough", "auto-connect", "template-apps"}
 # les enregistrements asciinema bruts, pour la page Walkthrough en local (dans .gitignore)
 PRIVATE_CASTS = pathlib.Path(__file__).resolve().parent / "site" / "private-casts"
@@ -208,7 +208,7 @@ def catalog_apps(depth):
     return sorted(apps, key=lambda a: a["name"].lower())
 
 
-# le core dans la Roadmap 2.0 et Journal 2.0 (D374): ce qu'installe dotbox init et ce que lit catalog/core/,
+# le core dans la Roadmap 2.0 et Devlog (D374): ce qu'installe dotbox init et ce que lit catalog/core/,
 # le nom affiché et son logo (tools/site/icons/)
 CORE_PARTS = [("Docker", "docker"), ("Traefik", "traefik"), ("Authelia", "authelia"), ("CrowdSec", "crowdsec"),
               ("CrowdSec plugin", "crowdsec"), ("rclone", "rclone")]
@@ -228,7 +228,7 @@ def core_parts(depth):
     return named_parts(CORE_PARTS, depth)
 
 
-# les sous-tâches de chaque app dans Journal 2.0 (D371): Lifecycle regroupe les siennes, puis Doc
+# les sous-tâches de chaque app dans Devlog (D371): Lifecycle regroupe les siennes, puis Doc
 APP_LIFECYCLE = ["Installation", "Configuration", "Removal"]  # en anglais, comme toute la page (D379)
 
 
@@ -343,7 +343,7 @@ def sections(text):
     # __DOTBOX_VERSION__: la dernière version publiée, pour les exemples (le MOTD, D257)
     text = images(text).replace("__DOTBOX_VERSION__", latest_version())
     # __CATALOG_APP_CARDS__ et __CORE_CARDS__: une tâche repliable par app du catalogue et par partie du core,
-    # ouverte (Journal 2.0, D370, D374)
+    # ouverte (Devlog, D370, D374)
     if "__CATALOG_APP_CARDS__" in text:
         text = text.replace("__CATALOG_APP_CARDS__", task_cards(catalog_apps(2)))
     if "__CORE_CARDS__" in text:
@@ -432,14 +432,14 @@ def doc(slug, urls, target, title):
             .replace("__PN__", '      <nav class="pn" aria-label="Pages">' + "".join(pn) + "</nav>" if pn else "")
             .replace("__PAGE_CSS__", part.get("CSS", ""))
             .replace("__PAGE_JS__", part.get("JS", "")))
-    if slug == "journal-2":
-        # Journal 2.0 a son bouton dans la bannière (D375): lui allumé, pas Docs.
+    if slug == "devlog":
+        # Devlog a son bouton dans la bannière (D375): lui allumé, pas Docs.
         # Le menu de gauche masqué par défaut, son propre réglage pour la touche m (D376)
         # sans le nom de sa section au-dessus du titre (D380)
         page = (page.replace('__GS_TARGET__ aria-current="page">Docs', '__GS_TARGET__>Docs')
                 .replace('        <p class="crumb">' + page_def["section"] + '</p>\n', '', 1)
-                .replace('<div class="layout">', '<div class="layout wide" data-wide-key="dotbox-wide-journal-2" data-wide-default="1">', 1)
-                .replace('__DOC_JOURNAL_2_TARGET__>Journal', '__DOC_JOURNAL_2_TARGET__ aria-current="page">Journal'))
+                .replace('<div class="layout">', '<div class="layout wide" data-wide-key="dotbox-wide-devlog" data-wide-default="1">', 1)
+                .replace('__DOC_DEVLOG_TARGET__>Devlog', '__DOC_DEVLOG_TARGET__ aria-current="page">Devlog'))
     return links(page, urls, target)
 
 
