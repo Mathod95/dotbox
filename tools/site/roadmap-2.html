@@ -9,7 +9,8 @@
    Le titre ROADMAP en points, la phrase dessous, puis une barre de progression pleine largeur (D366): vert fait,
    jaune en cours, gris à faire, en pourcentage des features. Puis une card pleine largeur par partie de Dotbox,
    seulement son titre pour l'instant (D365, D366): Core (le moteur, la sauvegarde et les mises à jour compris, Q186),
-   Interfaces (l'API, la CLI, l'interface web), Catalog, Apps, Website.
+   Interfaces (l'API, la CLI, l'interface web), Catalog, Apps, Website. Dans Apps, un cartouche par app du catalogue,
+   son logo et son nom (D367), lus dans catalog/ par build_site.py.
    Données : tools/site/roadmap.json, les mêmes que la Roadmap. Un seul thème sombre. */
 :root {
   --bg: #080808;
@@ -94,6 +95,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .cards { display: grid; gap: 24px; }
 .card { padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
 .card-name { margin: 0; font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--lit); }
+/* les cartouches des apps: le logo et le nom */
+.apps { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+.apps li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-family: var(--mono); font-size: 13px; color: var(--lit); }
+.apps img { width: 20px; height: 20px; object-fit: contain; }
 
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-family: var(--mono); font-size: 13px; letter-spacing: .24em; text-transform: uppercase; }
 .footer .red { color: var(--accent); }
@@ -131,10 +136,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 </div>
 
 <script id="data" type="application/json">__DATA__</script>
+<script id="apps" type="application/json">__APPS__</script>
 <script>
 (function () {
   "use strict";
   var D = JSON.parse(document.getElementById("data").textContent);
+  var APPS = JSON.parse(document.getElementById("apps").textContent);
   var STR = {
     lede: "What is planned for Dotbox<i>●</i>checked off as it ships, versions are in Releases.",
     done: "Done", progress: "In progress", planned: "To do"
@@ -193,7 +200,17 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
     var cards = document.getElementById("cards"); cards.innerHTML = "";
     CARDS.forEach(function (name) {
       var box = el("section", "card"); box.id = "card-" + name.toLowerCase();
-      box.appendChild(el("h2", "card-name", name)); cards.appendChild(box);
+      box.appendChild(el("h2", "card-name", name));
+      if (name === "Apps") {
+        var ul = el("ul", "apps");
+        APPS.forEach(function (a) {
+          var li = el("li");
+          if (a.icon) { var img = el("img"); img.src = a.icon; img.alt = ""; li.appendChild(img); }
+          li.appendChild(document.createTextNode(a.name)); ul.appendChild(li);
+        });
+        box.appendChild(ul);
+      }
+      cards.appendChild(box);
     });
   }
 

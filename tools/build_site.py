@@ -185,9 +185,28 @@ def roadmap(urls, target, title):
     return links(page, urls, target)
 
 
+# le logo d'une app quand son fichier ne porte pas son nom
+APP_ICON = {"code-server": "vscode", "wg-easy": "wireguard"}
+
+
+def catalog_apps(depth):
+    """Les apps du catalogue (catalog/*.yml), leur nom tel que dans la doc et leur logo (D367)."""
+    names = {d["slug"]: d["name"] for d in DOCS}
+    up = "../" * depth
+    apps = []
+    for f in sorted((ROOT / "catalog").glob("*.yml")):
+        slug = f.stem
+        icon = APP_ICON.get(slug, slug)
+        apps.append({"name": names.get(slug, slug),
+                     "icon": up + "icons/" + icon + ".svg" if (ICONS / (icon + ".svg")).exists() else ""})
+    return sorted(apps, key=lambda a: a["name"].lower())
+
+
 def roadmap2(urls, target, title):
     data = json.dumps(json.loads(ROADMAP_DATA.read_text(encoding="utf-8")), ensure_ascii=False).replace("</", "<\\/")
-    page = ROADMAP2_TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", data).replace("__TITLE__", title)
+    apps = json.dumps(catalog_apps(1), ensure_ascii=False)
+    page = (ROADMAP2_TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", data).replace("__APPS__", apps)
+            .replace("__TITLE__", title))
     return links(page, urls, target)
 
 
