@@ -12,7 +12,14 @@
        son intro, son état, ses sous-tâches et ses QA. -->
   <div class="lang devlog-lang" role="group" aria-label="Language"><button class="chip" type="button" data-lang="fr">FR</button><button class="chip" type="button" data-lang="en">EN</button></div>
   <!-- la card Environnement, au-dessus de Script (D387) -->
-  <section class="card"><h2 id="environment" data-fr="Environnement" data-en="Environment">Environment</h2></section>
+  <section class="card"><h2 id="environment" data-fr="Environnement" data-en="Environment">Environment</h2>
+    <!-- les machines où l'on travaille (D388): le WSL du PC, où tourne Claude Code -->
+    <div class="apps">
+      <details class="app" id="env-wsl" open><summary>WSL</summary><div class="app-body">
+        <ul class="tasks"><li class="task">shellcheck<span class="what"><span class="l-fr">v0.11.0, dans <code>~/.local/bin/shellcheck</code>, sans root. Vérifie <code>install.sh</code>: <a href="#script-2">sous-tâches 2</a>, <a href="#script-3">3</a> et <a href="#script-8">8</a> du Script d'installation.</span><span class="l-en">v0.11.0, in <code>~/.local/bin/shellcheck</code>, without root. Checks <code>install.sh</code>: <a href="#script-2">subtasks 2</a>, <a href="#script-3">3</a> and <a href="#script-8">8</a> of the Installation script.</span></span></li></ul>
+      </div></details>
+    </div>
+  </section>
   <section class="card"><h2 id="script" data-fr="Script" data-en="Script">Script</h2>
     <div class="apps">
       <details class="app" open><summary><span class="l-fr">Script d'installation</span><span class="l-en">Installation script</span></summary><div class="app-body">
