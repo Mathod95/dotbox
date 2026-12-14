@@ -3,15 +3,16 @@
 
 - tools/site/index.html : la homePage (accueil) ;
 - tools/site/releases.html : la releasePage, données dans tools/site/releases.json ;
-- tools/site/roadmap.html : la roadmap (gabarit de la releasePage), données dans tools/site/roadmap.json ;
-- tools/site/roadmap-2.html : la Roadmap 2.0 (D364), le condensé de Journal 2.0 (D371) ;
+- tools/site/roadmap.html : Roadmap 1.0, l'ancienne roadmap (gabarit de la releasePage), données dans tools/site/roadmap.json,
+  dans Travail, seulement dans le site local, à roadmap-1/ (D375) ;
+- tools/site/roadmap-2.html : la Roadmap 2.0 (D364), le condensé de Journal 2.0 (D371), la page Roadmap du site à roadmap/ (D375) ;
 - tools/site/docs/ : la documentation :
   layout.html (en-tête, barre de navigation à gauche, article, pied de page)
   et une page par fichier (basics.html, cli.html), découpée en sections
   <!-- LEDE -->, <!-- CONTENT -->, <!-- CSS --> et <!-- JS -->.
 
 Sans option : le site GitHub Pages dans site/ (pages complètes, liens relatifs) :
-  site/index.html, site/releases/, site/roadmap/, site/getting-started/<page>/
+  site/index.html, site/releases/, site/roadmap/, site/roadmap-1/ (local), site/getting-started/<page>/
 Publié par .github/workflows/pages.yml à chaque push sur main.
 
 Aperçus en artefacts claude.ai (pages sans en-tête HTML, liens vers les autres artefacts) :
@@ -134,6 +135,8 @@ def links(page, urls, target):
         # un lien vers une page de travail absente: on garde son texte, sans le lien
         k = "DOC_" + ukey(slug)
         page = re.sub(r'<a href="__' + k + r'__[^"]*"(?:__' + k + r'_TARGET__)?>(.*?)</a>', r"\1", page, flags=re.S)
+        # un bouton de la bannière vers une page de travail (Journal, D375): retiré en entier
+        page = re.sub(r'\n *<a class="ext" href="__' + k + r'__"(?:__' + k + r'_TARGET__)?>.*?</a>', "", page)
     for k, u in urls.items():
         page = page.replace("__" + k + "_TARGET__", target).replace("__" + k + "__", u)
     return page
@@ -338,6 +341,14 @@ def sections(text):
     return {parts[i]: parts[i + 1].strip("\n") for i in range(1, len(parts), 2)}
 
 
+# des liens de la barre de gauche vers une page hors de la doc, à la fin de leur section (D375)
+NAV_EXTRA = {"Travail": [("Roadmap 1.0", "ROADMAP1")]}
+
+
+def nav_extra(section):
+    return ['        <li><a href="__' + k + '__"__' + k + '_TARGET__>' + n + "</a></li>" for n, k in NAV_EXTRA.get(section, [])]
+
+
 def doc(slug, urls, target, title):
     """Une page de documentation : la mise en page commune, la barre de gauche et le contenu de la page."""
     i = [d["slug"] for d in DOCS].index(slug)
@@ -355,6 +366,7 @@ def doc(slug, urls, target, title):
             group = None
         if d["section"] != section:
             if section is not None:
+                nav.extend(nav_extra(section))
                 nav.append("      </ul>")
                 if section in FOLD_SECTIONS:
                     nav.append("      </details>")
@@ -382,6 +394,7 @@ def doc(slug, urls, target, title):
             nav.append("        " + li + '<a href="' + key + '"' + cls + '__DOC_' + ukey(d["slug"]) + "_TARGET__>" + name + "</a></li>")
     if group:
         nav.append("        </ul></details></li>")
+    nav.extend(nav_extra(section))
     nav.append("      </ul>")
     if section in FOLD_SECTIONS:
         nav.append("      </details>")
@@ -404,6 +417,10 @@ def doc(slug, urls, target, title):
             .replace("__PN__", '      <nav class="pn" aria-label="Pages">' + "".join(pn) + "</nav>" if pn else "")
             .replace("__PAGE_CSS__", part.get("CSS", ""))
             .replace("__PAGE_JS__", part.get("JS", "")))
+    if slug == "journal-2":
+        # Journal 2.0 a son bouton dans la bannière (D375): lui allumé, pas Docs
+        page = (page.replace('__GS_TARGET__ aria-current="page">Docs', '__GS_TARGET__>Docs')
+                .replace('__DOC_JOURNAL_2_TARGET__>Journal', '__DOC_JOURNAL_2_TARGET__ aria-current="page">Journal'))
     return links(page, urls, target)
 
 
@@ -420,14 +437,14 @@ def document(full):
 def site_urls(depth):
     """Liens relatifs depuis une page située à `depth` dossiers de la racine du site."""
     up = "../" * depth
-    urls = {"HOME": up or "./", "RELEASES": up + "releases/", "ROADMAP": up + "roadmap/", "ROADMAP2": up + "roadmap-2/", "GS": up + "getting-started/" + DOCS[0]["slug"] + "/"}
+    urls = {"HOME": up or "./", "RELEASES": up + "releases/", "ROADMAP": up + "roadmap/", "ROADMAP1": up + "roadmap-1/", "GS": up + "getting-started/" + DOCS[0]["slug"] + "/"}
     for d in DOCS:
         urls["DOC_" + ukey(d["slug"])] = up + "getting-started/" + d["slug"] + "/"
     return urls
 
 
 def artifact_urls():
-    urls = {"HOME": ARTIFACT_PAGE, "RELEASES": ARTIFACT_RELEASE, "ROADMAP": ARTIFACT_ROADMAP, "ROADMAP2": "#", "GS": ARTIFACT_DOCS[DOCS[0]["slug"]]}
+    urls = {"HOME": ARTIFACT_PAGE, "RELEASES": ARTIFACT_RELEASE, "ROADMAP": ARTIFACT_ROADMAP, "ROADMAP1": ARTIFACT_ROADMAP, "GS": ARTIFACT_DOCS[DOCS[0]["slug"]]}
     for d in DOCS:
         urls["DOC_" + ukey(d["slug"])] = ARTIFACT_DOCS.get(d["slug"], "#")
     return urls
@@ -522,9 +539,10 @@ def search_index():
         name = "next" if r["version"] == "next" else r["version"]
         entries.append(["Releases", name + " · " + r["title"]["en"], "releases/#" + name, _clean(" ".join(lines))])
     rm = json.loads(ROADMAP_DATA.read_text(encoding="utf-8"))
-    for st in rm["stages"]:
+    # l'ancienne Roadmap (Roadmap 1.0, D375): dans Travail, seulement dans le site local
+    for st in (rm["stages"] if not REMOVED else []):
         lines = [f["en"] for f in rm["features"] if f["stage"] == st["id"]]
-        entries.append(["Roadmap", st["name"]["en"], "roadmap/#stage-" + st["id"],
+        entries.append(["Roadmap 1.0", st["name"]["en"], "roadmap-1/#stage-" + st["id"],
                         _clean(st["desc"]["en"] + " " + " ".join(lines))])
     return entries
 
@@ -543,9 +561,11 @@ def site():
     pages = {
         "index.html": home(site_urls(0), "", "Dotbox"),
         "releases/index.html": releases(site_urls(1), "", "Releases · Dotbox"),
-        "roadmap/index.html": roadmap(site_urls(1), "", "Roadmap · Dotbox"),
-        "roadmap-2/index.html": roadmap2(site_urls(1), "", "Roadmap 2.0 · Dotbox"),
+        # la Roadmap 2.0 est la page Roadmap du site, l'ancienne est Roadmap 1.0, dans Travail, en local (D375)
+        "roadmap/index.html": roadmap2(site_urls(1), "", "Roadmap · Dotbox"),
     }
+    if not REMOVED:
+        pages["roadmap-1/index.html"] = roadmap(site_urls(1), "", "Roadmap 1.0 · Dotbox")
     for d in DOCS:
         pages["getting-started/" + d["slug"] + "/index.html"] = doc(d["slug"], site_urls(2), "", d["name"] + " · Dotbox")
     for path, html in pages.items():
