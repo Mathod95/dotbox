@@ -1,5 +1,5 @@
 <!-- LEDE -->
-<p class="lede">Devlog<i>●</i><span class="prop-old" data-prop="443" data-date="2026-12-14"><span class="l-fr">la nouvelle version du Journal, à construire (D369).</span><span class="l-en">the new version of the Journal, to be built (D369).</span></span><span class="prop-new" data-prop="443A" data-date="2026-12-14"><span class="l-fr">le travail sur Dotbox, ticket par ticket: ce qui est prévu, décidé et fait.</span><span class="l-en">the work on Dotbox, ticket by ticket: what is planned, decided and done.</span></span><span class="prop-new" data-prop="443B" data-date="2026-12-14"><span class="l-fr">chaque tâche, ses sous-tâches, ses questions et ce qui a été fait.</span><span class="l-en">every task, its subtasks, its questions and what was done.</span></span></p>
+<p class="lede">Devlog<i>●</i><span class="l-fr">le travail sur Dotbox, ticket par ticket: ce qui est prévu, décidé et fait.</span><span class="l-en">the work on Dotbox, ticket by ticket: what is planned, decided and done.</span></p>
 
 <!-- CONTENT -->
 <article class="prose">
@@ -131,6 +131,11 @@ html[lang="fr"] .l-en, html[lang="en"] .l-fr { display: none !important; }
 .doc .dl-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .doc .dl-chip.s-done { color: var(--accent); }
 .doc .dl-chip.s-todo { color: var(--muted); }
+.doc .dl-chip.s-failed, .doc .dl-chip.s-refused { color: #f87171; }
+.doc .dl-chip.s-proposed { color: var(--wip); }
+.doc .dl-chip.s-approved { color: var(--design); }
+.doc .dl-chip.s-backlog { color: var(--label); }
+.doc .dl-chip.s-replaced { color: #5a5a5a; }
 /* Devlog (D370): une card pleine largeur par catégorie, son titre seul, comme la Roadmap 2.0 */
 .doc .card { padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
 .doc .card h2 { margin: 0; font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--lit); }
@@ -213,10 +218,12 @@ html[lang="fr"] .l-en, html[lang="en"] .l-fr { display: none !important; }
     document.querySelectorAll(".doc h2[data-fr]").forEach(function (h) { h.textContent = h.getAttribute("data-" + l) || h.textContent; });
   });
   // les compteurs (D400): chaque tâche porte son statut (data-status), compté ici
-  var ST = [["done", "fait", "done"], ["todo", "à faire", "to do"]];
+  // tous les statuts de l'ancien Journal, même à 0, pour ne pas les oublier (D401), et à faire
+  var ST = [["done", "fait", "done"], ["todo", "à faire", "to do"], ["failed", "échec", "failed"], ["proposed", "proposé", "proposed"],
+            ["approved", "validé", "approved"], ["backlog", "backlog", "backlog"], ["refused", "refusé", "refused"], ["replaced", "remplacé", "replaced"]];
   document.getElementById("dlSummary").innerHTML = ST.map(function (x) {
     var n = document.querySelectorAll('.doc [data-status="' + x[0] + '"]').length;
-    return n ? '<span class="dl-chip s-' + x[0] + '"><b>' + n + '</b> <span class="l-fr">' + x[1] + '</span><span class="l-en">' + x[2] + "</span></span>" : "";
+    return '<span class="dl-chip s-' + x[0] + '"><b>' + n + '</b> <span class="l-fr">' + x[1] + '</span><span class="l-en">' + x[2] + "</span></span>";
   }).join("");
   var b = document.querySelector('.devlog-lang .chip[data-lang="' + (start === "en" ? "en" : "fr") + '"]');
   if (b) b.click();
