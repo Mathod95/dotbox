@@ -20,7 +20,8 @@
       </div></details>
     </div>
   </section>
-  <section class="card"><h2 id="script" data-fr="Script" data-en="Script">Script</h2>
+  <!-- le cartouche shellcheck pass à côté du titre (D389), hors du h2, dont le script de la page réécrit le texte -->
+  <section class="card"><div class="card-head"><h2 id="script" data-fr="Script" data-en="Script">Script</h2><a class="badge ok" href="#env-wsl" title="shellcheck install.sh: no warning">shellcheck pass</a></div>
     <div class="apps">
       <details class="app" open><summary><span class="l-fr">Script d'installation</span><span class="l-en">Installation script</span></summary><div class="app-body">
         <div class="intro"><p class="sub">Intro</p><p class="dec-t"><span class="l-fr">install.sh minimal, tout le reste dans le binaire (modèle de rustup)</span><span class="l-en">A minimal install.sh, everything else in the binary (the rustup model)</span></p><p><span class="l-fr">Le binaire peut tout faire lui-même, en Rust: du code testable, dans un seul langage, relancé à chaque dotbox init. Le script ne garde que ce qui doit se passer avant que le binaire tourne: vérifier son checksum, et un message clair sur une machine qui n&#x27;est pas en amd64.</span><span class="l-en">The binary can do everything itself, in Rust: testable code, in a single language, run again at each dotbox init. The script only keeps what has to happen before the binary runs: checking its checksum, and a clear message on a machine that is not amd64.</span></p><p class="reco"><span class="l-fr">install.sh vérifie root et amd64, télécharge dotbox, contrôle son SHA-256, l&#x27;installe dans /usr/local/bin et lance dotbox init (sauf --no-init). dotbox init fait tout le reste: version du système, sudo, utilisateur (--user), puis Docker, Traefik, Authelia, CrowdSec et Dot Box.</span><span class="l-en">install.sh checks root and amd64, downloads dotbox, checks its SHA-256, installs it in /usr/local/bin and runs dotbox init (except with --no-init). dotbox init does everything else: the system version, sudo, the user (--user), then Docker, Traefik, Authelia, CrowdSec and Dot Box.</span></p><div class="first"><p class="dec-t"><span class="dec-l"><span class="l-fr">Première version:</span><span class="l-en">First version:</span></span> <span class="l-fr">Qui installe quoi</span><span class="l-en">Who installs what</span></p><p class="reco"><span class="l-fr">D&#x27;abord: install.sh pour les vérifications, sudo, l&#x27;utilisateur et le binaire, dotbox init pour Docker, Traefik, Authelia, CrowdSec et Dot Box. Remplacée par l&#x27;intro ci-dessus.</span><span class="l-en">At first: install.sh for the checks, sudo, the user and the binary, dotbox init for Docker, Traefik, Authelia, CrowdSec and Dot Box. Replaced by the intro above.</span></p></div></div>
@@ -109,6 +110,10 @@ html[lang="fr"] .l-en, html[lang="en"] .l-fr { display: none !important; }
 /* Devlog (D370): une card pleine largeur par catégorie, son titre seul, comme la Roadmap 2.0 */
 .doc .card { padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
 .doc .card h2 { margin: 0; font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--lit); }
+/* le titre d'une card et ses cartouches (D389) */
+.doc .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.doc .badge { display: inline-flex; align-items: center; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-decoration: none; color: var(--muted); }
+.doc .badge.ok { border-color: #134a36; background: #07130e; color: var(--accent); }
 /* une card par app, une par ligne, repliable par son titre, ouverte par défaut */
 .doc .apps { display: grid; gap: 12px; margin-top: 18px; }
 .doc .app { border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
