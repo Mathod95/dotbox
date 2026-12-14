@@ -7,6 +7,8 @@
 <style>
 /* Roadmap 2.0 de Dotbox (D364): la nouvelle version de la page Roadmap, à côté de la première, jamais modifiée.
    Le titre ROADMAP en points, la phrase dessous, puis une card: l'avancement des features, faites, en cours et à faire.
+   Puis une card par partie de Dotbox (D365): Core, Interfaces (l'API, la CLI, l'interface web), Catalog, Apps, Website,
+   et To sort pour le moteur, la sauvegarde et les mises à jour, en attendant la décision de Mathod95 (Q186).
    Données : tools/site/roadmap.json, les mêmes que la Roadmap. Un seul thème sombre. */
 :root {
   --bg: #080808;
@@ -88,6 +90,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .dots li { width: 10px; height: 10px; border-radius: 50%; background: #262626; }
 .dots li.done { background: var(--done); }
 .dots li.progress { background: var(--progress); }
+/* les cards par partie, deux par ligne quand la place le permet */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: 24px; }
+.card-name { margin: 0; font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--lit); }
+.list.unsorted { border-style: dashed; }
+.list.unsorted .card-name { color: var(--muted); }
 
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-family: var(--mono); font-size: 13px; letter-spacing: .24em; text-transform: uppercase; }
 .footer .red { color: var(--accent); }
@@ -112,13 +119,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
     <p class="lede" data-i18n-html="lede"></p>
   </section>
 
-  <main class="list">
-    <div class="list-head">
-      <span class="count" id="count"></span>
-      <ul class="legend" id="legend"></ul>
-    </div>
-    <ul class="dots" id="dots" aria-hidden="true"></ul>
-  </main>
+  <main class="list" id="total"></main>
+  <div class="cards" id="cards"></div>
 
   <footer class="footer">
     <span class="red">Self-hosted · Rust · Docker Compose</span>
@@ -167,18 +169,51 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
     }
   }
 
-  function render() {
-    document.querySelectorAll("[data-i18n-html]").forEach(function (e) { e.innerHTML = STR[e.getAttribute("data-i18n-html")]; });
-    var all = D.features, n = function (s) { return all.filter(function (f) { return f.status === s; }).length; };
-    document.getElementById("count").textContent = n("done") + " " + STR.of + " " + all.length;
-    var legend = document.getElementById("legend"); legend.innerHTML = "";
+  // la card de chaque partie (D365): d'abord le site, les liens entre apps, puis le domaine et le début de la ligne.
+  // Le moteur, la sauvegarde et les mises à jour vont dans To sort tant que Q186 n'est pas tranchée.
+  var CARDS = [["core", "Core"], ["interfaces", "Interfaces"], ["catalog", "Catalog"], ["apps", "Apps"], ["website", "Website"], ["unsorted", "To sort"]];
+  function cardOf(f) {
+    var lead = f.en.split(":")[0];
+    if (f.stage === "site") return "website";
+    if (f.stage === "links") return "apps";
+    if (lead === "Catalog" || lead === "Manifest") return "catalog";
+    if (f.domain === "catalog") return lead === "CLI" ? "interfaces" : "apps";
+    if (f.domain === "engine" && ["Engine", "CLI", "Core"].indexOf(lead) < 0) return "apps";
+    if (f.domain === "core" || f.domain === "access") return "core";
+    if (f.domain === "cli" || f.domain === "web") return "interfaces";
+    return "unsorted";
+  }
+
+  // une card: son nom, le nombre de features faites, la légende avec les nombres, un point par feature
+  function card(box, name, list) {
+    var n = function (s) { return list.filter(function (f) { return f.status === s; }).length; };
+    var head = el("div", "list-head"), left = el("div", "");
+    if (name) left.appendChild(el("h2", "card-name", name));
+    left.appendChild(el("span", "count", n("done") + " " + STR.of + " " + list.length));
+    head.appendChild(left);
+    var legend = el("ul", "legend");
     STATES.forEach(function (s) {
       var li = el("li"); li.style.setProperty("--c", "var(--" + s + ")");
       li.appendChild(el("b", "", String(n(s)))); li.appendChild(document.createTextNode(STR[s])); legend.appendChild(li);
     });
+    head.appendChild(legend); box.appendChild(head);
     // un point par feature: vert fait, jaune en cours, gris à faire
-    var dots = document.getElementById("dots"); dots.innerHTML = "";
-    STATES.forEach(function (s) { all.forEach(function (f) { if (f.status === s) dots.appendChild(el("li", s)); }); });
+    var dots = el("ul", "dots"); dots.setAttribute("aria-hidden", "true");
+    STATES.forEach(function (s) { list.forEach(function (f) { if (f.status === s) dots.appendChild(el("li", s)); }); });
+    box.appendChild(dots);
+  }
+
+  function render() {
+    document.querySelectorAll("[data-i18n-html]").forEach(function (e) { e.innerHTML = STR[e.getAttribute("data-i18n-html")]; });
+    var total = document.getElementById("total"); total.innerHTML = "";
+    card(total, "", D.features);
+    var cards = document.getElementById("cards"); cards.innerHTML = "";
+    CARDS.forEach(function (c) {
+      var list = D.features.filter(function (f) { return cardOf(f) === c[0]; });
+      if (!list.length) return;
+      var box = el("section", "list" + (c[0] === "unsorted" ? " unsorted" : "")); box.id = "card-" + c[0];
+      card(box, c[1], list); cards.appendChild(box);
+    });
   }
 
   drawTitle("ROADMAP");
