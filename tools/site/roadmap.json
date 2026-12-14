@@ -277,7 +277,7 @@
     {
       "stage": "core",
       "domain": "access",
-      "status": "progress",
+      "status": "done",
       "en": "CLI: `dotbox authelia password` (web password) and `dotbox authelia verification` (identity verification code, with its expiry time)",
       "doc": "cli",
       "journal": [
@@ -422,7 +422,7 @@
     {
       "stage": "apps",
       "domain": "engine",
-      "status": "progress",
+      "status": "done",
       "en": "Engine: install, remove, logs, with one generated `compose.yml` per app",
       "doc": "basics",
       "journal": [
@@ -610,6 +610,17 @@
     },
     {
       "stage": "apps",
+      "domain": "cli",
+      "status": "done",
+      "en": "CLI: `sudo dotbox password <app>` shows the password of an account Dotbox made in an app (Jellyfin, wg-easy)",
+      "doc": "cli",
+      "journal": [
+        "24.7",
+        "Q176"
+      ]
+    },
+    {
+      "stage": "apps",
       "domain": "engine",
       "status": "done",
       "en": "Engine: a manifest may publish a port that is not web, TCP or UDP (qBittorrent's peer port), never a web port",
@@ -631,7 +642,6 @@
         "13.7",
         "J206",
         "J209",
-        "15",
         "D81",
         "D93",
         "D94",
@@ -737,7 +747,7 @@
     {
       "stage": "apps",
       "domain": "catalog",
-      "status": "progress",
+      "status": "done",
       "en": "Prowlarr: indexers in one place, sent to Radarr and Sonarr",
       "doc": "prowlarr",
       "journal": [
@@ -796,7 +806,7 @@
     {
       "stage": "apps",
       "domain": "catalog",
-      "status": "progress",
+      "status": "done",
       "en": "qui: another web interface for qBittorrent",
       "doc": "qui",
       "journal": [
@@ -915,6 +925,7 @@
       "domain": "catalog",
       "status": "done",
       "en": "Jellystat: Jellyfin statistics and history",
+      "doc": "jellystat",
       "journal": [
         "8.15",
         "D74",
@@ -928,6 +939,7 @@
       "domain": "catalog",
       "status": "done",
       "en": "Tracearr: media server playback tracking (TimescaleDB and Redis alongside)",
+      "doc": "tracearr",
       "journal": [
         "8.16",
         "D74",
@@ -1506,7 +1518,7 @@
     {
       "stage": "core",
       "domain": "core",
-      "status": "progress",
+      "status": "done",
       "en": "CLI: `dotbox doctor` reports a missing `bash-completion` (Dotbox does not install it)",
       "doc": "cli",
       "journal": [
@@ -1518,7 +1530,7 @@
       "stage": "updates",
       "domain": "catalog",
       "status": "done",
-      "en": "Manifest: the 19 apps of the home page, each with its logo",
+      "en": "Manifest: the 20 apps of the home page, each with its logo",
       "journal": [
         "Q144",
         "D270",
@@ -1543,13 +1555,13 @@
       "stage": "site",
       "domain": "site",
       "status": "done",
-      "en": "Home: home page in the Dot Hub style, interactive mockup of the interface and a catalog of 19 apps"
+      "en": "Home: home page in the Dot Hub style, interactive mockup of the interface and a catalog of 20 apps"
     },
     {
       "stage": "site",
       "domain": "site",
       "status": "done",
-      "en": "Getting Started: eleven documentation pages that serve as the specification",
+      "en": "Getting Started: the documentation pages that serve as the specification",
       "doc": "basics"
     },
     {
@@ -1557,6 +1569,25 @@
       "domain": "site",
       "status": "done",
       "en": "Releases: versions in the middle, version list on the right"
+    },
+    {
+      "stage": "site",
+      "domain": "site",
+      "status": "done",
+      "en": "Releases: in each category, the lines grouped under each app, and colored dots: green new, yellow changed, blue fixed, red removed",
+      "journal": [
+        "D356",
+        "D357"
+      ]
+    },
+    {
+      "stage": "site",
+      "domain": "site",
+      "status": "done",
+      "en": "Getting Started: a blue dot in the left menu on each page that holds a blue/green proposal",
+      "journal": [
+        "D354"
+      ]
     },
     {
       "stage": "site",
