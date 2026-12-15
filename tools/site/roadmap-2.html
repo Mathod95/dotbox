@@ -192,7 +192,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
     }
   }
 
-  var CARDS = ["Script", "Core", "Interfaces", "Catalog", "Apps", "Support", "Website"];
+  // ce que fait le binaire, rangé par rôle, comme la card Fonctions de Devlog: Support dans Security
+  var FUNCTIONS = [{ name: "Engine" }, { name: "Dotbox lifecycle" }, { name: "Configuration" }, { name: "Server state" },
+    { name: "App management" }, { name: "Backup" }, { name: "Security", parts: [{ name: "Support" }] }];
+  var CARDS = ["Script", "Core", "Interfaces", "Functions", "Catalog", "Apps", "Website"];
 
   function render() {
     document.querySelectorAll("[data-i18n-html]").forEach(function (e) { e.innerHTML = STR[e.getAttribute("data-i18n-html")]; });
@@ -217,18 +220,22 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
       box.appendChild(el("h2", "card-name", name));
       // une card repliable par app du catalogue dans Apps (D368), par partie du core dans Core (D374),
       // par interface dans Interfaces (D378)
-      var parts = name === "Apps" ? APPS : name === "Core" ? CORE : name === "Interfaces" ? INTERFACES : null;
-      if (parts) {
-        var list = el("div", "apps");
-        parts.forEach(function (a) {
+      // par fonction du binaire dans Functions, une sous-card dans la sienne (Support dans Security)
+      var parts = name === "Apps" ? APPS : name === "Core" ? CORE : name === "Interfaces" ? INTERFACES : name === "Functions" ? FUNCTIONS : null;
+      function list(items) {
+        var l = el("div", "apps");
+        items.forEach(function (a) {
           var d = el("details", "app"); d.open = true;
           var sum = el("summary");
           if (a.icon) { var img = el("img"); img.src = a.icon; img.alt = ""; sum.appendChild(img); }
           sum.appendChild(document.createTextNode(a.name));
-          d.appendChild(sum); d.appendChild(el("div", "app-body")); list.appendChild(d);
+          var body = el("div", "app-body");
+          if (a.parts) body.appendChild(list(a.parts));
+          d.appendChild(sum); d.appendChild(body); l.appendChild(d);
         });
-        box.appendChild(list);
+        return l;
       }
+      if (parts) box.appendChild(list(parts));
       cards.appendChild(box);
     });
   }
