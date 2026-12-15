@@ -17,7 +17,7 @@
     <!-- les machines où l'on travaille (D388): le WSL du PC, où tourne Claude Code -->
     <div class="apps">
       <details class="app" id="env-wsl" open><summary>WSL</summary><div class="app-body">
-        <details class="app ticket is-done" id="t2" data-status="done"><summary><span class="tno">#2</span>shellcheck<span class="badge ok">DONE</span></summary><div class="app-body">
+        <details class="app ticket is-done" id="t2" data-status="done"><summary><span class="tno">#2</span>shellcheck<span class="meta">2026-12-14</span><span class="badge ok">DONE</span></summary><div class="app-body">
         <div class="intro"><p class="sub">Intro</p><p><span class="l-fr">shellcheck v0.12.0 (sortie le 3 décembre 2026, installée le 14 décembre 2026 à la place de la v0.11.0, sous-tâche 2.2), l'outil de référence qui repère les erreurs dans les scripts shell (guillemets oubliés, variables non définies, commandes mal utilisées), sans les exécuter. Installé dans le WSL seulement, dans <code>~/.local/bin/shellcheck</code>, sans root ni paquet système. Absent du serveur de test et de la CI (Journal J549). Il vérifie <code>install.sh</code>: ticket #1, sous-tâches 2 et 7.</span><span class="l-en">shellcheck v0.12.0 (released on 3 December 2026, installed on 14 December 2026 in place of v0.11.0, subtask 2.2), the reference tool that finds errors in shell scripts (forgotten quotes, undefined variables, misused commands), without running them. Installed in the WSL only, in <code>~/.local/bin/shellcheck</code>, without root or system package. Not on the test server nor in the CI (Journal J549). It checks <code>install.sh</code>: ticket #1, subtasks 2 and 7.</span></p></div>
         <p class="sub"><span class="l-fr">Sous-tâches</span><span class="l-en">Subtasks</span></p>
         <details class="group step is-done" id="t2-1" data-status="done"><summary><span class="id">2.1</span><span class="t"><span class="l-fr">Installer shellcheck sur le PC, sans root</span><span class="l-en">Install shellcheck on the PC, without root</span></span><span class="meta">2026-11-15</span><span class="badge ok">DONE</span></summary><div class="step-body"><dl class="stack"><dt><span class="l-fr">Ce que ça fait</span><span class="l-en">What it does</span></dt><dd><span class="l-fr">Télécharge shellcheck v0.11.0, la version fixée dans l&#x27;URL (la dernière publiée le 2026-11-15), et le place dans ~/.local/bin.</span><span class="l-en">Downloads shellcheck v0.11.0, the version fixed in the URL (the latest release on 2026-11-15), and puts it in ~/.local/bin.</span></dd></dl><div class="blk"><span class="lbl"><span class="l-fr">Commande</span><span class="l-en">Command</span></span><pre>mkdir -p ~/.local/bin
@@ -209,6 +209,8 @@ html[lang="fr"] .l-en, html[lang="en"] .l-fr { display: none !important; }
 .doc .step summary .badge { flex: none; margin-left: 10px; }
 .doc .app.ticket.is-done { border-left: 3px solid var(--accent); }
 .doc .ticket.is-done > summary .badge { flex: none; margin-left: auto; }
+.doc .ticket.is-done > summary .meta { flex: none; margin-left: auto; font-size: 11px; color: var(--muted); }
+.doc .ticket.is-done > summary .meta + .badge { margin-left: 2px; }
 .doc .ticket.is-done > summary::after { margin-left: 0; }
 /* les tickets (D390): leur numéro dans le titre, le comportement en points */
 .doc .tno { flex: none; margin-right: 10px; color: var(--accent); }
