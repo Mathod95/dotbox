@@ -3,7 +3,7 @@
 name: vaultwarden
 description: Password manager (Bitwarden compatible)
 min_dotbox: 0.0.4
-image: vaultwarden/server:1.37.5
+image: vaultwarden/server:1.38.0
 # sans root, il ne peut pas écouter sur 80: ROCKET_PORT plus bas
 port: 8080
 # sa propre connexion, pour les apps et les extensions Bitwarden; AppSec devant (10.7)
